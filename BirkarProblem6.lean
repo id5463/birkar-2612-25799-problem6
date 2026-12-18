@@ -10,5 +10,6 @@ import BirkarProblem6.UsageB.AdelicBoundsAndThresholds
 import BirkarProblem6.UsageB.ExamplesAndSmithBridge
 import BirkarProblem6.UsageB.UnifiedPipeline
 import BirkarProblem6.UsageB.CurveFamilyAndTensorExamples
+import BirkarProblem6.UsageB.AlpogeVerifiedBridges
 import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
 import BirkarProblem6.ExternalCitations

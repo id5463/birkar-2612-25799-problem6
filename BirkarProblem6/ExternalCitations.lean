@@ -56,6 +56,16 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   (OpenAI Dec 14 §1 opening theorem over `ℤ`, sharpened by `-(λ/2) log q` via Hadamard + AM–GM).
 - `BirkarProblem6.Rules.functionField_simultaneous_comparison`
   (exact `k[t]` function-field analogue over any field `k`, including `ℂ`, with zero Hadamard loss).
+
+## 3. Alpöge–Anonymous–Claude (Dec 14/16, 2026 Readable Edition)
+- Repository: `github.com/AndrewVSutherland/alpoge-anon-claude`
+  (commit `91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14`, mirrored/annotated also in
+  `github.com/1337isnot1337/alpoge-lean-deobfuscated`)
+- Toolchain: Lean `v4.34.1`, Mathlib `d13f23b` (identical to this repository)
+- Verification (`VERIFICATION.md`): 41/41 published statements, 448/448 target checks,
+  50/50 whole-closure replays, 480/480 further-theorem checks (standard axioms only)
+- Bridged in `BirkarProblem6/UsageB/AlpogeVerifiedBridges.lean`:
+  `TensorRestriction`, `VojtaConjecture`, `BogomolovMiyaokaYau`, `ManyTermAbc`.
 -/
 
 namespace BirkarProblem6.ExternalCitations
@@ -118,6 +128,26 @@ def oaiCatalogedResults : List CitationRecord :=
     , commitOrDate := "d8a83e95f2784780115951f4e26343f0de305676"
     , declaration := "OAI.NumberTheory.EffectiveVojta.Solvers.coverage (ComparatorChallenges/EffectiveVojta.json)"
     , status := "cataloged in lean/formalization.yaml" }
+  , { label := "Alpoge-TensorRestriction"
+    , repoOrPaper := "github.com/AndrewVSutherland/alpoge-anon-claude"
+    , commitOrDate := "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
+    , declaration := "MulUnusedSectionVarsTheory.MeasureSubgroupEquivCondition (projects/06-vojta/src/Q/WittVectorsAndTensors/TensorValuationMetrics/Matrix.lean)"
+    , status := "readable edition verified (448/448 target checks, 50/50 replays, 480/480 further checks; Lean v4.34.1)" }
+  , { label := "Alpoge-Vojta"
+    , repoOrPaper := "github.com/AndrewVSutherland/alpoge-anon-claude"
+    , commitOrDate := "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
+    , declaration := "VojtaConjecture.Statement (projects/06-vojta/src/Statements/VojtaConjectureProved.lean)"
+    , status := "verified by 8 independent checkers (con-leche, con-ron, nanoda, Lean default/paranoid, lake comparator, lean4lean)" }
+  , { label := "Alpoge-BMY"
+    , repoOrPaper := "github.com/AndrewVSutherland/alpoge-anon-claude"
+    , commitOrDate := "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
+    , declaration := "BogomolovMiyaokaYau.Statement (projects/02-sharp-mordell-faltings-bmy/src/Statements/BogomolovMiyaokaYauProved.lean)"
+    , status := "verified by 8 independent checkers (Lean v4.34.1, Mathlib d13f23b)" }
+  , { label := "Alpoge-ManyTermAbc"
+    , repoOrPaper := "github.com/AndrewVSutherland/alpoge-anon-claude"
+    , commitOrDate := "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
+    , declaration := "ExplicitBounds.SubspaceTheorem.manyTermAbc_computable (further/statements/ManyTermAbc.lean)"
+    , status := "verified among 60 standalone further theorems (480/480 checks)" }
   ]
 
 end BirkarProblem6.ExternalCitations
