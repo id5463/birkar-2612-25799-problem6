@@ -1,0 +1,10 @@
+import BirkarProblem6.Core.NumericalData
+import BirkarProblem6.Core.DivisorRule
+import BirkarProblem6.Rules.CokernelAndMinors
+import BirkarProblem6.Rules.PrincipalPartsAndForms
+import BirkarProblem6.TensorGeometry.PlacedTensorPrice
+import BirkarProblem6.UsageB.AdelicBoundsAndThresholds
+import BirkarProblem6.UsageB.ExamplesAndSmithBridge
+import BirkarProblem6.UsageB.UnifiedPipeline
+import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
+import BirkarProblem6.ExternalCitations
