@@ -96,3 +96,37 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.UsageB.spike_exp_lower_bound
 #print axioms BirkarProblem6.UsageB.coldPrice_pf_to_birkar_klt_threshold
 #print axioms BirkarProblem6.UsageB.example_2x3_smith_complete
+
+-- TensorGeometry.MatrixAndHeightProof
+#print axioms BirkarProblem6.TensorGeometry.matrix_abs_det_le_prod_row_norm
+#print axioms BirkarProblem6.TensorGeometry.submatrix_det_sq_le_frobenius
+#print axioms BirkarProblem6.TensorGeometry.log_submatrix_det_div_le
+#print axioms BirkarProblem6.TensorGeometry.sum_factorization_mul_log_eq_log
+#print axioms BirkarProblem6.TensorGeometry.sum_finset_factorization_mul_log_le
+#print axioms BirkarProblem6.TensorGeometry.int_matrix_simultaneous_comparison
+#print axioms BirkarProblem6.TensorGeometry.int_matrix_birkar_klt_threshold
+
+-- TensorGeometry.PlacedTensor3D
+#print axioms BirkarProblem6.TensorGeometry.semiperimeter_pair_left
+#print axioms BirkarProblem6.TensorGeometry.semiperimeter_smul
+#print axioms BirkarProblem6.TensorGeometry.dist_le_semiperimeter_ab
+#print axioms BirkarProblem6.TensorGeometry.semiperimeter_unit_equilateral
+#print axioms BirkarProblem6.TensorGeometry.diagLoss_width_comparison
+#print axioms BirkarProblem6.TensorGeometry.unit_triangle_vs_flattening
+
+-- Rules.FunctionFieldHeight
+#print axioms BirkarProblem6.Rules.det_natDegree_le_mul_height
+#print axioms BirkarProblem6.Rules.sum_rootMultiplicity_le_natDegree
+#print axioms BirkarProblem6.Rules.rootMultiplicity_prod
+#print axioms BirkarProblem6.Rules.functionField_simultaneous_comparison
+#print axioms BirkarProblem6.Rules.birkar_curve_family_degen_and_klt
+
+-- UsageB.CurveFamilyAndTensorExamples
+#print axioms BirkarProblem6.UsageB.birkarCurveMatrix_maxMinorIdeal
+#print axioms BirkarProblem6.UsageB.eval_birkarCurveMatrix_maxMinorIdeal_eq_top_iff
+#print axioms BirkarProblem6.UsageB.birkarCurveMatrix_sharp_degen_and_klt
+#print axioms BirkarProblem6.UsageB.functionField_baseChange_comparison
+#print axioms BirkarProblem6.UsageB.example_int_matrix_dec14_sharp
+#print axioms BirkarProblem6.UsageB.example_int_matrix_klt_at_2
+#print axioms BirkarProblem6.UsageB.diagLoss_tensor_simultaneous_comparison
+#print axioms BirkarProblem6.UsageB.triangle_width_bad_place_and_mult_bounds

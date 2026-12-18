@@ -50,6 +50,12 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   Modeled by `BirkarProblem6.UsageB.arch_width_shift_penalty`,
   `BirkarProblem6.UsageB.dec11_implies_dec14_gap_sum`, and
   `BirkarProblem6.Rules.VHSCertificate`.
+
+### Unconditional matrix realizations proved directly in this repository:
+- `BirkarProblem6.TensorGeometry.int_matrix_simultaneous_comparison`
+  (OpenAI Dec 14 §1 opening theorem over `ℤ`, sharpened by `-(λ/2) log q` via Hadamard + AM–GM).
+- `BirkarProblem6.Rules.functionField_simultaneous_comparison`
+  (exact `k[t]` function-field analogue over any field `k`, including `ℂ`, with zero Hadamard loss).
 -/
 
 namespace BirkarProblem6.ExternalCitations
