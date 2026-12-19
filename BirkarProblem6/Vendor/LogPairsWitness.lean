@@ -44,7 +44,7 @@ theorem isField_stalk_specC (x : specC.left) :
   haveI : Subsingleton (specC.left : Type) := subsingleton_specC
   refine isField_stalk_of_closure_mem_irreducibleComponents (X := specC.left) x ?_
   have h : ({x} : Set (specC.left : Type)) = Set.univ :=
-    Set.eq_univ_of_nonempty ⟨x, rfl⟩
+    Subsingleton.eq_univ_of_nonempty ⟨x, rfl⟩
   rw [h, closure_univ, irreducibleComponents_eq_singleton]
   exact Set.mem_singleton _
 
