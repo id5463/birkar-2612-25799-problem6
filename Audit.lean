@@ -230,3 +230,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Problem6Instance.weierstrassDiscriminantRule_assign
 #print axioms BirkarProblem6.Problem6Instance.weierstrassDiscriminant_mem_maxMinorIdeal
 #print axioms BirkarProblem6.Problem6Instance.weierstrassFittRule
+
+-- Vendor.LogPairs (v4.34.1 port of atlas-lean LogPairs)
+#print axioms BirkarProblem6.Vendor.LogPairs.IsNormalIntegral
+#print axioms BirkarProblem6.Vendor.LogPairs.logDiscrepancy
+#print axioms BirkarProblem6.Vendor.LogPairs.IsKlt
+#print axioms BirkarProblem6.Vendor.LogPairs.IsLogCanonical
+#print axioms BirkarProblem6.Vendor.LogPairs.IsKlt.isLogCanonical
