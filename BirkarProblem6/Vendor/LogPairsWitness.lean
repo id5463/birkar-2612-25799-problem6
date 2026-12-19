@@ -37,6 +37,16 @@ instance subsingleton_specC : Subsingleton (specC.left : Type) := by
   haveI : Unique (PrimeSpectrum ℂ) := PrimeSpectrum.unique_of_ringKrullDimLE_zero
   infer_instance
 
+/-- On `Spec ℂ` (a one-point space), every point's closure is everything, so
+its stalk is a field. -/
+theorem isField_stalk_specC (x : specC.left) :
+    IsField (specC.left.presheaf.stalk x) := by
+  haveI : Subsingleton (specC.left : Type) := subsingleton_specC
+  refine isField_stalk_of_closure_mem_irreducibleComponents (X := specC.left) x ?_
+  have h : ({x} : Set (specC.left : Type)) = Set.univ := Subsingleton.eq_univ_of_nonempty ⟨x⟩
+  rw [h, closure_univ, irreducibleComponents_eq_singleton]
+  exact Set.mem_singleton _
+
 end
 
 end BirkarProblem6.Vendor.LogPairsWitness
