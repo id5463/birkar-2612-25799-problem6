@@ -63,6 +63,27 @@ noncomputable def normalVarietyC : NormalVariety ℂ 0 where
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     exact ringKrullDim_eq_zero_of_field ℂ
 
+section PrimePointsEmpty
+
+/-- On the one-point space `Spec ℂ`, `coheight x ≤ krullDim = 0`, so no point
+has `coheight = 1`. -/
+theorem coheight_specC_le_zero (x : specC.left) : coheight x ≤ 0 := by
+  -- coheight x ≤ krullDim (specialization preorder) = 0
+  have h := Order.coheight_le_krullDim (α := specC.left) x
+  haveI : Subsingleton (specC.left : Type) := subsingleton_specC
+  rw [← Order.krullDim_eq_zero (α := specC.left)] at h
+  exact h
+
+theorem coheight_specC_ne_one (x : specC.left) : coheight x ≠ 1 := by
+  have h := coheight_specC_le_zero x
+  omega
+
+/-- The codimension-one points of `Spec ℂ` are absent. -/
+theorem primePoint_specC_isEmpty : IsEmpty (PrimePoint normalVarietyC) := by
+  refine ⟨fun p => ?_⟩
+  exact coheight_specC_ne_one p.val p.property
+
+end PrimePointsEmpty
 end
 
 end BirkarProblem6.Vendor.LogPairsWitness
