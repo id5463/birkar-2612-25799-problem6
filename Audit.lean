@@ -97,6 +97,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.UsageB.coldPrice_pf_to_birkar_klt_threshold
 #print axioms BirkarProblem6.UsageB.example_2x3_smith_complete
 
+-- Rules.SmithNormalForm
+#print axioms BirkarProblem6.Rules.mulVecLin_injective_of_det_ne_zero
+#print axioms BirkarProblem6.Rules.exists_snf_factors_of_nonzero_minor
+
 -- TensorGeometry.MatrixAndHeightProof
 #print axioms BirkarProblem6.TensorGeometry.matrix_abs_det_le_prod_row_norm
 #print axioms BirkarProblem6.TensorGeometry.submatrix_det_sq_le_frobenius
@@ -105,6 +109,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.sum_finset_factorization_mul_log_le
 #print axioms BirkarProblem6.TensorGeometry.int_matrix_simultaneous_comparison
 #print axioms BirkarProblem6.TensorGeometry.int_matrix_birkar_klt_threshold
+#print axioms BirkarProblem6.TensorGeometry.int_matrix_snf_simultaneous_comparison
+
+-- TensorGeometry.PlacedTensorPrice (additional)
+#print axioms BirkarProblem6.TensorGeometry.softBot_coe_pos
 
 -- TensorGeometry.PlacedTensor3D
 #print axioms BirkarProblem6.TensorGeometry.semiperimeter_pair_left
@@ -116,6 +124,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 
 -- Rules.FunctionFieldHeight
 #print axioms BirkarProblem6.Rules.det_natDegree_le_mul_height
+#print axioms BirkarProblem6.Rules.sum_irreducible_ord_deg_le
+#print axioms BirkarProblem6.Rules.emultiplicity_prod_toNat_eq_sum
+#print axioms BirkarProblem6.Rules.functionField_closed_point_comparison
+#print axioms BirkarProblem6.Rules.functionField_snf_closed_point_comparison
 #print axioms BirkarProblem6.Rules.sum_rootMultiplicity_le_natDegree
 #print axioms BirkarProblem6.Rules.rootMultiplicity_prod
 #print axioms BirkarProblem6.Rules.functionField_simultaneous_comparison
@@ -126,19 +138,21 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.UsageB.eval_birkarCurveMatrix_maxMinorIdeal_eq_top_iff
 #print axioms BirkarProblem6.UsageB.birkarCurveMatrix_sharp_degen_and_klt
 #print axioms BirkarProblem6.UsageB.functionField_baseChange_comparison
-#print axioms BirkarProblem6.UsageB.example_int_matrix_dec14_sharp
+#print axioms BirkarProblem6.UsageB.example_int_matrix_dec14_bound
 #print axioms BirkarProblem6.UsageB.example_int_matrix_klt_at_2
 #print axioms BirkarProblem6.UsageB.diagLoss_tensor_simultaneous_comparison
 #print axioms BirkarProblem6.UsageB.triangle_width_bad_place_and_mult_bounds
 
 -- UsageB.AlpogeVerifiedBridges
+#print axioms BirkarProblem6.UsageB.flexPrice_tensorRestriction_mono
 #print axioms BirkarProblem6.UsageB.tensorRestriction_refl
 #print axioms BirkarProblem6.UsageB.tensorRestriction_trans
 #print axioms BirkarProblem6.UsageB.comparison_of_tensorRestriction
 #print axioms BirkarProblem6.UsageB.vojta_controls_nonreduced_mult
+#print axioms BirkarProblem6.UsageB.vojta_single_component_mult_bound
 #print axioms BirkarProblem6.UsageB.vojta_birkar_klt_threshold_of_excess
 #print axioms BirkarProblem6.UsageB.bmyRho_nonneg
 #print axioms BirkarProblem6.UsageB.bmyRho_le_min
 #print axioms BirkarProblem6.UsageB.bmyRho_large_sandwich
-#print axioms BirkarProblem6.UsageB.bmy_kappa_and_wronskian_bounds
+#print axioms BirkarProblem6.UsageB.bmy_detDeg2_bounds
 #print axioms BirkarProblem6.UsageB.manyTermAbc_to_birkar_klt_threshold

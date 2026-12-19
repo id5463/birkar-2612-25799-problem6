@@ -16,11 +16,10 @@ import BirkarProblem6.UsageB.ExamplesAndSmithBridge
    if a rank-`q` diagonal tensor has nonnegative exponents `a j ≥ 0` and at least one
    component with multiplicity `a j₀ ≥ M`, then any global bound `diagLoss 1 a λ ≤ λ * h`
    forces `q * exp (-λ * h) - (q - 1) ≤ exp (-λ * M)` (and in particular `M ≤ q * h`).
-3. **End-to-end `ColdPriceSamplePF` → Birkar §4.4 Uniform KLT Threshold**:
+3. **End-to-end `ColdPriceSamplePF` → Birkar §4.4 codimension-1 multiplicity `< 1` threshold**:
    chains Theorem B4 (`coldPrice_pf_gap_bounds`), Theorem B1 (`total_mult_le_of_simultaneous_comparison`),
-   and Theorem B2 (`birkar_klt_threshold_bound`) into a single unified Usage B theorem,
-   instantiated with `OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf`
-   (when `localVal = log ∑_j exp (-λ a_{v,j})` and `coldVal = log q`).
+   and Theorem B2 (`birkar_klt_threshold_bound`), taking diagonal lower-comparison
+   inequalities (`1 ≤ weight`, `log q ≤ coldVal`, `localVal ≤ softR 1 (-λ a)`, `pf.archVal ≤ archVal`).
 4. **Concrete `2 × 3` Smith-form verification (`[diag(1, π³) | 0]`)**:
    verifies `Fitt_0 = ⟨π³⟩`, `2 * diagLoss'(0) = 3`, `diagLoss''(0) = -9/4`,
    and rank-drop limit `log 2`.
@@ -119,11 +118,14 @@ theorem spike_exp_lower_bound {q : ℕ} (hq : 0 < q)
             rw [← Real.exp_add]; simp
   linarith
 
-/-! ## 3. End-to-End `ColdPriceSamplePF` → Birkar §4.4 Uniform KLT Threshold -/
+/-! ## 3. End-to-End `ColdPriceSamplePF` → Birkar §4.4 Codimension-1 Multiplicity `< 1` Threshold -/
 
-/-- **Complete Usage B Chain** connecting `OAI`'s `ColdPrice.ProductFormulaAt`
-(unit-weighted geometric/adelic family over `S`) directly to Birkar §4.4's
-uniform codimension-1 klt threshold `(1 - β) / (b * β + q * h)`. -/
+/-- **Usage B Chain** connecting the abstract `ColdPriceSamplePF` interface
+(mirroring the inequality shape of `OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.ProductFormulaAt`)
+to the codimension-1 multiplicity `< 1` bound (necessary condition for klt).
+Note: requires the **diagonal lower-comparison hypothesis** that for every `λ > 0`
+there is a sample with `1 ≤ weight p`, `log q ≤ coldVal`, `localVal p ≤ softR 1 (-λ a p)`,
+and `pf.archVal ≤ archVal` (with `archVal` independent of `λ`). -/
 theorem coldPrice_pf_to_birkar_klt_threshold {Place : Type*} {q : ℕ} (hq : 0 < q)
     (S : Finset Place) (a : Place → Fin q → ℝ) (multB : Place → ℝ)
     {archVal b β t : ℝ}
@@ -131,11 +133,11 @@ theorem coldPrice_pf_to_birkar_klt_threshold {Place : Type*} {q : ℕ} (hq : 0 <
     (hpf_all : ∀ lam : ℝ, 0 < lam →
       ∃ pf : ColdPriceSamplePF Place,
         pf.places = S ∧
-        (∀ p ∈ S, pf.weight p = 1) ∧
-        pf.coldVal = Real.log q ∧
-        (∀ p ∈ S, pf.localVal p = softR 1 (fun j => -lam * a p j)) ∧
+        (∀ p ∈ S, 1 ≤ pf.weight p) ∧
+        Real.log q ≤ pf.coldVal ∧
+        (∀ p ∈ S, pf.localVal p ≤ softR 1 (fun j => -lam * a p j)) ∧
         pf.scale = lam ∧
-        pf.archVal = archVal)
+        pf.archVal ≤ archVal)
     (hb : 0 ≤ b) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
     (hB_le : ∀ p ∈ S, multB p ≤ β)
     (hdenom : 0 < b * β + (q : ℝ) * archVal)
@@ -146,14 +148,21 @@ theorem coldPrice_pf_to_birkar_klt_threshold {Place : Type*} {q : ℕ} (hq : 0 <
     intro lam hlam
     obtain ⟨pf, hS, hw, hcold, hloc, hsc, harch⟩ := hpf_all lam hlam
     have hgap := (coldPrice_pf_gap_bounds pf).1
-    rw [hS, hsc, harch] at hgap
-    have heq : ∑ p ∈ S, pf.weight p * (pf.coldVal - pf.localVal p) =
-        ∑ p ∈ S, diagLoss 1 (a p) lam := by
-      refine Finset.sum_congr rfl fun p hp => ?_
-      rw [hw p hp, one_mul, hcold, hloc p hp]
-      unfold diagLoss
-      simp
-    rwa [heq] at hgap
+    rw [hS, hsc] at hgap
+    have hsum_le : ∑ p ∈ S, diagLoss 1 (a p) lam ≤
+        ∑ p ∈ S, pf.weight p * (pf.coldVal - pf.localVal p) := by
+      refine Finset.sum_le_sum fun p hp => ?_
+      have hd_nn : 0 ≤ diagLoss 1 (a p) lam :=
+        diagLoss_nonneg hq zero_lt_one (ha_nonneg p hp) hlam.le
+      have hdiff_le : diagLoss 1 (a p) lam ≤ pf.coldVal - pf.localVal p := by
+        unfold diagLoss
+        rw [one_mul]
+        linarith [hcold, hloc p hp]
+      have hw1 : 1 ≤ pf.weight p := hw p hp
+      nlinarith
+    have harch_mul : lam * pf.archVal ≤ lam * archVal :=
+      mul_le_mul_of_nonneg_left harch hlam.le
+    linarith
   exact birkar_klt_threshold_bound hq S a multB ha_nonneg hbound hb hβ0 hβ1 hB_le hdenom ht0 ht_lt
 
 /-! ## 4. Concrete Worked Example: `2 × 3` Matrix `[diag(1, π³) | 0]` -/

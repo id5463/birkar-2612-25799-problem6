@@ -1,5 +1,6 @@
 import Mathlib.Tactic
 import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
 import BirkarProblem6.Core.NumericalData
 import BirkarProblem6.Core.DivisorRule
 import BirkarProblem6.Rules.CokernelAndMinors
@@ -32,7 +33,7 @@ Completes the full formal refactoring of all 6 sections of the original
 
 namespace BirkarProblem6.Rules
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 open BirkarProblem6.Core
 open BirkarProblem6.UsageB
 
@@ -88,9 +89,8 @@ def higherDiagonal_toNatTrans {Base : Type u} [Category.{v} Base]
 displacement bounds across reference and comparison embeddings) to a Birkar
 Problem (6) canonical VHS degeneracy morphism:
 if finite-level entropy forces `dispRef ≥ η`, the adelic comparison gap is `≤ δ < η`,
-and `dispCmp > 0` implies the degeneracy morphism is generically non-degenerate
-with positive `A`-coefficient, then the morphism satisfies both generic non-vanishing
-and Birkar's §4.4 determinant-class positivity! -/
+and `0 < dispCmp` implies `isNonDeg`, then the certificate establishes `isNonDeg`
+alongside Birkar's §4.4 determinant-class positivity! -/
 structure VHSCertificate (G : Type*) [AddCommGroup G] [Module ℚ G] where
   dispRef : ℝ
   dispCmp : ℝ
@@ -99,7 +99,8 @@ structure VHSCertificate (G : Type*) [AddCommGroup G] [Module ℚ G] where
   hent : entropyLower ≤ dispRef
   hgap : |dispRef - dispCmp| ≤ adelicGap
   hlt : adelicGap < entropyLower
-  nondeg_of_pos : 0 < dispCmp → Prop
+  isNonDeg : Prop
+  nondeg_of_pos : 0 < dispCmp → isNonDeg
   A : G
   KB : G
   D : G
@@ -112,6 +113,10 @@ theorem vhs_displacement_pos {G : Type*} [AddCommGroup G] [Module ℚ G]
     (cert : VHSCertificate G) : 0 < cert.dispCmp :=
   hodge_displacement_nonvanishing cert.hent cert.hgap cert.hlt
 
+theorem vhs_isNonDeg {G : Type*} [AddCommGroup G] [Module ℚ G]
+    (cert : VHSCertificate G) : cert.isNonDeg :=
+  cert.nondeg_of_pos (vhs_displacement_pos cert)
+
 theorem vhs_divisor_relAmple {G : Type*} [AddCommGroup G] [Module ℚ G]
     (cert : VHSCertificate G)
     (isRelAmple : G → Prop) (T : Submodule ℚ G)
@@ -122,9 +127,10 @@ theorem vhs_divisor_relAmple {G : Type*} [AddCommGroup G] [Module ℚ G]
   relative_ample_of_pos_coeff isRelAmple T h_smul h_add cert.ha hA hKB cert.hclass
 
 /-- Combined Usage B theorem for VHS / cokernel degeneracy divisors:
-if a rank-`q` algebraic degeneracy morphism has `dispCmp > 0` (from Dec 11 §H1) AND
-height bound `h` (from Dec 14 `thm:A3` / `ColdPrice.exists_pf`), then it simultaneously
-enjoys non-vanishing, relative ampleness, and a uniform codimension-1 klt threshold! -/
+if a rank-`q` algebraic degeneracy morphism has `dispCmp > 0` (yielding `cert.isNonDeg`)
+AND height bound `h` (from simultaneous comparison), then it simultaneously enjoys
+`0 < cert.dispCmp`, `cert.isNonDeg`, and the codimension-1 multiplicity bound `< 1`
+(necessary condition for klt) at every place in `S`! -/
 theorem vhs_usageB_combined {Place G : Type*} [AddCommGroup G] [Module ℚ G]
     {q : ℕ} (hq : 0 < q)
     (cert : VHSCertificate G)
@@ -139,8 +145,10 @@ theorem vhs_usageB_combined {Place G : Type*} [AddCommGroup G] [Module ℚ G]
     (hden : 0 < (cert.b : ℝ) * β + (q : ℝ) * h)
     (ht0 : 0 ≤ t) (ht_lt : t < (1 - β) / ((cert.b : ℝ) * β + (q : ℝ) * h)) :
     0 < cert.dispCmp ∧
+      cert.isNonDeg ∧
       ∀ p ∈ S, multB p + t * ((∑ j : Fin q, a p j) + (cert.b : ℝ) * multB p) < 1 :=
   ⟨vhs_displacement_pos cert,
+    vhs_isNonDeg cert,
     birkar_klt_threshold_bound hq S a multB ha_nn hbound hb_real hβ0 hβ1 hB_le hden ht0 ht_lt⟩
 
 /-! ## Part 6: Comparing Two Divisor Rules & Common Refinements (Birkar Problem 5) -/
@@ -166,14 +174,15 @@ theorem proportional_rules_equiv {G : Type*} [AddCommGroup G] [Module ℚ G]
       have h := h_amp_smul (inv_pos.mpr hq) h2
       rwa [smul_smul, inv_mul_cancel₀ hq.ne', one_smul] at h
 
-/-- **Common refinement of two distinct divisor rules `R₁, R₂` (Birkar Problem 5)**:
-Given two rules with `Dᵢ = aᵢ • A + bᵢ • (K + B)` (`aᵢ > 0`, `bᵢ ≥ 0`), coefficient
-denominators `v₁, v₂ > 0`, and lc thresholds `t₁, t₂ > 0` on `(X, B)`:
-their sum rule `D₁ + D₂` satisfies:
-1. class formula `D₁ + D₂ = (a₁ + a₂) • A + (b₁ + b₂) • (K + B)` with `a₁ + a₂ > 0`;
-2. coefficients lie in `Φ_{1 / lcm(v₁, v₂)}`;
-3. `(X, B + t (D₁ + D₂))` is lc on the entire harmonic interval `0 ≤ t ≤ t₁ t₂ / (t₁ + t₂)`;
-4. relative ampleness over `Z` is preserved. -/
+/-- **Algebraic common-refinement properties for the sum `D₁ + D₂` of two divisor rules (Birkar Problem 5)**:
+Given two classes `Dᵢ = aᵢ • A + bᵢ • KB` (`aᵢ > 0`), sample coefficients `cᵢ ∈ Φ_{1/vᵢ}`,
+and convex lc thresholds `t₁, t₂ > 0`:
+1. `D₁ + D₂ = (a₁ + a₂) • A + (b₁ + b₂) • KB` with `a₁ + a₂ > 0`;
+2. `c₁ + c₂ ∈ Φ_{1 / lcm(v₁, v₂)}`;
+3. `B + t (D₁ + D₂)` stays in `isLC` on the entire harmonic interval `0 ≤ t ≤ t₁ t₂ / (t₁ + t₂)`;
+4. `isRelAmple (D₁ + D₂)` is preserved.
+(Note: constructing the scheme-level `FunctorialDivisorRule` for `D₁ + D₂` itself is external
+to this algebraic class-group model.) -/
 theorem sum_rule_common_refinement {G : Type*} [AddCommGroup G] [Module ℚ G]
     (isLC isRelAmple : G → Prop)
     (hconv : ∀ {α : ℚ} {E₁ E₂ : G}, 0 ≤ α → α ≤ 1 →
@@ -207,19 +216,31 @@ theorem sum_rule_common_refinement {G : Type*} [AddCommGroup G] [Module ℚ G]
 
 /-- **Product moduli morphism for the common refinement of two rules (Problem 5)**:
 Given two functorial divisor rules `R₁ : F → S₁` and `R₂ : F → S₂` with coarse moduli
-spaces `M_F`, `M₁`, `M₂`, the pair induces a unique natural morphism
-`ρ₁₂ : M_F ⟶ M₁ × M₂` whenever the binary product exists in `Base`! -/
+spaces `M_F`, `M₁`, `M₂` and a binary product `M₁.space ⨯ M₂.space` in `Base`,
+there exists a **unique** morphism `ρ₁₂ : M_F ⟶ M₁.space ⨯ M₂.space` whose projections
+recover the two induced moduli morphisms `ρ₁, ρ₂`! -/
 theorem common_refinement_product_morphism {Base : Type u} [Category.{v} Base]
     {F S₁ S₂ : Baseᵒᵖ ⥤ Type v} {Div₁ Div₂ : Base → Type v}
     (R₁ : FunctorialDivisorRule F S₁ Div₁)
     (R₂ : FunctorialDivisorRule F S₂ Div₂)
     (MF : CoarseModuliSpace F)
     (M₁ : CoarseModuliSpace S₁)
-    (M₂ : CoarseModuliSpace S₂) :
-    (∃! ρ₁ : MF.space ⟶ M₁.space,
-      MF.classify ≫ yoneda.map ρ₁ = R₁.toNatTrans ≫ M₁.classify) ∧
-    (∃! ρ₂ : MF.space ⟶ M₂.space,
-      MF.classify ≫ yoneda.map ρ₂ = R₂.toNatTrans ≫ M₂.classify) :=
-  ⟨moduli_morphism_exists_unique R₁ MF M₁, moduli_morphism_exists_unique R₂ MF M₂⟩
+    (M₂ : CoarseModuliSpace S₂)
+    [HasBinaryProduct M₁.space M₂.space] :
+    ∃! ρ₁₂ : MF.space ⟶ M₁.space ⨯ M₂.space,
+      MF.classify ≫ yoneda.map (ρ₁₂ ≫ prod.fst) = R₁.toNatTrans ≫ M₁.classify ∧
+      MF.classify ≫ yoneda.map (ρ₁₂ ≫ prod.snd) = R₂.toNatTrans ≫ M₂.classify := by
+  obtain ⟨ρ₁, hρ₁, hρ₁_uniq⟩ := moduli_morphism_exists_unique R₁ MF M₁
+  obtain ⟨ρ₂, hρ₂, hρ₂_uniq⟩ := moduli_morphism_exists_unique R₂ MF M₂
+  refine ⟨prod.lift ρ₁ ρ₂, ?_, ?_⟩
+  · constructor
+    · rwa [prod.lift_fst]
+    · rwa [prod.lift_snd]
+  · intro ρ ⟨hfst, hsnd⟩
+    apply prod.hom_ext
+    · rw [prod.lift_fst]
+      exact hρ₁_uniq (ρ ≫ prod.fst) hfst
+    · rw [prod.lift_snd]
+      exact hρ₂_uniq (ρ ≫ prod.snd) hsnd
 
 end BirkarProblem6.Rules

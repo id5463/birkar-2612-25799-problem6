@@ -256,6 +256,47 @@ theorem PlacedPrice.val_birkar_compat {Obj K : Type*} [Field K] {v : AbsoluteVal
     P.val T' = P.val T := by
   rw [P.val_eq_of_gl_equiv h1 h2, P.val_unit_smul (by rw [map_mul, hu, hℓ, one_mul])]
 
+/-- LogSumExp in `WithBot ℝ` handling both `w = 0` (`Finset.univ.sup c`) and `⊥` (`0` tensor),
+mirroring `OAI.NumberTheory.ExtendedRiemannHypothesis.soft` (`Price/Defs.lean`). -/
+noncomputable def softBot {I : Type*} [Fintype I] (w : ℝ) (c : I → WithBot ℝ) : WithBot ℝ :=
+  if w = 0 then Finset.univ.sup c
+  else scaleBot w (logBot (∑ i : I, expBot (scaleBot w⁻¹ (c i))))
+
+/-- For `w > 0` and finite nonempty inputs `c i = ↑(a i)`, `softBot` agrees strictly with `softR`. -/
+theorem softBot_coe_pos {m : ℕ} (hm : 0 < m) {w : ℝ} (hw : 0 < w) (a : Fin m → ℝ) :
+    softBot w (fun i => (a i : WithBot ℝ)) = (softR w a : WithBot ℝ) := by
+  unfold softBot softR scaleBot logBot
+  simp only [hw.ne', ↓reduceIte]
+  have hsum_eq : ∑ i : Fin m, expBot (WithBot.map (w⁻¹ * ·) (a i : WithBot ℝ)) =
+      ∑ i : Fin m, Real.exp (a i / w) := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp [expBot, inv_mul_eq_div]
+  have hsum_pos : 0 < ∑ i : Fin m, Real.exp (a i / w) := by
+    have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+    exact Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty
+  rw [hsum_eq]
+  simp only [hsum_pos.ne', ↓reduceIte]
+  rfl
+
+/-- Stronger placed-tensor price interface mirroring `FlexPrice`'s core axioms in
+`openai/math` (`Price/Defs.lean`): `ultra`, `val_eq_bot`, `val_smul`, and monotonicity
+under integral pure-kernel tensor restrictions (`mono_restriction`; `val_tmul` and
+block-diagonal `direct` are not yet included in this structure). -/
+structure FlexPriceFull.{uk, uv, ux} (K : Type uk) (V : Type uv)
+    [Field K] [Fintype V] [DecidableEq V]
+    (v : AbsoluteValue K ℝ) where
+  ultra : IsNonarchimedean v
+  val : ∀ {X : Type ux} [Fintype X], ((V → X) → K) → WithBot ℝ
+  val_eq_bot : ∀ {X : Type ux} [Fintype X] {T : (V → X) → K}, val T = ⊥ ↔ T = 0
+  val_smul : ∀ {X : Type ux} [Fintype X] (c : K) (T : (V → X) → K),
+    val (c • T) = logBot (v c) + val T
+  mono_restriction : ∀ {X Y : Type ux} [Fintype X] [Fintype Y]
+    {S : (V → X) → K} {T : (V → Y) → K}
+    (A : V → X → Y → K),
+    (∀ site x y, v (A site x y) ≤ 1) →
+    (∀ x, S x = ∑ y : V → Y, (∏ site, A site (x site) (y site)) * T y) →
+    val S ≤ val T
+
 /-! ## 3. Diagonal / Smith-Factor Local Loss Function `Δ_{E,λ}(T)` -/
 
 /-- Local loss function at scale `λ` and geometric width `w = W(S) > 0` for a

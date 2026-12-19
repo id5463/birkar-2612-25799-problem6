@@ -251,9 +251,11 @@ theorem jet_rule_uniform_klt_threshold {Place : Type*} (d m : ℕ)
 
 /-! ## 3. Theorem B4: Direct Bridge to `openai/math`'s `ColdPrice.ProductFormulaAt` -/
 
-/-- Exact finite-sample inequality emitted by
-`OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf`
-(`OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean`, lines 79–83). -/
+/-- Abstract finite-sample inequality capturing the shape of
+`OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.ProductFormulaAt`
+(`OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean`, lines 69–77).
+Note: omits `T ≠ 0`, `IsIntegral ℤ (T x)`, the `Sample` structure (`av_map`, `upper`),
+and the explicit Euclidean definition of `Price.arch T`. -/
 structure ColdPriceSamplePF (FinPlace : Type*) where
   places : Finset FinPlace
   weight : FinPlace → ℝ

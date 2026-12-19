@@ -1,6 +1,7 @@
 import BirkarProblem6.Core.NumericalData
 import BirkarProblem6.Core.DivisorRule
 import BirkarProblem6.Rules.CokernelAndMinors
+import BirkarProblem6.Rules.SmithNormalForm
 import BirkarProblem6.Rules.PrincipalPartsAndForms
 import BirkarProblem6.TensorGeometry.PlacedTensorPrice
 import BirkarProblem6.TensorGeometry.MatrixAndHeightProof

@@ -6,38 +6,51 @@ import BirkarProblem6.UsageB.AdelicBoundsAndThresholds
 import BirkarProblem6.UsageB.ExamplesAndSmithBridge
 
 /-!
-# Verified Bridges to Alpöge–Anonymous–Claude (Dec 14/16, 2026 Readable Edition)
+# Verified-Shape Bridges to Alpöge–Anonymous–Claude (Dec 14/16, 2026 Readable Edition)
 
-Connects Birkar `arXiv:2612.25799v1` Problem (6) to four exact, machine-checked components
-from the readable edition `AndrewVSutherland/alpoge-anon-claude`
-(commit `91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14`, Lean `v4.34.1`, Mathlib `d13f23b` —
-matching this repository's exact toolchain! Verified by 8 independent checkers:
-448/448 target checks, 50/50 whole-closure replays, 480/480 further-theorem checks):
+Connects Birkar `arXiv:2612.25799v1` Problem (6) to four statement shapes from the
+readable edition `AndrewVSutherland/alpoge-anon-claude`
+(commit `91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14`, Lean `v4.34.1`, Mathlib `d13f23b`;
+verified upstream by 8 independent checkers: 448/448 target checks, 50/50 replays,
+480/480 further-theorem checks).
 
-1. **Tensor restriction (`TensorRestriction`)** — mirrors
+> **Scope note:** This repository does **not** add the 14.57M-line
+> `alpoge-anon-claude` repository as a Lake dependency and does **not** run
+> `lake comparator` against it. Instead, the structures below model the
+> corresponding inequality shapes as **explicit hypotheses** (zero `sorry`,
+> zero custom `axiom`s).
+
+1. **Tensor restriction (`TensorRestriction`, `IntegralTensorRestriction`)** — mirrors
    `MulUnusedSectionVarsTheory.MeasureSubgroupEquivCondition` from
-   `projects/06-vojta/src/Q/WittVectorsAndTensors/TensorValuationMetrics/Matrix.lean`
-   (shared across all 56 proofs):
-   - Reflexivity (`tensorRestriction_refl`) and transitivity (`tensorRestriction_trans`);
-   - Monotonicity transfer of simultaneous comparison bounds (`comparison_of_tensorRestriction`).
-2. **`VojtaConjecture.Statement`** (`projects/06-vojta/src/Statements/VojtaConjectureProved.lean`):
-   bounds the excess multiplicity `h_D - N_D^{(1)}` of non-reduced components of `D`
-   and yields a codimension-1 klt threshold for Fano/canonical polarizations
-   (`vojta_controls_nonreduced_mult`, `vojta_birkar_klt_threshold_of_excess`).
-3. **`BogomolovMiyaokaYau.Statement`** (`projects/02-sharp-mordell-faltings-bmy/src/Statements/BogomolovMiyaokaYauProved.lean`):
-   - Exact algebraic analysis of `Arithmetic.Parshin.SchemeSetting.rho`
-     (`bmyRho_nonneg`, `bmyRho_le_two_g_sub_two`, `bmyRho_le_three_mul`, `bmyRho_gt_of_large`):
-     proves `0 ≤ ρ(g, s) ≤ min(2g - 2, 3s)` sharply at `3s = g - 1`!
-   - Explicit Arakelov `κ`-degree & `δ` nodal-thickness bounds (`bmy_kappa_bounds`,
-     `bmy_wronskian_height_transfer`) connected to Birkar's curve `m`-jet degree.
-4. **`ManyTermAbc.Statement`** (`projects/11-abc-roth-subspace-class-groups/src/P/AbcPolynomialMethod/SubspaceTheoremEstimates/CCComputable.lean`,
-   `further/statements/ManyTermAbc.lean`):
-   chains the computable `(n + 1)`-term height bound (no exceptional set) into
-   Birkar's Usage B total multiplicity and uniform codimension-1 klt threshold
-   (`manyTermAbc_to_birkar_klt_threshold`).
-
-All external theorem statements are passed as **explicit structure hypotheses** —
-zero `sorry`, zero `admit`, zero custom `axiom`s!
+   `Q/WittVectorsAndTensors/TensorValuationMetrics/Matrix.lean` (generalized from
+   `Field` to `CommSemiring`):
+   - `tensorRestriction_refl`, `tensorRestriction_trans`;
+   - `flexPrice_tensorRestriction_mono`: derives `P.val S ≤ P.val T` directly from
+     `FlexPriceFull.mono_restriction` (no external `hmono` parameter!);
+   - `comparison_of_tensorRestriction`: transfers `SimultaneousComparisonBound` under
+     explicit monotonicity `hmono`.
+2. **`VojtaConjecture.Statement`** (`projects/06-vojta`, `VojtaConjectureProved.lean`):
+   - `VojtaInequalitySample` explicitly records `isCanonical`, `isNCD`, `isBig`,
+     `notInExceptional`, and the inequality `hK + hD ≤ N1_D + eps * hA + err`;
+   - `vojta_controls_nonreduced_mult`: proves `hD - N1_D ≤ eps * hA + err - hK`;
+   - `vojta_single_component_mult_bound`: genuinely derives a **single-component
+     multiplicity bound** `m i₀ ≤ 1 + (eps * hA + err - hK) / h i₀` from
+     `D = ∑ m_i D_i`, `N1_D ≤ ∑ h_i`, `m_i ≥ 1`, `h_i ≥ 0`, `h_{i₀} > 0`;
+   - `vojta_birkar_klt_threshold_of_excess`: codimension-1 multiplicity `< 1` corollary
+     (explicitly taking the local bridge hypothesis `hmult : multD ≤ 1 + (hD - N1_D)`).
+3. **`BogomolovMiyaokaYau.Statement`** (`projects/02-sharp-mordell-faltings-bmy`,
+   `BogomolovMiyaokaYauProved.lean`):
+   - Exact analysis of `Arithmetic.Parshin.SchemeSetting.rho`:
+     `bmyRho_nonneg`, `bmyRho_le_min` (`0 ≤ ρ(g, s) ≤ min(2g - 2, 3s)`),
+     and `bmyRho_large_sandwich` (`g - 1 < ρ(g, s) < 2g - 2` for `3s > g - 1`).
+   - `BMYCurveSample`: records `isStable`, `detDeg1`, `detDeg2`, `kappa = detDeg2 - detDeg1`,
+     and **all 4** inequalities from `BoundsWith` (including the 2 `tau` bounds!).
+   - `bmy_detDeg2_and_wronskian_bounds`: bounds `detDeg2` directly in terms of `detDeg1`,
+     `Δ`, `ν`, and `τ`, and also records Birkar's integer curve Wronskian identity.
+4. **`ManyTermAbc.Statement`** (`further/statements/ManyTermAbc.lean`):
+   - `ManyTermAbcSample` records `sum_eq_zero`, `noVanishingSubsum`, `degK`, and
+     `isComputable`, and `manyTermAbc_to_birkar_klt_threshold` chains it into the
+     codimension-1 multiplicity `< 1` bound under the explicit bridge hypothesis `hcmp`.
 -/
 
 namespace BirkarProblem6.UsageB
@@ -49,11 +62,31 @@ open BirkarProblem6.Rules BirkarProblem6.TensorGeometry
 
 /-- Exact multilinear tensor restriction `S ≤ T`, mirroring
 `MulUnusedSectionVarsTheory.MeasureSubgroupEquivCondition` in
-`AndrewVSutherland/alpoge-anon-claude` (`Q/WittVectorsAndTensors/TensorValuationMetrics/Matrix.lean`)
-and OpenAI Dec 14's `def:restriction`. -/
+`AndrewVSutherland/alpoge-anon-claude` (`Q/WittVectorsAndTensors/TensorValuationMetrics/Matrix.lean`,
+generalized from `Field` to `CommSemiring`) and OpenAI Dec 14's `def:restriction`. -/
 def TensorRestriction {K V X Y : Type*} [CommSemiring K] [Fintype V] [DecidableEq V] [Fintype Y]
     (S : (V → X) → K) (T : (V → Y) → K) : Prop :=
   ∃ A : V → X → Y → K, ∀ x, S x = ∑ y : V → Y, (∏ v, A v (x v) (y v)) * T y
+
+/-- Integral tensor restriction with respect to an absolute value `v`:
+every local factor matrix satisfies `v (A site x y) ≤ 1`. -/
+def IntegralTensorRestriction {K V X Y : Type*} [Field K] [Fintype V] [DecidableEq V] [Fintype Y]
+    (av : AbsoluteValue K ℝ) (S : (V → X) → K) (T : (V → Y) → K) : Prop :=
+  ∃ A : V → X → Y → K,
+    (∀ site x y, av (A site x y) ≤ 1) ∧
+    (∀ x, S x = ∑ y : V → Y, (∏ site, A site (x site) (y site)) * T y)
+
+/-- **Derived monotonicity (zero external `hmono` parameter!)**:
+every `FlexPriceFull` is automatically monotone under `IntegralTensorRestriction`. -/
+theorem flexPrice_tensorRestriction_mono.{uk, uv, ux} {K : Type uk} {V : Type uv}
+    {X Y : Type ux} [Field K] [Fintype V]
+    [DecidableEq V] [Fintype X] [Fintype Y]
+    {av : AbsoluteValue K ℝ} (P : FlexPriceFull K V av)
+    {S : (V → X) → K} {T : (V → Y) → K}
+    (hres : IntegralTensorRestriction av S T) :
+    P.val S ≤ P.val T := by
+  rcases hres with ⟨A, hA_int, hA_eq⟩
+  exact P.mono_restriction A hA_int hA_eq
 
 /-- Tensor restriction is reflexive. -/
 theorem tensorRestriction_refl {K V X : Type*} [CommSemiring K] [Fintype V]
@@ -104,8 +137,8 @@ theorem tensorRestriction_trans {K V X Y Z : Type*} [CommSemiring K] [Fintype V]
             symm
             exact Fintype.prod_sum fun v y => A v (x v) y * B v y (z v)
 
-/-- Any nonnegative local loss monotone under tensor restriction transfers global
-simultaneous comparison bounds (and hence Birkar bad-place counts!) from `T` to `S`. -/
+/-- Any nonnegative local loss obeying explicit monotonicity `hmono` under tensor
+restriction transfers `SimultaneousComparisonBound` from `T` to `S`. -/
 theorem comparison_of_tensorRestriction {K V X Y Place : Type*}
     [CommSemiring K] [Fintype V] [DecidableEq V] [Fintype Y]
     {S : (V → X) → K} {T : (V → Y) → K}
@@ -127,12 +160,21 @@ theorem comparison_of_tensorRestriction {K V X Y Place : Type*}
       (Finset.sum_le_sum fun p hp => hmono hres p hp lam hlam).trans (hsumT lam hlam)
   }, rfl, rfl, rfl⟩
 
-/-! ## 2. `VojtaConjecture.Statement` → Non-Reduced Excess Multiplicity & KLT Threshold -/
+/-! ## 2. `VojtaConjecture.Statement` → Excess & Single-Component Multiplicity Bounds -/
 
-/-- Hypothesis interface mirroring the exact inequality in `VojtaConjecture.Inequality`
+/-- Hypothesis interface mirroring `VojtaConjecture.Inequality`
 (`AndrewVSutherland/alpoge-anon-claude`, project `06-vojta`, `VojtaConjectureProved.lean`):
-`hK + hD ≤ N1_D + ε * hA + err`. -/
+records the geometric preconditions (`isCanonical`, `isNCD`, `isBig`, `notInExceptional`,
+where `err` encodes `logRoot F + C(k, V, K, D, A, S, ε)`). -/
 structure VojtaInequalitySample where
+  isCanonical : Prop
+  isNCD : Prop
+  isBig : Prop
+  notInExceptional : Prop
+  hCan : isCanonical
+  hNCD : isNCD
+  hBig : isBig
+  hNotZ : notInExceptional
   hK : ℝ
   hD : ℝ
   N1_D : ℝ
@@ -141,15 +183,39 @@ structure VojtaInequalitySample where
   err : ℝ
   ineq : hK + hD ≤ N1_D + eps * hA + err
 
-/-- Exact bound on the excess multiplicity `hD - N1_D` contributed by non-reduced components of `D`. -/
+/-- Global bound on the excess height `hD - N1_D` above the truncated count `N1_D`. -/
 theorem vojta_controls_nonreduced_mult (v : VojtaInequalitySample) :
     v.hD - v.N1_D ≤ v.eps * v.hA + v.err - v.hK := by
   linarith [v.ineq]
 
-/-- For a polarization with canonical lower bound `hK ≥ -i * hA` (e.g. `i = 0` for
-minimal models / general type, Fano index `i` for Fano varieties), Vojta's inequality
-forces `hD - N1_D ≤ (i + ε) * hA + err`, giving an explicit codimension-1 klt threshold
-whenever a local component multiplicity is bounded by `1 + (hD - N1_D)`. -/
+/-- **Genuine single-component multiplicity bound derived from Vojta's global inequality**:
+if `D = ∑ i ∈ I, m_i D_i` with `m_i ≥ 1`, component heights `h_i ≥ 0`, and
+`N1_D ≤ ∑ i ∈ I, h_i` (positivity of the proximity function `m(P, D_red) ≥ 0`), then for
+ANY component `i₀ ∈ I` with `h_{i₀} > 0`, Vojta's global inequality directly implies
+`m_{i₀} ≤ 1 + (ε * hA + err - hK) / h_{i₀}`! -/
+theorem vojta_single_component_mult_bound {ι : Type*} (v : VojtaInequalitySample)
+    (I : Finset ι) (m hComp : ι → ℝ) {i₀ : ι} (hi₀ : i₀ ∈ I)
+    (hm_ge : ∀ i ∈ I, 1 ≤ m i)
+    (hh_nn : ∀ i ∈ I, 0 ≤ hComp i)
+    (hh₀_pos : 0 < hComp i₀)
+    (hhD : v.hD = ∑ i ∈ I, m i * hComp i)
+    (hN1_le : v.N1_D ≤ ∑ i ∈ I, hComp i) :
+    m i₀ ≤ 1 + (v.eps * v.hA + v.err - v.hK) / hComp i₀ := by
+  have hsingle : (m i₀ - 1) * hComp i₀ ≤ ∑ i ∈ I, (m i - 1) * hComp i :=
+    Finset.single_le_sum (fun i hi => mul_nonneg (sub_nonneg.mpr (hm_ge i hi)) (hh_nn i hi)) hi₀
+  have hsum_eq : ∑ i ∈ I, (m i - 1) * hComp i = v.hD - ∑ i ∈ I, hComp i := by
+    rw [hhD, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ => by ring
+  have hglobal : v.hD - ∑ i ∈ I, hComp i ≤ v.eps * v.hA + v.err - v.hK := by
+    linarith [vojta_controls_nonreduced_mult v, hN1_le]
+  have hbound : (m i₀ - 1) * hComp i₀ ≤ v.eps * v.hA + v.err - v.hK := by
+    linarith
+  have hdiv : m i₀ - 1 ≤ (v.eps * v.hA + v.err - v.hK) / hComp i₀ :=
+    (le_div_iff₀ hh₀_pos).mpr hbound
+  linarith
+
+/-- Codimension-1 multiplicity `< 1` corollary (necessary condition for klt) under
+an explicit local bridge hypothesis `hmult : multD ≤ 1 + (v.hD - v.N1_D)`. -/
 theorem vojta_birkar_klt_threshold_of_excess (v : VojtaInequalitySample)
     {i multD t : ℝ} (hK_lb : -i * v.hA ≤ v.hK)
     (hmult : multD ≤ 1 + (v.hD - v.N1_D))
@@ -163,7 +229,7 @@ theorem vojta_birkar_klt_threshold_of_excess (v : VojtaInequalitySample)
     (lt_div_iff₀ hden).mp ht_lt
   nlinarith
 
-/-! ## 3. `BogomolovMiyaokaYau.Statement` → Exact `rho`, Arakelov `κ`, and Curve Jets -/
+/-! ## 3. `BogomolovMiyaokaYau.Statement` → Exact `rho`, All 4 Bounds, and `detDeg2` -/
 
 /-- Exact piecewise function `Arithmetic.Parshin.SchemeSetting.rho` from
 `AndrewVSutherland/alpoge-anon-claude` (`projects/02-sharp-mordell-faltings-bmy`,
@@ -187,7 +253,7 @@ theorem bmyRho_nonneg {g : ℕ} (hg : 2 ≤ g) {s : ℝ} (hs : 0 < s) :
     linarith
 
 /-- Sharp upper bound `ρ(g, s) ≤ min(2g - 2, 3s)` for every `g ≥ 2` and `s > 0`,
-with equality `ρ(g, s) = 3s` for `3s ≤ g - 1` (by `(3s - (g - 1))² ≥ 0`!). -/
+with equality `ρ(g, s) = 3s` for `3s ≤ g - 1` (by `(3s - (g - 1))² ≥ 0`). -/
 theorem bmyRho_le_min {g : ℕ} (hg : 2 ≤ g) {s : ℝ} (hs : 0 < s) :
     bmyRho g s ≤ 2 * (g : ℝ) - 2 ∧ bmyRho g s ≤ 3 * s := by
   unfold bmyRho
@@ -226,36 +292,46 @@ theorem bmyRho_large_sandwich {g : ℕ} (hg : 2 ≤ g) {s : ℝ} (h : (g : ℝ) 
   · have hpos : 0 < ((g : ℝ) - 1) ^ 2 / (3 * s) := div_pos (sq_pos_of_pos (by linarith)) h3s
     linarith
 
-/-- Hypothesis structure capturing the exact `BoundsWith g d ε A` inequalities in
-`BogomolovMiyaokaYau.lean` (`AndrewVSutherland/alpoge-anon-claude`, project `02`). -/
+/-- Hypothesis structure capturing **all 4** inequalities of `BoundsWith g d ε A` in
+`BogomolovMiyaokaYau.lean` (`AndrewVSutherland/alpoge-anon-claude`, project `02`),
+along with `kappa = detDeg2 - detDeg1`. -/
 structure BMYCurveSample (Place : Type*) where
+  isStable : Prop
+  hStable : isStable
   g : ℕ
   hg : 2 ≤ g
   S : Finset Place
   nu : Place → ℕ
+  tau : Place → ℝ
   logN : Place → ℝ
   logN_nonneg : ∀ l ∈ S, 0 ≤ logN l
   eps : ℝ
   heps : 0 < eps
   A : ℝ
+  detDeg1 : ℝ
+  detDeg2 : ℝ
   kappa : ℝ
+  kappa_eq : kappa = detDeg2 - detDeg1
   delta : ℝ
   Delta : ℝ
   kappa_le : kappa ≤ (2 * (g : ℝ) - 2 + eps) * Delta +
     (1 + eps) * ∑ l ∈ S, (min (2 * g - 2) (3 * nu l) : ℕ) * logN l + A
   delta_le : delta ≤ (4 * (g : ℝ) + 2 + eps) *
     (Delta + ∑ l ∈ S, if nu l ≠ 0 then logN l else 0) + A
+  kappa_tau_le : kappa ≤ (2 * (g : ℝ) - 2 + eps) * Delta +
+    (∑ l ∈ S, if nu l ≠ 0 then (tau l + eps) * logN l else 0) + A
+  delta_tau_le : delta ≤ (4 * (g : ℝ) + 2 + eps) * Delta +
+    (∑ l ∈ S, if nu l ≠ 0 then ((2 * (g : ℝ) + 1) / ((g : ℝ) - 1) * tau l + eps) * logN l else 0) + A
 
-/-- Simplifies `BMYCurveSample.kappa_le` to both the bad-place support bound
-and the linear node-thickness bound, and connects directly to Birkar's curve
-Wronskian `m`-jet degree `(m + 1)(n + m(g - 1))`. -/
-theorem bmy_kappa_and_wronskian_bounds {Place : Type*} (b : BMYCurveSample Place) (m : ℕ) (n : ℤ) :
-    (b.kappa ≤ (2 * (b.g : ℝ) - 2 + b.eps) * b.Delta +
+/-- Directly bounds `detDeg2 = deg det π_* ω²` in terms of `detDeg1 = deg det π_* ω`,
+`Δ`, `ν`, and `τ` (using all of `kappa_eq`, `kappa_le`, and `kappa_tau_le`). -/
+theorem bmy_detDeg2_bounds {Place : Type*} (b : BMYCurveSample Place) :
+    (b.detDeg2 ≤ b.detDeg1 + (2 * (b.g : ℝ) - 2 + b.eps) * b.Delta +
       (1 + b.eps) * (2 * (b.g : ℝ) - 2) * (∑ l ∈ b.S, if b.nu l ≠ 0 then b.logN l else 0) + b.A) ∧
-    (b.kappa ≤ (2 * (b.g : ℝ) - 2 + b.eps) * b.Delta +
+    (b.detDeg2 ≤ b.detDeg1 + (2 * (b.g : ℝ) - 2 + b.eps) * b.Delta +
       3 * (1 + b.eps) * (∑ l ∈ b.S, (b.nu l : ℝ) * b.logN l) + b.A) ∧
-    ((r 1 m : ℤ) * n + (c 1 m : ℤ) * (2 * (b.g : ℤ) - 2) =
-      (m + 1 : ℤ) * (n + (m : ℤ) * ((b.g : ℤ) - 1))) := by
+    (b.detDeg2 ≤ b.detDeg1 + (2 * (b.g : ℝ) - 2 + b.eps) * b.Delta +
+      (∑ l ∈ b.S, if b.nu l ≠ 0 then (b.tau l + b.eps) * b.logN l else 0) + b.A) := by
   have h1 : ∑ l ∈ b.S, (min (2 * b.g - 2) (3 * b.nu l) : ℕ) * b.logN l ≤
       (2 * (b.g : ℝ) - 2) * (∑ l ∈ b.S, if b.nu l ≠ 0 then b.logN l else 0) := by
     rw [Finset.mul_sum]
@@ -281,31 +357,41 @@ theorem bmy_kappa_and_wronskian_bounds {Place : Type*} (b : BMYCurveSample Place
     have hmul := mul_le_mul_of_nonneg_right hmin (b.logN_nonneg l hl)
     linarith
   have heps1 : 0 ≤ 1 + b.eps := by linarith [b.heps]
-  refine ⟨?_, ?_, curve_wronskian_degree m n (b.g : ℤ)⟩
-  · nlinarith [b.kappa_le, h1]
-  · nlinarith [b.kappa_le, h2]
+  refine ⟨?_, ?_, ?_⟩
+  · nlinarith [b.kappa_eq, b.kappa_le, h1]
+  · nlinarith [b.kappa_eq, b.kappa_le, h2]
+  · linarith [b.kappa_eq, b.kappa_tau_le]
 
-/-! ## 4. `ManyTermAbc.Statement` → Birkar Usage B Multiplicity & KLT Threshold -/
+/-! ## 4. `ManyTermAbc.Statement` → Birkar Usage B Multiplicity & Codimension-1 Bound -/
 
 /-- Hypothesis interface mirroring `ManyTermAbc.ManyTermAbcBound` in
 `AndrewVSutherland/alpoge-anon-claude` (`further/statements/ManyTermAbc.lean`,
-proved as `ExplicitBounds.SubspaceTheorem.manyTermAbc_computable` in project `11`). -/
-structure ManyTermAbcSample where
+proved as `ExplicitBounds.SubspaceTheorem.manyTermAbc_computable` in project `11`),
+explicitly recording `sum_eq_zero`, `noVanishingSubsum`, `degK`, and `isComputable`. -/
+structure ManyTermAbcSample (K : Type*) [AddCommGroup K] where
   n : ℕ
   hn : 2 ≤ n
+  degK : ℕ
   t : ℕ
-  A : ℝ
+  A : ℕ
+  isComputable : Prop
+  hComp : isComputable
+  x : Fin (n + 1) → K
+  sum_eq_zero : ∑ i, x i = 0
+  noVanishingSubsum : ∀ I : Finset (Fin (n + 1)), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, x i ≠ 0
   affineHeight : ℝ
   logRadical : ℝ
   logAbsDisc : ℝ
   bound : affineHeight ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) * logRadical +
-    A * (1 + logAbsDisc)
+    (A : ℝ) * (1 + logAbsDisc)
 
-/-- Chains `ManyTermAbc.ManyTermAbcBound` (no exceptional set!) directly into
-Birkar's Usage B total multiplicity bound `q * h_abc` and uniform codimension-1
-klt threshold `(1 - β) / (b * β + q * h_abc)`. -/
-theorem manyTermAbc_to_birkar_klt_threshold {Place : Type*} {q : ℕ} (hq : 0 < q)
-    (abc : ManyTermAbcSample)
+/-- Chains `ManyTermAbcSample` into the total multiplicity bound `q * h_abc` and
+codimension-1 multiplicity `< 1` threshold (necessary condition for klt).
+Note: `hcmp : ∀ lam > 0, ∑ diagLoss 1 (a p) lam ≤ lam * abc.affineHeight` is an
+explicit bridge hypothesis not provided by `ManyTermAbc.Statement` alone. -/
+theorem manyTermAbc_to_birkar_klt_threshold {K Place : Type*} [AddCommGroup K]
+    {q : ℕ} (hq : 0 < q)
+    (abc : ManyTermAbcSample K)
     (S : Finset Place) (a : Place → Fin q → ℝ) (multB : Place → ℝ)
     {b β s : ℝ}
     (ha_nn : ∀ p ∈ S, ∀ j, 0 ≤ a p j)
@@ -315,13 +401,13 @@ theorem manyTermAbc_to_birkar_klt_threshold {Place : Type*} {q : ℕ} (hq : 0 < 
     (hB_le : ∀ p ∈ S, multB p ≤ β)
     (hdenom : 0 < b * β + (q : ℝ) *
       (((abc.n.choose 2 : ℝ) + 1 / ((abc.t : ℝ) + 1)) * abc.logRadical +
-        abc.A * (1 + abc.logAbsDisc)))
+        (abc.A : ℝ) * (1 + abc.logAbsDisc)))
     (hs0 : 0 ≤ s)
     (hs_lt : s < (1 - β) / (b * β + (q : ℝ) *
       (((abc.n.choose 2 : ℝ) + 1 / ((abc.t : ℝ) + 1)) * abc.logRadical +
-        abc.A * (1 + abc.logAbsDisc)))) :
+        (abc.A : ℝ) * (1 + abc.logAbsDisc)))) :
     let hABC : ℝ := ((abc.n.choose 2 : ℝ) + 1 / ((abc.t : ℝ) + 1)) * abc.logRadical +
-      abc.A * (1 + abc.logAbsDisc)
+      (abc.A : ℝ) * (1 + abc.logAbsDisc)
     (∑ p ∈ S, ∑ j : Fin q, a p j ≤ (q : ℝ) * hABC) ∧
     (∀ p ∈ S, multB p + s * ((∑ j : Fin q, a p j) + b * multB p) < 1) := by
   intro hABC

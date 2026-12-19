@@ -6,30 +6,31 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Tactic
 import BirkarProblem6.TensorGeometry.PlacedTensorPrice
 import BirkarProblem6.UsageB.AdelicBoundsAndThresholds
+import BirkarProblem6.Rules.SmithNormalForm
 
 /-!
-# Unconditional Proof of OpenAI Dec 14 §1 for Integer Matrices (via Hadamard)
+# Unconditional Proof of OpenAI Dec 14 §1 for Integer Matrices (via Hadamard & PID SNF)
 
-Proves **unconditionally** (zero `sorry`, zero external `axiom`s!) the opening theorem of
-OpenAI (Dec 14, 2026), *Simultaneous adelic comparison and arithmetic tensor geometry*, §1:
+Proves **unconditionally** (zero `sorry`, zero external `axiom`s!) the 2-order (matrix)
+opening theorem of OpenAI (Dec 14, 2026), *Simultaneous adelic comparison and arithmetic
+tensor geometry*, §1 (higher-order tensors `k ≥ 3` are NOT covered by this matrix proof):
 
-For any `q × n` integer matrix `T` (`q > 0`) with nonzero `q × q` minor `M`
-and nonzero Smith invariant factors `d : Fin q → ℕ` (so `∏ j, d j ∣ |M.det|`):
+For any `q × n` integer matrix `T` (`q > 0`) with nonzero `q × q` minor `M`:
 1. **Hadamard inequality** (`matrix_abs_det_le_prod_row_norm`):
    `|M.det| ≤ ∏ i, √(∑ j, (M i j)^2)`.
-2. **AM-GM Frobenius sharpening** (`matrix_abs_det_le_frobenius`):
+2. **AM-GM Frobenius sharpening** (`submatrix_det_sq_le_frobenius`):
    `|M.det| ^ 2 ≤ (‖T‖_F ^ 2 / q) ^ q`, i.e.,
    `log |M.det| / q ≤ log ‖T‖_F - (1/2) * log q ≤ log ‖T‖_F`.
-3. **Exact prime-factorization identity** (`sum_prime_ord_log_eq_log_prod`):
+3. **Exact prime-factorization identity** (`sum_factorization_mul_log_eq_log`):
    `∑ p ∈ P.primeFactors, (P.factorization p : ℝ) * log p = log P` for `P > 0`.
-4. **Dec 14 §1 Simultaneous Comparison Theorem** (`int_matrix_simultaneous_comparison`):
-   For every finite set of primes `S` and every `λ > 0`:
+4. **Simultaneous Comparison Theorem** (`int_matrix_simultaneous_comparison`) and
+   **intrinsic SNF version** (`int_matrix_snf_simultaneous_comparison`, deriving
+   `d : Fin q → ℕ` directly from `T` with `maxMinorIdeal T = ⟨∏ j, (d j : ℤ)⟩`!):
    $$\sum_{p \in S} \log \frac{q}{\sum_{j=1}^q p^{-\lambda \operatorname{ord}_p(d_j)}}
      \le \lambda \left(\log \|T\|_F - \frac{1}{2}\log q\right) \le \lambda \log \|T\|_F.$$
-5. **Unconditional Usage B Birkar codimension-1 klt threshold**
-   (`int_matrix_birkar_klt_threshold`):
-   For every prime `p` and every `0 ≤ t < (1 - β) / (b β + q * log ‖T‖_F / log p)`,
-   the pair `(B, B + t D_{T,B})` has codimension-1 multiplicity `< 1` at `p`.
+5. **Unconditional Usage B codimension-1 multiplicity `< 1` threshold**
+   (`int_matrix_birkar_klt_threshold`, `int_matrix_snf_birkar_klt_threshold`):
+   necessary condition for `(B, B + t D_{T,B})` to be klt at prime `p`.
 -/
 
 namespace BirkarProblem6.TensorGeometry
@@ -295,5 +296,59 @@ theorem int_matrix_birkar_klt_threshold {q n : ℕ} (hq : 0 < q)
   have htm : t * (b * β + (q : ℝ) * h) < 1 - β :=
     (lt_div_iff₀ hdenom).mp ht_lt
   linarith
+
+/-- **Intrinsic SNF version of OpenAI Dec 14 §1 for integer matrices**:
+derives the positive diagonal factors `d : Fin q → ℕ` **directly from `T`**
+(zero externally supplied `d` or `hdvd`!), proves
+`maxMinorIdeal T = Ideal.span {∏ j, (d j : ℤ)}` (`Fitt_0(coker T)`), and yields:
+1. the sharpened simultaneous comparison bound `≤ λ (log ‖T‖_F - (1/2) log q)` for
+   every finite set of primes `S` and every `λ > 0`;
+2. the codimension-1 multiplicity `< 1` bound (necessary condition for klt) at every
+   prime `p` for `0 ≤ t < (1 - β) / (b β + q log ‖T‖_F / log p)`. -/
+theorem int_matrix_snf_simultaneous_comparison {q n : ℕ} (hq : 0 < q)
+    (T : Matrix (Fin q) (Fin n) ℤ) (f : Fin q → Fin n) (hfinj : Function.Injective f)
+    (hdet : (T.submatrix id f).det ≠ 0) :
+    ∃ d : Fin q → ℕ,
+      (∀ j, 0 < d j) ∧
+      Rules.maxMinorIdeal T = Ideal.span ({∏ j : Fin q, (d j : ℤ)} : Set ℤ) ∧
+      (∀ (S : Finset ℕ) {lam : ℝ}, 0 < lam →
+        let TR : Matrix (Fin q) (Fin n) ℝ := T.map (Int.castRingHom ℝ)
+        ∑ p ∈ S, diagLoss 1 (fun j => ((d j).factorization p : ℝ) * Real.log p) lam ≤
+          lam * (Real.log (frobeniusNorm TR) - Real.log q / 2)) ∧
+      (∀ (p : ℕ), p.Prime →
+        ∀ {multB b β t : ℝ},
+          0 ≤ b → 0 ≤ β → β < 1 → multB ≤ β →
+          0 < b * β + (q : ℝ) * (Real.log (frobeniusNorm (T.map (Int.castRingHom ℝ))) / Real.log p) →
+          0 ≤ t →
+          t < (1 - β) /
+            (b * β + (q : ℝ) * (Real.log (frobeniusNorm (T.map (Int.castRingHom ℝ))) / Real.log p)) →
+          multB + t * ((∑ j : Fin q, ((d j).factorization p : ℝ)) + b * multB) < 1) := by
+  obtain ⟨a, ha_ne, hmax, hdvd_all⟩ := Rules.exists_snf_factors_of_nonzero_minor T f hdet
+  let d : Fin q → ℕ := fun j => (a j).natAbs
+  have hd_pos : ∀ j, 0 < d j := fun j => Int.natAbs_pos.mpr (ha_ne j)
+  have hprod_eq : (∏ j : Fin q, d j) = (∏ j : Fin q, a j).natAbs := by
+    change ∏ j ∈ Finset.univ, (a j).natAbs = (∏ j ∈ Finset.univ, a j).natAbs
+    induction (Finset.univ : Finset (Fin q)) using Finset.induction_on with
+    | empty => simp
+    | @insert x s hx ih =>
+      rw [Finset.prod_insert hx, Finset.prod_insert hx, Int.natAbs_mul, ih]
+  have hdvd : (∏ j : Fin q, d j) ∣ (T.submatrix id f).det.natAbs := by
+    rw [hprod_eq]
+    exact Int.natAbs_dvd_natAbs.mpr (hdvd_all f)
+  have hspan_eq : Ideal.span ({∏ j : Fin q, a j} : Set ℤ) =
+      Ideal.span ({∏ j : Fin q, (d j : ℤ)} : Set ℤ) := by
+    have hnat : (∏ j : Fin q, (d j : ℤ)) = ((∏ j : Fin q, a j).natAbs : ℤ) := by
+      exact_mod_cast hprod_eq
+    rw [hnat]
+    apply le_antisymm
+    · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
+      exact Int.natAbs_dvd.mpr dvd_rfl
+    · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
+      exact Int.dvd_natAbs.mpr dvd_rfl
+  refine ⟨d, hd_pos, hmax.trans hspan_eq, ?_, ?_⟩
+  · intro S lam hlam
+    exact (int_matrix_simultaneous_comparison hq T f hfinj hdet d hd_pos hdvd S hlam).1
+  · intro p hp multB b β t hb hβ0 hβ1 hBp hdenom ht0 ht_lt
+    exact int_matrix_birkar_klt_threshold hq T f hfinj hdet d hd_pos hdvd p hp hb hβ0 hβ1 hBp hdenom ht0 ht_lt
 
 end BirkarProblem6.TensorGeometry

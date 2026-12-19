@@ -22,7 +22,7 @@ Consolidates Phase 2 into concrete, zero-`sorry`, zero-custom-`axiom` theorems:
 2. **Functorial base change of `k[t]` families** (`functionField_baseChange_comparison`):
    substituting `t ↦ p(u)` commutes with `maxMinorIdeal` and multiplies the Usage B height
    bound by `p.natDegree`: `H ↦ H * p.natDegree`.
-3. **Concrete integer matrix verification of Dec 14 §1** (`example_int_matrix_dec14_sharp`):
+3. **Concrete integer matrix upper bound for Dec 14 §1** (`example_int_matrix_dec14_bound`):
    `T = [[6, 0, 2], [0, 10, 0]]`, `‖T‖_F² = 140`, `det(M) = 60`, Smith factors `[2, 30]`.
 4. **Tensor-product simultaneous comparison & klt threshold**
    (`diagLoss_tensor_simultaneous_comparison`):
@@ -192,7 +192,8 @@ private lemma exIntMatrix_frobSq :
   simp only [frobeniusNormSq, Fin.sum_univ_two, Fin.sum_univ_three, Matrix.map_apply]
   norm_num [exIntMatrix]
 
-theorem example_int_matrix_dec14_sharp (S : Finset ℕ) {lam : ℝ} (hlam : 0 < lam) :
+/-- Concrete upper bound (not equality) illustrating `int_matrix_simultaneous_comparison`. -/
+theorem example_int_matrix_dec14_bound (S : Finset ℕ) {lam : ℝ} (hlam : 0 < lam) :
     let TR : Matrix (Fin 2) (Fin 3) ℝ := exIntMatrix.map (Int.castRingHom ℝ)
     frobeniusNormSq TR = 140 ∧
     ∑ p ∈ S, diagLoss 1 (fun j => ((exIntSmith j).factorization p : ℝ) * Real.log p) lam ≤

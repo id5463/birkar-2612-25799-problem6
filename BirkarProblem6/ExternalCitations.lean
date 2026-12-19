@@ -29,7 +29,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf`
   (`lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean`) —
   establishes `ColdPrice.ProductFormula` over any algebraic extension of `ℚ`,
-  mirrored verbatim by `BirkarProblem6.UsageB.ColdPriceSamplePF`.
+  abstracted as an explicit hypothesis structure by `BirkarProblem6.UsageB.ColdPriceSamplePF`.
 - `OAI.NumberTheory.ABC.abc`
   (`lean/OAI/NumberTheory/ABC/Main.lean`, `ComparatorChallenges/ClassicalABC.json`)
 - `OAI.NumberTheory.ABC.Effective.explicit_abc_bound`
@@ -64,7 +64,8 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Toolchain: Lean `v4.34.1`, Mathlib `d13f23b` (identical to this repository)
 - Verification (`VERIFICATION.md`): 41/41 published statements, 448/448 target checks,
   50/50 whole-closure replays, 480/480 further-theorem checks (standard axioms only)
-- Bridged in `BirkarProblem6/UsageB/AlpogeVerifiedBridges.lean`:
+- Modeled as explicit hypothesis structures (NOT a Lake dependency and NOT
+  checked via `lake comparator`) in `BirkarProblem6/UsageB/AlpogeVerifiedBridges.lean`:
   `TensorRestriction`, `VojtaConjecture`, `BogomolovMiyaokaYau`, `ManyTermAbc`.
 -/
 
