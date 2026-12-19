@@ -22,4 +22,5 @@ import BirkarProblem6.Problem6Instance
 import BirkarProblem6.Vendor.ExteriorPowerSemilinear
 import BirkarProblem6.Vendor.LogPairs
 import BirkarProblem6.Vendor.AffineLogThresholds
+import BirkarProblem6.Vendor.LogPairsWitness
 import BirkarProblem6.ExternalCitations
