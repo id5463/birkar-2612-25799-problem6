@@ -334,4 +334,6 @@ def valuationOnBase {P : LogPair k n} (M : BirationalModel P) (p : PrimePoint M.
 def IsQFactorial (V : NormalVariety k n) : Prop :=
   ∀ D : IntegerWeil V, ∃ m : ℕ, 0 < m ∧ ∃ C : CartierLine V, C.divisor = m • D
 
+end
+
 end BirkarProblem6.Vendor.LogPairs
