@@ -47,7 +47,7 @@ lemma ordHom_of_isUnit {U : X.Opens} [Nonempty U] {f : Γ(X, U)} (hf : IsUnit f)
     {x : X} (hx : coheight x = 1) (hx' : x ∈ U) :
     ordHom x hx (X.germToFunctionField U f) = 1 := by
   have : Ring.KrullDimLE 1 (X.presheaf.stalk x) := krullDimLE_of_coheight_le hx.le
-  rw [← algebraMap_germ_eq_germToFunctionField hx' f]
+  rw [← X.algebraMap_germ_eq_germToFunctionField hx' f]
   exact Ring.ordFrac_of_isUnit (hf.map (X.presheaf.germ U x hx').hom)
 
 /-- The order of vanishing of an element of the function field of a locally Noetherian
@@ -66,7 +66,7 @@ lemma ord_eq_zero_of_coheight_neq_one {z : X} (hz : coheight z ≠ 1) (f : X.fun
 lemma ord_eq_unzero_ordHom {x : X} (hx : coheight x = 1) {f : X.functionField} (hf : f ≠ 0) :
     ord f x = (WithZero.unzero ((map_ne_zero (ordHom x hx)).mpr hf)).toAdd := by
   rw [ord_eq_log_ordHom_of_coheight_eq_one hx]
-  exact (WithZero.toAdd_unzero_eq_log ((map_ne_zero (ordHom x hx)).mpr hf))
+  exact (WithZero.toAdd_unzero_eq_log ((map_ne_zero (ordHom x hx)).mpr hf)).symm
 
 /-- `ord` is additive for a nonzero product. -/
 @[simp]
