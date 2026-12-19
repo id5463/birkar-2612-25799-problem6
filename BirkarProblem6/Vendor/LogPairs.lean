@@ -52,6 +52,8 @@ open scoped BigOperators AlgebraicGeometry
 
 universe u
 
+noncomputable section
+
 /-- A `k`-scheme `X` is a normal integral variety if it is integral with all stalks
 integrally closed. -/
 def IsNormalIntegral (X : Scheme.{u}) [IsIntegral X] : Prop :=
@@ -127,8 +129,10 @@ def differentialMap {R S : Type u} [CommRing R] [CommRing S]
   letI : IsScalarTower k R S :=
     IsScalarTower.of_algebraMap_eq' (by ext a; exact (f.commutes a).symm)
   let g := KaehlerDifferential.map k k R S
-  exact { toFun := g, map_add' := g.map_add, map_smul' := fun a b => by
-    rw [g.map_smul]; rfl }
+  refine { toFun := g, map_add' := g.map_add, map_smul' := ?_ }
+  intro a b
+  rw [g.map_smul]
+  rfl
 
 /-- Top `n`-forms on the local ring at `x`. -/
 abbrev LocalTopForms (V : NormalVariety k n) (x : V.X.left) :=
