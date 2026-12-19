@@ -59,6 +59,6 @@ def orderAt {n : ℕ} (f : MvPolynomial (Fin n) ℂ) (p : Fin n → ℂ) : ℕ :
   sInf {m : ℕ | ∃ a : Fin n →₀ ℕ,
     (translated f p).coeff a ≠ 0 ∧ (∑ i, a i) = m}
 
-end
-
 end BirkarProblem6.Vendor.AffineLogThresholds
+
+end
