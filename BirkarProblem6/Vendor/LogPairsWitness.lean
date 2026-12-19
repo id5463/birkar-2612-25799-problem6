@@ -32,11 +32,10 @@ instance subsingleton_specC : Subsingleton (specC.left : Type) := by
   change Subsingleton (PrimeSpectrum ℂ)
   haveI : Nontrivial ℂ := inferInstance
   haveI : IsDomain ℂ := inferInstance
-  haveI : Ring.KrullDimLE 0 ℂ := by
-    rw [ringKrullDim_eq_zero_of_field]
-    exact le_refl _
+  haveI : Ring.KrullDimLE 0 ℂ := ⟨le_of_eq (ringKrullDim_eq_zero_of_field ℂ)⟩
   haveI : IsLocalRing ℂ := inferInstance
-  exact (PrimeSpectrum.unique_of_ringKrullDimLE_zero (R := ℂ)).subsingleton
+  haveI : Unique (PrimeSpectrum ℂ) := PrimeSpectrum.unique_of_ringKrullDimLE_zero
+  infer_instance
 
 end
 
