@@ -1,5 +1,5 @@
+import Mathlib
 import BirkarProblem6.Vendor.LogPairs
-import Mathlib.RingTheory.KrullDimension.Field
 
 /-!
 # A concrete `NormalVariety` witness: `Spec ℂ` (n = 0)
