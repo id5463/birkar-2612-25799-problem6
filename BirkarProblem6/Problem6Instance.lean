@@ -111,4 +111,43 @@ theorem weierstrassDiscriminant_mem_maxMinorIdeal {R : Type} [CommRing R] (f g :
   rw [maxMinorIdeal_sylvesterCubic]
   exact Ideal.subset_span (Set.mem_singleton _)
 
+
+
+/-! ## 2. The maximal-minor (Fitt₀) version of the rule
+
+Problem (6) of `arXiv:2612.25799v1` states: "the divisorial part of the zero
+scheme of its maximal minors gives a canonical effective divisor."  The rule
+below is the literal instance of that sentence: `Div S := Ideal O(S)` and
+`assign (f, g) := maxMinorIdeal (sylvesterCubic f g) = ⟨Δ(f, g)⟩`. -/
+
+/-- An ideal of the base ring, used as the "maximal-minor divisor" over `S`. -/
+abbrev affIdealDiv (S : BaseCat) : Type := Ideal (ringAt S)
+
+/-- The maximal-minor rule: `assign (f, g) = Fitt₀(coker sylvesterCubic f g)`,
+the `0`-th Fitting ideal of the sylvester matrix of `(f, g)`. -/
+noncomputable def weierstrassFittRule :
+    FunctorialDivisorRule (Base := BaseCat) weierstrassDataFunctor
+      (discriminantTarget) affIdealDiv where
+  divPullback := fun {S T} (g : T ⟶ S) (D : affIdealDiv S) => Ideal.map g.unop.hom D
+  smmObj := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affIdealDiv S) =>
+    D = maxMinorIdeal (sylvesterCubic x.1 x.2)
+  toSMM := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affIdealDiv S) _ =>
+    weierstrassDiscriminant x.1 x.2
+  toSMM_map := by
+    intro S T g x D _h _h'
+    change ringMapOf g.op (weierstrassDiscriminant x.1 x.2) =
+      weierstrassDiscriminant (ringMapOf g.op x.1) (ringMapOf g.op x.2)
+    exact map_weierstrassDiscriminant (ringMapOf g.op) x.1 x.2
+  assign := fun S (x : weierstrassDataFunctor.obj (Opposite.op S)) =>
+    maxMinorIdeal (sylvesterCubic x.1 x.2)
+  assign_smm := by intro S x; rfl
+  assign_baseChange := by
+    intro S T g x
+    change maxMinorIdeal (sylvesterCubic (g.unop.hom x.1) (g.unop.hom x.2)) =
+      Ideal.map g.unop.hom (maxMinorIdeal (sylvesterCubic x.1 x.2))
+    rw [maxMinorIdeal_map]
+    congr 1
+    funext i j
+    fin_cases i <;> fin_cases j <;> simp [sylvesterCubic, Matrix.map_apply]
+
 end BirkarProblem6.Problem6Instance

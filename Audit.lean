@@ -223,3 +223,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.makela_example32
 #print axioms BirkarProblem6.StringTheory.dHYM_large_scaling_identity
 #print axioms BirkarProblem6.StringTheory.fourierMukai_jet_equiv
+
+-- Problem6Instance
+#print axioms BirkarProblem6.Problem6Instance.weierstrassDiscriminantRule
+#print axioms BirkarProblem6.Problem6Instance.weierstrassDiscriminantNatTrans
+#print axioms BirkarProblem6.Problem6Instance.weierstrassDiscriminantRule_assign
+#print axioms BirkarProblem6.Problem6Instance.weierstrassDiscriminant_mem_maxMinorIdeal
+#print axioms BirkarProblem6.Problem6Instance.weierstrassFittRule
