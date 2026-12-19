@@ -86,6 +86,7 @@ noncomputable def weierstrassDiscriminantRule :
   toSMM_map := by
     intro S T g x D _h _h'
     simp [discriminantTarget, ringMapOf]
+    rfl
   assign := fun S (x : weierstrassDataFunctor.obj (Opposite.op S)) =>
     weierstrassDiscriminant x.1 x.2
   assign_smm := by intro S x; rfl
