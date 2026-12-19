@@ -15,6 +15,7 @@ Assembled from the mathlib instances and
 namespace BirkarProblem6.Vendor.LogPairsWitness
 
 open BirkarProblem6.Vendor.LogPairs
+open _root_.CategoryTheory _root_.AlgebraicGeometry
 
 noncomputable section
 
