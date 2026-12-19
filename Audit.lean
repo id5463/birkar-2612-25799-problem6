@@ -191,6 +191,13 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.cy3_IIstar_IIstar_I2_beats_K3_bound
 #print axioms BirkarProblem6.StringTheory.explicit_cy3_over_P2
 
+-- StringTheory.Cy3SingularLocus
+#print axioms BirkarProblem6.StringTheory.pderiv_cy3F
+#print axioms BirkarProblem6.StringTheory.pderiv_cy3G
+#print axioms BirkarProblem6.StringTheory.pderiv_weierstrassDiscriminant_cy3
+#print axioms BirkarProblem6.StringTheory.eval_cy3_critical_eq_zero
+#print axioms BirkarProblem6.StringTheory.explicit_cy3_singular_iff
+
 -- StringTheory.BlowupLogDiscrepancy
 #print axioms BirkarProblem6.StringTheory.cusp_three_blowup_pullbacks
 #print axioms BirkarProblem6.StringTheory.cusp_log_discrepancies_and_klt_iff
