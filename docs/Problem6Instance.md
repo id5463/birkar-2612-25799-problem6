@@ -74,14 +74,15 @@ scheme of the maximal minors, which here equals the principal ideal `⟨Δ(f, g)
 - `smmObj` is a **predicate with content** (discriminant + membership in the
   maximal-minor ideal), not a scheme-theoretic "target membership in `S_Ξ'`".
   A full target-membership predicate would need scheme-level klt/lc notions.
-- A concrete, verified **extra datum** pointing the way forward: scheme-level
-  klt/lc definitions do exist in the Lean ecosystem (as of Dec 2026):
-  `facebookresearch/atlas-lean` `library/MathlibExt/AlgebraicGeometry/LogPairs.lean`
-  (`logDiscrepancy`, `IsKlt`, `IsLogCanonical`, `IsQFactorial`) and
-  `AffineLogThresholds.lean` (`localThreshold` via integrability of `|f|^{−2c}`),
-  and `AxiomMath/MMP` (MMP in dimension ≤ 4, 45 `Klt` files). Both are on
-  Lean **v4.36.0**, whereas this repo is pinned at v4.34.1, so they are not
-  Lake dependencies; they are the right shape for a future `smmObj` upgrade.
+- Scheme-level klt/lc **now live in this repo**, ported to Lean v4.34.1:
+  see `BirkarProblem6/Vendor/LogPairs.lean` (`logDiscrepancy`, `IsKlt`,
+  `IsLogCanonical`, `IsQFactorial`) and `docs/LogPairsPort.md`.
+  Upstream: `facebookresearch/atlas-lean` `LogPairs.lean` on Lean v4.36.0;
+  `AxiomMath/MMP` (MMP in dimension ≤ 4) and `AffineLogThresholds.lean`
+  (`localThreshold` by integrability of `|f|^{−2c}`) also on v4.36.0.
+  The port keeps the *shape* of `logDiscrepancy M p = 1 + canonicalDivisor M p
+  − pulledCombinationCoefficient M adjoint p` and `IsKlt P := HasModelCalculus P
+  ∧ ∀ M p, 0 < logDiscrepancy M p` on the v4.34.1 API.
 - Compared with the paper: these are affine instances of the shape of Problem (6)
   (divisor from maximal minors of a degeneracy morphism); the novelty argument
   (vs §5–6 jets of the paper) is the Sylvester cokernel: its `Fitt_0` **is**
