@@ -115,7 +115,7 @@ noncomputable def framesC : ∀ p : PrimePoint normalVarietyC, CanonicalFrame no
 theorem canonicalCoefficient_support_finite :
     (Function.support
       (canonicalCoefficient normalVarietyC canonFormC framesC)).Finite :=
-  Set.Finite.subset (fun x _ => (primePoint_specC_isEmpty.false x).elim) Set.finite_empty
+  Set.finite_empty.subset (fun x _ => (primePoint_specC_isEmpty.false x).elim)
 
 /-- The canonical data of `Spec ℂ`: the form `1` and vacuous frames. -/
 noncomputable def canonicalDataC : CanonicalData normalVarietyC where
