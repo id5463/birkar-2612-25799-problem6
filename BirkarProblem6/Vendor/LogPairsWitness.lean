@@ -48,6 +48,18 @@ theorem isField_stalk_specC (x : specC.left) :
   rw [h, closure_univ, irreducibleComponents_eq_singleton]
   exact Set.mem_singleton _
 
+/-- `Spec ℂ` is a `NormalVariety ℂ 0`. -/
+noncomputable def normalVarietyC : NormalVariety ℂ 0 where
+  X := specC
+  normal := by
+    intro x
+    haveI hx : Field (specC.left.presheaf.stalk x) := (isField_stalk_specC x).toField
+    exact Field.instIsIntegrallyClosed (specC.left.presheaf.stalk x)
+  dimension := by
+    change topologicalKrullDim (Spec (CommRingCat.of ℂ)) = (0 : ℕ)
+    rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
+    exact ringKrullDim_eq_zero_of_field ℂ
+
 end
 
 end BirkarProblem6.Vendor.LogPairsWitness
