@@ -10,13 +10,12 @@ This file gives the first **concrete instance** of `Core.FunctorialDivisorRule`
 
 * Base category: `BaseCat := (CommRingCat.{0})ᵒᵖ` (affine schemes).
 * Moduli functor `F = weierstrassDataFunctor : BaseCatᵒᵖ ⥤ Type`:
-  `F` at a base ring `R` is `R × R`, the pairs `(f, g)`; base change along
-  `g : T ⟶ S` (a ring map `S → T`) is `(f, g) ↦ (φ f, φ g)`.
+  at a base ring `R` it is `R × R` (pairs `(f, g)`); base change along
+  `g : T ⟶ S` is `(f, g) ↦ (φ f, φ g)`.
 * Target `S' = discriminantTarget : BaseCatᵒᵖ ⥤ Type`: `R ↦ R`.
-* Divisor object `affDiv`: `S ↦ O(S)` (a principal divisor by its element).
+* Divisor object `affDiv`: `S ↦ O(S)`.
 * `assign (f, g) = Δ(f, g) = 4 f³ + 27 g²` — the F-theory 7-brane divisor
-  `div(Δ)` = `Fitt₀(coker (sylvesterCubic f g))`
-  (`maxMinorIdeal_sylvesterCubic`).
+  `div(Δ)` = `Fitt₀(coker (sylvesterCubic f g))` (`maxMinorIdeal_sylvesterCubic`).
 * `assign_baseChange` is the existing theorem `map_weierstrassDiscriminant`.
 -/
 
@@ -48,17 +47,29 @@ def ringMapOf {X Y : BaseCatᵒᵖ} (φ : X ⟶ Y) : ringOf X →+* ringOf Y :=
 families are the pairs `(f, g) ∈ R × R`. -/
 def weierstrassDataFunctor : BaseCatᵒᵖ ⥤ Type where
   obj := fun X => ringOf X × ringOf X
-  map := fun {X Y} (φ : X ⟶ Y) => fun p : ringOf X × ringOf X =>
-    (ringMapOf φ p.1, ringMapOf φ p.2)
-  map_id := fun X => by funext p; exact Prod.ext rfl rfl
-  map_comp := fun {X Y Z} φ ψ => by funext p; exact Prod.ext rfl rfl
+  map := fun {X Y} (φ : X ⟶ Y) =>
+    TypeCat.ofHom fun p : ringOf X × ringOf X => (ringMapOf φ p.1, ringMapOf φ p.2)
+  map_id := fun X => by
+    apply ConcreteCategory.hom_ext
+    intro p
+    exact Prod.ext rfl rfl
+  map_comp := fun {X Y Z} φ ψ => by
+    apply ConcreteCategory.hom_ext
+    intro p
+    exact Prod.ext rfl rfl
 
-/-- The target functor: the base ring itself (the discriminant element). -/
+/-- The target functor: the base ring itself (carrying the discriminant). -/
 def discriminantTarget : BaseCatᵒᵖ ⥤ Type where
   obj := fun X => ringOf X
-  map := fun {X Y} (φ : X ⟶ Y) => fun a : ringOf X => ringMapOf φ a
-  map_id := fun X => by funext a; rfl
-  map_comp := fun {X Y Z} φ ψ => by funext a; rfl
+  map := fun {X Y} (φ : X ⟶ Y) => TypeCat.ofHom fun a : ringOf X => ringMapOf φ a
+  map_id := fun X => by
+    apply ConcreteCategory.hom_ext
+    intro a
+    rfl
+  map_comp := fun {X Y Z} φ ψ => by
+    apply ConcreteCategory.hom_ext
+    intro a
+    rfl
 
 /-- A principal divisor over `S`, given by its defining element. -/
 abbrev affDiv (S : BaseCat) : Type := ringAt S
@@ -74,15 +85,14 @@ noncomputable def weierstrassDiscriminantRule :
   toSMM := fun {S} _ (D : affDiv S) _ => D
   toSMM_map := by
     intro S T g x D _h _h'
-    change g.unop.hom D = g.unop.hom D
+    apply ConcreteCategory.hom_ext
+    intro a
     rfl
   assign := fun S (x : weierstrassDataFunctor.obj (Opposite.op S)) =>
     weierstrassDiscriminant x.1 x.2
   assign_smm := by intro S x; rfl
   assign_baseChange := by
     intro S T g x
-    change weierstrassDiscriminant (g.unop.hom x.1) (g.unop.hom x.2) =
-      g.unop.hom (weierstrassDiscriminant x.1 x.2)
     exact (map_weierstrassDiscriminant g.unop.hom x.1 x.2).symm
 
 /-- The induced natural transformation `F ⟶ S'` (instance of
