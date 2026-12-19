@@ -14,7 +14,7 @@ generic for its closure component (here: `Spec ℂ` is a one-point space).
 namespace BirkarProblem6.Vendor.LogPairsWitness
 
 open BirkarProblem6.Vendor.LogPairs
-open _root_.CategoryTheory _root_.AlgebraicGeometry
+open _root_.CategoryTheory _root_.AlgebraicGeometry _root_.Order _root_.TopologicalSpace
 
 noncomputable section
 
