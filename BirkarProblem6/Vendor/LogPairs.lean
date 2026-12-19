@@ -43,11 +43,11 @@ Simplifications relative to the atlas-lean source (documented deviations):
   (identical to atlas's definition; not imported from RationalResolution).
 -/
 
-namespace MathlibExt.AlgebraicGeometry.LogPairs
+namespace BirkarProblem6.Vendor.LogPairs
 
-open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry TopologicalSpace Order
-open scoped BigOperators
+open _root_.CategoryTheory _root_.CategoryTheory.Limits Opposite
+open _root_.AlgebraicGeometry _root_.TopologicalSpace Order
+open scoped BigOperators AlgebraicGeometry
 
 universe u
 
@@ -327,4 +327,4 @@ def valuationOnBase {P : LogPair k n} (M : BirationalModel P) (p : PrimePoint M.
 def IsQFactorial (V : NormalVariety k n) : Prop :=
   ∀ D : IntegerWeil V, ∃ m : ℕ, 0 < m ∧ ∃ C : CartierLine V, C.divisor = m • D
 
-end MathlibExt.AlgebraicGeometry.LogPairs
+end BirkarProblem6.Vendor.LogPairs
