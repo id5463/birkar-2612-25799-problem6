@@ -68,15 +68,17 @@ section PrimePointsEmpty
 /-- On the one-point space `Spec ℂ`, `coheight x ≤ krullDim = 0`, so no point
 has `coheight = 1`. -/
 theorem coheight_specC_le_zero (x : specC.left) : coheight x ≤ 0 := by
-  -- coheight x ≤ krullDim (specialization preorder) = 0
-  have h := Order.coheight_le_krullDim (α := specC.left) x
+  have h1 := Order.coheight_le_krullDim (α := specC.left) x
   haveI : Subsingleton (specC.left : Type) := subsingleton_specC
-  rw [← Order.krullDim_eq_zero (α := specC.left)] at h
-  exact h
+  have h2 := Order.krullDim_nonpos_of_subsingleton (α := specC.left)
+  have h3 : (↑(coheight x) : WithBot ℕ∞) ≤ (0 : WithBot ℕ∞) := le_trans h1 h2
+  exact WithBot.coe_le_coe.mp (by simpa using h3)
 
 theorem coheight_specC_ne_one (x : specC.left) : coheight x ≠ 1 := by
   have h := coheight_specC_le_zero x
-  omega
+  intro h1
+  rw [h1] at h
+  norm_num at h
 
 /-- The codimension-one points of `Spec ℂ` are absent. -/
 theorem primePoint_specC_isEmpty : IsEmpty (PrimePoint normalVarietyC) := by
