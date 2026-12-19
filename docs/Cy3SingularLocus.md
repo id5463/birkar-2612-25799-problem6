@@ -11,10 +11,12 @@ point, the origin `(x, y, b₀, b₁, b₂) = (0, 0, 0, 0, 0)`.** Equivalently, 
 part of `X` is smooth away from `0`, and the only singularity is the one already
 visible at `b = 0` (where `f = g = Δ = 0`).
 
-> **Status of this note.** The mathematics below is complete and verified numerically
-> (see §5). The Lean formalization of §2–§3 is the next commit to be pushed and
-> checked by the repository's Lean Action CI; until that CI run lands, the three
-> declarations of §4 are the *plan*, and §5 records the numeric checks actually run.
+> **Status of this note.** Proved in Lean, kernel-checked by the repository's Lean
+> Action CI. Module:
+> [`BirkarProblem6/StringTheory/Cy3SingularLocus.lean`](../BirkarProblem6/StringTheory/Cy3SingularLocus.lean).
+> The declarations are `pderiv_weierstrassDiscriminant_cy3`,
+> `eval_cy3_critical_eq_zero`, and `explicit_cy3_singular_iff`. §5 records the
+> numeric checks that were run before the formalization.
 
 All symbols below are written in plain Unicode (no LaTeX delimiters) so the file reads
 correctly in any renderer.
@@ -109,15 +111,15 @@ Let `(x₀, y₀, b)` be a singular point of `X`, i.e. `P = 0` and `∂ⱼ P = 0
 **Conclusion.** The affine singular locus of `X` is the single point
 `(0, 0, 0, 0, 0)`; `X` is smooth away from the origin.
 
-### Planned Lean declarations (§4 of the roadmap)
+### Lean declarations (in `BirkarProblem6/StringTheory/Cy3SingularLocus.lean`)
 
-1. `pderiv_weierstrassDiscriminant_explicit` — the closed-form identity (1).
-2. `disc_critical_eq_zero_of_ne_zero` — the §3 proposition. Proof strategy in Lean:
-   take `S := Finset.univ.filter (fun i => b i ≠ 0)`, split the three-term sums with
-   `Fin.sum_univ_three`, and do the case analysis on `k = S.card ∈ {1,2,3}` by
-   `fin_cases` / `omega`.
-3. `explicit_cy3_singular_iff` — `(∀ j, ∂ⱼ P = 0) ⟺ x₀ = y₀ = 0 ∧ b = 0`, obtained by
-   combining the two existing singularity criteria with declaration 2.
+1. `pderiv_cy3F` / `pderiv_cy3G` — `∂ᵢ f = 12 bᵢ¹¹`, `∂ᵢ g = 18 bᵢ¹⁷`.
+2. `pderiv_weierstrassDiscriminant_cy3` — the closed-form identity (1).
+3. `eval_cy3_critical_eq_zero` — the §3 proposition (uses
+   `S := Finset.univ.filter (fun i => b i ≠ 0)`, `Fin.sum_univ_three`, and the case
+   analysis on `k = S.card ∈ {1,2,3}`).
+4. `explicit_cy3_singular_iff` — `(∀ j, ∂ⱼ P = 0) ⟺ x₀ = y₀ = 0 ∧ b = 0`, obtained by
+   combining the two existing singularity criteria with declaration 3.
 
 ---
 
