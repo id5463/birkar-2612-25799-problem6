@@ -5,6 +5,7 @@ import Mathlib.RingTheory.Kaehler.Basic
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.FieldTheory.Perfect
 import Mathlib.Topology.KrullDimension
+import Mathlib.AlgebraicGeometry.Morphisms.Separated
 import BirkarProblem6.Vendor.ExteriorPowerSemilinear
 
 /-!
@@ -57,12 +58,13 @@ def IsNormalIntegral {k : Type*} [Field k] (X : Scheme.{u}) [IsIntegral X] : Pro
   ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x)
 
 /-- `f : Y ⟶ X` is birational if it maps the generic point of `Y` to that of `X`. -/
-def IsBirationalMorphism {X Y : Scheme.{u}} (f : Y ⟶ X) : Prop :=
+def IsBirationalMorphism {X Y : Scheme.{u}} [IrreducibleSpace Y] [IrreducibleSpace X]
+    (f : Y ⟶ X) : Prop :=
   f (genericPoint Y) = genericPoint X
 
 /-- The scalar homomorphism on global regular functions induced by `f : X ⟶ Spec k`. -/
-def globalScalarMap {k : Type*} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k)) :
-    k →+* Γ(X, ⊤) :=
+def globalScalarMap {k : Type u} [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (CommRingCat.of k)) : k →+* Γ(X, ⊤) :=
   ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ f.appTop).hom
 
 /-- A normal integral variety over `k` of Krull dimension `n`. -/
