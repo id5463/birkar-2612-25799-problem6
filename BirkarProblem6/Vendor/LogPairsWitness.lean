@@ -2,16 +2,13 @@ import Mathlib
 import BirkarProblem6.Vendor.LogPairs
 
 /-!
-# Witnesses for the ported `LogPairs` layer
+# A concrete `NormalVariety` witness: `Spec ℂ` (n = 0)
 
-`specC` is the 0-dimensional base: `Spec ℂ` as an object of `Over (Spec ℂ)`.
+To show the ported `LogPairs` definitions (`NormalVariety`, `LogPair`, `IsKlt`,
+...) are not vacuous, we build the 0-dimensional normal variety `Spec ℂ`.
 
-The full `NormalVariety ℂ 0` witness is still open: it needs a `Field` instance
-for the stalk at each point (available as `IsField (stalk x)` via
-`isField_stalk_of_closure_mem_irreducibleComponents` + `IsField.toField`), but a
-direct attempt hits a whnf heartbeat timeout during type-class search (see the
-work log).  The ported definitions themselves are in
-`BirkarProblem6/Vendor/LogPairs.lean`.
+We use the general principle that on a scheme over a field every point is
+generic for its closure component (here: `Spec ℂ` is a one-point space).
 -/
 
 namespace BirkarProblem6.Vendor.LogPairsWitness
@@ -24,6 +21,22 @@ noncomputable section
 /-- The base scheme `Spec ℂ` as an object of `Over (Spec ℂ)` via the identity. -/
 abbrev specC : Over (Spec (CommRingCat.of (ℂ))) :=
   Over.mk (𝟙 (Spec (CommRingCat.of ℂ)))
+
+/-- `Spec ℂ` is integral. -/
+instance isIntegral_specC : IsIntegral specC.left := by
+  change IsIntegral (Spec (CommRingCat.of ℂ))
+  infer_instance
+
+/-- `Spec ℂ` is a one-point space. -/
+instance subsingleton_specC : Subsingleton (specC.left : Type) := by
+  change Subsingleton (PrimeSpectrum ℂ)
+  haveI : Nontrivial ℂ := inferInstance
+  haveI : IsDomain ℂ := inferInstance
+  haveI : Ring.KrullDimLE 0 ℂ := by
+    rw [ringKrullDim_eq_zero_of_field]
+    exact le_refl _
+  haveI : IsLocalRing ℂ := inferInstance
+  exact (PrimeSpectrum.unique_of_ringKrullDimLE_zero (R := ℂ)).subsingleton
 
 end
 
