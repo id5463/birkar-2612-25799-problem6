@@ -237,3 +237,12 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Vendor.LogPairs.IsKlt
 #print axioms BirkarProblem6.Vendor.LogPairs.IsLogCanonical
 #print axioms BirkarProblem6.Vendor.LogPairs.IsKlt.isLogCanonical
+
+-- Vendor.AffineLogThresholds
+#print axioms BirkarProblem6.Vendor.AffineLogThresholds.density
+#print axioms BirkarProblem6.Vendor.AffineLogThresholds.IntegrableNear
+#print axioms BirkarProblem6.Vendor.AffineLogThresholds.localThreshold
+
+-- Vendor.ExteriorPowerSemilinear
+#print axioms ExteriorAlgebra.mapₛₗ
+#print axioms ExteriorAlgebra.powMapₛₗ
