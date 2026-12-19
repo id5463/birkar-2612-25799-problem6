@@ -56,8 +56,8 @@ noncomputable def normalVarietyC : NormalVariety ℂ 0 where
     infer_instance
   normal := by
     intro x
-    haveI hx : Field (specC.left.presheaf.stalk x) := (isField_stalk_specC x).toField
-    exact @Field.instIsIntegrallyClosed _ hx.toCommRing
+    letI hx : Field (specC.left.presheaf.stalk x) := (isField_stalk_specC x).toField
+    exact Field.instIsIntegrallyClosed _
   dimension := by
     change topologicalKrullDim (PrimeSpectrum ℂ) = (0 : ℕ)
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
