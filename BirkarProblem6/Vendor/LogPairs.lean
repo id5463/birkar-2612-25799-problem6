@@ -54,7 +54,7 @@ universe u
 
 /-- A `k`-scheme `X` is a normal integral variety if it is integral with all stalks
 integrally closed. -/
-def IsNormalIntegral {k : Type*} [Field k] (X : Scheme.{u}) [IsIntegral X] : Prop :=
+def IsNormalIntegral (X : Scheme.{u}) [IsIntegral X] : Prop :=
   ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x)
 
 /-- `f : Y ⟶ X` is birational if it maps the generic point of `Y` to that of `X`. -/
@@ -63,7 +63,7 @@ def IsBirationalMorphism {X Y : Scheme.{u}} [IrreducibleSpace Y] [IrreducibleSpa
   f (genericPoint Y) = genericPoint X
 
 /-- The scalar homomorphism on global regular functions induced by `f : X ⟶ Spec k`. -/
-def globalScalarMap {k : Type u} [Field k] {X : Scheme.{u}}
+noncomputable def globalScalarMap {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (CommRingCat.of k)) : k →+* Γ(X, ⊤) :=
   ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ f.appTop).hom
 
