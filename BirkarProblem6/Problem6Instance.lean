@@ -74,37 +74,6 @@ def discriminantTarget : BaseCatᵒᵖ ⥤ Type where
 /-- A principal divisor over `S`, given by its defining element. -/
 abbrev affDiv (S : BaseCat) : Type := ringAt S
 
-/-- **The Weierstrass discriminant rule**: a concrete `FunctorialDivisorRule`
-instance. `assign (f, g) = Δ(f, g)` is the F-theory 7-brane divisor. -/
-noncomputable def weierstrassDiscriminantRule :
-    FunctorialDivisorRule (Base := BaseCat) weierstrassDataFunctor
-      discriminantTarget affDiv where
-  divPullback := fun {S T} (g : T ⟶ S) (D : affDiv S) => g.unop.hom D
-  smmObj := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affDiv S) =>
-    D = weierstrassDiscriminant x.1 x.2
-  toSMM := fun {S} _ (D : affDiv S) _ => D
-  toSMM_map := by
-    intro S T g x D _h _h'
-    simp [discriminantTarget, ringMapOf]
-    rfl
-  assign := fun S (x : weierstrassDataFunctor.obj (Opposite.op S)) =>
-    weierstrassDiscriminant x.1 x.2
-  assign_smm := by intro S x; rfl
-  assign_baseChange := by
-    intro S T g x
-    exact (map_weierstrassDiscriminant g.unop.hom x.1 x.2).symm
-
-/-- The induced natural transformation `F ⟶ S'` (instance of
-`FunctorialDivisorRule.toNatTrans`). -/
-noncomputable def weierstrassDiscriminantNatTrans :
-    weierstrassDataFunctor ⟶ discriminantTarget :=
-  FunctorialDivisorRule.toNatTrans weierstrassDiscriminantRule
-
-/-- The assignment on `(f, g)` is literally `weierstrassDiscriminant f g`. -/
-theorem weierstrassDiscriminantRule_assign (S : BaseCat)
-    (x : weierstrassDataFunctor.obj (Opposite.op S)) :
-    weierstrassDiscriminantRule.assign S x = weierstrassDiscriminant x.1 x.2 := rfl
-
 /-- The discriminant lies in `Fitt₀(coker (sylvesterCubic f g))`. -/
 theorem weierstrassDiscriminant_mem_maxMinorIdeal {R : Type} [CommRing R] (f g : R) :
     weierstrassDiscriminant f g ∈ (maxMinorIdeal (sylvesterCubic f g) : Set R) := by
@@ -131,8 +100,9 @@ noncomputable def weierstrassFittRule :
   divPullback := fun {S T} (g : T ⟶ S) (D : affIdealDiv S) => Ideal.map g.unop.hom D
   smmObj := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affIdealDiv S) =>
     D = maxMinorIdeal (sylvesterCubic x.1 x.2)
-  toSMM := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affIdealDiv S) _ =>
-    weierstrassDiscriminant x.1 x.2
+  toSMM := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affIdealDiv S) _ => by
+    change ringOf (Opposite.op S)
+    exact weierstrassDiscriminant x.1 x.2
   toSMM_map := by
     intro S T g x D _h _h'
     change ringMapOf g.op (weierstrassDiscriminant x.1 x.2) =
@@ -145,9 +115,42 @@ noncomputable def weierstrassFittRule :
     intro S T g x
     change maxMinorIdeal (sylvesterCubic (g.unop.hom x.1) (g.unop.hom x.2)) =
       Ideal.map g.unop.hom (maxMinorIdeal (sylvesterCubic x.1 x.2))
-    rw [maxMinorIdeal_map]
-    congr 1
-    funext i j
-    fin_cases i <;> fin_cases j <;> simp [sylvesterCubic, Matrix.map_apply]
+    rw [maxMinorIdeal_sylvesterCubic, maxMinorIdeal_sylvesterCubic, Ideal.map_span]
+    simp [map_weierstrassDiscriminant]
+
+/-- **The Weierstrass discriminant rule**: a concrete `FunctorialDivisorRule`
+instance. `assign (f, g) = Δ(f, g)` is the F-theory 7-brane divisor. -/
+noncomputable def weierstrassDiscriminantRule :
+    FunctorialDivisorRule (Base := BaseCat) weierstrassDataFunctor
+      discriminantTarget affDiv where
+  divPullback := fun {S T} (g : T ⟶ S) (D : affDiv S) => g.unop.hom D
+  smmObj := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affDiv S) =>
+    D = weierstrassDiscriminant x.1 x.2 ∧
+      D ∈ (maxMinorIdeal (sylvesterCubic x.1 x.2) : Set (ringAt S))
+  toSMM := fun {S} _ (D : affDiv S) _ => D
+  toSMM_map := by
+    intro S T g x D _h _h'
+    simp [discriminantTarget, ringMapOf]
+    rfl
+  assign := fun S (x : weierstrassDataFunctor.obj (Opposite.op S)) =>
+    weierstrassDiscriminant x.1 x.2
+  assign_smm := by
+    intro S x
+    refine ⟨rfl, ?_⟩
+    exact weierstrassDiscriminant_mem_maxMinorIdeal x.1 x.2
+  assign_baseChange := by
+    intro S T g x
+    exact (map_weierstrassDiscriminant g.unop.hom x.1 x.2).symm
+
+/-- The induced natural transformation `F ⟶ S'` (instance of
+`FunctorialDivisorRule.toNatTrans`). -/
+noncomputable def weierstrassDiscriminantNatTrans :
+    weierstrassDataFunctor ⟶ discriminantTarget :=
+  FunctorialDivisorRule.toNatTrans weierstrassDiscriminantRule
+
+/-- The assignment on `(f, g)` is literally `weierstrassDiscriminant f g`. -/
+theorem weierstrassDiscriminantRule_assign (S : BaseCat)
+    (x : weierstrassDataFunctor.obj (Opposite.op S)) :
+    weierstrassDiscriminantRule.assign S x = weierstrassDiscriminant x.1 x.2 := rfl
 
 end BirkarProblem6.Problem6Instance
