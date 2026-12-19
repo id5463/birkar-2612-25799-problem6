@@ -6,6 +6,7 @@ import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.FieldTheory.Perfect
 import Mathlib.Topology.KrullDimension
 import Mathlib.AlgebraicGeometry.Morphisms.Separated
+import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import BirkarProblem6.Vendor.ExteriorPowerSemilinear
 
 /-!
