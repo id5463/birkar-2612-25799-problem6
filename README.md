@@ -48,7 +48,7 @@ The original `Problem6DivisorRules.lean` had two structural issues:
 | [`BirkarProblem6/StringTheory/BridgelandAndFourierMukai.lean`](BirkarProblem6/StringTheory/BridgelandAndFourierMukai.lean) | **Zero-deviation B-brane / Fourier–Mukai core**: exact algebraic core of Mäkelä (`arXiv:2608.26080v1`: eq. (2.3), Lemma 3.1 sign, eq. (3.4), Remark 1.2 reducible obstruction, Example 3.2 on `Bl_{p₀} ℙ²`, dHYM eq. (1.4) scaling law) and exact `R[x]`-algebra isomorphism `R[x][y]/I_Δ^{m+1} ≃ R[x][ε]/⟨ε^{m+1}⟩` (`fourierMukai_jet_equiv`). |
 | [`BirkarProblem6/ExternalCitations.lean`](BirkarProblem6/ExternalCitations.lean) | Explicit provenance registry for Birkar `arXiv:2612.25799v1`, `openai/math` (`d8a83e95`), and `AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`). No `axiom` declarations. |
 
-See [`docs/WeierstrassHigherDim.md`](docs/WeierstrassHigherDim.md) for the focused higher-dimensional (`d = n + 1`) F-theory Weierstrass CY `d`-fold deep dive, and [`docs/StringTheoryDivisorRules.md`](docs/StringTheoryDivisorRules.md) for the broader string-theory report, verified Dec 2026 external references, and proposition-accuracy audit.
+See [`docs/WeierstrassHigherDim.md`](docs/WeierstrassHigherDim.md) for the focused higher-dimensional (`d = n + 1`) F-theory Weierstrass CY `d`-fold deep dive, [`docs/Cy3SingularLocus.md`](docs/Cy3SingularLocus.md) for the classification of the affine singular locus of the explicit elliptic CY3 over `ℙ²` (the origin, and nothing else), and [`docs/StringTheoryDivisorRules.md`](docs/StringTheoryDivisorRules.md) for the broader string-theory report, verified Dec 2026 external references, and proposition-accuracy audit.
 
 ---
 

@@ -55,4 +55,8 @@ Using Mathlib's `MvPolynomial.IsWeightedHomogeneous` with `codimWeight n r k = (
 - **Open / next deep step in this exact direction**:
   1. Prove the **exact sharp lower bound** on `lct(X, π^* Δ)` over all canonical minimal Weierstrass elliptic CY3s over `ℙ²_ℂ` (we now know it is `≤ 1/132`, strictly below K3's `1/60`).
   2. Globalize `weierstrassScheme` from affine charts `Spec R` to the full projective hypersurface inside `ℙ_B(O_B ⊕ L^{-2} ⊕ L^{-3})` via Mathlib's `Proj` / relative gluing.
-  3. Prove `X` in `explicit_cy3_over_P2` is globally smooth (or classify all isolated singularities of `Δ = 0` for `f = ∑ b_i^{12}, g = ∑ b_i^{18}`).
+  3. Prove `X` in `explicit_cy3_over_P2` is globally smooth (or classify all isolated singularities of `Δ = 0` for `f = ∑ b_i^{12}, g = ∑ b_i^{18}`). **Affine part answered:** the singular locus of `X` is exactly the origin `(0,0,0,0,0)` — see [`docs/Cy3SingularLocus.md`](Cy3SingularLocus.md) for the full argument (§2 closed-form `∂ᵢΔ`, §3 core proposition `b ≠ 0 ∧ ∀i ∂ᵢΔ = 0 ⇒ f = g = 0`, §4 conclusion). Lean statements are the next commit.
+
+---
+
+> **Status note (singular locus of the explicit CY3).** The affine singular locus of `explicit_cy3_over_P2` has been classified in [`docs/Cy3SingularLocus.md`](Cy3SingularLocus.md): it is the single point `(0,0,0,0,0)`. The proof uses only the two singularity criteria already in `WeierstrassHigherDim.lean` plus the closed-form derivative `∂ᵢΔ = 36 bᵢ¹¹ (4f² + 27g bᵢ⁶)`. The corresponding Lean declarations (`pderiv_weierstrassDiscriminant_explicit`, `disc_critical_eq_zero_of_ne_zero`, `explicit_cy3_singular_iff`) are pending the next commit.
