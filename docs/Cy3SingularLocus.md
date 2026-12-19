@@ -140,4 +140,4 @@ steps:
     `{f = g = 0} \ {0}`.
 
 These checks are sanity checks, not proofs; the kernel-checked statements are the
-three declarations of §4.
+declarations of §4.
