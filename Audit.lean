@@ -156,3 +156,44 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.UsageB.bmyRho_large_sandwich
 #print axioms BirkarProblem6.UsageB.bmy_detDeg2_bounds
 #print axioms BirkarProblem6.UsageB.manyTermAbc_to_birkar_klt_threshold
+
+-- StringTheory.Weierstrass7Brane
+#print axioms BirkarProblem6.StringTheory.det_sylvesterCubic
+#print axioms BirkarProblem6.StringTheory.maxMinorIdeal_sylvesterCubic
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_rescale
+#print axioms BirkarProblem6.StringTheory.span_weierstrassDiscriminant_rescale
+#print axioms BirkarProblem6.StringTheory.map_weierstrassDiscriminant
+#print axioms BirkarProblem6.StringTheory.maxMinorIdeal_sylvesterCubic_map
+#print axioms BirkarProblem6.StringTheory.ordDelta_minimal_drop
+#print axioms BirkarProblem6.StringTheory.weierstrass_fiber_irreducible
+#print axioms BirkarProblem6.StringTheory.weierstrass_section_smooth
+#print axioms BirkarProblem6.StringTheory.weierstrass_self_intersection_formula
+#print axioms BirkarProblem6.StringTheory.weierstrassVolCoeff_pos
+#print axioms BirkarProblem6.StringTheory.weierstrass_cy_volumes
+#print axioms BirkarProblem6.StringTheory.weierstrass_k3_reconstruct_sigma
+
+-- StringTheory.BlowupLogDiscrepancy
+#print axioms BirkarProblem6.StringTheory.cusp_three_blowup_pullbacks
+#print axioms BirkarProblem6.StringTheory.cusp_log_discrepancies_and_klt_iff
+#print axioms BirkarProblem6.StringTheory.tacnode_two_blowup_pullbacks
+#print axioms BirkarProblem6.StringTheory.tacnode_log_discrepancies_and_klt_iff
+#print axioms BirkarProblem6.StringTheory.triple_point_blowup_pullback
+#print axioms BirkarProblem6.StringTheory.triple_point_log_discrepancy_and_klt_iff
+#print axioms BirkarProblem6.StringTheory.node_blowup_pullback
+#print axioms BirkarProblem6.StringTheory.node_log_discrepancy_and_klt_iff
+#print axioms BirkarProblem6.StringTheory.du_val_star_weighted_discrepancies
+#print axioms BirkarProblem6.StringTheory.kodaira_delta_lct_ge_one_sixtieth
+#print axioms BirkarProblem6.StringTheory.kodaira_delta_lct_eq_one_sixtieth_II_star
+#print axioms BirkarProblem6.StringTheory.ftheory_k3_uniform_klt_bound
+#print axioms BirkarProblem6.StringTheory.ftheory_k3_c16_sharp_lc_at_one_tenth
+#print axioms BirkarProblem6.StringTheory.explicit_k3_2IIstar_4I1
+
+-- StringTheory.BridgelandAndFourierMukai
+#print axioms BirkarProblem6.StringTheory.divisorialCentralCharge_structureSheaf
+#print axioms BirkarProblem6.StringTheory.im_mul_conj_eq_p_mul_Lambda
+#print axioms BirkarProblem6.StringTheory.makela_lemma31_sign
+#print axioms BirkarProblem6.StringTheory.makelaLambda_ideal_divisor
+#print axioms BirkarProblem6.StringTheory.makelaLambda_add_reducible
+#print axioms BirkarProblem6.StringTheory.makela_example32
+#print axioms BirkarProblem6.StringTheory.dHYM_large_scaling_identity
+#print axioms BirkarProblem6.StringTheory.fourierMukai_jet_equiv

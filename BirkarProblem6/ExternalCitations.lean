@@ -149,6 +149,26 @@ def oaiCatalogedResults : List CitationRecord :=
     , commitOrDate := "91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14"
     , declaration := "ExplicitBounds.SubspaceTheorem.manyTermAbc_computable (further/statements/ManyTermAbc.lean)"
     , status := "verified among 60 standalone further theorems (480/480 checks)" }
+  , { label := "Makela2026"
+    , repoOrPaper := "arXiv:2608.26080v1"
+    , commitOrDate := "2026-08-26"
+    , declaration := "Theorem 1.1, Remark 1.2, Corollaries 1.3-1.5, Lemma 3.1, Example 3.2"
+    , status := "PDF/HTML preprint verified directly; algebraic/sign core proved in StringTheory/BridgelandAndFourierMukai.lean" }
+  , { label := "OAI-033-Iitaka"
+    , repoOrPaper := "github.com/openai/math (CONTENTS.md #033)"
+    , commitOrDate := "2026-09-26"
+    , declaration := "lean/docs/033.md (LogKodairaFiberNegative.lean)"
+    , status := "Lean doc verified: negative-fiber branch only formalized in Lean; finite/negative-base branches PDF-only" }
+  , { label := "OAI-039-MaxSeshadri"
+    , repoOrPaper := "github.com/openai/math (CONTENTS.md #039)"
+    , commitOrDate := "2026-09-23"
+    , declaration := "lean/docs/039.md (Nagata.lean, MaximalSeshadriConstants.lean)"
+    , status := "Lean comparator statement inspected directly (Scheme-level AlgebraicGeometry in Mathlib)" }
+  , { label := "OAI-034-037-038-041-055"
+    , repoOrPaper := "github.com/openai/math (CONTENTS.md #034, #037, #038, #041, #055)"
+    , commitOrDate := "2026-09 to 2026-10"
+    , declaration := "slc log CY index (#034), ODP volume gap (#037), Fujita freeness (#038), hyperkahler SYZ (#041), CY3 Bridgeland/Gepner (#055)"
+    , status := "cataloged PDF preprints only (no Lean comparator doc verified)" }
   ]
 
 end BirkarProblem6.ExternalCitations

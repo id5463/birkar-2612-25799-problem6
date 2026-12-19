@@ -13,4 +13,7 @@ import BirkarProblem6.UsageB.UnifiedPipeline
 import BirkarProblem6.UsageB.CurveFamilyAndTensorExamples
 import BirkarProblem6.UsageB.AlpogeVerifiedBridges
 import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
+import BirkarProblem6.StringTheory.Weierstrass7Brane
+import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
+import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.ExternalCitations
