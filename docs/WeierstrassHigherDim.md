@@ -1,0 +1,58 @@
+# Deep Focus: Higher-Dimensional F-Theory Weierstrass Elliptic Calabi–Yau `d`-Folds (`d = n + 1`)
+
+This note focuses **solely** on one higher-dimensional direction connecting string theory and Birkar Problem (6) (`arXiv:2612.25799v1`): the **F-theory 7-brane + zero-section functorial divisor rule** `D_c(X, σ) = σ + c π^* div(Δ)` on minimal Weierstrass elliptic Calabi–Yau `d`-folds `X → B` over smooth Fano bases `B` of **arbitrary dimension `n = d - 1`** (covering K3 `d = 2`, CY3 `d = 3`, CY4 `d = 4`, and all `d ≥ 2`).
+
+Lean module: [`BirkarProblem6/StringTheory/WeierstrassHigherDim.lean`](../BirkarProblem6/StringTheory/WeierstrassHigherDim.lean) (extending [`Weierstrass7Brane.lean`](../BirkarProblem6/StringTheory/Weierstrass7Brane.lean) and [`BlowupLogDiscrepancy.lean`](../BirkarProblem6/StringTheory/BlowupLogDiscrepancy.lean)).
+
+---
+
+## 1. Real `AlgebraicGeometry.Scheme` Base-Change Pullback Squares (Any `R →+* S`)
+
+Over any commutative ring `R` (in particular `R = ℂ[b₀, …, b_{n-1}]` for arbitrary base dimension `n`, giving total dimension `d = n + 1`) and any `f, g ∈ R`:
+- `weierstrassScheme f g := Spec(R[x, y] / ⟨y² - x³ - f x - g⟩)` with `weierstrassProj f g : X_{R,f,g} ⟶ Spec R`.
+- **`weierstrassScheme_isPullback`**: via `AlgebraicGeometry.isPullback_SpecMap_of_isPushout` and the universal pushout `weierstrassRing_isPushout`, **every** ring homomorphism `φ : R →+* S` induces a genuine `CategoryTheory.IsPullback` square in `AlgebraicGeometry.Scheme`:
+  $$X_{S,\varphi(f),\varphi(g)} \;\cong\; X_{R,f,g} \times_{\operatorname{Spec} R} \operatorname{Spec} S.$$
+- **`weierstrassDiscLocus_isPullback`** and **`weierstrassTotal7Brane_isPullback`**: both the base 7-brane discriminant closed subscheme `Z(Δ) = Spec(R / ⟨Δ⟩) ↪ Spec R` and the pulled-back total-space 7-brane divisor `π^* Z(Δ) ↪ X_{R,f,g}` form genuine `IsPullback` squares under every base change `φ : R →+* S`.
+
+---
+
+## 2. Arbitrary-Dimension Jacobian Singular Locus Theorem (`d = n + 1`)
+
+In `R[x, y, b₀, …, b_{n-1}]` (`weierstrassTotalEq f g = y² - x³ - f(b) x - g(b)`, any `n : ℕ`):
+- **`weierstrass_jacobian_disc_identity`**: at every point `(x₀, y₀, b₀)` satisfying `y₀ = 0`, `x₀³ + f(b₀) x₀ + g(b₀) = 0`, and `3 x₀² + f(b₀) = 0`, we have `f(b₀) = -3 x₀²`, `g(b₀) = 2 x₀³`, `Δ(b₀) = 0`, and
+  $$\frac{\partial \Delta}{\partial b_i}(b_0) \;=\; 108 x_0^3 \left(x_0 \frac{\partial f}{\partial b_i}(b_0) + \frac{\partial g}{\partial b_i}(b_0)\right) \;=\; -108 x_0^3 \frac{\partial P}{\partial b_i}(x_0, y_0, b_0).$$
+- Over any field `k` with `char k ≠ 2, 3`, at any point `pt = (x₀, y₀, b₀)` on `X`:
+  1. **Nodal (`I_m`) 7-brane locus (`f(b₀) ≠ 0`, `weierstrass_nodal_singular_iff_disc_singular`)**: `X` is Jacobian-singular at `pt` **iff** `y₀ = 0`, `3 x₀² + f(b₀) = 0`, `Δ(b₀) = 0`, and the 7-brane hypersurface `Δ = 0` is singular at `b₀`.
+  2. **Additive / cuspidal / star locus (`f(b₀) = 0`, `weierstrass_additive_singular_iff_dg_zero`)**: `X` is Jacobian-singular at `pt` **iff** `x₀ = 0`, `y₀ = 0`, `g(b₀) = 0`, and `dg(b₀) = 0`.
+
+---
+
+## 3. Codimension-`r` `(4k, 6k)` Weighted Blow-Up Discrepancy (Any `r ≤ n`)
+
+Using Mathlib's `MvPolynomial.IsWeightedHomogeneous` with `codimWeight n r k = (2k, 3k, 1^r, 0^{n-r})`:
+- **`isWeightedHomogeneous_weierstrassTotalEq`**: if `f` has weight `4k` and `g` has weight `6k`, then `P = y² - x³ - f x - g` is weighted-homogeneous of degree `6k`.
+- **`weighted_reid_discrepancy_codim_r`**: the Reid hypersurface log discrepancy is exactly
+  $$a(E_w, X) = \left(\sum_i w_i\right) - 6k = r - k.$$
+  - `r = 1, k = 1`: `(4, 6)` divisor ⇒ `a = 0` (non-canonical / non-klt, forced Weierstrass reduction).
+  - `r = 2, k = 1`: `(4, 6)` point in CY3 / curve in CY4 ⇒ `a = 1` (crepant base blow-up / 6D SCFT matter).
+  - `r = 2, k = 2`: `(8, 12)` point in CY3 / curve in CY4 ⇒ `a = 0` (non-canonical / non-klt).
+  - `r = 3, k = 1`: `(4, 6)` point in CY4 ⇒ `a = 2` (terminal).
+  - `r = 3, k = 3`: `(12, 18)` point in CY4 ⇒ `a = 0` (non-canonical / non-klt).
+
+---
+
+## 4. Explicit `d = 3` Calabi–Yau Threefold Results (Beyond `d = 2` K3)
+
+1. **`cy3_cuspidal_IIstar_non_klt`**: `y² - x³ - (s² - t³)⁵ = 0` has exact weighted degree `30` under `![10, 15, 3, 2]`, giving `a(E_w, X) = 10 + 15 + 3 + 2 - 30 = 0` (strictly non-klt at the cusp despite no `(4, 6)` divisor).
+2. **`cy3_IIstar_IIstar_I2_beats_K3_bound`**: `y² - x³ - s⁵ t⁵ (s + t) = 0` has exact weighted degree `66` under `![22, 33, 6, 6]`, giving `a(E_w, X) = 1` (canonical), while `Δ = 27 s¹⁰ t¹⁰ (s + t)²` has weighted degree `132`, so `a(E_w, X, t · π^* Δ) = 1 - 132 t` and hence `lct(X, π^* Δ) ≤ 1/132 < 1/60` — **refuting naive extension of K3's sharp `1/60` bound to `d = 3`**.
+3. **`explicit_cy3_over_P2`**: on `B = ℙ²_ℂ` (`L = O(3)`), take `f = b₀¹² + b₁¹² + b₂¹²` (`IsHomogeneous 12`) and `g = b₀¹⁸ + b₁¹⁸ + b₂¹⁸` (`IsHomogeneous 18`). Then `Δ` is homogeneous of degree `36` with `Δ(1, 0, 0) = 31 ≠ 0`, both `df` and `dg` are nonvanishing on all of `ℂ³ \ {0}` (so no `(4, 6)` curve or point exists, and by `weierstrass_additive_singular_iff_dg_zero` `X` is **smooth over the entire additive locus `f = g = 0`**), and `D_{1/6}³ = 63` (from `weierstrass_cy_volumes`).
+
+---
+
+## 5. Exact Scope & Next Open Deep Targets
+
+- **Proved in Lean (zero deviation, zero proxy predicates)**: all items in §§1–4 above, plus the arbitrary-dimension intersection formula `D_c^d / (-K_B)^{d-1} = (12c)^d - (12c - 1)^d` (`c > 1/12`) and Sylvester resultant `det(Syl) = Δ` in `Weierstrass7Brane.lean`.
+- **Open / next deep step in this exact direction**:
+  1. Prove the **exact sharp lower bound** on `lct(X, π^* Δ)` over all canonical minimal Weierstrass elliptic CY3s over `ℙ²_ℂ` (we now know it is `≤ 1/132`, strictly below K3's `1/60`).
+  2. Globalize `weierstrassScheme` from affine charts `Spec R` to the full projective hypersurface inside `ℙ_B(O_B ⊕ L^{-2} ⊕ L^{-3})` via Mathlib's `Proj` / relative gluing.
+  3. Prove `X` in `explicit_cy3_over_P2` is globally smooth (or classify all isolated singularities of `Δ = 0` for `f = ∑ b_i^{12}, g = ∑ b_i^{18}`).

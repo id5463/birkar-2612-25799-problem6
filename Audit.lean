@@ -172,6 +172,25 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.weierstrass_cy_volumes
 #print axioms BirkarProblem6.StringTheory.weierstrass_k3_reconstruct_sigma
 
+-- StringTheory.WeierstrassHigherDim
+#print axioms BirkarProblem6.StringTheory.weierstrassRing_isPushout
+#print axioms BirkarProblem6.StringTheory.weierstrassScheme_isPullback
+#print axioms BirkarProblem6.StringTheory.quotientSpan_isPushout
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscLocus_isPullback
+#print axioms BirkarProblem6.StringTheory.quotientSpan_isPullback
+#print axioms BirkarProblem6.StringTheory.weierstrassTotal7Brane_isPullback
+#print axioms BirkarProblem6.StringTheory.pderiv_weierstrassTotalEq
+#print axioms BirkarProblem6.StringTheory.pderiv_weierstrassDiscriminant
+#print axioms BirkarProblem6.StringTheory.weierstrass_jacobian_disc_identity
+#print axioms BirkarProblem6.StringTheory.weierstrass_nodal_singular_iff_disc_singular
+#print axioms BirkarProblem6.StringTheory.weierstrass_additive_singular_iff_dg_zero
+#print axioms BirkarProblem6.StringTheory.codimWeight_sum
+#print axioms BirkarProblem6.StringTheory.isWeightedHomogeneous_weierstrassTotalEq
+#print axioms BirkarProblem6.StringTheory.weighted_reid_discrepancy_codim_r
+#print axioms BirkarProblem6.StringTheory.cy3_cuspidal_IIstar_non_klt
+#print axioms BirkarProblem6.StringTheory.cy3_IIstar_IIstar_I2_beats_K3_bound
+#print axioms BirkarProblem6.StringTheory.explicit_cy3_over_P2
+
 -- StringTheory.BlowupLogDiscrepancy
 #print axioms BirkarProblem6.StringTheory.cusp_three_blowup_pullbacks
 #print axioms BirkarProblem6.StringTheory.cusp_log_discrepancies_and_klt_iff
