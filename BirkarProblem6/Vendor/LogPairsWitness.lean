@@ -51,12 +51,15 @@ theorem isField_stalk_specC (x : specC.left) :
 /-- `Spec ℂ` is a `NormalVariety ℂ 0`. -/
 noncomputable def normalVarietyC : NormalVariety ℂ 0 where
   X := specC
+  finiteType := by
+    change LocallyOfFiniteType (𝟙 (Spec (CommRingCat.of ℂ)))
+    infer_instance
   normal := by
     intro x
     haveI hx : Field (specC.left.presheaf.stalk x) := (isField_stalk_specC x).toField
-    exact Field.instIsIntegrallyClosed (specC.left.presheaf.stalk x)
+    exact @Field.instIsIntegrallyClosed _ hx.toCommRing
   dimension := by
-    change topologicalKrullDim (Spec (CommRingCat.of ℂ)) = (0 : ℕ)
+    change topologicalKrullDim (PrimeSpectrum ℂ) = (0 : ℕ)
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     exact ringKrullDim_eq_zero_of_field ℂ
 
