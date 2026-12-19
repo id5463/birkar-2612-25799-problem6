@@ -86,6 +86,69 @@ theorem primePoint_specC_isEmpty : IsEmpty (PrimePoint normalVarietyC) := by
   exact coheight_specC_ne_one p.val p.property
 
 end PrimePointsEmpty
+
+/-! ## A trivial log pair over `Spec ℂ`
+
+With `n = 0`, `RationalTopForms V = ⋀[K]^0 Ω` (`Submodule.pow_zero` = `span {1}`),
+so `1` is a nonzero element: the `form` field of `CanonicalData`.
+The primes are empty (`primePoint_specC_isEmpty`), so the frames and boundary
+are vacuous, and the adjoint combination is the empty combination. -/
+
+section TrivialLogPair
+
+/-- `1 ∈ ⋀[K]^0 Ω` as a rational top form on a 0-dimensional variety. -/
+noncomputable def canonFormC : RationalTopForms normalVarietyC :=
+  ⟨1, ExteriorAlgebra.one_mem_exteriorPower⟩
+
+theorem canonFormC_ne_zero : canonFormC ≠ 0 := by
+  intro h
+  have h1 : (1 : ExteriorAlgebra (FunctionField normalVarietyC)
+      (KaehlerDifferential ℂ (FunctionField normalVarietyC))) = 0 :=
+    congrArg Subtype.val h
+  exact one_ne_zero h1
+
+/-- Frames at the codimension-one points of `Spec ℂ`: there are none. -/
+noncomputable def framesC : ∀ p : PrimePoint normalVarietyC, CanonicalFrame normalVarietyC p :=
+  fun p => (primePoint_specC_isEmpty.false p).elim
+
+theorem canonicalCoefficient_support_finite :
+    (Function.support
+      (canonicalCoefficient normalVarietyC canonFormC framesC)).Finite :=
+  Set.Finite.subset (by intro x _; exact (primePoint_specC_isEmpty.false x)) Set.finite_empty
+
+/-- The canonical data of `Spec ℂ`: the form `1` and vacuous frames. -/
+noncomputable def canonicalDataC : CanonicalData normalVarietyC where
+  form := canonFormC
+  nonzero := canonFormC_ne_zero
+  frames := framesC
+  finite := canonicalCoefficient_support_finite
+
+/-- The empty Cartier combination on a variety with no codimension-one points. -/
+noncomputable def emptyCombinationC : CartierCombination normalVarietyC where
+  size := 0
+  components := Fin.elim0
+  coefficients := Fin.elim0
+
+/-- The trivial boundary (zero) on `Spec ℂ`. -/
+noncomputable def zeroBoundaryC : RealWeil normalVarietyC := 0
+
+theorem zeroBoundaryC_effective : ∀ p : PrimePoint normalVarietyC, 0 ≤ zeroBoundaryC p :=
+  fun p => (primePoint_specC_isEmpty.false p).elim
+
+/-- **The trivial log pair over `Spec ℂ`** (`n = 0`): all boundary data are
+vacuous (no codimension-one points). -/
+noncomputable def trivialLogPairC : LogPair ℂ 0 where
+  variety := normalVarietyC
+  canonical := canonicalDataC
+  boundary := zeroBoundaryC
+  effective := zeroBoundaryC_effective
+  adjoint := emptyCombinationC
+  normalized := by
+    ext p
+    exact (primePoint_specC_isEmpty.false p).elim
+
+end TrivialLogPair
+
 end
 
 end BirkarProblem6.Vendor.LogPairsWitness
