@@ -28,10 +28,10 @@ namespace BirkarProblem6.StringTheory
 open MvPolynomial
 
 /-- The base polynomial `f = b₀¹² + b₁¹² + b₂¹²` of the explicit elliptic CY3 over `ℙ²`. -/
-def cy3F : MvPolynomial (Fin 3) ℂ := X 0 ^ 12 + X 1 ^ 12 + X 2 ^ 12
+noncomputable def cy3F : MvPolynomial (Fin 3) ℂ := X 0 ^ 12 + X 1 ^ 12 + X 2 ^ 12
 
 /-- The base polynomial `g = b₀¹⁸ + b₁¹⁸ + b₂¹⁸` of the explicit elliptic CY3 over `ℙ²`. -/
-def cy3G : MvPolynomial (Fin 3) ℂ := X 0 ^ 18 + X 1 ^ 18 + X 2 ^ 18
+noncomputable def cy3G : MvPolynomial (Fin 3) ℂ := X 0 ^ 18 + X 1 ^ 18 + X 2 ^ 18
 
 /-! ## 1. Closed-form derivatives -/
 
@@ -110,7 +110,8 @@ theorem eval_cy3_critical_eq_zero (b : Fin 3 → ℂ) (hb : b ≠ 0)
   by_cases hg0 : eval b cy3G = 0
   · obtain ⟨i, hi⟩ := hSne
     have h := hlocal i hi
-    rw [hg0, mul_zero, add_zero] at h
+    rw [hg0] at h
+    simp only [mul_zero, add_zero] at h
     have h4 : (4 : ℂ) ≠ 0 := by norm_num
     have hsq : eval b cy3F ^ 2 = 0 := (mul_eq_zero.mp h).resolve_left h4
     exact ⟨sq_eq_zero_iff.mp hsq, hg0⟩
