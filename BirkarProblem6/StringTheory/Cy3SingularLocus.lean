@@ -111,7 +111,7 @@ theorem eval_cy3_critical_eq_zero (b : Fin 3 → ℂ) (hb : b ≠ 0)
   · obtain ⟨i, hi⟩ := hSne
     have h := hlocal i hi
     rw [hg0] at h
-    simp only [mul_zero, add_zero] at h
+    simp only [mul_zero, zero_mul, add_zero] at h
     have h4 : (4 : ℂ) ≠ 0 := by norm_num
     have hsq : eval b cy3F ^ 2 = 0 := (mul_eq_zero.mp h).resolve_left h4
     exact ⟨sq_eq_zero_iff.mp hsq, hg0⟩
