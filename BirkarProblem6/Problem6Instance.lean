@@ -8,15 +8,14 @@ import BirkarProblem6.StringTheory.Weierstrass7Brane
 This file gives the first **concrete instance** of `Core.FunctorialDivisorRule`
 (Birkar, arXiv:2612.25799v1, §3.1) — the affine Weierstrass discriminant rule.
 
-* Base category: `Base := (CommRingCat.{0})ᵒᵖ` (affine schemes).
-* Moduli functor `F = weierstrassDataFunctor : Baseᵒᵖ ⥤ Type`: `F` at a base
-  ring `R` is `R × R`, the pairs `(f, g)`; base change along `T ⟶ S`
-  (ring map `S → T`) is `(f, g) ↦ (φ f, φ g)`.
-* Target `S' = discriminantTarget : Baseᵒᵖ ⥤ Type`: `R ↦ R`.
-* Divisor object `Div = affDiv`: `S ↦ O(S)` (principal divisor by its defining
-  element).
+* Base category: `BaseCat := (CommRingCat.{0})ᵒᵖ` (affine schemes).
+* Moduli functor `F = weierstrassDataFunctor : BaseCatᵒᵖ ⥤ Type`:
+  `F` at a base ring `R` is `R × R`, the pairs `(f, g)`; base change along
+  `g : T ⟶ S` (a ring map `S → T`) is `(f, g) ↦ (φ f, φ g)`.
+* Target `S' = discriminantTarget : BaseCatᵒᵖ ⥤ Type`: `R ↦ R`.
+* Divisor object `affDiv`: `S ↦ O(S)` (a principal divisor by its element).
 * `assign (f, g) = Δ(f, g) = 4 f³ + 27 g²` — the F-theory 7-brane divisor
-  `div(Δ)`, which is also `Fitt₀(coker (sylvesterCubic f g))`
+  `div(Δ)` = `Fitt₀(coker (sylvesterCubic f g))`
   (`maxMinorIdeal_sylvesterCubic`).
 * `assign_baseChange` is the existing theorem `map_weierstrassDiscriminant`.
 -/
@@ -41,37 +40,49 @@ abbrev ringAt (S : BaseCat) : Type := S.unop.carrier
 
 instance (S : BaseCat) : CommRing (ringAt S) := S.unop.commRing
 
-/-- The moduli functor of affine Weierstrass data: over the base ring `R` the
+/-- The ring homomorphism attached to a morphism of `BaseCatᵒᵖ`. -/
+def ringMapOf {X Y : BaseCatᵒᵖ} (φ : X ⟶ Y) : ringOf X →+* ringOf Y :=
+  φ.unop.unop.hom
+
+/-- The moduli functor of affine Weierstrass data: over a base ring `R` the
 families are the pairs `(f, g) ∈ R × R`. -/
 def weierstrassDataFunctor : BaseCatᵒᵖ ⥤ Type where
   obj := fun X => ringOf X × ringOf X
-  map := fun {X Y} φ p => (φ.unop.unop.hom p.1, φ.unop.unop.hom p.2)
+  map := fun {X Y} (φ : X ⟶ Y) => fun p : ringOf X × ringOf X =>
+    (ringMapOf φ p.1, ringMapOf φ p.2)
   map_id := fun X => by funext p; exact Prod.ext rfl rfl
   map_comp := fun {X Y Z} φ ψ => by funext p; exact Prod.ext rfl rfl
 
-/-- The target functor: the base ring itself (carrying the discriminant element). -/
+/-- The target functor: the base ring itself (the discriminant element). -/
 def discriminantTarget : BaseCatᵒᵖ ⥤ Type where
   obj := fun X => ringOf X
-  map := fun {X Y} φ a => φ.unop.unop.hom a
+  map := fun {X Y} (φ : X ⟶ Y) => fun a : ringOf X => ringMapOf φ a
   map_id := fun X => by funext a; rfl
   map_comp := fun {X Y Z} φ ψ => by funext a; rfl
 
-/-- An "affine divisor" over `S`: the defining element of a principal divisor. -/
-def affDiv : BaseCat → Type := fun S => ringAt S
+/-- A principal divisor over `S`, given by its defining element. -/
+abbrev affDiv (S : BaseCat) : Type := ringAt S
 
 /-- **The Weierstrass discriminant rule**: a concrete `FunctorialDivisorRule`
-instance (`assign (f, g) = Δ(f, g)`, the F-theory 7-brane divisor). -/
+instance. `assign (f, g) = Δ(f, g)` is the F-theory 7-brane divisor. -/
 noncomputable def weierstrassDiscriminantRule :
     FunctorialDivisorRule (Base := BaseCat) weierstrassDataFunctor
       discriminantTarget affDiv where
-  divPullback := fun {S T} g D => g.unop.hom D
-  smmObj := fun {S} x D => D = weierstrassDiscriminant x.1 x.2
-  toSMM := fun {S} _ D _ => D
-  toSMM_map := by intro S T g x D h h'; rfl
-  assign := fun S x => weierstrassDiscriminant x.1 x.2
+  divPullback := fun {S T} (g : T ⟶ S) (D : affDiv S) => g.unop.hom D
+  smmObj := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : affDiv S) =>
+    D = weierstrassDiscriminant x.1 x.2
+  toSMM := fun {S} _ (D : affDiv S) _ => D
+  toSMM_map := by
+    intro S T g x D _h _h'
+    change g.unop.hom D = g.unop.hom D
+    rfl
+  assign := fun S (x : weierstrassDataFunctor.obj (Opposite.op S)) =>
+    weierstrassDiscriminant x.1 x.2
   assign_smm := by intro S x; rfl
   assign_baseChange := by
     intro S T g x
+    change weierstrassDiscriminant (g.unop.hom x.1) (g.unop.hom x.2) =
+      g.unop.hom (weierstrassDiscriminant x.1 x.2)
     exact (map_weierstrassDiscriminant g.unop.hom x.1 x.2).symm
 
 /-- The induced natural transformation `F ⟶ S'` (instance of
@@ -80,16 +91,15 @@ noncomputable def weierstrassDiscriminantNatTrans :
     weierstrassDataFunctor ⟶ discriminantTarget :=
   FunctorialDivisorRule.toNatTrans weierstrassDiscriminantRule
 
-/-- On affine rings the assigned divisor is exactly `Δ(f, g)`. -/
-theorem weierstrassDiscriminantRule_assign {R : Type} [CommRing R] (f g : R) :
-    weierstrassDiscriminantRule.assign (Opposite.op (CommRingCat.of R)) (f, g)
-      = weierstrassDiscriminant f g := rfl
+/-- The assignment on `(f, g)` is literally `weierstrassDiscriminant f g`. -/
+theorem weierstrassDiscriminantRule_assign (S : BaseCat)
+    (x : weierstrassDataFunctor.obj (Opposite.op S)) :
+    weierstrassDiscriminantRule.assign S x = weierstrassDiscriminant x.1 x.2 := rfl
 
-/-- The assigned element lies in `Fitt₀(coker (sylvesterCubic f g))`. -/
-theorem weierstrassDiscriminantRule_mem_maxMinorIdeal {R : Type} [CommRing R] (f g : R) :
-    weierstrassDiscriminantRule.assign (Opposite.op (CommRingCat.of R)) (f, g)
-      ∈ (maxMinorIdeal (sylvesterCubic f g) : Set R) := by
-  rw [weierstrassDiscriminantRule_assign, maxMinorIdeal_sylvesterCubic]
+/-- The discriminant lies in `Fitt₀(coker (sylvesterCubic f g))`. -/
+theorem weierstrassDiscriminant_mem_maxMinorIdeal {R : Type} [CommRing R] (f g : R) :
+    weierstrassDiscriminant f g ∈ (maxMinorIdeal (sylvesterCubic f g) : Set R) := by
+  rw [maxMinorIdeal_sylvesterCubic]
   exact Ideal.subset_span (Set.mem_singleton _)
 
 end BirkarProblem6.Problem6Instance
