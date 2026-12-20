@@ -49,6 +49,7 @@ theorem cy3_IIstar_IIstar_I2_weight_bound (a b c d : ℕ)
   set n : ℕ := min (6 * c + 5 * d) (5 * c + 6 * d) with hn
   set m : ℕ := min (2 * b) (3 * a) with hm
   set L : ℕ := min m n with hL
+  change n ≤ 66 * (a + b + c + d - L)
   have hn1 : n ≤ 6 * c + 5 * d := by rw [hn]; exact min_le_left _ _
   have hn2 : n ≤ 5 * c + 6 * d := by rw [hn]; exact min_le_right _ _
   have h11 : 2 * n ≤ 11 * (c + d) := by omega
