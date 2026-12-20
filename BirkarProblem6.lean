@@ -16,6 +16,7 @@ import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
 import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassHigherDim
 import BirkarProblem6.StringTheory.Cy3SingularLocus
+import BirkarProblem6.StringTheory.Cy3LctSharp
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.Problem6Instance
