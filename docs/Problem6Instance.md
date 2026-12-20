@@ -97,3 +97,23 @@ scheme of the maximal minors, which here equals the principal ideal `⟨Δ(f, g)
   `BirkarProblem6/StringTheory/Weierstrass7Brane.lean`.
 - `FunctorialDivisorRule`, `FunctorialDivisorRule.toNatTrans` —
   `BirkarProblem6/Core/DivisorRule.lean`.
+
+
+## 5. How the ported klt layer connects to `smmObj` (roadmap)
+
+`BirkarProblem6/Vendor/LogPairs.lean` now provides the scheme-level predicates
+`logDiscrepancy`, `IsKlt`, `IsLogCanonical` on Lean v4.34.1, and
+`Vendor/LogPairsWitness.lean` has a concrete witness (`trivialLogPairC : LogPair ℂ 0`).
+The remaining connection to the `smmObj` fields of the two `FunctorialDivisorRule`
+instances above is:
+
+1. for a Weierstrass datum `(f, g)` build the `LogPair` of the total space,
+   boundary `0` (or the zero-section `σ`), adjoint the discriminant;
+2. show the `logDiscrepancy` at every prime divisor of every birational model is `> 0`
+   (a `HasModelCalculus` instance + the discrepancy computations in
+   `StringTheory/BlowupLogDiscrepancy.lean`);
+3. then `smmObj x D` could be strengthened from
+   `D = Δ ∧ D ∈ maxMinorIdeal (sylvesterCubic f g)` to a genuine
+   `IsKlt`-membership condition.
+
+None of 1–3 is done; this section only records the interface.
