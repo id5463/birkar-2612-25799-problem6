@@ -192,6 +192,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.cy3_IIstar_IIstar_I2_beats_K3_bound
 #print axioms BirkarProblem6.StringTheory.explicit_cy3_over_P2
 
+-- StringTheory.WeierstrassProjective
+#print axioms BirkarProblem6.StringTheory.shortCurveScheme_isProper
+#print axioms BirkarProblem6.StringTheory.shortCurve_affineChart_open
+#print axioms BirkarProblem6.StringTheory.shortCurve_affineChart_structure
+#print axioms BirkarProblem6.StringTheory.shortCurve_affineChart_range
+#print axioms BirkarProblem6.StringTheory.shortCurve_chart_open
+#print axioms BirkarProblem6.StringTheory.shortCurve_affineChartRingEquiv
+
 -- StringTheory.Cy3SingularLocus
 #print axioms BirkarProblem6.StringTheory.pderiv_cy3F
 #print axioms BirkarProblem6.StringTheory.pderiv_cy3G

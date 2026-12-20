@@ -15,6 +15,7 @@ import BirkarProblem6.UsageB.AlpogeVerifiedBridges
 import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
 import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassHigherDim
+import BirkarProblem6.StringTheory.WeierstrassProjective
 import BirkarProblem6.StringTheory.Cy3SingularLocus
 import BirkarProblem6.StringTheory.Cy3LctSharp
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
