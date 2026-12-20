@@ -7,6 +7,7 @@ import Mathlib.FieldTheory.Perfect
 import Mathlib.Topology.KrullDimension
 import Mathlib.AlgebraicGeometry.Morphisms.Separated
 import Mathlib.AlgebraicGeometry.Morphisms.Proper
+import Mathlib.AlgebraicGeometry.Birational.Birational
 import Aglib.LinearAlgebra.ExteriorPower.Semilinear
 
 /-!
@@ -39,8 +40,8 @@ Simplifications relative to the atlas-lean source (documented deviations):
   `BirationalResolution`, `RationalResolution`) depend on mathlib v4.36 APIs that
   are absent in v4.34.1 (`RingTheory/Depth/Basic`), so we keep only the divisor
   *coefficient* part of a Cartier line, i.e. the `CartierAtlas` data;
-* `IsBirationalMorphism f` is defined directly as equality of generic points
-  (the atlas used `Scheme.BirationalOver f 𝟙 X`, itself not in v4.34.1);
+* `IsBirationalMorphism f` is `Scheme.BirationalOver f (𝟙 X)` from mathlib
+  v4.34.1 (`Mathlib.AlgebraicGeometry.Birational.Birational`), the same as atlas;
 * `IsNormalIntegral X` is the one-line `∀ x, IsIntegrallyClosed (stalk x)`
   (identical to atlas's definition; not imported from RationalResolution).
 -/
@@ -60,10 +61,10 @@ integrally closed. -/
 def IsNormalIntegral (X : Scheme.{u}) [IsIntegral X] : Prop :=
   ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x)
 
-/-- `f : Y ⟶ X` is birational if it maps the generic point of `Y` to that of `X`. -/
-def IsBirationalMorphism {X Y : Scheme.{u}} [IrreducibleSpace Y] [IrreducibleSpace X]
-    (f : Y ⟶ X) : Prop :=
-  f (genericPoint Y) = genericPoint X
+/-- `f : Y ⟶ X` is a birational morphism (a partial isomorphism over `X`,
+`Scheme.BirationalOver f (𝟙 X)`, from mathlib). -/
+abbrev IsBirationalMorphism {X Y : Scheme.{u}} (f : Y ⟶ X) : Prop :=
+  Scheme.BirationalOver f (𝟙 X)
 
 /-- The scalar homomorphism on global regular functions induced by `f : X ⟶ Spec k`. -/
 noncomputable def globalScalarMap {k : Type u} [Field k] {X : Scheme.{u}}
