@@ -19,7 +19,7 @@ import BirkarProblem6.StringTheory.Cy3SingularLocus
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.Problem6Instance
-import BirkarProblem6.Vendor.ExteriorPowerSemilinear
+import BirkarProblem6.Vendor.ExteriorPowerGrading
 import BirkarProblem6.Vendor.LogPairs
 import BirkarProblem6.Vendor.AffineLogThresholds
 import BirkarProblem6.Vendor.LogPairsWitness

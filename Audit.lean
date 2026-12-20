@@ -243,9 +243,11 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Vendor.AffineLogThresholds.IntegrableNear
 #print axioms BirkarProblem6.Vendor.AffineLogThresholds.localThreshold
 
--- Vendor.ExteriorPowerSemilinear
-#print axioms ExteriorAlgebra.mapₛₗ
-#print axioms ExteriorAlgebra.powMapₛₗ
+-- Aglib (dependency): semilinear exterior-power map
+#print axioms exteriorPower.mapSemilinear
+
+-- Vendor.ExteriorPowerGrading
+#print axioms ExteriorAlgebra.one_mem_exteriorPower
 
 -- Vendor.LogPairsWitness
 #print axioms BirkarProblem6.Vendor.LogPairsWitness.normalVarietyC

@@ -7,7 +7,7 @@ import Mathlib.FieldTheory.Perfect
 import Mathlib.Topology.KrullDimension
 import Mathlib.AlgebraicGeometry.Morphisms.Separated
 import Mathlib.AlgebraicGeometry.Morphisms.Proper
-import BirkarProblem6.Vendor.ExteriorPowerSemilinear
+import Aglib.LinearAlgebra.ExteriorPower.Semilinear
 
 /-!
 # Log pairs, log discrepancies, and klt/lc (v4.34.1 port)
@@ -21,7 +21,7 @@ definitions:
   of Krull dimension `n` (`X : Over (Spec (.of k))` plus `IsNormalIntegral`),
   with the codimension-one points `PrimePoint V := {x : V.X // coheight x = 1}`;
 * `CanonicalData V`: a nonzero rational top form and canonical frames at every
-  prime point (`CanonicalFrame`, via `ExteriorAlgebra.powMapₛₗ`);
+  prime point (`CanonicalFrame`, via `exteriorPower.mapSemilinear` from Aglib);
 * `CartierAtlas` / `CartierLine` / `CartierCombination`: a Cartier divisor by
   its coefficient function (coefficients are `ord`-values of a function field
   function — the ported `Scheme.ord`);
@@ -152,8 +152,7 @@ def localTopMap (V : NormalVariety k n) (x : V.X.left) :
     LocalTopForms V x →ₛₗ[(localToField V x).toRingHom] RationalTopForms V := by
   letI : Algebra k (LocalRing V x) := localAlgebra V x
   letI : Algebra k (FunctionField V) := fractionAlgebra V
-  exact ExteriorAlgebra.powMapₛₗ n (localToField V x).toRingHom
-    (differentialMap (localToField V x))
+  exact exteriorPower.mapSemilinear n (differentialMap (localToField V x))
 
 /-- An actual canonical frame and its normalized rational image. -/
 structure CanonicalFrame (V : NormalVariety k n) (p : PrimePoint V) where
@@ -259,7 +258,7 @@ def rationalTopMap {V W : NormalVariety k n}
     RationalTopForms V →ₛₗ[f.toRingHom] RationalTopForms W := by
   letI : Algebra k (FunctionField V) := fractionAlgebra V
   letI : Algebra k (FunctionField W) := fractionAlgebra W
-  exact ExteriorAlgebra.powMapₛₗ n f.toRingHom (differentialMap f)
+  exact exteriorPower.mapSemilinear n (differentialMap f)
 
 /-- Canonical comparison data for a fixed actual birational morphism. -/
 structure BirationalData (P : LogPair k n) (W : NormalVariety k n)
