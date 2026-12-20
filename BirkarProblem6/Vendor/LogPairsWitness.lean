@@ -1,5 +1,6 @@
 import Mathlib
 import BirkarProblem6.Vendor.LogPairs
+import BirkarProblem6.Vendor.ExteriorPowerGrading
 
 /-!
 # A concrete `NormalVariety` witness: `Spec ℂ` (n = 0)
