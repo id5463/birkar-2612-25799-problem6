@@ -150,6 +150,27 @@ noncomputable def trivialLogPairC : LogPair ℂ 0 where
 
 end TrivialLogPair
 
+/-! ## Basic identities for the trivial log pair -/
+
+section TrivialIdentities
+
+/-- The canonical divisor of `Spec ℂ` is the zero Weil divisor (its support is empty). -/
+theorem canonicalDivisor_C_eq_zero : canonicalDivisor canonicalDataC = 0 := by
+  ext p
+  exact (primePoint_specC_isEmpty.false p).elim
+
+/-- The adjoint Cartier combination of the trivial log pair defines the zero divisor. -/
+theorem emptyCombinationC_divisor_eq_zero : emptyCombinationC.divisor = 0 := by
+  ext p
+  exact (primePoint_specC_isEmpty.false p).elim
+
+/-- The normalization identity of the trivial log pair reads `0 = 0 + 0`. -/
+theorem trivialLogPairC_normalized_iff :
+    (trivialLogPairC.adjoint.divisor = 0) := by
+  simp only [trivialLogPairC, emptyCombinationC_divisor_eq_zero]
+
+end TrivialIdentities
+
 end
 
 end BirkarProblem6.Vendor.LogPairsWitness
