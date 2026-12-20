@@ -66,6 +66,9 @@ theorem cy3_IIstar_IIstar_I2_weight_bound (a b c d : ℕ)
         omega
       · have hm3 : m = 3 * a := by rw [hm]; exact min_eq_right (le_of_not_ge h23)
         omega
+  -- from 1 ≤ X - L we get L ≤ X: then 66 * (X - L) = 66*X - 66*L and we are done
+  have hLX : L ≤ a + b + c + d := by omega
+  rw [Nat.mul_sub_left_distrib]
   omega
 
 /-- In rational terms: for every canonical weight `(a,b,c,d)` the ratio
