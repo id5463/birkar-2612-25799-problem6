@@ -57,7 +57,19 @@ universe u
 noncomputable section
 
 /-- A `k`-scheme `X` is a normal integral variety if it is integral with all stalks
-integrally closed. -/
+integrally closed.
+
+**Not the same as Aglib's `Scheme.NormalStalks` (different statement).**  Aglib,
+in `Aglib/AlgebraicGeometry/Properties/Normal/Basic.lean` (namespace
+`AlgebraicGeometry.Scheme`), defines
+
+    def NormalStalks (X : Scheme.{u}) : Prop :=
+      ∀ x : X, IsDomain (X.presheaf.stalk x) ∧ IsIntegrallyClosed (X.presheaf.stalk x)
+
+which is strictly stronger than the present definition (it also asserts
+`IsDomain` at every stalk, and it takes no `[IsIntegral X]` argument, whereas
+here integrality is a hypothesis and only `IsIntegrallyClosed` is asserted).
+So this definition is kept as is; `Scheme.NormalStalks X` implies it. -/
 def IsNormalIntegral (X : Scheme.{u}) [IsIntegral X] : Prop :=
   ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x)
 
@@ -182,7 +194,23 @@ def canonicalDivisor {V : NormalVariety k n} (C : CanonicalData V) : IntegerWeil
 /-! ## Cartier data and log pairs -/
 
 /-- A Cartier atlas: a finite affine open cover with rational functions `functions i`
-and unit transitions.  Coefficients are the `ord`-values of the functions. -/
+and unit transitions.  Coefficients are the `ord`-values of the functions.
+
+**Aglib counterpart (do not re-invent):** this is the hand-written, coefficient-only
+version of an effective Cartier divisor.  Aglib has the genuine (ideal-sheaf) notions
+in `Aglib/AlgebraicGeometry/EffectiveCartierDivisor/Relative/Basic.lean`, namespace
+`AlgebraicGeometry.Scheme.Hom`:
+
+* `IsEffectiveCartier (i : D ⟶ X) : Prop` — a closed immersion `i` whose
+  `idealModule i` is locally rank one (`isClosedImmersion`, `isLocallyRankOne`);
+* `IsRelativeEffectiveCartier (i : D ⟶ X) (p : X ⟶ T) : Prop`, extending
+  `IsEffectiveCartier i` with `flat : Flat (i ≫ p)`.
+
+The locally-rank-one notion itself is `AlgebraicGeometry.Scheme.Modules.Invertible.IsLocallyRankOne`
+(`Aglib/AlgebraicGeometry/Modules/Invertible/Basic.lean`), and the line bundle it
+gives is `LineBundle` there.  This `CartierAtlas` is kept only because the ported
+atlas-lean code is phrased in terms of `ord`-values of rational functions; a future
+rewrite should replace `CartierAtlas`/`CartierLine` by the Aglib notions above. -/
 structure CartierAtlas (V : NormalVariety k n) where
   size : ℕ
   opens : Fin size → V.X.left.Opens

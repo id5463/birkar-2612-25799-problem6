@@ -46,6 +46,22 @@ over any commutative ring `R`. -/
 def weierstrassDiscriminant {R : Type*} [CommRing R] (f g : R) : R :=
   4 * f ^ 3 + 27 * g ^ 2
 
+/-- **Relation to mathlib's general Weierstrass discriminant.**
+For the *short* Weierstrass form `y² = x³ + f x + g` (`a₁ = a₂ = a₃ = 0`, `a₄ = f`,
+`a₆ = g`), mathlib's `WeierstrassCurve.Δ`
+(`Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass`) equals `-16` times the short
+discriminant `4 f³ + 27 g² = weierstrassDiscriminant f g`.
+
+This holds over any commutative ring (no characteristic assumption). Mathlib states the
+same fact for curves in short normal form as `WeierstrassCurve.Δ_of_isShortNF`
+(`Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms`):
+`W.Δ = -16 * (4 * W.a₄ ^ 3 + 27 * W.a₆ ^ 2)` for `[W.IsShortNF]`. -/
+theorem WeierstrassCurve.Δ_short {R : Type*} [CommRing R] (f g : R) :
+    (_root_.WeierstrassCurve.mk 0 0 0 f g).Δ = -16 * weierstrassDiscriminant f g := by
+  simp only [_root_.WeierstrassCurve.Δ, _root_.WeierstrassCurve.b₂, _root_.WeierstrassCurve.b₄,
+    _root_.WeierstrassCurve.b₆, _root_.WeierstrassCurve.b₈, weierstrassDiscriminant]
+  ring
+
 /-- The `5 × 5` Sylvester matrix of `P(x) = x³ + f x + g` (rows 0, 1) and
 `P'(x) = 3 x² + f` (rows 2, 3, 4). -/
 def sylvesterCubic {R : Type*} [CommRing R] (f g : R) : Matrix (Fin 5) (Fin 5) R :=

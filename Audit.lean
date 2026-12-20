@@ -158,6 +158,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.UsageB.manyTermAbc_to_birkar_klt_threshold
 
 -- StringTheory.Weierstrass7Brane
+#print axioms BirkarProblem6.StringTheory.WeierstrassCurve.Δ_short
 #print axioms BirkarProblem6.StringTheory.det_sylvesterCubic
 #print axioms BirkarProblem6.StringTheory.maxMinorIdeal_sylvesterCubic
 #print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_rescale
