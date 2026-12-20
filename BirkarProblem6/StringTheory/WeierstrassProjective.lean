@@ -93,11 +93,11 @@ def shortCurve {R : Type u} [CommRing R] (f g : R) : WeierstrassCurve R :=
 /-- The projective Weierstrass cubic over `R` cut out by the short equation `y² = x³ + f x + g`:
 Aglib's `Proj` of the graded homogeneous coordinate ring, i.e. the closed hypersurface
 `V(Y²Z - X³ - f XZ² - g Z³) ⊂ ℙ²_R`. -/
-abbrev shortCurveScheme {R : Type u} [CommRing R] (f g : R) :=
+noncomputable abbrev shortCurveScheme {R : Type u} [CommRing R] (f g : R) :=
   WeierstrassCurve.Projective.scheme (shortCurve f g)
 
 /-- The structure morphism `shortCurveScheme f g ⟶ Spec R` of the projective Weierstrass model. -/
-abbrev shortCurveStructureMap {R : Type u} [CommRing R] (f g : R) :=
+noncomputable abbrev shortCurveStructureMap {R : Type u} [CommRing R] (f g : R) :=
   WeierstrassCurve.Projective.structureMap (shortCurve f g)
 
 /-- **Properness of the projective Weierstrass model** over `Spec R`: Aglib's
