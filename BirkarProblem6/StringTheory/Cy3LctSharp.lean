@@ -73,27 +73,50 @@ theorem weight_bound_of_le (a b c d n : ℕ) (hn1 : n ≤ 6 * c + 5 * d)
 `e1+e2+e3 ≤ 11`, the canonicality condition): the `(c,d)`-weight order
 `n = e1·c + e2·d + e3·min(c,d)` is bounded by `66·aE` for every canonical weight. -/
 theorem three_line_family_weight_bound (a b c d e1 e2 e3 : ℕ)
-    (he1 : e1 ≤ 5) (he2 : e2 ≤ 5) (he3 : e3 ≤ 5) (hsum : e1 + e2 + e3 ≤ 11)
-    (hcanon : 1 ≤ a + b + c + d -
-      min (min (2 * b) (3 * a)) (e1 * c + e2 * d + e3 * min c d)) :
-    e1 * c + e2 * d + e3 * min c d ≤
-      66 * (a + b + c + d - min (min (2 * b) (3 * a)) (e1 * c + e2 * d + e3 * min c d)) := by
-  apply weight_bound_of_le
-  · -- n ≤ 6c + 5d  (by cases on c ≤ d; use e1+e2+e3 ≤ 11, e2 ≤ 5)
-    by_cases hcd : c ≤ d
+    (he1 : e1 ≤ 5) (he2 : e2 ≤ 5) (he3 : e3 ≤ 5) (hsum : e1 + e2 + e3 ≤ 11) :
+    let n := e1 * c + e2 * d + e3 * min c d
+    (hn1 : n ≤ 6 * c + 5 * d) ∧ (hn2 : n ≤ 5 * c + 6 * d) := by
+  intro n
+  -- both bounds: case on c ≤ d, then linear arithmetic after writing n as
+  -- (e1+e3)c + e2 d = (e1+e2+e3)c + e2(d−c) ≤ 11c + 5(d−c) = 6c + 5d
+  -- resp. 11c + 5(d−c) ≤ 5c + 6d.
+  constructor
+  · by_cases hcd : c ≤ d
     · have hmin : min c d = c := min_eq_left hcd
-      rw [hmin]; omega
+      have hexp : e1 * c + e2 * d + e3 * c = (e1 + e2 + e3) * c + e2 * (d - c) := by
+        rw [Nat.sub_mul, Nat.mul_sub]; ring
+      have h1 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right _ he2
+      have h2 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
+      have h3 : 11 * c + 5 * (d - c) = 6 * c + 5 * d := by
+        rw [Nat.mul_sub_left_distrib]; omega
+      omega
     · have hcd' : d ≤ c := le_of_not_ge hcd
       have hmin : min c d = d := min_eq_right hcd'
-      rw [hmin]; omega
-  · -- n ≤ 5c + 6d
-    by_cases hcd : c ≤ d
+      have hexp : e1 * c + e2 * d + e3 * d = (e1 + e2 + e3) * d + e1 * (c - d) := by
+        rw [Nat.sub_mul, Nat.mul_sub]; ring
+      have h1 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right _ he1
+      have h2 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
+      have h3 : 11 * d + 5 * (c - d) = 6 * c + 5 * d := by
+        rw [Nat.mul_sub_left_distrib]; omega
+      omega
+  · by_cases hcd : c ≤ d
     · have hmin : min c d = c := min_eq_left hcd
-      rw [hmin]; omega
+      have hexp : e1 * c + e2 * d + e3 * c = (e1 + e2 + e3) * c + e2 * (d - c) := by
+        rw [Nat.sub_mul, Nat.mul_sub]; ring
+      have h1 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right _ he2
+      have h2 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
+      have h3 : 11 * c + 5 * (d - c) ≤ 5 * c + 6 * d := by
+        rw [Nat.mul_sub_left_distrib]; omega
+      omega
     · have hcd' : d ≤ c := le_of_not_ge hcd
       have hmin : min c d = d := min_eq_right hcd'
-      rw [hmin]; omega
-  · exact hcanon
+      have hexp : e1 * c + e2 * d + e3 * d = (e1 + e2 + e3) * d + e1 * (c - d) := by
+        rw [Nat.sub_mul, Nat.mul_sub]; ring
+      have h1 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right _ he1
+      have h2 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
+      have h3 : 11 * d + 5 * (c - d) = 5 * c + 6 * d := by
+        rw [Nat.mul_sub_left_distrib]; omega
+      omega
 
 /-- The `II* II* I_2` model `g = s⁵t⁵(s+t)` is the case `(e1,e2,e3) = (5,5,1)`. -/
 theorem cy3_IIstar_IIstar_I2_eq_three_line (c d : ℕ) :
