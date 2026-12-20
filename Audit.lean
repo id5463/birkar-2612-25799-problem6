@@ -246,3 +246,8 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 -- Vendor.ExteriorPowerSemilinear
 #print axioms ExteriorAlgebra.mapₛₗ
 #print axioms ExteriorAlgebra.powMapₛₗ
+
+-- Vendor.LogPairsWitness
+#print axioms BirkarProblem6.Vendor.LogPairsWitness.normalVarietyC
+#print axioms BirkarProblem6.Vendor.LogPairsWitness.primePoint_specC_isEmpty
+#print axioms BirkarProblem6.Vendor.LogPairsWitness.trivialLogPairC

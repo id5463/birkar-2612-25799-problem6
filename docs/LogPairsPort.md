@@ -46,3 +46,24 @@ the toolchain) is the way to get them here.
    (atlas imports it from its `RationalResolution` module, which needs
    `RingTheory/Depth/Basic`).
 5. `differentialMap` uses `KaehlerDifferential.map k k R S` (v4.34.1 signature).
+
+## 5. A concrete witness: `Spec ℂ` is a `NormalVariety ℂ 0`, with a trivial `LogPair ℂ 0`
+
+`BirkarProblem6/Vendor/LogPairsWitness.lean` shows the layer is not vacuous:
+
+| declaration | statement |
+|---|---|
+| `specC` | `Spec ℂ` as an object of `Over (Spec ℂ)` via the identity |
+| `isIntegral_specC` | `IsIntegral (Spec ℂ)` |
+| `subsingleton_specC` | `Spec ℂ` is a one-point space (`PrimeSpectrum ℂ` unique, from `Ring.KrullDimLE 0 ℂ` + `PrimeSpectrum.unique_of_ringKrullDimLE_zero`) |
+| `isField_stalk_specC` | every stalk of `Spec ℂ` is a field: `isField_stalk_of_closure_mem_irreducibleComponents` with `closure {x} = univ` (`Subsingleton.eq_univ_of_nonempty`) and `irreducibleComponents_eq_singleton` |
+| `normalVarietyC : NormalVariety ℂ 0` | `dimension` from `PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim` + `ringKrullDim_eq_zero_of_field`; `normal` from the stalk field via `Field.instIsIntegrallyClosed`; `finiteType` from `LocallyOfFiniteType (𝟙 _)` |
+| `coheight_specC_le_zero`, `coheight_specC_ne_one` | `coheight x ≤ 0` (`coheight_le_krullDim` + `krullDim_nonpos_of_subsingleton`) |
+| `primePoint_specC_isEmpty` | `IsEmpty (PrimePoint normalVarietyC)` — no codimension-one points |
+| `canonFormC` | `1 ∈ ⋀[K]^0 Ω = RationalTopForms` (`ExteriorAlgebra.one_mem_exteriorPower`) |
+| `canonicalDataC` | `CanonicalData normalVarietyC` (form `1`, vacuous frames) |
+| `emptyCombinationC`, `zeroBoundaryC` | the empty Cartier combination and zero boundary |
+| **`trivialLogPairC : LogPair ℂ 0`** | the trivial log pair over `Spec ℂ` |
+
+The `IsKlt`/`IsLogCanonical` predicates of §2 apply to `trivialLogPairC`;
+evaluating them needs the `HasModelCalculus` instance, which is not built here.
