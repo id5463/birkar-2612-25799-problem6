@@ -68,6 +68,7 @@ theorem cy3_IIstar_IIstar_I2_weight_bound (a b c d : ℕ)
         omega
   -- from 1 ≤ X - L we get L ≤ X: then 66 * (X - L) = 66*X - 66*L and we are done
   have hLX : L ≤ a + b + c + d := by omega
+  have h66 : 66 * L ≤ 66 * (a + b + c + d) := by omega
   rw [Nat.mul_sub_left_distrib]
   omega
 
