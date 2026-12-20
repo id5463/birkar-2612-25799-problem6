@@ -76,47 +76,35 @@ theorem three_line_family_le (c d e1 e2 e3 : ℕ) (he1 : e1 ≤ 5) (he2 : e2 ≤
     (hsum : e1 + e2 + e3 ≤ 11) :
     e1 * c + e2 * d + e3 * min c d ≤ 6 * c + 5 * d ∧
       e1 * c + e2 * d + e3 * min c d ≤ 5 * c + 6 * d := by
-  constructor
-  · by_cases hcd : c ≤ d
-    · have hmin : min c d = c := min_eq_left hcd
-      have hd : d = c + (d - c) := by omega
-      have h1 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
-      have h2 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right (d - c) he2
-      calc e1 * c + e2 * d + e3 * min c d
-          = e1 * c + e2 * d + e3 * c := by rw [hmin]
-        _ = (e1 + e2 + e3) * c + e2 * (d - c) := by rw [hd]; ring
-        _ ≤ 11 * c + 5 * (d - c) := add_le_add h1 h2
-        _ = 6 * c + 5 * d := by rw [hd]; ring
-    · have hcd' : d ≤ c := le_of_not_ge hcd
-      have hmin : min c d = d := min_eq_right hcd'
-      have hc : c = d + (c - d) := by omega
-      have h1 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
-      have h2 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right (c - d) he1
-      calc e1 * c + e2 * d + e3 * min c d
-          = e1 * c + e2 * d + e3 * d := by rw [hmin]
-        _ = (e1 + e2 + e3) * d + e1 * (c - d) := by rw [hc]; ring
-        _ ≤ 11 * d + 5 * (c - d) := add_le_add h1 h2
-        _ ≤ 6 * c + 5 * d := by rw [hc]; ring_nf; omega
-  · by_cases hcd : c ≤ d
-    · have hmin : min c d = c := min_eq_left hcd
-      have hd : d = c + (d - c) := by omega
-      have h1 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
-      have h2 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right (d - c) he2
-      calc e1 * c + e2 * d + e3 * min c d
-          = e1 * c + e2 * d + e3 * c := by rw [hmin]
-        _ = (e1 + e2 + e3) * c + e2 * (d - c) := by rw [hd]; ring
-        _ ≤ 11 * c + 5 * (d - c) := add_le_add h1 h2
-        _ ≤ 5 * c + 6 * d := by rw [hd]; ring_nf; omega
-    · have hcd' : d ≤ c := le_of_not_ge hcd
-      have hmin : min c d = d := min_eq_right hcd'
-      have hc : c = d + (c - d) := by omega
-      have h1 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
-      have h2 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right (c - d) he1
-      calc e1 * c + e2 * d + e3 * min c d
-          = e1 * c + e2 * d + e3 * d := by rw [hmin]
-        _ = (e1 + e2 + e3) * d + e1 * (c - d) := by rw [hc]; ring
-        _ ≤ 11 * d + 5 * (c - d) := add_le_add h1 h2
-        _ = 5 * c + 6 * d := by rw [hc]; ring
+  rcases le_total c d with hcd | hdc
+  · -- c ≤ d : write d = c + k
+    have hmin : min c d = c := min_eq_left hcd
+    set k : ℕ := d - c with hk
+    have hd : d = c + k := by omega
+    have h1 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
+    have h2 : e2 * k ≤ 5 * k := Nat.mul_le_mul_right k he2
+    have hrew : e1 * c + e2 * (c + k) + e3 * c = (e1 + e2 + e3) * c + e2 * k := by ring
+    have hstep : e1 * c + e2 * d + e3 * min c d = (e1 + e2 + e3) * c + e2 * k := by
+      rw [hmin, hd, hrew]
+    have hup : e1 * c + e2 * d + e3 * min c d ≤ 11 * c + 5 * k := by
+      rw [hstep]; exact add_le_add h1 h2
+    constructor
+    · rw [hd] at hup ⊢; omega
+    · rw [hd] at hup ⊢; omega
+  · -- d ≤ c : write c = d + k
+    have hmin : min c d = d := min_eq_right hdc
+    set k : ℕ := c - d with hk
+    have hc : c = d + k := by omega
+    have h1 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
+    have h2 : e1 * k ≤ 5 * k := Nat.mul_le_mul_right k he1
+    have hrew : e1 * (d + k) + e2 * d + e3 * d = (e1 + e2 + e3) * d + e1 * k := by ring
+    have hstep : e1 * c + e2 * d + e3 * min c d = (e1 + e2 + e3) * d + e1 * k := by
+      rw [hmin, hc, hrew]
+    have hup : e1 * c + e2 * d + e3 * min c d ≤ 11 * d + 5 * k := by
+      rw [hstep]; exact add_le_add h1 h2
+    constructor
+    · rw [hc] at hup ⊢; omega
+    · rw [hc] at hup ⊢; omega
 
 /-- **Three-line family — the `1/132` lower bound.**  For `e1,e2,e3 ≤ 5` with
 `e1+e2+e3 ≤ 11`, the `(c,d)`-weight order of `g = s^e1 t^e2 (s+t)^e3` is bounded
