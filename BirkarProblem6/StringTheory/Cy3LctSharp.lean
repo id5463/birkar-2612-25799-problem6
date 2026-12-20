@@ -40,6 +40,72 @@ model `y² - x³ - g`, `g = s⁵t⁵(s+t)` at the origin:
 def wDisc (a b c d : ℕ) : ℕ :=
   a + b + c + d - min (min (2 * b) (3 * a)) (wOrder c d)
 
+/-- **Generalized weight bound.**  If an integer `n` is bounded by both
+`6c+5d` and `5c+6d` (i.e. by the `g`-orders of the two branches of
+`s⁵t⁵(s+t)`), then it satisfies `n ≤ 66·aE` whenever `1 ≤ aE`,
+where `aE = a+b+c+d − min(2b,3a,n)`. -/
+theorem weight_bound_of_le (a b c d n : ℕ) (hn1 : n ≤ 6 * c + 5 * d)
+    (hn2 : n ≤ 5 * c + 6 * d) (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    n ≤ 66 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  set m : ℕ := min (2 * b) (3 * a) with hm
+  set L : ℕ := min m n with hL
+  have h11 : 2 * n ≤ 11 * (c + d) := by omega
+  have h2b : m ≤ 2 * b := by rw [hm]; exact min_le_left _ _
+  have h3a : m ≤ 3 * a := by rw [hm]; exact min_le_right _ _
+  have key : 66 * L + n ≤ 66 * (a + b + c + d) := by
+    rcases le_total n m with hnm | hmn
+    · have hLn : L = n := by rw [hL]; exact min_eq_right hnm
+      have h2 : n ≤ 2 * b := le_trans hnm h2b
+      have h3 : n ≤ 3 * a := le_trans hnm h3a
+      omega
+    · have hLm : L = m := by rw [hL]; exact min_eq_left hmn
+      by_cases h23 : 2 * b ≤ 3 * a
+      · have hm2 : m = 2 * b := by rw [hm]; exact min_eq_left h23
+        omega
+      · have hm3 : m = 3 * a := by rw [hm]; exact min_eq_right (le_of_not_ge h23)
+        omega
+  have hLX : L ≤ a + b + c + d := by omega
+  have h66 : 66 * L ≤ 66 * (a + b + c + d) := by omega
+  rw [Nat.mul_sub_left_distrib]
+  omega
+
+/-- **Three-line family** `g = s^{e1} t^{e2} (s+t)^{e3}` (with `e1,e2,e3 ≤ 5` and
+`e1+e2+e3 ≤ 11`, the canonicality condition): the `(c,d)`-weight order
+`n = e1·c + e2·d + e3·min(c,d)` is bounded by `66·aE` for every canonical weight. -/
+theorem three_line_family_weight_bound (a b c d e1 e2 e3 : ℕ)
+    (he1 : e1 ≤ 5) (he2 : e2 ≤ 5) (he3 : e3 ≤ 5) (hsum : e1 + e2 + e3 ≤ 11)
+    (hcanon : 1 ≤ a + b + c + d -
+      min (min (2 * b) (3 * a)) (e1 * c + e2 * d + e3 * min c d)) :
+    e1 * c + e2 * d + e3 * min c d ≤
+      66 * (a + b + c + d - min (min (2 * b) (3 * a)) (e1 * c + e2 * d + e3 * min c d)) := by
+  apply weight_bound_of_le
+  · -- n ≤ 6c + 5d  (by cases on c ≤ d; use e1+e2+e3 ≤ 11, e2 ≤ 5)
+    by_cases hcd : c ≤ d
+    · have hmin : min c d = c := min_eq_left hcd
+      rw [hmin]; omega
+    · have hcd' : d ≤ c := le_of_not_ge hcd
+      have hmin : min c d = d := min_eq_right hcd'
+      rw [hmin]; omega
+  · -- n ≤ 5c + 6d
+    by_cases hcd : c ≤ d
+    · have hmin : min c d = c := min_eq_left hcd
+      rw [hmin]; omega
+    · have hcd' : d ≤ c := le_of_not_ge hcd
+      have hmin : min c d = d := min_eq_right hcd'
+      rw [hmin]; omega
+  · exact hcanon
+
+/-- The `II* II* I_2` model `g = s⁵t⁵(s+t)` is the case `(e1,e2,e3) = (5,5,1)`. -/
+theorem cy3_IIstar_IIstar_I2_eq_three_line (c d : ℕ) :
+    wOrder c d = 5 * c + 5 * d + 1 * min c d := by
+  unfold wOrder
+  by_cases hcd : c ≤ d
+  · have hmin : min c d = c := min_eq_left hcd
+    rw [hmin]; omega
+  · have hcd' : d ≤ c := le_of_not_ge hcd
+    have hmin : min c d = d := min_eq_right hcd'
+    rw [hmin]; omega
+
 /-- **Sharp lower bound for the `II* II* I_2` model.**  For any positive integer
 weights `(a,b,c,d)` (on `x, y, s, t`) with `1 ≤ wDisc`, the weight-`(c,d)` order
 of `g = s⁵t⁵(s+t)` is at most `66 · wDisc`. -/
