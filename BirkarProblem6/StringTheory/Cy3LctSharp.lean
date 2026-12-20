@@ -65,25 +65,16 @@ theorem cy3_IIstar_IIstar_I2_ratio_ge (a b c d : ℕ)
     (hpos : 0 < min (6 * c + 5 * d) (5 * c + 6 * d))
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) :
     (1 / 132 : ℚ) ≤
-      ((a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) : ℚ) /
-        (2 * (min (6 * c + 5 * d) (5 * c + 6 * d) : ℚ)) := by
-  have h := cy3_IIstar_IIstar_I2_weight_bound a b c d hcanon
-  have h2 : (2 * (min (6 * c + 5 * d) (5 * c + 6 * d)) : ℕ) ≤
-      132 * (a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) := by
-    omega
-  have hq : ((2 * (min (6 * c + 5 * d) (5 * c + 6 * d)) : ℕ) : ℚ) ≤
-      132 * ((a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) : ℚ) := by
-    exact_mod_cast h2
-  have hd : (0 : ℚ) < 2 * (min (6 * c + 5 * d) (5 * c + 6 * d) : ℚ) := by
-    have : (0 : ℕ) < min (6 * c + 5 * d) (5 * c + 6 * d) := hpos
-    have hcast : (0 : ℚ) < (min (6 * c + 5 * d) (5 * c + 6 * d) : ℚ) := by exact_mod_cast this
-    linarith
-  rw [div_le_iff₀ hd]
-  have : (1 / 132 : ℚ) * (2 * (min (6 * c + 5 * d) (5 * c + 6 * d) : ℚ)) =
-      ((2 * (min (6 * c + 5 * d) (5 * c + 6 * d) : ℕ)) : ℚ) / 132 := by
-    push_cast
-    ring
-  rw [this]
+      ((a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d)) : ℕ) : ℚ) /
+        (2 * ((min (6 * c + 5 * d) (5 * c + 6 * d) : ℕ)) : ℚ)) := by
+  set n : ℕ := min (6 * c + 5 * d) (5 * c + 6 * d) with hn
+  set aE : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) n with haE
+  have hbound : n ≤ 66 * aE := by
+    have h := cy3_IIstar_IIstar_I2_weight_bound a b c d hcanon
+    simpa [hn, haE] using h
+  have hnq : (n : ℚ) ≤ 66 * (aE : ℚ) := by exact_mod_cast hbound
+  have hposq : (0 : ℚ) < (n : ℚ) := by exact_mod_cast hpos
+  rw [le_div_iff₀ (by positivity)]
   linarith
 
 end BirkarProblem6.StringTheory
