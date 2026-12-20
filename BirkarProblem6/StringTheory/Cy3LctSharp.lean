@@ -13,29 +13,39 @@ This file proves the **converse inequality for the same model**: for EVERY
 weighted blow-up `(a,b,c,d)` for which the model is canonical (`a(E) ≥ 1`), the
 ratio `a(E)/ord_E(Δ)` is at least `1/132`.
 
-Setup (see `weierstrassTotalEq`, `weierstrassDiscriminant`):
+Setup.  Under the weight `(c, d)` on `(s, t)`:
 
-* `f = 0`,  `g = s⁵ t⁵ (s + t)` in coordinates `s = X 0`, `t = X 1`;
-* under the weight `(c, d)` on `(s, t)`, `ord_w(g) = min (6c + 5d) (5c + 6d) =: n`,
-  and `ord_w(Δ) = ord_w(27 g²) = 2n`;
-* with the weight `(a, b)` on `(x, y)` (model `y² - x³ - g` near the origin),
-  the weighted order of the equation is `L = min (2b) (3a) (n)` and the log
-  discrepancy of the exceptional divisor is `aE = a + b + c + d - L`.
+* `ord_w(g) = min (6c + 5d) (5c + 6d) =: wOrder c d`,
+* `ord_w(Δ) = ord_w(27 g²) = 2 · wOrder c d`,
 
-Main result: `n ≤ 66 * aE` whenever `1 ≤ aE`, equivalently
-`2n ≤ 132 * aE`, i.e. `aE / ord_E(Δ) ≥ 1/132`.
-(The extremal case is `(a,b,c,d) = (22,33,6,6)`: `n = 66`, `aE = 1`, ratio `1/132`.)
+and with the weight `(a, b)` on `(x, y)` the weighted order of the equation
+`y² - x³ - g` is `min (2b) (3a) (wOrder c d)`, so the log discrepancy of the
+exceptional divisor is
+
+    wDisc a b c d = a + b + c + d - min (min (2b) (3a)) (wOrder c d).
+
+Main result: `wOrder c d ≤ 66 * wDisc a b c d` whenever `1 ≤ wDisc` (canonical),
+equivalently `wDisc / (2 · wOrder) ≥ 1/132`.
+(The extremal case is `(a,b,c,d) = (22,33,6,6)`: `wOrder = 66`, `wDisc = 1`, ratio `1/132`.)
 -/
 
 namespace BirkarProblem6.StringTheory
 
+/-- Weight-`(c,d)` order of `g = s⁵t⁵(s+t)` at the origin. -/
+def wOrder (c d : ℕ) : ℕ := min (6 * c + 5 * d) (5 * c + 6 * d)
+
+/-- Log discrepancy of the weighted blow-up with weights `(a,b,c,d)` of the
+model `y² - x³ - g`, `g = s⁵t⁵(s+t)` at the origin:
+`a + b + c + d - min (2b) (3a) (wOrder c d)`. -/
+def wDisc (a b c d : ℕ) : ℕ :=
+  a + b + c + d - min (min (2 * b) (3 * a)) (wOrder c d)
+
 /-- **Sharp lower bound for the `II* II* I_2` model.**  For any positive integer
-weights `(a,b,c,d)` (on `x, y, s, t`) with `1 ≤ aE`, the weight-`(c,d)` order
-`n = min (6c+5d) (5c+6d)` of `g = s⁵t⁵(s+t)` is at most `66·aE`. -/
+weights `(a,b,c,d)` (on `x, y, s, t`) with `1 ≤ wDisc`, the weight-`(c,d)` order
+of `g = s⁵t⁵(s+t)` is at most `66 · wDisc`. -/
 theorem cy3_IIstar_IIstar_I2_weight_bound (a b c d : ℕ)
-    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) :
-    min (6 * c + 5 * d) (5 * c + 6 * d) ≤
-      66 * (a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) := by
+    (hcanon : 1 ≤ wDisc a b c d) : wOrder c d ≤ 66 * wDisc a b c d := by
+  unfold wOrder wDisc at *
   set n : ℕ := min (6 * c + 5 * d) (5 * c + 6 * d) with hn
   set m : ℕ := min (2 * b) (3 * a) with hm
   set L : ℕ := min m n with hL
@@ -54,26 +64,19 @@ theorem cy3_IIstar_IIstar_I2_weight_bound (a b c d : ℕ)
       by_cases h23 : 2 * b ≤ 3 * a
       · have hm2 : m = 2 * b := by rw [hm]; exact min_eq_left h23
         omega
-      · have hm3 : m = 3 * a := by
-          rw [hm]; exact min_eq_right (le_of_not_ge h23)
+      · have hm3 : m = 3 * a := by rw [hm]; exact min_eq_right (le_of_not_ge h23)
         omega
   omega
 
 /-- In rational terms: for every canonical weight `(a,b,c,d)` the ratio
-`a(E)/ord_E(Δ) = aE / (2n)` is at least `1/132`. -/
-theorem cy3_IIstar_IIstar_I2_ratio_ge (a b c d : ℕ)
-    (hpos : 0 < min (6 * c + 5 * d) (5 * c + 6 * d))
-    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d))) :
-    (1 / 132 : ℚ) ≤
-      ((a + b + c + d - min (min (2 * b) (3 * a)) (min (6 * c + 5 * d) (5 * c + 6 * d)) : ℕ) : ℚ) /
-        (2 * ((min (6 * c + 5 * d) (5 * c + 6 * d) : ℕ)) : ℚ)) := by
-  set n : ℕ := min (6 * c + 5 * d) (5 * c + 6 * d) with hn
-  set aE : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) n with haE
-  have hbound : n ≤ 66 * aE := by
-    have h := cy3_IIstar_IIstar_I2_weight_bound a b c d hcanon
-    simpa [hn, haE] using h
-  have hnq : (n : ℚ) ≤ 66 * (aE : ℚ) := by exact_mod_cast hbound
-  have hposq : (0 : ℚ) < (n : ℚ) := by exact_mod_cast hpos
+`wDisc / (2 · wOrder) = a(E)/ord_E(Δ)` is at least `1/132`. -/
+theorem cy3_IIstar_IIstar_I2_ratio_ge (a b c d : ℕ) (hpos : 0 < wOrder c d)
+    (hcanon : 1 ≤ wDisc a b c d) :
+    (1 / 132 : ℚ) ≤ (wDisc a b c d : ℚ) / (2 * (wOrder c d : ℚ)) := by
+  have hbound : wOrder c d ≤ 66 * wDisc a b c d :=
+    cy3_IIstar_IIstar_I2_weight_bound a b c d hcanon
+  have hnq : (wOrder c d : ℚ) ≤ 66 * (wDisc a b c d : ℚ) := by exact_mod_cast hbound
+  have hposq : (0 : ℚ) < (wOrder c d : ℚ) := by exact_mod_cast hpos
   rw [le_div_iff₀ (by positivity)]
   linarith
 
