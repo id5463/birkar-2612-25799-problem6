@@ -69,54 +69,66 @@ theorem weight_bound_of_le (a b c d n : ℕ) (hn1 : n ≤ 6 * c + 5 * d)
   rw [Nat.mul_sub_left_distrib]
   omega
 
-/-- **Three-line family** `g = s^{e1} t^{e2} (s+t)^{e3}` (with `e1,e2,e3 ≤ 5` and
-`e1+e2+e3 ≤ 11`, the canonicality condition): the `(c,d)`-weight order
-`n = e1·c + e2·d + e3·min(c,d)` is bounded by `66·aE` for every canonical weight. -/
-theorem three_line_family_weight_bound (a b c d e1 e2 e3 : ℕ)
-    (he1 : e1 ≤ 5) (he2 : e2 ≤ 5) (he3 : e3 ≤ 5) (hsum : e1 + e2 + e3 ≤ 11) :
-    let n := e1 * c + e2 * d + e3 * min c d
-    (hn1 : n ≤ 6 * c + 5 * d) ∧ (hn2 : n ≤ 5 * c + 6 * d) := by
-  intro n
-  -- both bounds: case on c ≤ d, then linear arithmetic after writing n as
-  -- (e1+e3)c + e2 d = (e1+e2+e3)c + e2(d−c) ≤ 11c + 5(d−c) = 6c + 5d
-  -- resp. 11c + 5(d−c) ≤ 5c + 6d.
+/-- **Three-line family** `g = s^{e1} t^{e2} (s+t)^{e3}` with `e1,e2,e3 ≤ 5` and
+`e1+e2+e3 ≤ 11`: the two elementary bounds on the `(c,d)`-weight order
+`n = e1·c + e2·d + e3·min(c,d)`. -/
+theorem three_line_family_le (c d e1 e2 e3 : ℕ) (he1 : e1 ≤ 5) (he2 : e2 ≤ 5)
+    (hsum : e1 + e2 + e3 ≤ 11) :
+    e1 * c + e2 * d + e3 * min c d ≤ 6 * c + 5 * d ∧
+      e1 * c + e2 * d + e3 * min c d ≤ 5 * c + 6 * d := by
   constructor
   · by_cases hcd : c ≤ d
     · have hmin : min c d = c := min_eq_left hcd
-      have hexp : e1 * c + e2 * d + e3 * c = (e1 + e2 + e3) * c + e2 * (d - c) := by
-        rw [Nat.sub_mul, Nat.mul_sub]; ring
-      have h1 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right _ he2
-      have h2 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
-      have h3 : 11 * c + 5 * (d - c) = 6 * c + 5 * d := by
-        rw [Nat.mul_sub_left_distrib]; omega
-      omega
+      have hd : d = c + (d - c) := by omega
+      have h1 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
+      have h2 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right (d - c) he2
+      calc e1 * c + e2 * d + e3 * min c d
+          = e1 * c + e2 * d + e3 * c := by rw [hmin]
+        _ = (e1 + e2 + e3) * c + e2 * (d - c) := by rw [hd]; ring
+        _ ≤ 11 * c + 5 * (d - c) := add_le_add h1 h2
+        _ = 6 * c + 5 * d := by rw [hd]; ring
     · have hcd' : d ≤ c := le_of_not_ge hcd
       have hmin : min c d = d := min_eq_right hcd'
-      have hexp : e1 * c + e2 * d + e3 * d = (e1 + e2 + e3) * d + e1 * (c - d) := by
-        rw [Nat.sub_mul, Nat.mul_sub]; ring
-      have h1 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right _ he1
-      have h2 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
-      have h3 : 11 * d + 5 * (c - d) = 6 * c + 5 * d := by
-        rw [Nat.mul_sub_left_distrib]; omega
-      omega
+      have hc : c = d + (c - d) := by omega
+      have h1 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
+      have h2 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right (c - d) he1
+      calc e1 * c + e2 * d + e3 * min c d
+          = e1 * c + e2 * d + e3 * d := by rw [hmin]
+        _ = (e1 + e2 + e3) * d + e1 * (c - d) := by rw [hc]; ring
+        _ ≤ 11 * d + 5 * (c - d) := add_le_add h1 h2
+        _ ≤ 6 * c + 5 * d := by rw [hc]; ring_nf; omega
   · by_cases hcd : c ≤ d
     · have hmin : min c d = c := min_eq_left hcd
-      have hexp : e1 * c + e2 * d + e3 * c = (e1 + e2 + e3) * c + e2 * (d - c) := by
-        rw [Nat.sub_mul, Nat.mul_sub]; ring
-      have h1 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right _ he2
-      have h2 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
-      have h3 : 11 * c + 5 * (d - c) ≤ 5 * c + 6 * d := by
-        rw [Nat.mul_sub_left_distrib]; omega
-      omega
+      have hd : d = c + (d - c) := by omega
+      have h1 : (e1 + e2 + e3) * c ≤ 11 * c := Nat.mul_le_mul_right c hsum
+      have h2 : e2 * (d - c) ≤ 5 * (d - c) := Nat.mul_le_mul_right (d - c) he2
+      calc e1 * c + e2 * d + e3 * min c d
+          = e1 * c + e2 * d + e3 * c := by rw [hmin]
+        _ = (e1 + e2 + e3) * c + e2 * (d - c) := by rw [hd]; ring
+        _ ≤ 11 * c + 5 * (d - c) := add_le_add h1 h2
+        _ ≤ 5 * c + 6 * d := by rw [hd]; ring_nf; omega
     · have hcd' : d ≤ c := le_of_not_ge hcd
       have hmin : min c d = d := min_eq_right hcd'
-      have hexp : e1 * c + e2 * d + e3 * d = (e1 + e2 + e3) * d + e1 * (c - d) := by
-        rw [Nat.sub_mul, Nat.mul_sub]; ring
-      have h1 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right _ he1
-      have h2 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
-      have h3 : 11 * d + 5 * (c - d) = 5 * c + 6 * d := by
-        rw [Nat.mul_sub_left_distrib]; omega
-      omega
+      have hc : c = d + (c - d) := by omega
+      have h1 : (e1 + e2 + e3) * d ≤ 11 * d := Nat.mul_le_mul_right d hsum
+      have h2 : e1 * (c - d) ≤ 5 * (c - d) := Nat.mul_le_mul_right (c - d) he1
+      calc e1 * c + e2 * d + e3 * min c d
+          = e1 * c + e2 * d + e3 * d := by rw [hmin]
+        _ = (e1 + e2 + e3) * d + e1 * (c - d) := by rw [hc]; ring
+        _ ≤ 11 * d + 5 * (c - d) := add_le_add h1 h2
+        _ = 5 * c + 6 * d := by rw [hc]; ring
+
+/-- **Three-line family — the `1/132` lower bound.**  For `e1,e2,e3 ≤ 5` with
+`e1+e2+e3 ≤ 11`, the `(c,d)`-weight order of `g = s^e1 t^e2 (s+t)^e3` is bounded
+by `66·aE` for every canonical weight. -/
+theorem three_line_family_weight_bound (a b c d e1 e2 e3 : ℕ) (he1 : e1 ≤ 5)
+    (he2 : e2 ≤ 5) (hsum : e1 + e2 + e3 ≤ 11)
+    (hcanon : 1 ≤ a + b + c + d -
+      min (min (2 * b) (3 * a)) (e1 * c + e2 * d + e3 * min c d)) :
+    e1 * c + e2 * d + e3 * min c d ≤
+      66 * (a + b + c + d - min (min (2 * b) (3 * a)) (e1 * c + e2 * d + e3 * min c d)) := by
+  have h := three_line_family_le c d e1 e2 e3 he1 he2 hsum
+  exact weight_bound_of_le a b c d _ h.1 h.2 hcanon
 
 /-- The `II* II* I_2` model `g = s⁵t⁵(s+t)` is the case `(e1,e2,e3) = (5,5,1)`. -/
 theorem cy3_IIstar_IIstar_I2_eq_three_line (c d : ℕ) :
