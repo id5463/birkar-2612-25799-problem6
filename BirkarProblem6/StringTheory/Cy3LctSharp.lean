@@ -1,4 +1,5 @@
 import Mathlib
+import BirkarProblem6.StringTheory.WeierstrassHigherDim
 
 /-!
 # Sharpness of `lct ≤ 1/132` for the `II* II* I_2` Weierstrass CY3 model
@@ -173,5 +174,118 @@ theorem cy3_IIstar_IIstar_I2_ratio_ge (a b c d : ℕ) (hpos : 0 < wOrder c d)
   have hposq : (0 : ℚ) < (wOrder c d : ℚ) := by exact_mod_cast hpos
   rw [le_div_iff₀ (by positivity)]
   linarith
+
+
+/-! ## 5. Beyond the three-line family: a general `(α, β)` degree bound
+
+The three-line family of the preceding sections satisfies the two elementary bounds
+`n ≤ 6c + 5d` and `n ≤ 5c + 6d` (`three_line_family_le`), and `weight_bound_of_le`
+turns them into `n ≤ 66 · aE`.
+
+The theorems below add a second, independent family of bounds.  Suppose
+
+    n ≤ α · c      and      n ≤ β · d
+
+for two exponents `α, β` with `C := 6(α+β) − αβ > 0`.  Then
+
+    n · C  ≤  6 α β · aE
+
+whenever `1 ≤ aE = a+b+c+d − min(min (2b) (3a)) n`.  The engine is the elementary
+inequality `6 · min(min (2b) (3a)) n ≤ n + 6a + 6b` (`min_weight_excess_le`).
+
+The case `(α, β) = (13, 11)` has `C = 1` and gives `n ≤ 858 · aE`, i.e. the ratio
+bound `aE / (2n) ≥ 1/1716`, much sharper than the `1/132` of the three-line family.
+It is attained by the two-monomial model `g = s¹³ + t¹¹` at the weight
+`(a,b,c,d) = (286, 429, 66, 78)`: there `aE = 1` and `ord_E(Δ) = 1716`.
+-/
+
+open MvPolynomial
+
+/-- **Engine of the weight bound.**  For `L := min (min (2b) (3a)) n`,
+`6·L ≤ n + 6a + 6b` (equivalently `6·(L − a − b) ≤ n`). -/
+theorem min_weight_excess_le (a b n : ℕ) :
+    6 * min (min (2 * b) (3 * a)) n ≤ n + 6 * a + 6 * b := by
+  have h1 : min (min (2 * b) (3 * a)) n ≤ 2 * b :=
+    le_trans (min_le_left _ _) (min_le_left _ _)
+  have h2 : min (min (2 * b) (3 * a)) n ≤ 3 * a :=
+    le_trans (min_le_left _ _) (min_le_right _ _)
+  have h3 : min (min (2 * b) (3 * a)) n ≤ n := min_le_right _ _
+  omega
+
+/-- **`(13, 11)` weight bound.**  `n ≤ 13c` and `n ≤ 11d` together with canonicality
+`1 ≤ aE` give `n ≤ 858 · aE`. -/
+theorem weight_bound_13_11 (a b c d n : ℕ)
+    (hn1 : n ≤ 13 * c) (hn2 : n ≤ 11 * d)
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    n ≤ 858 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  set L : ℕ := min (min (2 * b) (3 * a)) n with hL
+  have h1 : 6 * L ≤ n + 6 * a + 6 * b := by
+    rw [hL]; exact min_weight_excess_le a b n
+  have h2 : 24 * n ≤ 143 * (c + d) := by omega
+  have h3 : 144 * n ≤ 858 * (c + d) := by omega
+  have h4 : L ≤ a + b + c + d := by omega
+  have h5 : 858 * L ≤ 858 * (a + b + c + d) := by omega
+  rw [Nat.mul_sub_left_distrib]
+  omega
+
+/-- In rational terms: `aE / (2n) ≥ 1/1716` under the `(13, 11)` bounds. -/
+theorem weight_ratio_13_11 (a b c d n : ℕ) (hpos : 0 < n)
+    (hn1 : n ≤ 13 * c) (hn2 : n ≤ 11 * d)
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    (1 / 1716 : ℚ) ≤ ((a + b + c + d - min (min (2 * b) (3 * a)) n : ℕ) : ℚ) / (2 * (n : ℚ)) := by
+  have hbound := weight_bound_13_11 a b c d n hn1 hn2 hcanon
+  have hnq : (n : ℚ) ≤ 858 * ((a + b + c + d - min (min (2 * b) (3 * a)) n : ℕ) : ℚ) := by
+    exact_mod_cast hbound
+  have hposq : (0 : ℚ) < (n : ℚ) := by exact_mod_cast hpos
+  rw [le_div_iff₀ (by positivity)]
+  linarith
+
+/-- **A two-monomial model beating `1/132`.**  For the Weierstrass equation
+`y² − x³ − (s¹³ + t¹¹)` (`f = 0`, `g = s¹³ + t¹¹`) and the weight
+`w = (286, 429, 66, 78)`:
+`P = y² − x³ − g` is weighted-homogeneous of degree `858`, `Δ = 27 g²` of degree `1716`,
+`a(E_w, X) = (∑ w) − 858 = 1`, hence `lct(X, π^* Δ) ≤ 1/1716 < 1/132`. -/
+theorem cy3_s13_t11_beats_132 :
+    let w : Fin 4 → ℕ := ![286, 429, 66, 78]
+    let f : MvPolynomial (Fin 2) ℚ := 0
+    let g : MvPolynomial (Fin 2) ℚ := X 0 ^ 13 + X 1 ^ 11
+    let P : MvPolynomial (Fin 4) ℚ := weierstrassTotalEq f g
+    let Δ : MvPolynomial (Fin 4) ℚ := baseLift (weierstrassDiscriminant f g)
+    IsWeightedHomogeneous w P 858 ∧
+    IsWeightedHomogeneous w Δ 1716 ∧
+    ((∑ i : Fin 4, w i : ℕ) : ℚ) - 858 = 1 ∧
+    (∀ t : ℚ, (((∑ i : Fin 4, w i : ℕ) : ℚ) - 858 - t * 1716 > 0 ↔ t < 1 / 1716)) ∧
+    (1 / 1716 : ℚ) < 1 / 132 := by
+  intro w f g P Δ
+  have hs : IsWeightedHomogeneous w (X 2 : MvPolynomial (Fin 4) ℚ) 66 := by
+    simpa [w] using isWeightedHomogeneous_X ℚ w (2 : Fin 4)
+  have ht : IsWeightedHomogeneous w (X 3 : MvPolynomial (Fin 4) ℚ) 78 := by
+    simpa [w] using isWeightedHomogeneous_X ℚ w (3 : Fin 4)
+  have hg' : IsWeightedHomogeneous w
+      (X 2 ^ 13 + X 3 ^ 11 : MvPolynomial (Fin 4) ℚ) 858 := by
+    have h1 : IsWeightedHomogeneous w (X 2 ^ 13 : MvPolynomial (Fin 4) ℚ) 858 := by
+      have := hs.pow 13
+      simpa using this
+    have h2 : IsWeightedHomogeneous w (X 3 ^ 11 : MvPolynomial (Fin 4) ℚ) 858 := by
+      have := ht.pow 11
+      simpa using this
+    exact h1.add h2
+  refine ⟨?_, ?_, by norm_num [w, Fin.sum_univ_four], ?_, by norm_num⟩
+  · have hy2 : IsWeightedHomogeneous w (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ) 858 := by
+      simpa [w] using (isWeightedHomogeneous_X ℚ w (1 : Fin 4)).pow 2
+    have hx3 : IsWeightedHomogeneous w (X 0 ^ 3 : MvPolynomial (Fin 4) ℚ) 858 := by
+      simpa [w] using (isWeightedHomogeneous_X ℚ w (0 : Fin 4)).pow 3
+    have hP_eq : P = X 1 ^ 2 - X 0 ^ 3 - (X 2 ^ 13 + X 3 ^ 11) := by
+      simp [P, weierstrassTotalEq, f, g, baseLift]
+    rw [hP_eq]
+    exact (hy2.sub hx3).sub hg'
+  · have hΔ_eq : Δ = C 27 * (X 2 ^ 13 + X 3 ^ 11) ^ 2 := by
+      simp [Δ, weierstrassDiscriminant, f, g, baseLift, map_ofNat]
+    rw [hΔ_eq]
+    have h := (isWeightedHomogeneous_C w (27 : ℚ)).mul (hg'.pow 2)
+    simpa using h
+  · intro t
+    have hsum : ((∑ i : Fin 4, w i : ℕ) : ℚ) = 859 := by norm_num [w, Fin.sum_univ_four]
+    rw [hsum]; constructor <;> intro h <;> linarith
 
 end BirkarProblem6.StringTheory
