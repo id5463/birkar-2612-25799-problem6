@@ -217,9 +217,9 @@ theorem isCartierZeroDivisor_pullbackToUnit {X T X' T' : Scheme.{u}} {p : X ⟶ 
       (zeroSchemeIsoOfImageIdealDataEq hdata ≪≫
           zeroIdealInclusionIso ((imageIdealData φ).comap b).subschemeι).hom ≫
         ((imageIdealData φ).comap b).subschemeι := by
-    rw [Iso.refl_hom, Category.comp_id, Iso.trans_hom, hzi, hzo]
+    rw [Iso.refl_hom, Category.comp_id, Iso.trans_hom, Category.assoc, hzi, hzo]
   have hp : p' ≫ (Iso.refl T').hom = (Iso.refl X').hom ≫ p' := by
-    rw [Iso.refl_hom, Category.comp_id, Category.id_comp]
+    simp [Iso.refl_hom]
   -- `of_iso` with the unprimed data `((imageIdealData φ).comap b).subschemeι` over `p'`
   -- (supplied by `hcart`) and the primed data `zeroInclusion (pullbackToUnit b φ)` over `p'`.
   exact IsRelativeEffectiveCartier.of_iso
@@ -250,7 +250,7 @@ theorem isCartierZeroDivisor_precomp_iso {X T : Scheme.{u}} {p : X ⟶ T}
     rw [Iso.refl_hom, Category.comp_id]
     exact (zeroSchemeIso_of_imageIdealData_eq_inclusion hI).symm
   have hp : p ≫ (Iso.refl T).hom = (Iso.refl X).hom ≫ p := by
-    rw [Iso.refl_hom, Category.comp_id, Category.id_comp]
+    simp [Iso.refl_hom]
   exact IsRelativeEffectiveCartier.of_iso
     (D := zeroScheme φ) (D' := zeroScheme (e.hom ≫ φ))
     (X := X) (X' := X) (T := T) (T' := T)

@@ -170,7 +170,7 @@ lemma affineEquation_shortCurve {R : Type u} [CommRing R] (f g : R) :
     WeierstrassCurve.Projective.affineEquation (shortCurve f g) = weierstrassPoly f g := by
   simp only [WeierstrassCurve.Projective.affineEquation, weierstrassPoly, shortCurve_a₁,
     shortCurve_a₂, shortCurve_a₃, shortCurve_a₄, shortCurve_a₆, MvPolynomial.C_0,
-    zero_mul, mul_zero, zero_add, add_zero]
+    zero_mul, add_zero]
   ring
 
 /-- The defining principal ideal of `weierstrassRing f g` is Aglib's defining ideal of the
@@ -215,10 +215,7 @@ lemma weierstrassAlgMap_eq_algebraMap {R : Type u} [CommRing R] (f g : R) :
     weierstrassAlgMap f g = algebraMap R (weierstrassRing f g) := by
   apply RingHom.ext
   intro r
-  unfold weierstrassAlgMap
-  rw [RingHom.comp_apply]
-  exact Ideal.Quotient.mk_algebraMap
-    (Ideal.span ({weierstrassPoly f g} : Set (MvPolynomial (Fin 2) R))) r
+  rfl
 
 /-- The inverse of the ring equivalence `weierstrassRing f g ≃+* affineRing (shortCurve f g)` sends
 base-ring constants to base-ring constants. -/
@@ -259,14 +256,17 @@ noncomputable def weierstrassChart {R : Type u} [CommRing R] (f g : R) :
 Weierstrass model `shortCurveScheme f g`.** -/
 instance weierstrassChart_open {R : Type u} [CommRing R] (f g : R) :
     IsOpenImmersion (weierstrassChart f g) := by
-  have : IsIso (CommRingCat.ofHom
-      (weierstrassRingAffineRingEquiv f g).symm.toRingHom) :=
-    (RingEquiv.toCommRingCatIso (weierstrassRingAffineRingEquiv f g).symm).isIso_hom
-  have : IsIso (Spec.map (CommRingCat.ofHom
+  dsimp only [weierstrassChart, weierstrassScheme]
+  have hIso : IsIso (Spec.map (CommRingCat.ofHom
       (weierstrassRingAffineRingEquiv f g).symm.toRingHom)) :=
-    inferInstance
-  unfold weierstrassChart
-  infer_instance
+    (Scheme.Spec.mapIso
+      (RingEquiv.toCommRingCatIso (weierstrassRingAffineRingEquiv f g).symm).op).isIso_hom
+  have h1 : IsOpenImmersion (Spec.map (CommRingCat.ofHom
+      (weierstrassRingAffineRingEquiv f g).symm.toRingHom)) :=
+    @IsOpenImmersion.of_isIso _ _ _ hIso
+  have h2 : IsOpenImmersion (WeierstrassCurve.Projective.affineChart (shortCurve f g)) :=
+    WeierstrassCurve.Projective.affineChart_open (shortCurve f g)
+  exact @IsOpenImmersion.comp _ _ _ _ _ h1 h2
 
 /-- **The open range of the chart is the basic open `D₊(coordinate W 2)`** of the third projective
 coordinate. -/
@@ -274,14 +274,12 @@ theorem weierstrassChart_range {R : Type u} [CommRing R] (f g : R) :
     (weierstrassChart f g).opensRange =
       Proj.basicOpen (WeierstrassCurve.Projective.grading (shortCurve f g))
         (WeierstrassCurve.Projective.coordinate (shortCurve f g) 2) := by
-  have : IsIso (CommRingCat.ofHom
-      (weierstrassRingAffineRingEquiv f g).symm.toRingHom) :=
-    (RingEquiv.toCommRingCatIso (weierstrassRingAffineRingEquiv f g).symm).isIso_hom
-  have : IsIso (Spec.map (CommRingCat.ofHom
+  dsimp only [weierstrassChart, weierstrassScheme]
+  have hIso : IsIso (Spec.map (CommRingCat.ofHom
       (weierstrassRingAffineRingEquiv f g).symm.toRingHom)) :=
-    inferInstance
-  unfold weierstrassChart
-  exact (Scheme.Hom.opensRange_comp_of_isIso _ _).trans
+    (Scheme.Spec.mapIso
+      (RingEquiv.toCommRingCatIso (weierstrassRingAffineRingEquiv f g).symm).op).isIso_hom
+  exact (@Scheme.Hom.opensRange_comp_of_isIso _ _ _ _ _ hIso).trans
     (WeierstrassCurve.Projective.affineChart_range (shortCurve f g))
 
 /-- **The chart map is compatible with the structure morphisms to `Spec R`**: composing it with
@@ -290,7 +288,7 @@ the structure map of the projective model recovers the affine structure map
 theorem weierstrassChart_structure {R : Type u} [CommRing R] (f g : R) :
     weierstrassChart f g ≫ shortCurveStructureMap f g =
       Spec.map (CommRingCat.ofHom (weierstrassAlgMap f g)) := by
-  unfold weierstrassChart
+  dsimp only [weierstrassChart, weierstrassScheme, shortCurveStructureMap]
   rw [Category.assoc, WeierstrassCurve.Projective.affineChart_structure, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp, weierstrassRingAffineRingEquiv_symm_comp_algebraMap,
     weierstrassAlgMap_eq_algebraMap]

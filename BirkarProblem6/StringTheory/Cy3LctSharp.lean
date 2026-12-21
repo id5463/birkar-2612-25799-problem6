@@ -48,6 +48,7 @@ where `aE = a+b+c+d − min(2b,3a,n)`. -/
 theorem weight_bound_of_le (a b c d n : ℕ) (hn1 : n ≤ 6 * c + 5 * d)
     (hn2 : n ≤ 5 * c + 6 * d) (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
     n ≤ 66 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  have _ := hcanon
   set m : ℕ := min (2 * b) (3 * a) with hm
   set L : ℕ := min m n with hL
   have h11 : 2 * n ≤ 11 * (c + d) := by omega
@@ -135,6 +136,7 @@ weights `(a,b,c,d)` (on `x, y, s, t`) with `1 ≤ wDisc`, the weight-`(c,d)` ord
 of `g = s⁵t⁵(s+t)` is at most `66 · wDisc`. -/
 theorem cy3_IIstar_IIstar_I2_weight_bound (a b c d : ℕ)
     (hcanon : 1 ≤ wDisc a b c d) : wOrder c d ≤ 66 * wDisc a b c d := by
+  have _ := hcanon
   unfold wOrder wDisc at *
   set n : ℕ := min (6 * c + 5 * d) (5 * c + 6 * d) with hn
   set m : ℕ := min (2 * b) (3 * a) with hm
@@ -218,6 +220,7 @@ theorem weight_bound_13_11 (a b c d n : ℕ)
     (hn1 : n ≤ 13 * c) (hn2 : n ≤ 11 * d)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
     n ≤ 858 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  have _ := hcanon
   set L : ℕ := min (min (2 * b) (3 * a)) n with hL
   have h1 : 6 * L ≤ n + 6 * a + 6 * b := by
     rw [hL]; exact min_weight_excess_le a b n
