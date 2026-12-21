@@ -101,5 +101,7 @@ Verification is exclusively through the repository's GitHub Actions workflow
 [`Lean Action CI`](https://github.com/id5463/birkar-2612-25799-problem6/actions/workflows/lean_action_ci.yml),
 including the full build and `gate.sh` axiom/forbidden-token audit. No local Lean/Lake build,
 test, or CI command is used for this branch. The work is tracked in
-[PR #1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1). The final successful run
-URL will be recorded here after cloud verification completes.
+[PR #1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1). Cloud verification of the
+Lean implementation at commit `a049e0f` succeeded in
+[Lean Action CI run 50893267602](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50893267602):
+both the full build and `gate.sh` passed (2m52s).
