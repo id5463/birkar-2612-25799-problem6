@@ -100,5 +100,6 @@ The implementation reuses these declarations rather than redefining any division
 Verification is exclusively through the repository's GitHub Actions workflow
 [`Lean Action CI`](https://github.com/id5463/birkar-2612-25799-problem6/actions/workflows/lean_action_ci.yml),
 including the full build and `gate.sh` axiom/forbidden-token audit. No local Lean/Lake build,
-test, or CI command is used for this branch. The final PR and successful run URL are recorded
-here after cloud verification completes.
+test, or CI command is used for this branch. The work is tracked in
+[PR #1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1). The final successful run
+URL will be recorded here after cloud verification completes.

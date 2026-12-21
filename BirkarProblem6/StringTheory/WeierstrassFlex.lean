@@ -56,7 +56,8 @@ def weierstrassFlexForm {R : Type u} [CommRing R] (f g x z : R) : R :=
 /-- The determinant of the explicit Hessian matrix is the displayed closed form. -/
 theorem det_weierstrassHessianMatrix {R : Type u} [CommRing R] (f g x y z : R) :
     (weierstrassHessianMatrix f g x y z).det = weierstrassHessianForm f g x y z := by
-  simp [weierstrassHessianMatrix, weierstrassHessianForm, Matrix.det_fin_three] <;> ring
+  rw [weierstrassHessianMatrix, Matrix.det_fin_three]
+  simp [weierstrassHessianForm] <;> ring
 
 /-- Multiplication by `z` relates the Hessian, the flex form, and the curve equation:
 `zH = 8 flexForm + 24xF`. -/
@@ -72,14 +73,15 @@ theorem Ψ₃_shortWeierstrassCurve {R : Type u} [CommRing R] (f g : R) :
     (shortWeierstrassCurve f g).Ψ₃ =
       3 * X ^ 4 + C (6 * f) * X ^ 2 + C (12 * g) * X - C (f ^ 2) := by
   simp [shortWeierstrassCurve, WeierstrassCurve.Ψ₃, WeierstrassCurve.b₂,
-    WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈, map_mul, map_ofNat] <;> ring
+    WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈, map_mul, map_ofNat]
+  ring
 
 /-- Evaluating the short-form `Ψ₃` gives the dehomogenized flex form. -/
 theorem eval_Ψ₃_shortWeierstrassCurve {R : Type u} [CommRing R] (f g x : R) :
     (shortWeierstrassCurve f g).Ψ₃.eval x =
       3 * x ^ 4 + 6 * f * x ^ 2 + 12 * g * x - f ^ 2 := by
   rw [Ψ₃_shortWeierstrassCurve]
-  simp <;> ring
+  simp
 
 /-- At `z = 1`, the flex form is exactly the value of Mathlib's short `Ψ₃`. -/
 theorem weierstrassFlexForm_affine_eq_eval_Ψ₃ {R : Type u} [CommRing R] (f g x : R) :
@@ -133,7 +135,7 @@ theorem map_weierstrassCubicForm {R : Type u} {S : Type v} [CommRing R] [CommRin
     (φ : R →+* S) (f g x y z : R) :
     φ (weierstrassCubicForm f g x y z) =
       weierstrassCubicForm (φ f) (φ g) (φ x) (φ y) (φ z) := by
-  simp [weierstrassCubicForm, map_sub, map_mul, map_pow, map_ofNat]
+  simp [weierstrassCubicForm, map_sub, map_mul, map_pow]
 
 /-- The Hessian matrix is strictly functorial under every ring homomorphism. -/
 theorem map_weierstrassHessianMatrix {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -141,7 +143,7 @@ theorem map_weierstrassHessianMatrix {R : Type u} {S : Type v} [CommRing R] [Com
     (weierstrassHessianMatrix f g x y z).map φ =
       weierstrassHessianMatrix (φ f) (φ g) (φ x) (φ y) (φ z) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [weierstrassHessianMatrix]
+  fin_cases i <;> fin_cases j <;> simp [weierstrassHessianMatrix, Matrix.map]
 
 /-- The Hessian determinant is strictly functorial under every ring homomorphism. -/
 theorem map_weierstrassHessianForm {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -160,8 +162,8 @@ theorem map_weierstrassFlexForm {R : Type u} {S : Type v} [CommRing R] [CommRing
 /-- Base change of the short curve commutes with `shortWeierstrassCurve`. -/
 theorem map_shortWeierstrassCurve {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (φ : R →+* S) (f g : R) :
-    (shortWeierstrassCurve f g).map φ = shortWeierstrassCurve (φ f) (φ g) :=
-  rfl
+    (shortWeierstrassCurve f g).map φ = shortWeierstrassCurve (φ f) (φ g) := by
+  ext <;> simp [shortWeierstrassCurve, WeierstrassCurve.map]
 
 /-- The short-form identification is compatible with Mathlib's `map_Ψ₃`. -/
 theorem map_Ψ₃_shortWeierstrassCurve {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -188,7 +190,8 @@ theorem Ψ₃_shortWeierstrassCurve_ne_zero {R : Type u} [CommRing R]
 theorem Ψ₃_zero_one :
     (shortWeierstrassCurve (0 : ℤ) 1).Ψ₃ = 3 * X * (X ^ 3 + 4) := by
   rw [Ψ₃_shortWeierstrassCurve]
-  norm_num <;> ring
+  norm_num
+  ring
 
 /-- For the same concrete curve, the repository's short discriminant
 `4f³ + 27g²` is `27` (Mathlib's `WeierstrassCurve.Δ` is `-16` times this). -/
@@ -208,7 +211,9 @@ theorem map_weierstrassFlexSection {R : Type u} {S : Type v} [CommRing R] [CommR
     (φ : R →+* S) (W : WeierstrassCurve R) :
     WeierstrassCurve.Affine.CoordinateRing.map W.toAffine φ (weierstrassFlexSection W) =
       weierstrassFlexSection (W.map φ) := by
-  simp [weierstrassFlexSection, WeierstrassCurve.Affine.CoordinateRing.map_mk]
+  unfold weierstrassFlexSection
+  rw [WeierstrassCurve.Affine.CoordinateRing.map_mk]
+  simp
 
 /-- The flex section is nonzero whenever `3 ≠ 0`, using the coordinate ring's
 monic degree-two presentation and Mathlib's `Ψ₃_ne_zero`. -/
