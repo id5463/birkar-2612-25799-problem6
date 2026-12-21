@@ -413,3 +413,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.UsageB.BirkarProblem6Synthesis.cy_jetTargetData_table
 #print axioms BirkarProblem6.UsageB.BirkarProblem6Synthesis.harmonic_lc_sum_rule_inv
 #print axioms BirkarProblem6.UsageB.BirkarProblem6Synthesis.weierstrass_plus_jet_harmonic_threshold
+
+-- UsageB.WeierstrassFlexUsageB
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.shortWeierstrass_Ψ₃
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flexValue_eq
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.map_flexValue
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flexValue_natDegree_le
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flexValue_sharp_closed_point_comparison
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flexValue_sharp_example
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flexValue_sharp_example_natDegree
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flex_height_lt_discriminant_height
+#print axioms BirkarProblem6.UsageB.WeierstrassFlexUsageB.flexValue_zero_discriminant_27_example
