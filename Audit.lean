@@ -190,6 +190,20 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.weighted_reid_discrepancy_codim_r
 #print axioms BirkarProblem6.StringTheory.cy3_cuspidal_IIstar_non_klt
 #print axioms BirkarProblem6.StringTheory.cy3_IIstar_IIstar_I2_beats_K3_bound
+-- StringTheory.Cy3LctSharp
+#print axioms BirkarProblem6.StringTheory.weight_bound_of_le
+#print axioms BirkarProblem6.StringTheory.cy3_IIstar_IIstar_I2_weight_bound
+#print axioms BirkarProblem6.StringTheory.cy3_IIstar_IIstar_I2_ratio_ge
+#print axioms BirkarProblem6.StringTheory.min_weight_excess_le
+#print axioms BirkarProblem6.StringTheory.weight_bound_13_11
+#print axioms BirkarProblem6.StringTheory.weight_ratio_13_11
+#print axioms BirkarProblem6.StringTheory.cy3_s13_t11_beats_132
+#print axioms BirkarProblem6.StringTheory.weight_bound_sum
+#print axioms BirkarProblem6.StringTheory.weight_bound_pair
+#print axioms BirkarProblem6.StringTheory.weight_bound_13_11_via_pair
+#print axioms BirkarProblem6.StringTheory.weight_bound_pair_6_5
+#print axioms BirkarProblem6.StringTheory.weight_bound_11
+
 #print axioms BirkarProblem6.StringTheory.explicit_cy3_over_P2
 
 -- StringTheory.WeierstrassProjective
@@ -199,6 +213,16 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.shortCurve_affineChart_range
 #print axioms BirkarProblem6.StringTheory.shortCurve_chart_open
 #print axioms BirkarProblem6.StringTheory.shortCurve_affineChartRingEquiv
+#print axioms BirkarProblem6.StringTheory.affineEquation_shortCurve
+#print axioms BirkarProblem6.StringTheory.weierstrassIdeal_eq
+#print axioms BirkarProblem6.StringTheory.weierstrassRingAffineEquationRingAlgEquiv
+#print axioms BirkarProblem6.StringTheory.weierstrassRingAffineRingAlgEquiv
+#print axioms BirkarProblem6.StringTheory.weierstrassRingAffineRingEquiv
+#print axioms BirkarProblem6.StringTheory.weierstrassRingChartRingEquiv
+#print axioms BirkarProblem6.StringTheory.weierstrassChart
+#print axioms BirkarProblem6.StringTheory.weierstrassChart_open
+#print axioms BirkarProblem6.StringTheory.weierstrassChart_range
+#print axioms BirkarProblem6.StringTheory.weierstrassChart_structure
 
 -- StringTheory.Cy3SingularLocus
 #print axioms BirkarProblem6.StringTheory.pderiv_cy3F

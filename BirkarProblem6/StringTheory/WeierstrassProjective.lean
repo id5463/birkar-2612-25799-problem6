@@ -1,6 +1,8 @@
 import Mathlib
 import Aglib.AlgebraicGeometry.EllipticCurve.Weierstrass.Projective
 import Aglib.AlgebraicGeometry.EllipticCurve.Weierstrass.AffineChart
+import Aglib.AlgebraicGeometry.EllipticCurve.Weierstrass.SmoothLoci
+import BirkarProblem6.StringTheory.WeierstrassHigherDim
 
 /-!
 # The projective Weierstrass cubic over a general base (globalizing `weierstrassScheme`)
@@ -48,22 +50,38 @@ Here we specialize to the *short* Weierstrass equation `y² = x³ + f x + g`
 * `shortCurve_affineChartRingEquiv` — the degree-zero localization `chartRing W 2` of the
   `z`-chart is the affine Weierstrass ring `affineRing W = AdjoinRoot W.toAffine.polynomial`.
 
-## The remaining link to `weierstrassRing f g` (stated in prose, not formalized here)
+## The link to `weierstrassRing f g` (formalized here)
 
 The affine ring of `WeierstrassHigherDim.lean`,
-`weierstrassRing f g = R[x, y] / ⟨y² - x³ - f x - g⟩` (variables `0 = x`, `1 = y`), and Aglib's
-`affineRing (shortCurve f g) = AdjoinRoot (shortCurve f g).toAffine.polynomial` are isomorphic:
-`Polynomial.Bivariate.equivMvPolynomial R : R[X][Y] ≃ₐ[R] MvPolynomial (Fin 2) R`
-(`C X ↦ X 0`, `Y ↦ X 1`, `C (C a) ↦ C a`) sends
-`(shortCurve f g).toAffine.polynomial = Y² - C (X³ + C f * X + C g)` (for `a₁ = a₂ = a₃ = 0`)
-to `X 1 ^ 2 - (X 0 ^ 3 + C f * X 0 + C g)`, which is `weierstrassPoly f g` up to ring
-re-association; hence it induces a ring equivalence on the quotients,
-`weierstrassRing f g ≃+* affineRing (shortCurve f g) = (shortCurve f g).toAffine.CoordinateRing`.
-Composing with `affineChart (shortCurve f g)` presents the affine `weierstrassScheme f g` as the
-`z`-chart of the projective `shortCurveScheme f g`, whose open range is
-`Proj.basicOpen (grading (shortCurve f g)) (coordinate (shortCurve f g) 2)`.
-That quotient computation could not be machine-checked where this file was written, so it is
-*not* asserted here; every declaration below is complete.
+`weierstrassRing f g = R[x, y] / ⟨y² - x³ - f x - g⟩` (variables `0 = x`, `1 = y`), is Aglib's
+two-variable affine Weierstrass ring `affineEquationRing (shortCurve f g)`: Aglib's literal affine
+equation `affineEquation (shortCurve f g)` is *literally* `weierstrassPoly f g`
+(`affineEquation_shortCurve`), hence the defining ideals agree (`weierstrassIdeal_eq`) and
+Mathlib's `Ideal.quotientEquivAlgOfEq` gives the `R`-algebra equivalence
+`weierstrassRing f g ≃ₐ[R] affineEquationRing (shortCurve f g)`
+(`weierstrassRingAffineEquationRingAlgEquiv`). Composing with Aglib's `affineEquationEquiv`
+(`affineEquationRing W ≃ₐ[R] affineRing W`) yields
+`weierstrassRing f g ≃ₐ[R] affineRing (shortCurve f g)`
+(`weierstrassRingAffineRingAlgEquiv`, and its `.toRingEquiv`
+`weierstrassRingAffineRingEquiv : weierstrassRing f g ≃+* affineRing (shortCurve f g)` where
+`affineRing W = W.toAffine.CoordinateRing = AdjoinRoot W.toAffine.polynomial`); composing further
+with Aglib's `affineChartRingEquiv` gives
+`weierstrassRingChartRingEquiv : weierstrassRing f g ≃+* chartRing (shortCurve f g) 2`.
+
+Transporting Aglib's `affineChart (shortCurve f g)` along `weierstrassRingAffineRingEquiv` gives the
+chart morphism
+
+* `weierstrassChart f g : weierstrassScheme f g ⟶ shortCurveScheme f g`,
+
+i.e. the affine Weierstrass scheme `weierstrassScheme f g = Spec (weierstrassRing f g)` is presented
+as the `z`-chart of the projective model `shortCurveScheme f g`: it is an open immersion
+(`weierstrassChart_open`) whose open range is the basic open
+`Proj.basicOpen (grading (shortCurve f g)) (coordinate (shortCurve f g) 2)` of the third projective
+coordinate (`weierstrassChart_range`), and it respects the structure morphisms to `Spec R`:
+`weierstrassChart f g ≫ shortCurveStructureMap f g = Spec.map (CommRingCat.ofHom (weierstrassAlgMap f g))`
+(`weierstrassChart_structure`), where `weierstrassAlgMap f g : R →+* weierstrassRing f g` is the
+`R`-algebra structure map of the affine model (`weierstrassAlgMap_eq_algebraMap`). The projective
+model is proper over `Spec R` (`shortCurveScheme_isProper`).
 -/
 
 namespace BirkarProblem6.StringTheory
@@ -143,5 +161,138 @@ noncomputable def shortCurve_affineChartRingEquiv {R : Type u} [CommRing R] (f g
     WeierstrassCurve.Projective.affineRing (shortCurve f g) ≃+*
       WeierstrassCurve.Projective.chartRing (shortCurve f g) 2 :=
   WeierstrassCurve.Projective.affineChartRingEquiv (shortCurve f g)
+
+/-! ### The ring isomorphism with `weierstrassRing f g` -/
+
+/-- Aglib's literal short affine Weierstrass equation `affineEquation (shortCurve f g)` is the
+repo's `weierstrassPoly f g = x₁² - x₀³ - f x₀ - g`. -/
+lemma affineEquation_shortCurve {R : Type u} [CommRing R] (f g : R) :
+    WeierstrassCurve.Projective.affineEquation (shortCurve f g) = weierstrassPoly f g := by
+  simp only [WeierstrassCurve.Projective.affineEquation, weierstrassPoly, shortCurve_a₁,
+    shortCurve_a₂, shortCurve_a₃, shortCurve_a₄, shortCurve_a₆, MvPolynomial.C_0,
+    zero_mul, mul_zero, zero_add, add_zero]
+  ring
+
+/-- The defining principal ideal of `weierstrassRing f g` is Aglib's defining ideal of the
+two-variable affine Weierstrass ring `affineEquationRing (shortCurve f g)`. -/
+lemma weierstrassIdeal_eq {R : Type u} [CommRing R] (f g : R) :
+    Ideal.span ({weierstrassPoly f g} : Set (MvPolynomial (Fin 2) R)) =
+      Ideal.span (Set.range (fun _ : Unit =>
+        WeierstrassCurve.Projective.affineEquation (shortCurve f g))) := by
+  rw [affineEquation_shortCurve, Set.range_const]
+
+/-- **The affine Weierstrass ring `weierstrassRing f g` is Aglib's two-variable affine Weierstrass
+ring `affineEquationRing (shortCurve f g)`**, as `R`-algebras. -/
+noncomputable def weierstrassRingAffineEquationRingAlgEquiv {R : Type u} [CommRing R] (f g : R) :
+    weierstrassRing f g ≃ₐ[R]
+      WeierstrassCurve.Projective.affineEquationRing (shortCurve f g) :=
+  Ideal.quotientEquivAlgOfEq R (weierstrassIdeal_eq f g)
+
+/-- **The affine Weierstrass ring `weierstrassRing f g` is Aglib's affine Weierstrass coordinate
+ring `affineRing (shortCurve f g) = AdjoinRoot (shortCurve f g).toAffine.polynomial`**, as
+`R`-algebras (Aglib's `affineEquationEquiv`). -/
+noncomputable def weierstrassRingAffineRingAlgEquiv {R : Type u} [CommRing R] (f g : R) :
+    weierstrassRing f g ≃ₐ[R] WeierstrassCurve.Projective.affineRing (shortCurve f g) :=
+  (weierstrassRingAffineEquationRingAlgEquiv f g).trans
+    (WeierstrassCurve.Projective.affineEquationEquiv (shortCurve f g))
+
+/-- **The affine Weierstrass ring `weierstrassRing f g` is the affine Weierstrass coordinate ring
+`affineRing (shortCurve f g)`**, as a ring equivalence. -/
+noncomputable def weierstrassRingAffineRingEquiv {R : Type u} [CommRing R] (f g : R) :
+    weierstrassRing f g ≃+* WeierstrassCurve.Projective.affineRing (shortCurve f g) :=
+  (weierstrassRingAffineRingAlgEquiv f g).toRingEquiv
+
+/-- **The affine Weierstrass ring `weierstrassRing f g` is the degree-zero localization
+`chartRing (shortCurve f g) 2` of the `z`-chart of the projective model** (Aglib's
+`affineChartRingEquiv`). -/
+noncomputable def weierstrassRingChartRingEquiv {R : Type u} [CommRing R] (f g : R) :
+    weierstrassRing f g ≃+* WeierstrassCurve.Projective.chartRing (shortCurve f g) 2 :=
+  (weierstrassRingAffineRingEquiv f g).trans
+    (WeierstrassCurve.Projective.affineChartRingEquiv (shortCurve f g))
+
+/-- `weierstrassAlgMap f g` is the `R`-algebra structure map `R →+* weierstrassRing f g`. -/
+lemma weierstrassAlgMap_eq_algebraMap {R : Type u} [CommRing R] (f g : R) :
+    weierstrassAlgMap f g = algebraMap R (weierstrassRing f g) := by
+  apply RingHom.ext
+  intro r
+  unfold weierstrassAlgMap
+  rw [RingHom.comp_apply]
+  exact Ideal.Quotient.mk_algebraMap
+    (Ideal.span ({weierstrassPoly f g} : Set (MvPolynomial (Fin 2) R))) r
+
+/-- The inverse of the ring equivalence `weierstrassRing f g ≃+* affineRing (shortCurve f g)` sends
+base-ring constants to base-ring constants. -/
+lemma weierstrassRingAffineRingEquiv_symm_algebraMap {R : Type u} [CommRing R] (f g : R) (r : R) :
+    (weierstrassRingAffineRingEquiv f g).symm
+        (algebraMap R (WeierstrassCurve.Projective.affineRing (shortCurve f g)) r) =
+      algebraMap R (weierstrassRing f g) r := by
+  have h : (weierstrassRingAffineRingEquiv f g) (algebraMap R (weierstrassRing f g) r) =
+      algebraMap R (WeierstrassCurve.Projective.affineRing (shortCurve f g)) r :=
+    (weierstrassRingAffineRingAlgEquiv f g).commutes r
+  rw [← h]
+  exact (weierstrassRingAffineRingEquiv f g).symm_apply_apply _
+
+/-- The inverse ring homomorphism of `weierstrassRingAffineRingEquiv f g`, composed with the
+structure map of the affine coordinate ring, is the `R`-algebra structure map
+`algebraMap R (weierstrassRing f g)`. -/
+lemma weierstrassRingAffineRingEquiv_symm_comp_algebraMap {R : Type u} [CommRing R] (f g : R) :
+    (weierstrassRingAffineRingEquiv f g).symm.toRingHom.comp
+        (algebraMap R (WeierstrassCurve.Projective.affineRing (shortCurve f g))) =
+      algebraMap R (weierstrassRing f g) := by
+  apply RingHom.ext
+  intro r
+  rw [RingHom.comp_apply]
+  exact weierstrassRingAffineRingEquiv_symm_algebraMap f g r
+
+/-! ### The `z`-chart of the projective model with domain `weierstrassScheme f g` -/
+
+/-- **The affine Weierstrass scheme `weierstrassScheme f g` as the `z`-chart of the projective
+model `shortCurveScheme f g`**: `Spec` of the ring equivalence `weierstrassRingAffineRingEquiv`,
+composed with Aglib's `affineChart (shortCurve f g)`. -/
+noncomputable def weierstrassChart {R : Type u} [CommRing R] (f g : R) :
+    weierstrassScheme f g ⟶ shortCurveScheme f g :=
+  Spec.map (CommRingCat.ofHom
+      (weierstrassRingAffineRingEquiv f g).symm.toRingHom) ≫
+    WeierstrassCurve.Projective.affineChart (shortCurve f g)
+
+/-- **The affine Weierstrass scheme `weierstrassScheme f g` is an open subscheme of the projective
+Weierstrass model `shortCurveScheme f g`.** -/
+instance weierstrassChart_open {R : Type u} [CommRing R] (f g : R) :
+    IsOpenImmersion (weierstrassChart f g) := by
+  have : IsIso (CommRingCat.ofHom
+      (weierstrassRingAffineRingEquiv f g).symm.toRingHom) :=
+    (RingEquiv.toCommRingCatIso (weierstrassRingAffineRingEquiv f g).symm).isIso_hom
+  have : IsIso (Spec.map (CommRingCat.ofHom
+      (weierstrassRingAffineRingEquiv f g).symm.toRingHom)) :=
+    inferInstance
+  unfold weierstrassChart
+  infer_instance
+
+/-- **The open range of the chart is the basic open `D₊(coordinate W 2)`** of the third projective
+coordinate. -/
+theorem weierstrassChart_range {R : Type u} [CommRing R] (f g : R) :
+    (weierstrassChart f g).opensRange =
+      Proj.basicOpen (WeierstrassCurve.Projective.grading (shortCurve f g))
+        (WeierstrassCurve.Projective.coordinate (shortCurve f g) 2) := by
+  have : IsIso (CommRingCat.ofHom
+      (weierstrassRingAffineRingEquiv f g).symm.toRingHom) :=
+    (RingEquiv.toCommRingCatIso (weierstrassRingAffineRingEquiv f g).symm).isIso_hom
+  have : IsIso (Spec.map (CommRingCat.ofHom
+      (weierstrassRingAffineRingEquiv f g).symm.toRingHom)) :=
+    inferInstance
+  unfold weierstrassChart
+  exact (Scheme.Hom.opensRange_comp_of_isIso _ _).trans
+    (WeierstrassCurve.Projective.affineChart_range (shortCurve f g))
+
+/-- **The chart map is compatible with the structure morphisms to `Spec R`**: composing it with
+the structure map of the projective model recovers the affine structure map
+`Spec.map (weierstrassAlgMap f g)` of `weierstrassScheme f g`. -/
+theorem weierstrassChart_structure {R : Type u} [CommRing R] (f g : R) :
+    weierstrassChart f g ≫ shortCurveStructureMap f g =
+      Spec.map (CommRingCat.ofHom (weierstrassAlgMap f g)) := by
+  unfold weierstrassChart
+  rw [Category.assoc, WeierstrassCurve.Projective.affineChart_structure, ← Spec.map_comp,
+    ← CommRingCat.ofHom_comp, weierstrassRingAffineRingEquiv_symm_comp_algebraMap,
+    weierstrassAlgMap_eq_algebraMap]
 
 end BirkarProblem6.StringTheory

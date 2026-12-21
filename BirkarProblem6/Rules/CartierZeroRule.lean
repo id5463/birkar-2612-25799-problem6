@@ -99,9 +99,13 @@ Everything is stated in Aglib's notation: for
 noncomputable section
 
 set_option autoImplicit false
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
+
+-- NOTE: Aglib's files set `backward.isDefEq.respectTransparency false` (a performance
+-- workaround).  We deliberately keep Lean's default transparency here, because the proofs
+-- below identify Aglib's `zeroInclusion φ` with its unfolding
+-- `(imageIdealData φ).subschemeι` definitionally (e.g. when feeding `h : IsCartierZeroDivisor p φ`
+-- to `IsRelativeEffectiveCartier.of_isPullback`, whose cartesian square is stated for
+-- `((imageIdealData φ).comap b).subschemeι`).
 
 namespace BirkarProblem6.Rules
 
@@ -189,10 +193,13 @@ theorem isCartierZeroDivisor_pullbackToUnit {X T X' T' : Scheme.{u}} {p : X ⟶ 
     (φ : M ⟶ (show X.Modules from SheafOfModules.unit X.ringCatSheaf))
     (h : IsCartierZeroDivisor p φ) :
     IsCartierZeroDivisor p' (pullbackToUnit b φ) := by
+  -- `h` is literally `IsRelativeEffectiveCartier (zeroInclusion φ) p`, and
+  -- `zeroInclusion φ = (imageIdealData φ).subschemeι` by definition.
+  have h' : IsRelativeEffectiveCartier (imageIdealData φ).subschemeι p := h
   have hcart : IsRelativeEffectiveCartier ((imageIdealData φ).comap b).subschemeι p' :=
     IsRelativeEffectiveCartier.of_isPullback H
       (AlgebraicGeometry.Scheme.IdealSheafData.isPullback_subschemeMap_comap
-        (imageIdealData φ) b) h
+        (imageIdealData φ) b) h'
   have hdata : imageIdealData (pullbackToUnit b φ) =
       imageIdealData (idealInclusion ((imageIdealData φ).comap b).subschemeι) := by
     rw [imageIdealData_pullback b φ,
@@ -210,8 +217,9 @@ theorem isCartierZeroDivisor_pullbackToUnit {X T X' T' : Scheme.{u}} {p : X ⟶ 
       (zeroSchemeIsoOfImageIdealDataEq hdata ≪≫
           zeroIdealInclusionIso ((imageIdealData φ).comap b).subschemeι).hom ≫
         ((imageIdealData φ).comap b).subschemeι := by
-    rw [Iso.refl_hom, Category.comp_id, Iso.trans_hom, Category.assoc, hzi, hzo]
-  have hp : p' ≫ (Iso.refl T').hom = (Iso.refl X').hom ≫ p' := by simp
+    rw [Iso.refl_hom, Category.comp_id, Iso.trans_hom, hzi, hzo]
+  have hp : p' ≫ (Iso.refl T').hom = (Iso.refl X').hom ≫ p' := by
+    rw [Iso.refl_hom, Category.comp_id, Category.id_comp]
   -- `of_iso` with the unprimed data `((imageIdealData φ).comap b).subschemeι` over `p'`
   -- (supplied by `hcart`) and the primed data `zeroInclusion (pullbackToUnit b φ)` over `p'`.
   exact IsRelativeEffectiveCartier.of_iso
@@ -241,7 +249,8 @@ theorem isCartierZeroDivisor_precomp_iso {X T : Scheme.{u}} {p : X ⟶ T}
       (zeroSchemeIsoOfImageIdealDataEq hI).hom ≫ zeroInclusion φ := by
     rw [Iso.refl_hom, Category.comp_id]
     exact (zeroSchemeIso_of_imageIdealData_eq_inclusion hI).symm
-  have hp : p ≫ (Iso.refl T).hom = (Iso.refl X).hom ≫ p := by simp
+  have hp : p ≫ (Iso.refl T).hom = (Iso.refl X).hom ≫ p := by
+    rw [Iso.refl_hom, Category.comp_id, Category.id_comp]
   exact IsRelativeEffectiveCartier.of_iso
     (D := zeroScheme φ) (D' := zeroScheme (e.hom ≫ φ))
     (X := X) (X' := X) (T := T) (T' := T)

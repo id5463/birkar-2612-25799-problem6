@@ -288,4 +288,198 @@ theorem cy3_s13_t11_beats_132 :
     have hsum : ((∑ i : Fin 4, w i : ℕ) : ℚ) = 859 := by norm_num [w, Fin.sum_univ_four]
     rw [hsum]; constructor <;> intro h <;> linarith
 
+
+/-! ## 6. The arithmetic engine with parameters: `P`, and a pair `(α, β)`
+
+§5 rested on two ingredients: the discrepancy identity
+`6·(L − a − b) ≤ n` for `L := min (min (2b) (3a)) n` (`min_weight_excess_le`), and a
+*linear* bound on `n` in terms of `c + d`.  Neither ingredient is special to the
+numbers `13, 11`, so both steps work verbatim with parameters.
+
+**Parameter `P` (`weight_bound_sum`).**  If `P ≤ 11` and `2n ≤ P·(c + d)`, then
+
+    (12 − P)·n  ≤  6·P·aE ,        aE := a + b + c + d − L  (with `aE ≥ 1`).
+
+`P = 11` is exactly the `n ≤ 66·aE` of `weight_bound_of_le` (`2n ≤ 11(c+d)` is the
+linear consequence of `n ≤ 6c + 5d` and `n ≤ 5c + 6d`; see `weight_bound_11`);
+`P = 10` gives `2n ≤ 10(c + d) ⟹ n ≤ 30·aE`, etc.
+
+**Parameter pair `(α, β)` (`weight_bound_pair`).**  If `n ≤ α·c` and `n ≤ β·d`, then
+
+    n·(6(α + β) − αβ)  ≤  6·α·β·aE ,      (aE ≥ 1).
+
+For `(α, β) = (13, 11)` the factor `6(α+β) − αβ` is `1`, so this is `n ≤ 858·aE`
+(`weight_bound_13_11`); for `(6, 5)` it gives `n·36 ≤ 180·aE`.  If `αβ ≥ 6(α+β)`
+the natural-number factor `6(α+β) − αβ` truncates to `0` and the statement is trivial.
+
+All statements here are purely arithmetic: no model, no minimality, no blow-up.
+-/
+
+/-- Cancellation of a common right summand (`ℕ`, linear). -/
+private theorem cancel_add_right {a b c : ℕ} (h : a + c ≤ b + c) : a ≤ b := by omega
+
+/-- **Core of the `P`-bound**, stated for an arbitrary `M` in place of
+`L = min (min (2b) (3a)) n` (so that no rewriting of hypotheses is needed). -/
+private theorem weight_bound_sum_core (P a b c d n M : ℕ) (hP : P ≤ 11)
+    (h2n : 2 * n ≤ P * (c + d)) (h6M : 6 * M ≤ n + 6 * a + 6 * b)
+    (hXM : M ≤ a + b + c + d) :
+    (12 - P) * n ≤ 6 * P * (a + b + c + d - M) := by
+  have hsub : 12 - P + P = 12 := by omega
+  have e1 : (12 - P) * n + P * n = 12 * n := by rw [← Nat.add_mul, hsub]
+  have hA : 6 * P * M ≤ P * n + 6 * P * a + 6 * P * b := by
+    have hm := Nat.mul_le_mul_left P h6M
+    calc 6 * P * M = P * (6 * M) := by ring
+      _ ≤ P * (n + 6 * a + 6 * b) := hm
+      _ = P * n + 6 * P * a + 6 * P * b := by ring
+  have hB : 12 * n ≤ 6 * P * c + 6 * P * d := by
+    have hm := Nat.mul_le_mul_left 6 h2n
+    calc 12 * n = 6 * (2 * n) := by ring
+      _ ≤ 6 * (P * (c + d)) := hm
+      _ = 6 * P * c + 6 * P * d := by ring
+  have hExp : 6 * P * (a + b + c + d) = 6 * P * a + 6 * P * b + 6 * P * c + 6 * P * d := by
+    ring
+  have e2 : 6 * P * (a + b + c + d - M) + 6 * P * M = 6 * P * (a + b + c + d) := by
+    have hle : 6 * P * M ≤ 6 * P * (a + b + c + d) := Nat.mul_le_mul_left (6 * P) hXM
+    rw [Nat.mul_sub_left_distrib]
+    exact Nat.sub_add_cancel hle
+  have hstep1 : 12 * n + 6 * P * M ≤ P * n + 6 * P * (a + b + c + d) := by
+    calc 12 * n + 6 * P * M
+        ≤ (6 * P * c + 6 * P * d) + (P * n + 6 * P * a + 6 * P * b) := add_le_add hB hA
+      _ = P * n + (6 * P * a + 6 * P * b + 6 * P * c + 6 * P * d) := by ring
+      _ = P * n + 6 * P * (a + b + c + d) := by rw [hExp]
+  have hfin : P * n + 6 * P * (a + b + c + d)
+      = (6 * P * (a + b + c + d - M) + P * n) + 6 * P * M := by
+    calc P * n + 6 * P * (a + b + c + d)
+        = P * n + (6 * P * (a + b + c + d - M) + 6 * P * M) := by rw [e2]
+      _ = (6 * P * (a + b + c + d - M) + P * n) + 6 * P * M := by ring
+  have hstep2 : ((12 - P) * n + P * n) + 6 * P * M
+      ≤ (6 * P * (a + b + c + d - M) + P * n) + 6 * P * M := by
+    calc ((12 - P) * n + P * n) + 6 * P * M
+        = 12 * n + 6 * P * M := by rw [e1]
+      _ ≤ P * n + 6 * P * (a + b + c + d) := hstep1
+      _ = (6 * P * (a + b + c + d - M) + P * n) + 6 * P * M := hfin
+  have h1 : (12 - P) * n + P * n ≤ 6 * P * (a + b + c + d - M) + P * n :=
+    cancel_add_right hstep2
+  exact cancel_add_right h1
+
+/-- **Parameterised weighted-order bound (`P ≤ 11`).**  If `P ≤ 11` and
+`2n ≤ P·(c + d)`, then `(12 − P)·n ≤ 6·P·aE` whenever
+`aE := a + b + c + d − min (min (2b) (3a)) n ≥ 1`. -/
+theorem weight_bound_sum (P a b c d n : ℕ) (hP : P ≤ 11) (h2n : 2 * n ≤ P * (c + d))
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    (12 - P) * n ≤ 6 * P * (a + b + c + d - min (min (2 * b) (3 * a)) n) :=
+  weight_bound_sum_core P a b c d n (min (min (2 * b) (3 * a)) n) hP h2n
+    (min_weight_excess_le a b n) (by omega)
+
+/-- **Core of the pair-bound**, for an arbitrary `M` in place of
+`min (min (2b) (3a)) n`. -/
+private theorem weight_bound_pair_core (α β a b c d n M : ℕ)
+    (hnc : n ≤ α * c) (hnd : n ≤ β * d) (h6M : 6 * M ≤ n + 6 * a + 6 * b)
+    (hXM : M ≤ a + b + c + d) :
+    n * (6 * (α + β) - α * β) ≤ 6 * α * β * (a + b + c + d - M) := by
+  by_cases hC : α * β ≤ 6 * (α + β)
+  · -- `n·(6(α+β) − αβ) + n·αβ = n·(6(α+β))`
+    have e1 : n * (6 * (α + β) - α * β) + n * (α * β) = n * (6 * (α + β)) := by
+      have hle : n * (α * β) ≤ n * (6 * (α + β)) := Nat.mul_le_mul_left n hC
+      rw [Nat.mul_sub_left_distrib]
+      exact Nat.sub_add_cancel hle
+    -- the two linear bounds, multiplied by `αβ`
+    have hβ : n * β ≤ α * β * c := by
+      calc n * β ≤ α * c * β := Nat.mul_le_mul_right β hnc
+        _ = α * β * c := by ring
+    have hα : n * α ≤ α * β * d := by
+      calc n * α ≤ β * d * α := Nat.mul_le_mul_right α hnd
+        _ = α * β * d := by ring
+    have hB : n * (6 * (α + β)) ≤ 6 * α * β * c + 6 * α * β * d := by
+      have h1 : n * (6 * (α + β)) = 6 * (n * α) + 6 * (n * β) := by ring
+      rw [h1]
+      have h2 := add_le_add (Nat.mul_le_mul_left 6 hα) (Nat.mul_le_mul_left 6 hβ)
+      calc 6 * (n * α) + 6 * (n * β) ≤ 6 * (α * β * d) + 6 * (α * β * c) := h2
+        _ = 6 * α * β * c + 6 * α * β * d := by ring
+    -- engine, multiplied by `αβ`
+    have hA : 6 * α * β * M ≤ n * (α * β) + 6 * α * β * a + 6 * α * β * b := by
+      have hm := Nat.mul_le_mul_left (α * β) h6M
+      calc 6 * α * β * M = α * β * (6 * M) := by ring
+        _ ≤ α * β * (n + 6 * a + 6 * b) := hm
+        _ = n * (α * β) + 6 * α * β * a + 6 * α * β * b := by ring
+    have hExp : 6 * α * β * (a + b + c + d)
+        = 6 * α * β * a + 6 * α * β * b + 6 * α * β * c + 6 * α * β * d := by ring
+    have e2 : 6 * α * β * (a + b + c + d - M) + 6 * α * β * M
+        = 6 * α * β * (a + b + c + d) := by
+      have hle : 6 * α * β * M ≤ 6 * α * β * (a + b + c + d) :=
+        Nat.mul_le_mul_left (6 * α * β) hXM
+      rw [Nat.mul_sub_left_distrib]
+      exact Nat.sub_add_cancel hle
+    have hstep1 : n * (6 * (α + β)) + 6 * α * β * M
+        ≤ n * (α * β) + 6 * α * β * (a + b + c + d) := by
+      calc n * (6 * (α + β)) + 6 * α * β * M
+          ≤ (6 * α * β * c + 6 * α * β * d)
+              + (n * (α * β) + 6 * α * β * a + 6 * α * β * b) := add_le_add hB hA
+        _ = n * (α * β)
+            + (6 * α * β * a + 6 * α * β * b + 6 * α * β * c + 6 * α * β * d) := by ring
+        _ = n * (α * β) + 6 * α * β * (a + b + c + d) := by rw [hExp]
+    have hfin : n * (α * β) + 6 * α * β * (a + b + c + d)
+        = (6 * α * β * (a + b + c + d - M) + n * (α * β)) + 6 * α * β * M := by
+      calc n * (α * β) + 6 * α * β * (a + b + c + d)
+          = n * (α * β) + (6 * α * β * (a + b + c + d - M) + 6 * α * β * M) := by rw [e2]
+        _ = (6 * α * β * (a + b + c + d - M) + n * (α * β)) + 6 * α * β * M := by ring
+    have hstep2 : (n * (6 * (α + β) - α * β) + n * (α * β)) + 6 * α * β * M
+        ≤ (6 * α * β * (a + b + c + d - M) + n * (α * β)) + 6 * α * β * M := by
+      calc (n * (6 * (α + β) - α * β) + n * (α * β)) + 6 * α * β * M
+          = n * (6 * (α + β)) + 6 * α * β * M := by rw [e1]
+        _ ≤ n * (α * β) + 6 * α * β * (a + b + c + d) := hstep1
+        _ = (6 * α * β * (a + b + c + d - M) + n * (α * β)) + 6 * α * β * M := hfin
+    have h1 : n * (6 * (α + β) - α * β) + n * (α * β)
+        ≤ 6 * α * β * (a + b + c + d - M) + n * (α * β) := cancel_add_right hstep2
+    exact cancel_add_right h1
+  · -- degenerate: `αβ ≥ 6(α + β)`, so the `ℕ`-factor `6(α + β) − αβ` is `0`
+    have hzero : 6 * (α + β) - α * β = 0 := Nat.sub_eq_zero_of_le (le_of_not_ge hC)
+    rw [hzero, Nat.mul_zero]
+    exact Nat.zero_le _
+
+/-- **Two-exponent weighted-order bound.**  If `n ≤ α·c` and `n ≤ β·d`, then
+`n·(6(α + β) − αβ) ≤ 6·α·β·aE` for every weight with `aE ≥ 1`. -/
+theorem weight_bound_pair (α β a b c d n : ℕ)
+    (hnc : n ≤ α * c) (hnd : n ≤ β * d)
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    n * (6 * (α + β) - α * β) ≤
+      6 * α * β * (a + b + c + d - min (min (2 * b) (3 * a)) n) :=
+  weight_bound_pair_core α β a b c d n (min (min (2 * b) (3 * a)) n) hnc hnd
+    (min_weight_excess_le a b n) (by omega)
+
+/-- **`(13, 11)` recovered from the pair form** (`6·24 − 143 = 1`, `6·13·11 = 858`). -/
+theorem weight_bound_13_11_via_pair (a b c d n : ℕ)
+    (hnc : n ≤ 13 * c) (hnd : n ≤ 11 * d)
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    n ≤ 858 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  have h := weight_bound_pair 13 11 a b c d n hnc hnd hcanon
+  have h1 : 6 * (13 + 11) - 13 * 11 = 1 := by norm_num
+  have h2 : 6 * 13 * 11 = 858 := by norm_num
+  rw [h1, h2] at h
+  rw [Nat.mul_one] at h
+  exact h
+
+/-- **`(6, 5)` gives the three-line shape**: `n·36 ≤ 180·aE`. -/
+theorem weight_bound_pair_6_5 (a b c d n : ℕ)
+    (hnc : n ≤ 6 * c) (hnd : n ≤ 5 * d)
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    n * 36 ≤ 180 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  have h := weight_bound_pair 6 5 a b c d n hnc hnd hcanon
+  have h1 : 6 * (6 + 5) - 6 * 5 = 36 := by norm_num
+  have h2 : 6 * 6 * 5 = 180 := by norm_num
+  rw [h1, h2] at h
+  exact h
+
+/-- **The three-line bound as an instance of `weight_bound_sum`.**
+If `2n ≤ 11(c+d)` (the linear consequence of `n ≤ 6c + 5d` and `n ≤ 5c + 6d` used in
+`weight_bound_of_le`), then `n ≤ 66·aE`. -/
+theorem weight_bound_11 (a b c d n : ℕ) (h11 : 2 * n ≤ 11 * (c + d))
+    (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) n) :
+    n ≤ 66 * (a + b + c + d - min (min (2 * b) (3 * a)) n) := by
+  have h := weight_bound_sum 11 a b c d n (by norm_num) h11 hcanon
+  have h1 : (12 - 11) * n = n := by rw [show 12 - 11 = 1 by norm_num, Nat.one_mul]
+  have h2 : 6 * 11 = 66 := by norm_num
+  rw [h1, h2] at h
+  exact h
+
 end BirkarProblem6.StringTheory
