@@ -173,6 +173,41 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.weierstrass_cy_volumes
 #print axioms BirkarProblem6.StringTheory.weierstrass_k3_reconstruct_sigma
 
+-- StringTheory.WeierstrassFlex
+#print axioms BirkarProblem6.StringTheory.shortWeierstrassCurve
+#print axioms BirkarProblem6.StringTheory.weierstrassCubicForm
+#print axioms BirkarProblem6.StringTheory.weierstrassHessianMatrix
+#print axioms BirkarProblem6.StringTheory.weierstrassHessianForm
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexForm
+#print axioms BirkarProblem6.StringTheory.det_weierstrassHessianMatrix
+#print axioms BirkarProblem6.StringTheory.z_mul_weierstrassHessianForm
+#print axioms BirkarProblem6.StringTheory.Ψ₃_shortWeierstrassCurve
+#print axioms BirkarProblem6.StringTheory.eval_Ψ₃_shortWeierstrassCurve
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexForm_affine_eq_eval_Ψ₃
+#print axioms BirkarProblem6.StringTheory.weierstrassHessianForm_affine_on_curve
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexForm_rescale
+#print axioms BirkarProblem6.StringTheory.weierstrassHessianForm_rescale
+#print axioms BirkarProblem6.StringTheory.span_weierstrassFlexForm_rescale
+#print axioms BirkarProblem6.StringTheory.span_weierstrassHessianForm_rescale
+#print axioms BirkarProblem6.StringTheory.map_weierstrassCubicForm
+#print axioms BirkarProblem6.StringTheory.map_weierstrassHessianMatrix
+#print axioms BirkarProblem6.StringTheory.map_weierstrassHessianForm
+#print axioms BirkarProblem6.StringTheory.map_weierstrassFlexForm
+#print axioms BirkarProblem6.StringTheory.map_shortWeierstrassCurve
+#print axioms BirkarProblem6.StringTheory.map_Ψ₃_shortWeierstrassCurve
+#print axioms BirkarProblem6.StringTheory.natDegree_Ψ₃_shortWeierstrassCurve
+#print axioms BirkarProblem6.StringTheory.Ψ₃_shortWeierstrassCurve_ne_zero
+#print axioms BirkarProblem6.StringTheory.Ψ₃_zero_one
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_one
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexSection
+#print axioms BirkarProblem6.StringTheory.map_weierstrassFlexSection
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexSection_ne_zero
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexSection_isSMulRegular
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexQuotient_flat
+#print axioms BirkarProblem6.StringTheory.weierstrassFlex_isRelativeEffectiveCartier
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexDivisorObj
+#print axioms BirkarProblem6.StringTheory.weierstrassFlexDivisorObj_X
+
 -- StringTheory.WeierstrassHigherDim
 #print axioms BirkarProblem6.StringTheory.weierstrassRing_isPushout
 #print axioms BirkarProblem6.StringTheory.weierstrassScheme_isPullback
