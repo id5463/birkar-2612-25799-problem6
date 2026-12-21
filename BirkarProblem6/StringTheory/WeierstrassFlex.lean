@@ -56,8 +56,8 @@ def weierstrassFlexForm {R : Type u} [CommRing R] (f g x z : R) : R :=
 /-- The determinant of the explicit Hessian matrix is the displayed closed form. -/
 theorem det_weierstrassHessianMatrix {R : Type u} [CommRing R] (f g x y z : R) :
     (weierstrassHessianMatrix f g x y z).det = weierstrassHessianForm f g x y z := by
-  rw [weierstrassHessianMatrix, Matrix.det_fin_three]
-  simp [weierstrassHessianForm] <;> ring
+  rw [Matrix.det_fin_three]
+  simp [weierstrassHessianMatrix, weierstrassHessianForm] <;> ring
 
 /-- Multiplication by `z` relates the Hessian, the flex form, and the curve equation:
 `zH = 8 flexForm + 24xF`. -/
@@ -143,7 +143,7 @@ theorem map_weierstrassHessianMatrix {R : Type u} {S : Type v} [CommRing R] [Com
     (weierstrassHessianMatrix f g x y z).map φ =
       weierstrassHessianMatrix (φ f) (φ g) (φ x) (φ y) (φ z) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [weierstrassHessianMatrix, Matrix.map]
+  fin_cases i <;> fin_cases j <;> simp [weierstrassHessianMatrix, Matrix.map, map_ofNat]
 
 /-- The Hessian determinant is strictly functorial under every ring homomorphism. -/
 theorem map_weierstrassHessianForm {R : Type u} {S : Type v} [CommRing R] [CommRing S]
