@@ -486,3 +486,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.projectiveFlex_kernel_chartY
 #print axioms BirkarProblem6.StringTheory.infinityPoint_mem_projectiveFlex
 #print axioms BirkarProblem6.StringTheory.projectiveFlex_mem_affine_or_eq_infinity
+#print axioms BirkarProblem6.StringTheory.infinityFlexQuotient_split
+#print axioms BirkarProblem6.StringTheory.infinityFlexQuotient_split_fst
+#print axioms BirkarProblem6.StringTheory.weierstrassTwoOpen_inf_eq_basicOpen
+#print axioms BirkarProblem6.StringTheory.affineToChartZSectionEquiv_algebraMap
+#print axioms BirkarProblem6.StringTheory.infinityToChartYSectionEquiv_algebraMap
+#print axioms BirkarProblem6.StringTheory.projectiveFlex_globalSections_algEquiv
+#print axioms BirkarProblem6.StringTheory.projectiveFlex_globalSections_finrank_eq_nine
