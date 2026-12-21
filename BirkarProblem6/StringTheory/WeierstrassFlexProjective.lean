@@ -1326,21 +1326,57 @@ theorem projectiveFlex_mem_affine_or_eq_infinity (p : scheme (SW f g)) :
 
 /-! ## 5. Global sections ring equivalence and rank 9 -/
 
-/-- Elementary idempotent splitting of the `y`-chart flex quotient `Q_Y = infinityRing W / ⟨s₁⟩`:
-since `⟨s₁⟩ = 𝔪_O` in the local ring `𝒪_{E, O}`, there is an element `a ∉ 𝔪_O` with `a v ∈ ⟨s₁⟩`,
-giving a Bézout idempotent `e = d v̄` that splits `Q_Y ≃ₐ[k] Q_Y[1/v̄] × k` with first projection
-equal to the localization map `algebraMap Q_Y Q_Y[1/v̄]`. -/
-def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
+/-- Evaluation of `Q_Y` at the infinity point `O = (0, 0)`. -/
+private def infinityFlexEval :
+    (infinityRing (SW f g) ⧸
+      Ideal.span ({weierstrassFlexInfinitySection f g} : Set _)) →ₐ[k] k :=
+  Ideal.Quotient.liftₐ
+    (Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing (SW f g))))
+    { infinityEvalHom f g with commutes' := infinityEvalHom_algebraMap f g }
+    (by
+      intro x hx
+      obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton.mp hx
+      change infinityEvalHom f g (weierstrassFlexInfinitySection f g * r) = 0
+      rw [map_mul, show infinityEvalHom f g (weierstrassFlexInfinitySection f g) = 0 from
+        weierstrassFlexInfinitySection_mem_maxIdeal f g, zero_mul])
+
+private lemma infinityFlexEval_ker (h3 : (3 : k) ≠ 0) :
+    let W := SW f g
+    let I := Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing W))
+    let vbar : infinityRing W ⧸ I := Ideal.Quotient.mk I (infinityV W)
+    RingHom.ker (infinityFlexEval f g).toRingHom = Ideal.span ({vbar} : Set _) := by
+  intro W I vbar
+  let π : infinityRing W →+* infinityRing W ⧸ I := Ideal.Quotient.mk I
+  apply le_antisymm
+  · intro q hq
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective q
+    have hx_mem : x ∈ infinityMaxIdeal f g := hq
+    rw [← weierstrassFlexInfinity_span_with_v_eq_maxIdeal f g h3] at hx_mem
+    have hmap : π x ∈ Ideal.map π (Ideal.span ({weierstrassFlexInfinitySection f g,
+        infinityV W} : Set (infinityRing W))) := Ideal.mem_map_of_mem π hx_mem
+    rw [Ideal.map_span] at hmap
+    refine Ideal.span_le.mpr ?_ hmap
+    rintro _ ⟨y, hy, rfl⟩
+    rcases hy with rfl | rfl
+    · change π (weierstrassFlexInfinitySection f g) ∈ Ideal.span {vbar}
+      rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))]
+      exact Ideal.zero_mem _
+    · exact Ideal.subset_span (Set.mem_singleton _)
+  · refine Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ?_)
+    change infinityEvalHom f g (infinityV W) = 0
+    exact infinityEvalHom_v f g
+
+private lemma exists_infinityFlex_idempotent (h3 : (3 : k) ≠ 0) :
     let W := SW f g
     let I := Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing W))
     let Q := infinityRing W ⧸ I
     let vbar : Q := Ideal.Quotient.mk I (infinityV W)
-    Q ≃ₐ[k] Localization.Away vbar × k := by
+    ∃ e d : Q, e = d * vbar ∧ e * (1 - e) = 0 ∧ vbar * (1 - e) = 0 ∧
+      Ideal.span ({e} : Set Q) = Ideal.span ({vbar} : Set Q) := by
   intro W I Q vbar
   let R_O := Localization.AtPrime (infinityMaxIdeal f g)
   let ι : infinityRing W →+* R_O := algebraMap (infinityRing W) R_O
   let π : infinityRing W →+* Q := Ideal.Quotient.mk I
-  -- Step 1: obtain `A ∉ infinityMaxIdeal` such that `A * v ∈ I`.
   have hv_mem : ι (infinityV W) ∈ IsLocalRing.maximalIdeal R_O := by
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
       IsLocalization.AtPrime.isUnit_to_map_iff R_O (infinityMaxIdeal f g)]
@@ -1372,39 +1408,11 @@ def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
     change π A * π (infinityV W) = 0
     rw [← map_mul]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hAv_mem
-  -- Step 2: define evaluation `ev : Q →ₐ[k] k` with kernel `⟨vbar⟩`.
-  let evHom : infinityRing W →ₐ[k] k :=
-    { infinityEvalHom f g with commutes' := infinityEvalHom_algebraMap f g }
-  let ev : Q →ₐ[k] k := Ideal.Quotient.liftₐ I evHom (by
-    intro x hx
-    obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton.mp hx
-    change infinityEvalHom f g (weierstrassFlexInfinitySection f g * r) = 0
-    rw [map_mul, show infinityEvalHom f g (weierstrassFlexInfinitySection f g) = 0 from
-      weierstrassFlexInfinitySection_mem_maxIdeal f g, zero_mul])
-  have hker_ev : RingHom.ker ev.toRingHom = Ideal.span ({vbar} : Set Q) := by
-    apply le_antisymm
-    · intro q hq
-      obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective q
-      have hx_mem : x ∈ infinityMaxIdeal f g := hq
-      rw [← weierstrassFlexInfinity_span_with_v_eq_maxIdeal f g h3] at hx_mem
-      have hmap : π x ∈ Ideal.map π (Ideal.span ({weierstrassFlexInfinitySection f g,
-          infinityV W} : Set (infinityRing W))) := Ideal.mem_map_of_mem π hx_mem
-      rw [Ideal.map_span] at hmap
-      refine Ideal.span_le.mpr ?_ hmap
-      rintro _ ⟨y, hy, rfl⟩
-      rcases hy with rfl | rfl
-      · change π (weierstrassFlexInfinitySection f g) ∈ Ideal.span {vbar}
-        rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))]
-        exact Ideal.zero_mem _
-      · exact Ideal.subset_span (Set.mem_singleton _)
-    · refine Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ?_)
-      change infinityEvalHom f g (infinityV W) = 0
-      exact infinityEvalHom_v f g
-  -- Step 3: `⟨vbar⟩` is maximal and `π A ∉ ⟨vbar⟩`, yielding Bézout idempotent `e = d * vbar`.
+  have hker_ev := infinityFlexEval_ker f g h3
   have hmax : (Ideal.span ({vbar} : Set Q)).IsMaximal := by
     rw [← hker_ev]
-    exact RingHom.ker_isMaximal_of_surjective ev.toRingHom
-      fun t => ⟨algebraMap k Q t, ev.commutes t⟩
+    exact RingHom.ker_isMaximal_of_surjective (infinityFlexEval f g).toRingHom
+      fun t => ⟨algebraMap k Q t, (infinityFlexEval f g).commutes t⟩
   have hπA_not : π A ∉ Ideal.span ({vbar} : Set Q) := by
     rw [← hker_ev]
     intro h0
@@ -1441,7 +1449,28 @@ def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
       have hv_eq : vbar = vbar * e := by linear_combination -hv_kill
       rw [hv_eq]
       exact Ideal.mem_span_singleton'.mpr ⟨vbar, rfl⟩
-  -- Step 4: identify `Q / ⟨1 - e⟩ ≃ₐ[k] Localization.Away vbar` and `Q / ⟨e⟩ ≃ₐ[k] k`.
+  exact ⟨e, d, rfl, he_orth, hv_kill, hspan_e⟩
+
+private def infinityFlexQuotient_splitAux (h3 : (3 : k) ≠ 0)
+    (e d : infinityRing (SW f g) ⧸
+      Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing (SW f g))))
+    (he_def : e = d * Ideal.Quotient.mk
+      (Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing (SW f g))))
+      (infinityV (SW f g)))
+    (he_orth : e * (1 - e) = 0)
+    (hv_kill : Ideal.Quotient.mk
+      (Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing (SW f g))))
+      (infinityV (SW f g)) * (1 - e) = 0)
+    (hspan_e : Ideal.span ({e} : Set _) =
+      Ideal.span ({Ideal.Quotient.mk
+        (Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing (SW f g))))
+        (infinityV (SW f g))} : Set _)) :
+    let W := SW f g
+    let I := Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing W))
+    let Q := infinityRing W ⧸ I
+    let vbar : Q := Ideal.Quotient.mk I (infinityV W)
+    Q ≃ₐ[k] Localization.Away vbar × k := by
+  intro W I Q vbar
   let I1 : Ideal Q := Ideal.span ({1 - e} : Set Q)
   let Ie : Ideal Q := Ideal.span ({e} : Set Q)
   have h1e_zero : algebraMap Q (Localization.Away vbar) (1 - e) = 0 := by
@@ -1459,7 +1488,7 @@ def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
       rw [map_mul, h1e_zero, mul_zero])
   have hunit_q : IsUnit (Ideal.Quotient.mk I1 vbar) := by
     refine isUnit_of_mul_eq_one (Ideal.Quotient.mk I1 vbar) (Ideal.Quotient.mk I1 d) ?_
-    rw [← map_mul, mul_comm, show d * vbar = e from rfl]
+    rw [← map_mul, mul_comm, ← he_def]
     exact (Ideal.Quotient.eq).mpr (by
       show e - 1 ∈ I1
       have : e - 1 = -(1 - e) := by ring
@@ -1482,7 +1511,7 @@ def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
       rw [IsLocalization.Away.lift_eq]
       rfl
     intro z
-    exact congrArg (fun φ => φ z) hcomp
+    exact congrArg (fun ψ => ψ z) hcomp
   have hβα : ∀ w, β (α w) = w := by
     have hcomp : β.toRingHom.comp α.toRingHom = RingHom.id _ := by
       apply Ideal.Quotient.ringHom_ext
@@ -1490,13 +1519,13 @@ def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
       change IsLocalization.Away.lift vbar hunit_q (algebraMap Q _ q) = Ideal.Quotient.mk I1 q
       rw [IsLocalization.Away.lift_eq]
     intro w
-    exact congrArg (fun φ => φ w) hcomp
+    exact congrArg (fun ψ => ψ w) hcomp
   let eMod1 : (Q ⧸ I1) ≃ₐ[k] Localization.Away vbar :=
     AlgEquiv.ofAlgHom α β (AlgHom.ext hαβ) (AlgHom.ext hβα)
   let eModE : (Q ⧸ Ie) ≃ₐ[k] k :=
-    (Ideal.quotientEquivAlgOfEq k (hspan_e.trans hker_ev.symm)).trans
-      (Ideal.quotientKerAlgEquivOfSurjective fun t => ⟨algebraMap k Q t, ev.commutes t⟩)
-  -- Step 5: Chinese Remainder Theorem `Q ≃ₐ[k] (Q / I1) × (Q / Ie)`.
+    (Ideal.quotientEquivAlgOfEq k (hspan_e.trans (infinityFlexEval_ker f g h3).symm)).trans
+      (Ideal.quotientKerAlgEquivOfSurjective fun t =>
+        ⟨algebraMap k Q t, (infinityFlexEval f g).commutes t⟩)
   let crtHom : Q →ₐ[k] (Q ⧸ I1) × (Q ⧸ Ie) :=
     (Ideal.Quotient.mkₐ k I1).prod (Ideal.Quotient.mkₐ k Ie)
   have hbij : Function.Bijective crtHom := by
@@ -1530,12 +1559,30 @@ def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
         exact Ideal.mem_span_singleton'.mpr ⟨x - y, rfl⟩
   exact (AlgEquiv.ofBijective crtHom hbij).trans (eMod1.prodCongr eModE)
 
+/-- Elementary Bézout idempotent splitting of the `y`-chart flex quotient `Q_Y`:
+since `⟨s₁⟩ = 𝔪_O` in the local ring `𝒪_{E, O}`, there is an element `a ∉ 𝔪_O` with `a v ∈ ⟨s₁⟩`,
+giving a Bézout idempotent `e = d v̄` that splits `Q_Y ≃ₐ[k] Q_Y[1/v̄] × k` with first projection
+equal to the localization map `algebraMap Q_Y Q_Y[1/v̄]`. -/
+def infinityFlexQuotient_split (h3 : (3 : k) ≠ 0) :
+    let W := SW f g
+    let I := Ideal.span ({weierstrassFlexInfinitySection f g} : Set (infinityRing W))
+    let Q := infinityRing W ⧸ I
+    let vbar : Q := Ideal.Quotient.mk I (infinityV W)
+    Q ≃ₐ[k] Localization.Away vbar × k :=
+  let h := exists_infinityFlex_idempotent f g h3
+  let e := Classical.choose h
+  let h' := Classical.choose_spec h
+  let d := Classical.choose h'
+  let hd := Classical.choose_spec h'
+  infinityFlexQuotient_splitAux f g h3 e d hd.1 hd.2.1 hd.2.2.1 hd.2.2.2
+
 /-- The first component of `infinityFlexQuotient_split` is literally the localization map
 `algebraMap Q_Y (Localization.Away vbar)`. -/
 theorem infinityFlexQuotient_split_fst (h3 : (3 : k) ≠ 0)
     (q : infinityRing (SW f g) ⧸
       Ideal.span ({weierstrassFlexInfinitySection f g} : Set _)) :
     (infinityFlexQuotient_split f g h3 q).1 = algebraMap _ _ q := by
+  dsimp only [infinityFlexQuotient_split, infinityFlexQuotient_splitAux]
   rfl
 
 /-- Helper: on standard chart `i`, `awayToSection ≫ (chart W i).appLE = (ΓSpecIso).inv`. -/
@@ -1547,7 +1594,7 @@ private lemma chart_appLE_awayToSection (W : WeierstrassCurve k) (i : Fin 3) :
       (Scheme.ΓSpecIso (.of (chartRing W i))).inv := by
   let V := Proj.basicOpen (grading W) (coordinate W i)
   have htop : (⊤ : (Spec (.of (chartRing W i))).Opens) ≤ (chart W i) ⁻¹ᵁ V := fun p _ => by
-    change chart W i p ∈ V
+    show chart W i p ∈ Proj.basicOpen (grading W) (coordinate W i)
     rw [← chart_range W i]
     exact ⟨p, rfl⟩
   refine ⟨htop, ?_⟩
@@ -1601,7 +1648,7 @@ theorem weierstrassTwoOpen_inf_eq_basicOpen :
       (normalizedCoordinate W 1 2) := by
     change Proj.awayToSection (grading W) (coordinate W 1)
       (toInfinityProjectiveChart W (infinityV W)) = _
-    rw [toInfinityProjectiveChart_v]
+    rw [toInfinityProjectiveChart_infinityV]
   obtain ⟨htop, hcomp⟩ := chart_appLE_awayToSection W 1
   have h1 : (chart W 1).appLE (Proj.basicOpen (grading W) (coordinate W 1)) ⊤ htop sV =
       (Scheme.ΓSpecIso (.of (chartRing W 1))).inv (normalizedCoordinate W 1 2) := by
@@ -1619,17 +1666,25 @@ theorem weierstrassTwoOpen_inf_eq_basicOpen :
     have hid : (homOfLE htop).op ≫ (homOfLE (le_top : (chart W 1) ⁻¹ᵁ UY ≤ ⊤)).op =
         𝟙 (op ((chart W 1) ⁻¹ᵁ UY)) := rfl
     rw [hid, (Spec (.of (chartRing W 1))).presheaf.map_id, Category.comp_id]
-  have hpre : (chart W 1) ⁻¹ᵁ (UY ⊓ UZ) = (chart W 1) ⁻¹ᵁ (scheme W).basicOpen sV := by
-    rw [Scheme.preimage_basicOpen, ← haway_eq, Scheme.basicOpen_res,
-      basicOpen_eq_of_affine (R := .of (chartRing W 1)) (normalizedCoordinate W 1 2)]
-    have hL : (chart W 1) ⁻¹ᵁ (UY ⊓ UZ) = (chart W 1) ⁻¹ᵁ UY ⊓ (chart W 1) ⁻¹ᵁ UZ := rfl
-    rw [hL]
-    congr 1
-    rw [Proj.awayι_preimage_basicOpen (grading W)
-      (coordinate_mem W 1) Nat.zero_lt_one (coordinate_mem W 2) Nat.zero_lt_one]
-    congr 1
-    apply HomogeneousLocalization.val_injective
-    simp [normalizedCoordinate, HomogeneousLocalization.Away.isLocalizationElem, pow_one]
+  have hmem_UZ (q : Spec (.of (chartRing W 1))) :
+      q ∈ (chart W 1) ⁻¹ᵁ UZ ↔ q ∈ PrimeSpectrum.basicOpen (normalizedCoordinate W 1 2) := by
+    have hZ : Proj.awayι (grading W) (coordinate W 1) (coordinate_mem W 1) Nat.zero_lt_one ⁻¹ᵁ
+        Proj.basicOpen (grading W) (coordinate W 2) =
+        PrimeSpectrum.basicOpen (normalizedCoordinate W 1 2) := by
+      rw [Proj.awayι_preimage_basicOpen (grading W)
+        (coordinate_mem W 1) Nat.zero_lt_one (coordinate_mem W 2) Nat.zero_lt_one]
+      congr 1
+      apply HomogeneousLocalization.val_injective
+      simp [normalizedCoordinate, HomogeneousLocalization.Away.isLocalizationElem, pow_one]
+    exact Eq.to_iff (congrArg (q ∈ ·) hZ)
+  have hpre (q : Spec (.of (chartRing W 1))) :
+      q ∈ (chart W 1) ⁻¹ᵁ (UY ⊓ UZ) ↔ q ∈ (chart W 1) ⁻¹ᵁ (scheme W).basicOpen sV := by
+    rw [Scheme.preimage_basicOpen, ← haway_eq, Scheme.basicOpen_res]
+    have hB : q ∈ (Spec (.of (chartRing W 1))).basicOpen
+        ((Scheme.ΓSpecIso (.of (chartRing W 1))).inv (normalizedCoordinate W 1 2)) ↔
+        q ∈ PrimeSpectrum.basicOpen (normalizedCoordinate W 1 2) := by
+      rw [basicOpen_eq_of_affine (R := .of (chartRing W 1)) (normalizedCoordinate W 1 2)]
+    exact and_congr_right fun _ => (hmem_UZ q).trans hB.symm
   apply Opens.ext
   ext p
   constructor
@@ -1637,17 +1692,13 @@ theorem weierstrassTwoOpen_inf_eq_basicOpen :
     have hpY : p ∈ (chart W 1).opensRange := by
       rw [chart_range W 1]; exact hp.1
     obtain ⟨q, rfl⟩ := hpY
-    have hq : q ∈ (chart W 1) ⁻¹ᵁ (UY ⊓ UZ) := hp
-    rw [hpre] at hq
-    exact hq
+    exact (hpre q).mp hp
   · intro hp
     have hpY : p ∈ (chart W 1).opensRange := by
       rw [chart_range W 1]
       exact (scheme W).basicOpen_le sV hp
     obtain ⟨q, rfl⟩ := hpY
-    have hq : q ∈ (chart W 1) ⁻¹ᵁ (scheme W).basicOpen sV := hp
-    rw [← hpre] at hq
-    exact hq
+    exact (hpre q).mpr hp
 
 /-- Compatibility of `affineToChartZSectionEquiv` with the `k`-algebra structure on `Γ(scheme W, D₊(Z))`. -/
 theorem affineToChartZSectionEquiv_algebraMap (a : k) :
@@ -1695,25 +1746,20 @@ theorem affineToChartZSectionEquiv_algebraMap (a : k) :
             (constToGradeZero W)))).appTop =
         CommRingCat.ofHom
           ((HomogeneousLocalization.fromZeroRingHom (grading W) _).comp (constToGradeZero W)) ≫
-        (Scheme.ΓSpecIso (.of (chartRing W 2))).inv := by
-      rw [← Iso.inv_comp_eq]
-      exact (Scheme.ΓSpecIso_naturality
+        (Scheme.ΓSpecIso (.of (chartRing W 2))).inv :=
+      (Scheme.ΓSpecIso_inv_naturality
         (CommRingCat.ofHom
           ((HomogeneousLocalization.fromZeroRingHom (grading W) _).comp
             (constToGradeZero W)))).symm
-    have htot := congrArg (fun φ => φ a)
+    exact congrArg (fun ψ => ψ a)
       ((congrArg ((Scheme.ΓSpecIso (.of k)).inv ≫ ·) hc).trans
-        ((congrArg (fun g => (Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop) hstr).trans hnat))
-    exact htot
+        ((congrArg (fun h => (Scheme.ΓSpecIso (.of k)).inv ≫ h.appTop) hstr).trans hnat))
   have hinj : Function.Injective ((chart W 2).appLE UZ ⊤ htop) := by
+    let e := Proj.basicOpenIsoAway (grading W) (coordinate W 2) (coordinate_mem W 2) Nat.zero_lt_one
+    have h_eq : (chart W 2).appLE UZ ⊤ htop = e.inv ≫ (Scheme.ΓSpecIso (.of (chartRing W 2))).inv :=
+      (Iso.eq_inv_comp e).mpr hcomp
     have hiso : IsIso ((chart W 2).appLE UZ ⊤ htop) := by
-      have h := congrArg (fun φ => φ) hcomp
-      have : IsIso (Proj.awayToSection (grading W) (coordinate W 2)) :=
-        inferInstanceAs (IsIso (Proj.basicOpenIsoAway (grading W) (coordinate W 2)
-          (coordinate_mem W 2) Nat.zero_lt_one).hom)
-      rw [← Iso.inv_comp_eq] at h
-      rw [h]
-      infer_instance
+      rw [h_eq]; infer_instance
     exact (ConcreteCategory.bijective_of_isIso ((chart W 2).appLE UZ ⊤ htop)).1
   exact hinj (h1.trans h2.symm)
 
@@ -1760,25 +1806,29 @@ theorem infinityToChartYSectionEquiv_algebraMap (a : k) :
             (constToGradeZero W)))).appTop =
         CommRingCat.ofHom
           ((HomogeneousLocalization.fromZeroRingHom (grading W) _).comp (constToGradeZero W)) ≫
-        (Scheme.ΓSpecIso (.of (chartRing W 1))).inv := by
-      rw [← Iso.inv_comp_eq]
-      exact (Scheme.ΓSpecIso_naturality
+        (Scheme.ΓSpecIso (.of (chartRing W 1))).inv :=
+      (Scheme.ΓSpecIso_inv_naturality
         (CommRingCat.ofHom
           ((HomogeneousLocalization.fromZeroRingHom (grading W) _).comp
             (constToGradeZero W)))).symm
-    exact congrArg (fun φ => φ a)
+    exact congrArg (fun ψ => ψ a)
       ((congrArg ((Scheme.ΓSpecIso (.of k)).inv ≫ ·) hc).trans
-        ((congrArg (fun g => (Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop) hstr).trans hnat))
+        ((congrArg (fun h => (Scheme.ΓSpecIso (.of k)).inv ≫ h.appTop) hstr).trans hnat))
   have hinj : Function.Injective ((chart W 1).appLE UY ⊤ htop) := by
-    have : IsIso (Proj.awayToSection (grading W) (coordinate W 1)) :=
-      inferInstanceAs (IsIso (Proj.basicOpenIsoAway (grading W) (coordinate W 1)
-        (coordinate_mem W 1) Nat.zero_lt_one).hom)
-    rw [← Iso.inv_comp_eq] at hcomp
-    have : IsIso ((chart W 1).appLE UY ⊤ htop) := by
-      rw [hcomp]
-      infer_instance
+    let e := Proj.basicOpenIsoAway (grading W) (coordinate W 1) (coordinate_mem W 1) Nat.zero_lt_one
+    have h_eq : (chart W 1).appLE UY ⊤ htop = e.inv ≫ (Scheme.ΓSpecIso (.of (chartRing W 1))).inv :=
+      (Iso.eq_inv_comp e).mpr hcomp
+    have hiso : IsIso ((chart W 1).appLE UY ⊤ htop) := by
+      rw [h_eq]; infer_instance
     exact (ConcreteCategory.bijective_of_isIso ((chart W 1).appLE UY ⊤ htop)).1
   exact hinj (h1.trans h2.symm)
+
+/-- The canonical `k`-algebra structure on global sections of the projective flex zero-scheme,
+induced by `zeroInclusion (flexSheafMap f g) ≫ structureMap (SW f g)`. -/
+abbrev flexGlobalAlgebra (f g : k) :
+    Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) :=
+  ((Scheme.ΓSpecIso (.of k)).inv ≫
+    (zeroInclusion (flexSheafMap f g) ≫ structureMap (SW f g)).appTop).hom.toAlgebra
 
 /-- **Global sections of the projective Hessian–flex Cartier divisor**:
 over any field `k` with `(3 : k) ≠ 0`, for any short Weierstrass curve (including singular
@@ -1786,12 +1836,11 @@ fibers `Δ = 0` and characteristic `2`), the ring of global sections of the proj
 flex zero-scheme splits canonically as the product of the affine `z`-chart quotient and
 the reduced infinity point `k`. -/
 def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
-    letI : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫
-        (zeroInclusion (flexSheafMap f g) ≫ structureMap (SW f g)).appTop).hom.toAlgebra
+    letI : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) := flexGlobalAlgebra f g
     Γ(zeroScheme (flexSheafMap f g), ⊤) ≃ₐ[k]
       (affineRing (SW f g) ⧸
         Ideal.span ({weierstrassFlexSection (SW f g)} : Set _)) × k := by
+  letI : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) := flexGlobalAlgebra f g
   let W := SW f g
   let φ := flexSheafMap f g
   let D := zeroScheme φ
@@ -1803,8 +1852,6 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
   let QZ := affineRing W ⧸ Ideal.span ({weierstrassFlexSection W} : Set _)
   let QY := infinityRing W ⧸ Ideal.span ({weierstrassFlexInfinitySection f g} : Set _)
   let vbar : QY := Ideal.Quotient.mk _ (infinityV W)
-  letI : Algebra k Γ(D, ⊤) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ (i ≫ structureMap W).appTop).hom.toAlgebra
   letI : Algebra k Γ(D, VZ) :=
     ((sectionRestrict D (le_top : VZ ≤ ⊤)).comp (algebraMap k Γ(D, ⊤))).toAlgebra
   letI : Algebra k Γ(D, VY) :=
@@ -1819,8 +1866,8 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
     intro p _
     have hp : i p ∈ iSup (weierstrassTwoOpen f g) := by
       rw [weierstrassTwoOpen_iSup]; trivial
-    obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hp
-    cases j with | up b => cases b
+    obtain ⟨⟨b⟩, hj⟩ := Opens.mem_iSup.mp hp
+    cases b
     · exact Or.inr hj
     · exact Or.inl hj
   let Vfam : ULift.{u} Bool → D.Opens
@@ -1844,10 +1891,11 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
     have h := Scheme.Hom.appLE_comp_appLE i (structureMap W) ⊤ UZ VZ le_top le_rfl
     have heq : (structureMap W).appLE ⊤ UZ le_top ≫ i.app UZ =
         (i ≫ structureMap W).appTop ≫ D.presheaf.map (homOfLE le_top).op := by
-      rw [show i.app UZ = i.appLE UZ VZ le_rfl by simp [Scheme.Hom.appLE]]
+      rw [show i.app UZ = i.appLE UZ VZ le_rfl by
+        simp [Scheme.Hom.appLE, CategoryTheory.Functor.map_id]]
       rw [h]
       simp [Scheme.Hom.appLE, Scheme.Hom.appTop]
-    exact congrArg (fun k => k ((Scheme.ΓSpecIso (.of k)).inv a)) heq
+    exact congrArg (fun ψ => ψ ((Scheme.ΓSpecIso (.of k)).inv a)) heq
   have hstruct_Y (a : k) :
       i.app UY (infinityToChartYSectionEquiv f g (algebraMap k (infinityRing W) a)) =
         algebraMap k Γ(D, VY) a := by
@@ -1859,10 +1907,11 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
     have h := Scheme.Hom.appLE_comp_appLE i (structureMap W) ⊤ UY VY le_top le_rfl
     have heq : (structureMap W).appLE ⊤ UY le_top ≫ i.app UY =
         (i ≫ structureMap W).appTop ≫ D.presheaf.map (homOfLE le_top).op := by
-      rw [show i.app UY = i.appLE UY VY le_rfl by simp [Scheme.Hom.appLE]]
+      rw [show i.app UY = i.appLE UY VY le_rfl by
+        simp [Scheme.Hom.appLE, CategoryTheory.Functor.map_id]]
       rw [h]
       simp [Scheme.Hom.appLE, Scheme.Hom.appTop]
-    exact congrArg (fun k => k ((Scheme.ΓSpecIso (.of k)).inv a)) heq
+    exact congrArg (fun ψ => ψ ((Scheme.ΓSpecIso (.of k)).inv a)) heq
   -- Identify `Γ(D, VZ) ≃ₐ[k] QZ` and `Γ(D, VY) ≃ₐ[k] QY`.
   let mapZ : affineRing W →ₐ[k] Γ(D, VZ) :=
     { (i.app UZ).hom.comp (affineToChartZSectionEquiv f g).toRingHom with
@@ -1921,72 +1970,83 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
     hVY.isLocalization_basicOpen wY
   let resY : Γ(D, VY) →+* Γ(D, VY ⊓ VZ) := sectionRestrict D inf_le_left
   let resZ : Γ(D, VZ) →+* Γ(D, VY ⊓ VZ) := sectionRestrict D inf_le_right
-  have hwY_unit : IsUnit (resY wY) := by
-    have he := D.presheaf.map (eqToHom hoverlap_eq.symm).op
-    have h1 : IsUnit (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) wY) :=
-      IsLocalization.Away.algebraMap_isUnit wY
-    have hmap := h1.map he.hom
-    have hcomp : he.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) wY) = resY wY := by
-      change (D.presheaf.map (homOfLE (D.basicOpen_le wY)).op ≫
-          D.presheaf.map (eqToHom hoverlap_eq.symm).op) wY = _
-      rw [← CategoryTheory.Functor.map_comp]
-      rfl
-    rwa [hcomp] at hmap
-  let toLoc : Γ(D, VY ⊓ VZ) →+* Localization.Away vbar :=
-    (IsLocalization.Away.lift (S := Γ(D, D.basicOpen wY)) wY (by
-      have hv_u : IsUnit (algebraMap QY (Localization.Away vbar) vbar) :=
-        IsLocalization.Away.algebraMap_isUnit vbar
-      have : eY.symm wY = vbar := by rw [← hwY_eq, AlgEquiv.symm_apply_apply]
-      change IsUnit (((algebraMap QY (Localization.Away vbar)).comp eY.symm.toRingHom) wY)
-      rw [RingHom.comp_apply, this]
-      exact hv_u)).comp (D.presheaf.map (eqToHom hoverlap_eq).op).hom
-  let fromLoc : Localization.Away vbar →+* Γ(D, VY ⊓ VZ) :=
-    IsLocalization.Away.lift vbar (by
-      change IsUnit ((resY.comp eY.toRingHom) vbar)
-      rw [RingHom.comp_apply, hwY_eq]
-      exact hwY_unit)
-  have htoLoc_res (b : Γ(D, VY)) : toLoc (resY b) = algebraMap QY (Localization.Away vbar) (eY.symm b) := by
-    dsimp only [toLoc, resY]
-    change IsLocalization.Away.lift wY _ ((D.presheaf.map (homOfLE inf_le_left).op ≫
-        D.presheaf.map (eqToHom hoverlap_eq).op) b) = _
+  let isoToInf : Γ(D, D.basicOpen wY) ⟶ Γ(D, VY ⊓ VZ) :=
+    D.presheaf.map (eqToHom hoverlap_eq).op
+  let isoToBasic : Γ(D, VY ⊓ VZ) ⟶ Γ(D, D.basicOpen wY) :=
+    D.presheaf.map (eqToHom hoverlap_eq.symm).op
+  have hres_iso (b : Γ(D, VY)) :
+      isoToInf.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b) = resY b := by
+    change (D.presheaf.map (homOfLE (D.basicOpen_le wY)).op ≫
+        D.presheaf.map (eqToHom hoverlap_eq).op) b = _
     rw [← CategoryTheory.Functor.map_comp]
-    have : (homOfLE inf_le_left).op ≫ (eqToHom hoverlap_eq).op =
+    rfl
+  have hres_basic (b : Γ(D, VY)) :
+      isoToBasic.hom (resY b) = algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b := by
+    change (D.presheaf.map (homOfLE inf_le_left).op ≫
+        D.presheaf.map (eqToHom hoverlap_eq.symm).op) b = _
+    rw [← CategoryTheory.Functor.map_comp]
+    have : (homOfLE inf_le_left).op ≫ (eqToHom hoverlap_eq.symm).op =
         (homOfLE (D.basicOpen_le wY)).op := Subsingleton.elim _ _
     rw [this]
-    change IsLocalization.Away.lift wY _ (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b) = _
-    exact IsLocalization.Away.lift_eq _ _ b
+    rfl
+  have hwY_unit : IsUnit (resY wY) := by
+    have h1 : IsUnit (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) wY) :=
+      IsLocalization.Away.algebraMap_isUnit wY
+    have hmap := h1.map isoToInf.hom
+    rwa [hres_iso wY] at hmap
+  let locHomY : Γ(D, VY) →+* Localization.Away vbar :=
+    (algebraMap QY (Localization.Away vbar)).comp eY.symm.toRingHom
+  have hwY_loc_unit : IsUnit (locHomY wY) := by
+    have hv_u : IsUnit (algebraMap QY (Localization.Away vbar) vbar) :=
+      IsLocalization.Away.algebraMap_isUnit vbar
+    have hsym : eY.symm wY = vbar := by rw [← hwY_eq, AlgEquiv.symm_apply_apply]
+    change IsUnit (algebraMap QY (Localization.Away vbar) (eY.symm wY))
+    rw [hsym]
+    exact hv_u
+  let toLocCore : Γ(D, D.basicOpen wY) →+* Localization.Away vbar :=
+    @IsLocalization.Away.lift Γ(D, VY) _ wY Γ(D, D.basicOpen wY) _ _ hloc_D
+      (Localization.Away vbar) _ locHomY hwY_loc_unit
+  let toLoc : Γ(D, VY ⊓ VZ) →+* Localization.Away vbar :=
+    toLocCore.comp isoToBasic.hom
+  let locHomQ : QY →+* Γ(D, VY ⊓ VZ) := resY.comp eY.toRingHom
+  have hvbar_res_unit : IsUnit (locHomQ vbar) := by
+    change IsUnit (resY (eY vbar))
+    rw [hwY_eq]
+    exact hwY_unit
+  let fromLoc : Localization.Away vbar →+* Γ(D, VY ⊓ VZ) :=
+    IsLocalization.Away.lift vbar hvbar_res_unit
+  have htoLoc_res (b : Γ(D, VY)) :
+      toLoc (resY b) = algebraMap QY (Localization.Away vbar) (eY.symm b) := by
+    change toLocCore (isoToBasic.hom (resY b)) = locHomY b
+    rw [hres_basic b]
+    exact @IsLocalization.Away.lift_eq Γ(D, VY) _ wY Γ(D, D.basicOpen wY) _ _ hloc_D
+      (Localization.Away vbar) _ locHomY hwY_loc_unit b
   have hfromLoc_map (q : QY) : fromLoc (algebraMap QY (Localization.Away vbar) q) = resY (eY q) :=
-    IsLocalization.Away.lift_eq _ _ q
+    IsLocalization.Away.lift_eq hvbar_res_unit q
   have hto_from (z : Localization.Away vbar) : toLoc (fromLoc z) = z := by
     have hcomp : toLoc.comp fromLoc = RingHom.id _ := by
       apply IsLocalization.ringHom_ext (Submonoid.powers vbar)
       ext q
       change toLoc (fromLoc (algebraMap QY _ q)) = algebraMap QY _ q
       rw [hfromLoc_map, htoLoc_res, AlgEquiv.symm_apply_apply]
-    exact congrArg (fun k => k z) hcomp
+    exact congrArg (fun ψ => ψ z) hcomp
   have hfrom_to (w : Γ(D, VY ⊓ VZ)) : fromLoc (toLoc w) = w := by
-    let iso : Γ(D, D.basicOpen wY) ⟶ Γ(D, VY ⊓ VZ) := D.presheaf.map (eqToHom hoverlap_eq.symm).op
-    have hcomp : (fromLoc.comp toLoc).comp iso.hom = iso.hom := by
-      apply IsLocalization.ringHom_ext (Submonoid.powers wY)
+    have hcomp : (fromLoc.comp toLoc).comp isoToInf.hom = isoToInf.hom := by
+      apply @IsLocalization.ringHom_ext Γ(D, VY) _ (Submonoid.powers wY)
+        Γ(D, D.basicOpen wY) _ _ hloc_D
       ext b
-      change fromLoc (toLoc (iso.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b))) =
-        iso.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b)
-      have hres_eq : iso.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b) = resY b := by
-        change (D.presheaf.map (homOfLE (D.basicOpen_le wY)).op ≫
-            D.presheaf.map (eqToHom hoverlap_eq.symm).op) b = _
-        rw [← CategoryTheory.Functor.map_comp]
-        rfl
-      rw [hres_eq, htoLoc_res, hfromLoc_map, AlgEquiv.apply_symm_apply]
-    have hback : (D.presheaf.map (eqToHom hoverlap_eq.symm).op).hom
-        ((D.presheaf.map (eqToHom hoverlap_eq).op).hom w) = w := by
-      change (D.presheaf.map (eqToHom hoverlap_eq).op ≫
-          D.presheaf.map (eqToHom hoverlap_eq.symm).op) w = w
+      change fromLoc (toLoc (isoToInf.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b))) =
+        isoToInf.hom (algebraMap Γ(D, VY) Γ(D, D.basicOpen wY) b)
+      rw [hres_iso b, htoLoc_res, hfromLoc_map, AlgEquiv.apply_symm_apply]
+    have hback : isoToInf.hom (isoToBasic.hom w) = w := by
+      change (isoToBasic ≫ isoToInf) w = w
+      dsimp only [isoToBasic, isoToInf]
       rw [← CategoryTheory.Functor.map_comp,
-        show (eqToHom hoverlap_eq).op ≫ (eqToHom hoverlap_eq.symm).op = 𝟙 _ from
+        show (eqToHom hoverlap_eq.symm).op ≫ (eqToHom hoverlap_eq).op = 𝟙 _ from
           Subsingleton.elim _ _,
         D.presheaf.map_id]
       rfl
-    have hres := congrArg (fun k => k ((D.presheaf.map (eqToHom hoverlap_eq).op).hom w)) hcomp
+    have hres := congrArg (fun ψ => ψ (isoToBasic.hom w)) hcomp
     simpa only [RingHom.comp_apply, hback] using hres
   -- Glue via the sheaf condition on `{VY, VZ}` using `infinityFlexQuotient_split`.
   let split := infinityFlexQuotient_split f g h3
@@ -2035,7 +2095,8 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
         eY.symm.injective (split.injective (Prod.ext h1 h2))
       apply D.sheaf.eq_of_locally_eq' Vfam ⊤ (fun _ => homOfLE le_top) hVcov
       intro j
-      cases j with | up b => cases b
+      rcases j with ⟨b⟩
+      cases b
       · exact hY
       · exact hZ
     · rintro ⟨a, c⟩
@@ -2051,8 +2112,8 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
           change algebraMap QY (Localization.Away vbar) (split.symm (toLoc (resZ a), c)) = _
           rw [← infinityFlexQuotient_split_fst f g h3, AlgEquiv.apply_symm_apply]
         intro j₁ j₂
-        cases j₁ with | up b₁ =>
-        cases j₂ with | up b₂ =>
+        rcases j₁ with ⟨b₁⟩
+        rcases j₂ with ⟨b₂⟩
         cases b₁ <;> cases b₂
         · exact (sectionRestrict_comp D _ _ b).trans (sectionRestrict_comp D _ _ b).symm
         · exact hba
@@ -2076,15 +2137,21 @@ over any field `k` with `(3 : k) ≠ 0`, for any short Weierstrass curve (includ
 fibers `Δ = 0` and characteristic `2`), the `k`-vector space of global sections of
 `zeroScheme (flexSheafMap f g)` has dimension exactly `9`. -/
 theorem projectiveFlex_globalSections_finrank_eq_nine (h3 : (3 : k) ≠ 0) :
-    letI : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫
-        (zeroInclusion (flexSheafMap f g) ≫ structureMap (SW f g)).appTop).hom.toAlgebra
+    letI : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) := flexGlobalAlgebra f g
     Module.finrank k Γ(zeroScheme (flexSheafMap f g), ⊤) = 9 := by
-  letI : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫
-      (zeroInclusion (flexSheafMap f g) ≫ structureMap (SW f g)).appTop).hom.toAlgebra
-  rw [(projectiveFlex_globalSections_algEquiv f g h3).toLinearEquiv.finrank_eq,
-    Module.finrank_prod, affineFlexQuotient_finrank_eq_eight f g h3, Module.finrank_self]
+  let : Algebra k Γ(zeroScheme (flexSheafMap f g), ⊤) := flexGlobalAlgebra f g
+  let e := projectiveFlex_globalSections_algEquiv f g h3
+  calc
+    Module.finrank k Γ(zeroScheme (flexSheafMap f g), ⊤)
+        = Module.finrank k ((affineRing (SW f g) ⧸
+            Ideal.span ({weierstrassFlexSection (SW f g)} : Set _)) × k) :=
+          e.toLinearEquiv.finrank_eq
+    _ = Module.finrank k (affineRing (SW f g) ⧸
+            Ideal.span ({weierstrassFlexSection (SW f g)} : Set _)) + Module.finrank k k :=
+          Module.finrank_prod
+    _ = 8 + 1 := by
+          rw [affineFlexQuotient_finrank_eq_eight f g h3, Module.finrank_self]
+    _ = 9 := rfl
 
 end ProjectiveField
 
