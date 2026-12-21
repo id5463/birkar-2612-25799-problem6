@@ -1234,42 +1234,68 @@ theorem infinityPoint_mem_projectiveFlex :
   rw [Scheme.mem_basicOpen (scheme W) _ (infinityPoint W) hO_mem, map_mul] at hmem
   have hunit : IsUnit ((scheme W).presheaf.germ U (infinityPoint W) hO_mem (flexSectionY f g)) :=
     isUnit_of_mul_isUnit_left hmem
-  have hpre : infinityChartPoint W ∈ (chart W 1) ⁻¹ᵁ U := by
-    change chart W 1 (infinityChartPoint W) ∈ U
-    exact hO_mem
-  have hpull_unit :
-      IsUnit ((Spec (.of (chartRing W 1))).presheaf.germ ((chart W 1) ⁻¹ᵁ U)
-        (infinityChartPoint W) hpre ((chart W 1).app U (flexSectionY f g))) := by
-    have hmap := hunit.map ((chart W 1).stalkMap (infinityChartPoint W)).hom
-    simpa [Scheme.Hom.germ_stalkMap] using hmap
+  have hmem_b : infinityPoint W ∈ (scheme W).basicOpen (flexSectionY f g) := by
+    rw [Scheme.mem_basicOpen (scheme W) _ (infinityPoint W) hO_mem]
+    exact hunit
+  have hpre_b : infinityChartPoint W ∈
+      (Spec (.of (chartRing W 1))).basicOpen ((chart W 1).app U (flexSectionY f g)) := by
+    rw [← Scheme.preimage_basicOpen (chart W 1)]
+    exact hmem_b
+  have htop : (⊤ : (Spec (.of (chartRing W 1))).Opens) ≤ (chart W 1) ⁻¹ᵁ U := fun p _ => by
+    change chart W 1 p ∈ U
+    rw [show U = (chart W 1).opensRange from (chart_range W 1).symm]
+    exact ⟨p, rfl⟩
+  have hcomp_app :
+      Proj.awayToSection (grading W) (coordinate W 1) ≫ (chart W 1).appLE U ⊤ htop =
+        (Scheme.ΓSpecIso (.of (chartRing W 1))).inv := by
+    have he : (chart W 1).appLE U ⊤ htop =
+        U.topIso.inv ≫ (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
+          (coordinate_mem W 1) Nat.zero_lt_one).inv.appTop := by
+      have hι : U.ι.appLE U ⊤ (by intro p _; exact p.2) = U.topIso.inv := by
+        rw [Scheme.Hom.appLE_eq_app]
+        simp [Scheme.Opens.topIso]
+      simpa only [chart, Proj.awayι, Scheme.Hom.appLE_comp_appLE, hι] using
+        (Scheme.Hom.appLE_comp_appLE
+          (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
+            (coordinate_mem W 1) Nat.zero_lt_one).inv
+          U.ι U ⊤ ⊤ (by intro p _; exact p.2) (by intro p _; trivial))
+    have hmul :
+        (Scheme.ΓSpecIso (.of (chartRing W 1))).hom ≫
+          Proj.awayToSection (grading W) (coordinate W 1) ≫ (chart W 1).appLE U ⊤ htop =
+        𝟙 Γ(Spec (.of (chartRing W 1)), ⊤) := by
+      rw [he, ← Category.assoc (Proj.awayToSection _ _),
+        ← Category.assoc (Scheme.ΓSpecIso _).hom,
+        ← Proj.basicOpenToSpec_app_top (grading W) (coordinate W 1)]
+      change (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
+          (coordinate_mem W 1) Nat.zero_lt_one).hom.appTop ≫
+        (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
+          (coordinate_mem W 1) Nat.zero_lt_one).inv.appTop = _
+      rw [← Scheme.Hom.comp_appTop, Iso.inv_hom_id, Scheme.Hom.id_appTop]
+    rw [← Iso.eq_inv_comp] at hmul
+    simpa only [Category.comp_id] using hmul
+  have h1 : (chart W 1).appLE U ⊤ htop (flexSectionY f g) =
+      (Scheme.ΓSpecIso (.of (chartRing W 1))).inv (flexAwayY f g) := by
+    exact ConcreteCategory.congr_hom hcomp_app (flexAwayY f g)
   have haway_eq :
       (Spec (.of (chartRing W 1))).presheaf.map
         (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op
-        ((Scheme.ΓSpecIso (.of (chartRing W 1))).hom (flexAwayY f g)) =
+        ((Scheme.ΓSpecIso (.of (chartRing W 1))).inv (flexAwayY f g)) =
       (chart W 1).app U (flexSectionY f g) := by
-    have hspec : (chart W 1).appLE U ⊤ (le_top.trans (by rw [← chart_range]; rfl)) =
-        (Proj.basicOpenIsoAway (grading W) (coordinate W 1)
-          (coordinate_mem W 1) Nat.zero_lt_one).inv ≫
-          (Scheme.ΓSpecIso (.of (chartRing W 1))).hom := by
-      simp [chart, Proj.awayι, Proj.basicOpenIsoSpec, Proj.basicOpenToSpec,
-        Proj.basicOpenIsoAway, Scheme.Opens.toSpecΓ_appTop]
-    exact (congrArg (fun k => k (flexSectionY f g)) hspec).symm
-  have hnotunit : ¬ IsUnit ((Spec (.of (chartRing W 1))).presheaf.germ ⊤
-      (infinityChartPoint W) trivial ((Scheme.ΓSpecIso (.of (chartRing W 1))).hom (flexAwayY f g))) := by
-    intro hu
-    have hmem_b : infinityChartPoint W ∈ PrimeSpectrum.basicOpen (flexAwayY f g) := by
-      rw [← Scheme.mem_basicOpen_top (X := Spec (.of (chartRing W 1))) _ (infinityChartPoint W)]
-      exact hu
-    change flexAwayY f g ∉ (infinityChartPoint W).asIdeal at hmem_b
-    rw [infinityChartPoint_asIdeal, RingHom.mem_ker] at hmem_b
-    exact hmem_b (infinityChartEval_flexAwayY f g)
-  apply hnotunit
-  have hg := Presheaf.germ_res (Spec (.of (chartRing W 1))).presheaf
-    (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op (infinityChartPoint W) hpre
-  have hres := congrArg (fun k => k ((Scheme.ΓSpecIso (.of (chartRing W 1))).hom (flexAwayY f g))) hg
-  rw [haway_eq] at hres
-  rw [← hres]
-  exact hpull_unit
+    rw [← h1]
+    change ((chart W 1).app U ≫ (Spec (.of (chartRing W 1))).presheaf.map (homOfLE htop).op ≫
+        (Spec (.of (chartRing W 1))).presheaf.map (homOfLE le_top).op) (flexSectionY f g) = _
+    rw [← Functor.map_comp,
+      show (homOfLE htop).op ≫ (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op = 𝟙 _ from rfl,
+      Functor.map_id, Category.comp_id]
+  rw [← haway_eq, Scheme.basicOpen_res] at hpre_b
+  have htop_b : infinityChartPoint W ∈
+      (Spec (.of (chartRing W 1))).basicOpen
+        ((Scheme.ΓSpecIso (.of (chartRing W 1))).inv (flexAwayY f g)) :=
+    hpre_b.2
+  rw [basicOpen_eq_of_affine (R := .of (chartRing W 1)) (flexAwayY f g)] at htop_b
+  have hnot : flexAwayY f g ∉ (infinityChartPoint W).asIdeal := htop_b
+  rw [infinityChartPoint_asIdeal, RingHom.mem_ker] at hnot
+  exact hnot (infinityChartEval_flexAwayY f g)
 
 /-- Every point of the projective flex divisor lies either in the affine `z`-chart or equals
 `infinityPoint W = [0 : 1 : 0]`. -/
