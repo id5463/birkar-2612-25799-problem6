@@ -1537,7 +1537,8 @@ private def infinityFlexQuotient_splitAux (h3 : (3 : k) ≠ 0)
       have hzero : x - y = 0 := by
         calc
           x - y = e * (x - y) + (1 - e) * (x - y) := by ring
-          _ = e * (r₁ * (1 - e)) + (1 - e) * (r₂ * e) := by rw [← hr₁, ← hr₂]
+          _ = e * (r₁ * (1 - e)) + (1 - e) * (r₂ * e) :=
+            congrArg₂ (· + ·) (congrArg (e * ·) hr₁.symm) (congrArg ((1 - e) * ·) hr₂.symm)
           _ = (r₁ + r₂) * (e * (1 - e)) := by ring
           _ = 0 := by rw [he_orth, mul_zero]
       exact sub_eq_zero.mp hzero
@@ -2056,19 +2057,23 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
       map_one' := by
         apply Prod.ext
         · exact map_one _
-        · simp [map_one]
+        · show (split (eY.symm (sectionRestrict D le_top 1))).2 = 1
+          rw [map_one, map_one, map_one]; rfl
       map_mul' := fun s t => by
         apply Prod.ext
         · exact map_mul _ s t
-        · simp [map_mul]
+        · show (split (eY.symm (sectionRestrict D le_top (s * t)))).2 = _
+          rw [map_mul, map_mul, map_mul]; rfl
       map_zero' := by
         apply Prod.ext
         · exact map_zero _
-        · simp [map_zero]
+        · show (split (eY.symm (sectionRestrict D le_top 0))).2 = 0
+          rw [map_zero, map_zero, map_zero]; rfl
       map_add' := fun s t => by
         apply Prod.ext
         · exact map_add _ s t
-        · simp [map_add]
+        · show (split (eY.symm (sectionRestrict D le_top (s + t)))).2 = _
+          rw [map_add, map_add, map_add]; rfl
       commutes' := fun a => by
         apply Prod.ext
         · rfl
