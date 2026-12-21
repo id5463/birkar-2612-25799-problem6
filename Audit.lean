@@ -262,3 +262,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Vendor.LogPairsWitness.normalVarietyC
 #print axioms BirkarProblem6.Vendor.LogPairsWitness.primePoint_specC_isEmpty
 #print axioms BirkarProblem6.Vendor.LogPairsWitness.trivialLogPairC
+
+-- Rules.CartierZeroRule (Aglib Cartier zero-locus divisor rule)
+#print axioms BirkarProblem6.Rules.isEffectiveCartier_zeroInclusion
+#print axioms BirkarProblem6.Rules.zeroInclusion_idealModule_iso_lineBundle
+#print axioms BirkarProblem6.Rules.isCartierZeroDivisor_of_mono_flat
+#print axioms BirkarProblem6.Rules.classOf_idealModule_zeroInclusion
+#print axioms BirkarProblem6.Rules.isCartierZeroDivisor_pullbackToUnit
+#print axioms BirkarProblem6.Rules.isCartierZeroDivisor_precomp_iso
+#print axioms BirkarProblem6.Rules.isCartierZeroDivisor_precomp_iso_iff
+#print axioms BirkarProblem6.Rules.isCartierZeroSection_of_geometricallyIntegral
+#print axioms BirkarProblem6.Rules.isCartierZeroSection_of_mono_flat
