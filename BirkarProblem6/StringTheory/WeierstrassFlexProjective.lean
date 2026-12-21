@@ -210,13 +210,17 @@ theorem dehomogenize_flexHomSection {R : Type u} [CommRing R] (f g : R) :
       affineX W ^ 3 + algebraMap R (affineRing W) f * affineX W +
         algebraMap R (affineRing W) g := by
     have h := affine_relation W
-    simp only [W, shortWeierstrassCurve, map_zero, zero_mul, add_zero, zero_add] at h
+    change affineY W ^ 2 + algebraMap R (affineRing W) 0 * affineX W * affineY W +
+        algebraMap R (affineRing W) 0 * affineY W -
+        (affineX W ^ 3 + algebraMap R (affineRing W) 0 * affineX W ^ 2 +
+          algebraMap R (affineRing W) f * affineX W + algebraMap R (affineRing W) g) = 0 at h
+    rw [map_zero] at h
     linear_combination h
   have hlhs : dehomogenize W (flexHomSection f g) =
       3 * affineX W * affineY W ^ 2 +
         3 * algebraMap R (affineRing W) f * affineX W ^ 2 +
         9 * algebraMap R (affineRing W) g * affineX W -
-        algebraMap R (affineRing W) (f ^ 2) := by
+        algebraMap R (affineRing W) f ^ 2 := by
     change dehomogenize W (Ideal.Quotient.mk (cubicIdeal W) (weierstrassFlexCubicPoly f g)) = _
     simp only [weierstrassFlexCubicPoly, map_add, map_sub, map_mul, map_pow, map_ofNat]
     have hx : dehomogenize W (Ideal.Quotient.mk (cubicIdeal W) (MvPolynomial.X 0)) = affineX W :=
@@ -229,20 +233,16 @@ theorem dehomogenize_flexHomSection {R : Type u} [CommRing R] (f g : R) :
         dehomogenize W (Ideal.Quotient.mk (cubicIdeal W) (MvPolynomial.C a)) =
           algebraMap R (affineRing W) a :=
       dehomogenize_constant W a
-    rw [hx, hy, hz, hc f, hc g, hc (f ^ 2)]
+    rw [hx, hy, hz, hc f, hc g]
     ring
   have hrhs : weierstrassFlexSection W =
       3 * affineX W ^ 4 +
         6 * algebraMap R (affineRing W) f * affineX W ^ 2 +
         12 * algebraMap R (affineRing W) g * affineX W -
-        algebraMap R (affineRing W) (f ^ 2) := by
+        algebraMap R (affineRing W) f ^ 2 := by
     unfold weierstrassFlexSection
     rw [Ψ₃_shortWeierstrassCurve]
     simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_C]
-    change 3 * affineX W ^ 4 +
-        6 * algebraMap R (affineRing W) f * affineX W ^ 2 +
-        12 * algebraMap R (affineRing W) g * affineX W -
-        algebraMap R (affineRing W) (f ^ 2) = _
     rfl
   rw [hlhs, hrhs, hrel]
   ring
@@ -359,7 +359,7 @@ theorem weierstrassFlexInfinitySection_ne_zero (h3 : (3 : k) ≠ 0) :
   intro hz
   have h0 : φ (weierstrassFlexInfinitySection f g) = 0 := by rw [hz, map_zero]
   have h1 : φ (weierstrassFlexInfinitySection f g) = π (3 * Polynomial.X) := by
-    simp only [φ, weierstrassFlexInfinitySection, map_add, map_sub, map_mul, map_pow,
+    simp only [φ, W, weierstrassFlexInfinitySection, map_add, map_sub, map_mul, map_pow,
       map_ofNat, infinityLift_u, infinityLift_v, infinityLift_constant, RingHom.comp_apply,
       zero_pow (by norm_num : 2 ≠ 0), zero_pow (by norm_num : 3 ≠ 0), mul_zero, add_zero,
       sub_zero]
@@ -534,7 +534,9 @@ theorem infinityFlexLocal_span_eq_maximalIdeal (h3 : (3 : k) ≠ 0) :
       rw [hs₁_factor]
       exact m.mul_mem_right _ hu_mem))
   · change m ≤ _
-    rw [hm_eq, infinityMaxIdeal_eq_span, Ideal.map_span]
+    rw [hm_eq]
+    refine le_trans (Ideal.map_mono (infinityMaxIdeal_eq_span f g).le) ?_
+    rw [Ideal.map_span]
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨x, hx, rfl⟩
     rcases hx with rfl | rfl
@@ -806,8 +808,10 @@ theorem flexSectionY_eq_transition_mul_flexSectionZ :
     apply HomogeneousLocalization.val_injective
     simp only [HomogeneousLocalization.val_mul, HomogeneousLocalization.val_pow,
       HomogeneousLocalization.Away.val_mk]
-    rw [pow_succ, pow_succ, pow_one, Localization.mk_mul, Localization.mk_mul,
-      Localization.mk_mul, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
+    have hpow (x : Localization (Submonoid.powers
+        (coordinate (SW f g) 1 * coordinate (SW f g) 2))) : x ^ 3 = x * x * x := by ring
+    rw [hpow, Localization.mk_mul, Localization.mk_mul, Localization.mk_mul,
+      Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     refine ⟨1, ?_⟩
     simp only [Submonoid.coe_one, Submonoid.coe_mul, Submonoid.coe_pow]
     ring
@@ -871,7 +875,7 @@ theorem flexSection_mul_matching_eq {V W : (scheme (SW f g)).Opens}
             (((yzSectionUnit f g)⁻¹ ^ 3 : (Γ(scheme (SW f g), _))ˣ) : Γ(scheme (SW f g), _)))) *
       sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
         (((yzSectionUnit f g ^ 3 : (Γ(scheme (SW f g), _))ˣ) : Γ(scheme (SW f g), _))) = 1
-    rw [hflip, ← map_mul, ← Units.val_mul, inv_pow, Units.inv_mul, Units.val_one, map_one]
+    rw [hflip, ← map_mul, ← Units.val_mul, inv_pow, inv_mul_cancel, Units.val_one, map_one]
   calc
     sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
         (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
@@ -909,7 +913,7 @@ theorem flexLocalValue_compat (V : (scheme (SW f g)).Opens) (t : (flexCocycle f 
     have h := t.property W (inf_le_left.trans inf_le_left) ⟨false⟩ ⟨false⟩
       (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
     simp only [UnitCocycle.transitionOn_self, Units.val_one, one_mul] at h
-    simp only [map_mul, sectionRestrict_comp, h]
+    simp only [map_mul, sectionRestrict_comp]
   · change sectionRestrict _ inf_le_left (_ * t.val ⟨false⟩) =
       sectionRestrict _ inf_le_right (_ * t.val ⟨true⟩)
     simp only [map_mul, sectionRestrict_comp]
@@ -926,7 +930,7 @@ theorem flexLocalValue_compat (V : (scheme (SW f g)).Opens) (t : (flexCocycle f 
     have h := t.property W (inf_le_left.trans inf_le_left) ⟨true⟩ ⟨true⟩
       (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
     simp only [UnitCocycle.transitionOn_self, Units.val_one, one_mul] at h
-    simp only [map_mul, sectionRestrict_comp, h]
+    simp only [map_mul, sectionRestrict_comp]
 
 private theorem flexCover_le_iSup (V : (scheme (SW f g)).Opens) :
     V ≤ iSup (fun i : ULift.{u} Bool => V ⊓ weierstrassTwoOpen f g i) := by
@@ -969,14 +973,16 @@ def flexSheafMap :
             change sectionRestrict _ _ (flexSheafMapApp f g V.unop (s + t)) =
               sectionRestrict _ _ (flexSheafMapApp f g V.unop s + flexSheafMapApp f g V.unop t)
             rw [map_add, flexSheafMapApp_spec, flexSheafMapApp_spec, flexSheafMapApp_spec]
-            cases i with | up b => cases b <;> simp [flexLocalValue, Submodule.coe_add, Pi.add_apply, mul_add]
+            cases i with | up b => cases b <;>
+              exact mul_add _ (s.val _) (t.val _)
           map_smul' := fun r s => by
             apply (scheme (SW f g)).sheaf.eq_of_locally_eq'
               (fun i => V.unop ⊓ weierstrassTwoOpen f g i) V.unop
               (fun _ => homOfLE inf_le_left) (flexCover_le_iSup f g V.unop)
             intro i
-            change sectionRestrict _ _ (flexSheafMapApp f g V.unop (r • s)) =
-              sectionRestrict _ _ ((r : Γ(scheme (SW f g), V.unop)) * flexSheafMapApp f g V.unop s)
+            let r' : Γ(scheme (SW f g), V.unop) := r
+            change sectionRestrict _ _ (flexSheafMapApp f g V.unop (r' • s)) =
+              sectionRestrict _ _ (r' * flexSheafMapApp f g V.unop s)
             rw [map_mul, flexSheafMapApp_spec, flexSheafMapApp_spec]
             cases i with | up b => cases b <;> simp [flexLocalValue, mul_left_comm] }
       naturality := fun {V W} h => by
@@ -1196,8 +1202,11 @@ theorem infinityPoint_mem_projectiveFlex :
         exact h
       exact hne rfl)
   dsimp only [zeroInclusion]
-  rw [Scheme.IdealSheafData.range_subschemeι,
-    Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨U, haff⟩) hO_mem]
+  have hrange : Set.range (imageIdealData (flexSheafMap f g)).subschemeι =
+      ((imageIdealData (flexSheafMap f g)).support : Set (scheme W)) :=
+    Scheme.IdealSheafData.range_subschemeι (imageIdealData (flexSheafMap f g))
+  refine (Set.ext_iff.mp hrange (infinityPoint W)).mpr ?_
+  rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨U, haff⟩) hO_mem]
   have hI : (imageIdealData φ).ideal ⟨U, haff⟩ =
       Ideal.span ({flexSectionY f g} : Set _) := by
     have : (flexTwistingBundle f g).val.IsQuasicoherent :=
