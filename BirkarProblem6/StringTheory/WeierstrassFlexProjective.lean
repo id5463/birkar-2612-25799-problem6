@@ -540,7 +540,7 @@ theorem infinityFlexLocal_span_eq_maximalIdeal (h3 : (3 : k) ≠ 0) :
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨x, hx, rfl⟩
     rcases hx with rfl | rfl
-    · rw [Ideal.mem_span_singleton']
+    · refine Ideal.mem_span_singleton'.mpr ?_
       obtain ⟨qu, hqu⟩ := hq_unit
       refine ⟨(↑qu⁻¹ : R_O), ?_⟩
       change (↑qu⁻¹ : R_O) * s₁ = u
@@ -550,7 +550,7 @@ theorem infinityFlexLocal_span_eq_maximalIdeal (h3 : (3 : k) ≠ 0) :
       calc
         (↑qu⁻¹ : R_O) * (u * (qu : R_O)) = ((↑qu⁻¹ : R_O) * (qu : R_O)) * u := by ring
         _ = u := by rw [Units.inv_mul, one_mul]
-    · rw [Ideal.mem_span_singleton']
+    · refine Ideal.mem_span_singleton'.mpr ?_
       obtain ⟨qu, hqu⟩ := hq_unit
       refine ⟨(↑w₁u⁻¹ : R_O) * u ^ 2 * (↑qu⁻¹ : R_O), ?_⟩
       change (↑w₁u⁻¹ : R_O) * u ^ 2 * (↑qu⁻¹ : R_O) * s₁ = v
@@ -813,7 +813,7 @@ theorem flexSectionY_eq_transition_mul_flexSectionZ :
     rw [hpow, Localization.mk_mul, Localization.mk_mul, Localization.mk_mul,
       Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     refine ⟨1, ?_⟩
-    simp only [Submonoid.coe_one, Submonoid.coe_mul, Submonoid.coe_pow]
+    simp only [Submonoid.coe_one, Submonoid.coe_mul]
     ring
   have hpush := congrArg (fun a =>
     sectionRestrict (scheme W) hle (Proj.awayToSection (grading W)
@@ -973,8 +973,10 @@ def flexSheafMap :
             change sectionRestrict _ _ (flexSheafMapApp f g V.unop (s + t)) =
               sectionRestrict _ _ (flexSheafMapApp f g V.unop s + flexSheafMapApp f g V.unop t)
             rw [map_add, flexSheafMapApp_spec, flexSheafMapApp_spec, flexSheafMapApp_spec]
-            cases i with | up b => cases b <;>
-              exact mul_add _ (s.val _) (t.val _)
+            cases i with | up b =>
+            cases b
+            · exact mul_add _ (s.1 ⟨false⟩) (t.1 ⟨false⟩)
+            · exact mul_add _ (s.1 ⟨true⟩) (t.1 ⟨true⟩)
           map_smul' := fun r s => by
             apply (scheme (SW f g)).sheaf.eq_of_locally_eq'
               (fun i => V.unop ⊓ weierstrassTwoOpen f g i) V.unop
@@ -984,7 +986,12 @@ def flexSheafMap :
             change sectionRestrict _ _ (flexSheafMapApp f g V.unop (r' • s)) =
               sectionRestrict _ _ (r' * flexSheafMapApp f g V.unop s)
             rw [map_mul, flexSheafMapApp_spec, flexSheafMapApp_spec]
-            cases i with | up b => cases b <;> simp [flexLocalValue, mul_left_comm] }
+            cases i with | up b =>
+            cases b
+            · exact mul_left_comm (sectionRestrict (scheme (SW f g)) inf_le_right (flexSectionY f g))
+                (sectionRestrict (scheme (SW f g)) inf_le_left r') (s.1 ⟨false⟩)
+            · exact mul_left_comm (sectionRestrict (scheme (SW f g)) inf_le_right (flexSectionZ f g))
+                (sectionRestrict (scheme (SW f g)) inf_le_left r') (s.1 ⟨true⟩) }
       naturality := fun {V W} h => by
         apply ModuleCat.hom_ext
         apply LinearMap.ext
