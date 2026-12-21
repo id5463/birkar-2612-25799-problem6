@@ -2051,34 +2051,12 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
     simpa only [RingHom.comp_apply, hback] using hres
   -- Glue via the sheaf condition on `{VY, VZ}` using `infinityFlexQuotient_split`.
   let split := infinityFlexQuotient_split f g h3
+  let gY : Γ(D, ⊤) →+* k :=
+    (RingHom.snd (Localization.Away vbar) k).comp
+      (split.toRingEquiv.toRingHom.comp
+        (eY.symm.toRingEquiv.toRingHom.comp (sectionRestrict D (le_top : VY ≤ ⊤))))
   let globalToProd : Γ(D, ⊤) →ₐ[k] Γ(D, VZ) × k :=
-    { toFun := fun s =>
-        (sectionRestrict D (le_top : VZ ≤ ⊤) s,
-          (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) s))).2)
-      map_one' := by
-        apply Prod.ext
-        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_one
-        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) 1))).2 = 1
-          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_one,
-            eY.symm.toRingEquiv.map_one, split.toRingEquiv.map_one]; rfl
-      map_mul' := fun s t => by
-        apply Prod.ext
-        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_mul s t
-        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) (s * t)))).2 = _
-          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_mul s t,
-            eY.symm.toRingEquiv.map_mul, split.toRingEquiv.map_mul]; rfl
-      map_zero' := by
-        apply Prod.ext
-        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_zero
-        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) 0))).2 = 0
-          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_zero,
-            eY.symm.toRingEquiv.map_zero, split.toRingEquiv.map_zero]; rfl
-      map_add' := fun s t => by
-        apply Prod.ext
-        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_add s t
-        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) (s + t)))).2 = _
-          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_add s t,
-            eY.symm.toRingEquiv.map_add, split.toRingEquiv.map_add]; rfl
+    { (sectionRestrict D (le_top : VZ ≤ ⊤)).prod gY with
       commutes' := fun a => by
         apply Prod.ext
         · rfl
@@ -2088,12 +2066,14 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
   have hbij : Function.Bijective globalToProd := by
     constructor
     · intro s t hst
-      have hZ : sectionRestrict D (le_top : VZ ≤ ⊤) s = sectionRestrict D le_top t :=
-        congrArg Prod.fst hst
+      have hZ : sectionRestrict D (le_top : VZ ≤ ⊤) s =
+          sectionRestrict D (le_top : VZ ≤ ⊤) t :=
+        congrArg (fun p : Γ(D, VZ) × k => p.1) hst
       have h2 : (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) s))).2 =
-          (split (eY.symm (sectionRestrict D le_top t))).2 := congrArg Prod.snd hst
+          (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) t))).2 :=
+        congrArg (fun p : Γ(D, VZ) × k => p.2) hst
       have h1 : (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) s))).1 =
-          (split (eY.symm (sectionRestrict D le_top t))).1 := by
+          (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) t))).1 := by
         rw [infinityFlexQuotient_split_fst, infinityFlexQuotient_split_fst,
           ← htoLoc_res, ← htoLoc_res]
         have hs' : resY (sectionRestrict D le_top s) = resZ (sectionRestrict D le_top s) :=
@@ -2101,7 +2081,8 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
         have ht' : resY (sectionRestrict D le_top t) = resZ (sectionRestrict D le_top t) :=
           (sectionRestrict_comp D _ _ t).trans (sectionRestrict_comp D _ _ t).symm
         rw [hs', ht', hZ]
-      have hY : sectionRestrict D (le_top : VY ≤ ⊤) s = sectionRestrict D le_top t :=
+      have hY : sectionRestrict D (le_top : VY ≤ ⊤) s =
+          sectionRestrict D (le_top : VY ≤ ⊤) t :=
         eY.symm.injective (split.injective (Prod.ext h1 h2))
       apply D.sheaf.eq_of_locally_eq' Vfam ⊤ (fun _ => homOfLE le_top) hVcov
       intro j
@@ -2117,21 +2098,26 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
       have hcompat : ∀ j₁ j₂ : ULift.{u} Bool,
           sectionRestrict D inf_le_left (sf j₁) = sectionRestrict D inf_le_right (sf j₂) := by
         have hba : resY b = resZ a := by
-          apply (fun h => by rw [← hfrom_to (resY b), ← hfrom_to (resZ a), h])
-          rw [htoLoc_res]
-          have hb : eY.symm b = split.symm (toLoc (resZ a), c) := eY.symm_apply_apply _
-          rw [hb, ← infinityFlexQuotient_split_fst f g h3]
-          exact congrArg Prod.fst (split.apply_symm_apply (toLoc (resZ a), c))
+          have hloc_eq : toLoc (resY b) = toLoc (resZ a) := by
+            rw [htoLoc_res]
+            have hb : eY.symm b = split.symm (toLoc (resZ a), c) := eY.symm_apply_apply _
+            rw [hb, ← infinityFlexQuotient_split_fst f g h3]
+            exact congrArg Prod.fst (split.apply_symm_apply (toLoc (resZ a), c))
+          exact (hfrom_to (resY b)).symm.trans
+            ((congrArg fromLoc hloc_eq).trans (hfrom_to (resZ a)))
         intro j₁ j₂
         rcases j₁ with ⟨b₁⟩
         rcases j₂ with ⟨b₂⟩
         cases b₁ <;> cases b₂
-        · exact (sectionRestrict_comp D _ _ b).trans (sectionRestrict_comp D _ _ b).symm
+        · rfl
         · exact hba
-        · have : sectionRestrict D (inf_comm VZ VY).le (resY b) =
-              sectionRestrict D (inf_comm VZ VY).le (resZ a) := congrArg _ hba
-          simpa only [sectionRestrict_comp] using this.symm
-        · exact (sectionRestrict_comp D _ _ a).trans (sectionRestrict_comp D _ _ a).symm
+        · have hsym : sectionRestrict D (inf_comm VZ VY).le (resZ a) =
+              sectionRestrict D (inf_comm VZ VY).le (resY b) := congrArg _ hba.symm
+          change sectionRestrict D inf_le_left a = sectionRestrict D inf_le_right b
+          rw [← sectionRestrict_comp D (inf_comm VZ VY).le inf_le_right a,
+            ← sectionRestrict_comp D (inf_comm VZ VY).le inf_le_left b]
+          exact hsym
+        · rfl
       obtain ⟨s, hs, _⟩ := D.sheaf.existsUnique_gluing' Vfam ⊤
         (fun _ => homOfLE le_top) hVcov sf hcompat
       refine ⟨s, ?_⟩
