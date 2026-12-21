@@ -1012,7 +1012,8 @@ def flexSheafMap :
           (flexSheafMapApp_spec f g V.unop t i)
         rw [sectionRestrict_comp] at hcomp
         rw [hcomp]
-        cases i with | up b => cases b <;> simp [flexLocalValue, map_mul, sectionRestrict_comp] }
+        cases i with | up b => cases b <;>
+          simp [flexLocalValue, map_mul, sectionRestrict_comp, UnitCocycle.restrictSections_apply] }
 
 /-- On the `z`-chart `D₊(Z)`, `flexSheafMap` evaluates on the canonical trivialization generator
 to `flexSectionZ = h / Z³`. -/
@@ -1196,7 +1197,6 @@ theorem infinityPoint_mem_projectiveFlex :
     infinityPoint (SW f g) ∈
       Set.range (zeroInclusion (flexSheafMap f g)) := by
   let W := SW f g
-  let φ := flexSheafMap f g
   let U : (scheme W).Opens := weierstrassTwoOpen f g ⟨false⟩
   have haff : IsAffineOpen U :=
     Proj.isAffineOpen_basicOpen (grading W) (coordinate W 1) (coordinate_mem W 1) Nat.zero_lt_one
@@ -1230,8 +1230,7 @@ theorem infinityPoint_mem_projectiveFlex :
     simpa only [sectionRestrict_refl] using hs
   rw [hI, Scheme.mem_zeroLocus_iff]
   intro s hs hmem
-  rw [Ideal.mem_span_singleton] at hs
-  obtain ⟨r, rfl⟩ := hs
+  obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton.mp hs
   rw [Scheme.mem_basicOpen (scheme W) _ (infinityPoint W) hO_mem, map_mul] at hmem
   have hunit : IsUnit ((scheme W).presheaf.germ U (infinityPoint W) hO_mem (flexSectionY f g)) :=
     isUnit_of_mul_isUnit_left hmem
