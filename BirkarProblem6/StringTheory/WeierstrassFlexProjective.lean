@@ -2053,32 +2053,37 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
   let split := infinityFlexQuotient_split f g h3
   let globalToProd : Γ(D, ⊤) →ₐ[k] Γ(D, VZ) × k :=
     { toFun := fun s =>
-        (sectionRestrict D le_top s, (split (eY.symm (sectionRestrict D le_top s))).2)
+        (sectionRestrict D (le_top : VZ ≤ ⊤) s,
+          (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) s))).2)
       map_one' := by
         apply Prod.ext
-        · exact map_one _
-        · show (split (eY.symm (sectionRestrict D le_top 1))).2 = 1
-          rw [map_one, map_one, map_one]; rfl
+        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_one
+        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) 1))).2 = 1
+          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_one,
+            eY.symm.toRingEquiv.map_one, split.toRingEquiv.map_one]; rfl
       map_mul' := fun s t => by
         apply Prod.ext
-        · exact map_mul _ s t
-        · show (split (eY.symm (sectionRestrict D le_top (s * t)))).2 = _
-          rw [map_mul, map_mul, map_mul]; rfl
+        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_mul s t
+        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) (s * t)))).2 = _
+          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_mul s t,
+            eY.symm.toRingEquiv.map_mul, split.toRingEquiv.map_mul]; rfl
       map_zero' := by
         apply Prod.ext
-        · exact map_zero _
-        · show (split (eY.symm (sectionRestrict D le_top 0))).2 = 0
-          rw [map_zero, map_zero, map_zero]; rfl
+        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_zero
+        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) 0))).2 = 0
+          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_zero,
+            eY.symm.toRingEquiv.map_zero, split.toRingEquiv.map_zero]; rfl
       map_add' := fun s t => by
         apply Prod.ext
-        · exact map_add _ s t
-        · show (split (eY.symm (sectionRestrict D le_top (s + t)))).2 = _
-          rw [map_add, map_add, map_add]; rfl
+        · exact (sectionRestrict D (le_top : VZ ≤ ⊤)).map_add s t
+        · change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) (s + t)))).2 = _
+          rw [(sectionRestrict D (le_top : VY ≤ ⊤)).map_add s t,
+            eY.symm.toRingEquiv.map_add, split.toRingEquiv.map_add]; rfl
       commutes' := fun a => by
         apply Prod.ext
         · rfl
         · change (split (eY.symm (algebraMap k Γ(D, VY) a))).2 = a
-          rw [AlgEquiv.commutes, AlgEquiv.commutes]
+          rw [eY.symm.commutes a, split.commutes a]
           rfl }
   have hbij : Function.Bijective globalToProd := by
     constructor
@@ -2114,8 +2119,9 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
         have hba : resY b = resZ a := by
           apply (fun h => by rw [← hfrom_to (resY b), ← hfrom_to (resZ a), h])
           rw [htoLoc_res]
-          change algebraMap QY (Localization.Away vbar) (split.symm (toLoc (resZ a), c)) = _
-          rw [← infinityFlexQuotient_split_fst f g h3, AlgEquiv.apply_symm_apply]
+          have hb : eY.symm b = split.symm (toLoc (resZ a), c) := eY.symm_apply_apply _
+          rw [hb, ← infinityFlexQuotient_split_fst f g h3]
+          exact congrArg Prod.fst (split.apply_symm_apply (toLoc (resZ a), c))
         intro j₁ j₂
         rcases j₁ with ⟨b₁⟩
         rcases j₂ with ⟨b₂⟩
@@ -2132,9 +2138,11 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
       apply Prod.ext
       · exact hs ⟨true⟩
       · have hsY : sectionRestrict D (le_top : VY ≤ ⊤) s = b := hs ⟨false⟩
-        change (split (eY.symm (sectionRestrict D le_top s))).2 = c
-        rw [hsY, show b = eY (split.symm (toLoc (resZ a), c)) from rfl,
-          AlgEquiv.symm_apply_apply, AlgEquiv.apply_symm_apply]
+        change (split (eY.symm (sectionRestrict D (le_top : VY ≤ ⊤) s))).2 = c
+        rw [hsY]
+        have hb : eY.symm b = split.symm (toLoc (resZ a), c) := eY.symm_apply_apply _
+        rw [hb]
+        exact congrArg Prod.snd (split.apply_symm_apply (toLoc (resZ a), c))
   exact (AlgEquiv.ofBijective globalToProd hbij).trans (eZ.symm.prodCongr AlgEquiv.refl)
 
 /-- **Global degree / rank 9 of the projective Hessian–flex Cartier divisor**:
