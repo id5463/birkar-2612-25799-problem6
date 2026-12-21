@@ -1265,11 +1265,7 @@ theorem infinityPoint_mem_projectiveFlex :
             (coordinate_mem W 1) Nat.zero_lt_one).inv.appLE ⊤ ⊤ htop_inv =
           (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
             (coordinate_mem W 1) Nat.zero_lt_one).inv.appTop := by
-        rw [Scheme.Hom.appLE, Scheme.Hom.appTop]
-        have h1 : (homOfLE htop_inv).op =
-            𝟙 (op (⊤ : (Spec (.of (HomogeneousLocalization.Away
-              (grading W) (coordinate W 1)))).Opens)) := Subsingleton.elim _ _
-        rw [h1, CategoryTheory.Functor.map_id, Category.comp_id]
+        simp [Scheme.Hom.appLE, Scheme.Hom.appTop]
       have hcomp := Scheme.Hom.appLE_comp_appLE
         (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
           (coordinate_mem W 1) Nat.zero_lt_one).inv
