@@ -100,3 +100,10 @@ lake exe cache get
 lake build
 bash gate.sh
 ```
+
+## License
+
+Original contributions are under **MIT + NO CLAUDE License (`MITNC-1.0`)**;
+see [`LICENSE`](LICENSE). The SPDX expression is `LicenseRef-MITNC-1.0`.
+Third-party works retain their upstream licenses and attribution; see
+[`NOTICE`](NOTICE).

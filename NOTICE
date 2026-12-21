@@ -1,0 +1,37 @@
+BirkarProblem6
+Copyright (c) 2026 id5463
+
+Original project contributions are provided under MIT + NO CLAUDE License
+(MITNC-1.0); see LICENSE. The canonical license text and identifier are from
+https://github.com/the-shop/mitnc (MITNC-1.0).
+
+Third-party components retain their original licenses and notices. Inclusion,
+porting, citation, or linking does not relicense those upstream works under
+MITNC-1.0.
+
+This repository uses or adapts material from:
+
+* Lean 4 and Mathlib (Apache License 2.0), including Mathlib's Weierstrass
+  division-polynomial API by David Kurniadi Angdinata and contributors.
+  https://github.com/leanprover/lean4
+  https://github.com/leanprover-community/mathlib4
+
+* Aglib (Apache License 2.0), including the relative effective Cartier divisor,
+  zero-locus, line-bundle, and elliptic-curve APIs.
+  https://github.com/kangxyz/aglib
+
+* OpenAI math (Apache License 2.0), including formally aligned or explicitly
+  marked ported numerical and algebraic arguments recorded in source comments.
+  https://github.com/openai/math
+
+* atlas-lean (Apache License 2.0), copyright Meta Platforms, Inc. and affiliates,
+  including the trimmed LogPairs and AffineLogThresholds ports whose source and
+  deviations are documented in BirkarProblem6/Vendor and docs/LogPairsPort.md.
+  https://github.com/facebookresearch/atlas-lean
+
+* Alpöge / anonymous Claude formalization archive (see upstream per-file
+  notices), referenced as external formalization evidence and lookup guidance.
+  https://github.com/AndrewVSutherland/alpoge-anon-claude
+
+External theorem citations and precise source revisions are recorded in
+BirkarProblem6/ExternalCitations.lean and docs/ExternalLean4LookupReport2026.md.
