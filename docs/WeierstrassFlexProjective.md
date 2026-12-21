@@ -46,17 +46,33 @@ using Aglib's two-chart open cover `monicChartCover` (`D₊(Y)` and `D₊(Z)`).
      with ambient scheme literally `WeierstrassCurve.Projective.scheme (shortWeierstrassCurve f g)`.
    - `infinityPoint_mem_projectiveFlex` proves `O = [0 : 1 : 0]` lies in the range, and
      `projectiveFlex_mem_affine_or_eq_infinity` proves every point outside `D₊(Z)` is `O`.
+5. **Global sections ring equivalence `Q_Z × k` and exact rank `9`:**
+   - Using an elementary Bézout idempotent splitting (no `Artinian` or `Algebra.norm`
+     machinery required), `infinityFlexQuotient_split` proves
+     `Q_Y ≃ₐ[k] Localization.Away v̄ × k` with first projection literally equal to the
+     localization map (`infinityFlexQuotient_split_fst`).
+   - `weierstrassTwoOpen_inf_eq_basicOpen` identifies `D₊(Y) ⊓ D₊(Z)` as the basic open
+     of `v = Z / Y` on `D₊(Y)`.
+   - `affineToChartZSectionEquiv_algebraMap` and `infinityToChartYSectionEquiv_algebraMap`
+     verify compatibility with the `Spec k` structure map.
+   - Gluing across `{D₊(Y), D₊(Z)}` on `zeroScheme (flexSheafMap f g)` yields the canonical
+     `k`-algebra equivalence
+     `projectiveFlex_globalSections_algEquiv`:
+     `Γ(zeroScheme (flexSheafMap f g), ⊤) ≃ₐ[k] (affineRing W ⧸ ⟨weierstrassFlexSection W⟩) × k`,
+     and `projectiveFlex_globalSections_finrank_eq_nine` proves
+     `Module.finrank k Γ(zeroScheme (flexSheafMap f g), ⊤) = 9`.
 
 ## 2. Exact scope and next step
 
-- **Proved in this commit:** projective `𝒪_E(-3)` bundle and global section,
-  relative effective Cartier divisor over `Spec k` (`3 ≠ 0`), exact chart kernels
-  `⟨h/Z³⟩` and `⟨h/Y³⟩`, infinity membership, exact `z`-chart colength `8`, and
-  exact local infinity colength `1` (sum `9`).
-- **Next commit on this PR:** global ring equivalence
-  `Γ(zeroScheme (flexSheafMap f g), ⊤) ≃ₐ[k] (affineRing W ⧸ ⟨weierstrassFlexSection W⟩) × k`
-  and `Module.finrank k Γ(zeroScheme (flexSheafMap f g), ⊤) = 9`, followed by
-  universal family base change over `Spec (ℤ[1/3][f, g])`.
+- **Proved, CI-verified, and merged on `main` (PR #3, `7403b90`):** projective `𝒪_E(-3)` bundle and global section,
+  relative effective Cartier divisor over `Spec k` (`3 ≠ 0`, arbitrary `f, g` including
+  singular fibers `Δ = 0` and `char k = 2`; `char k = 3` excluded), exact chart kernels
+  `⟨h/Z³⟩` and `⟨h/Y³⟩`, infinity membership, exact `z`-chart colength `8`, exact local
+  infinity colength `1`, global ring equivalence `Q_Z × k`, and global rank `9`.
+- **Next step:** universal projective Hessian–flex family and base change over
+  `Spec (ℤ[1/3][f, g])` (plus transitive axiom audit of `alpoge-anon-claude`'s
+  `HironakaTheorem.lean` and inspection of `openai/math` `CartierSections/` / `LogKodaira/`
+  and SIT `def:common-quotient`).
 
 ## 3. Lookup evidence
 
@@ -66,14 +82,18 @@ Checked before writing (per `docs/LookupBeforeWrite.md`):
   infinityRing, infinityU, infinityV, infinity_relation, infinityDehomogenize,
   infinityAffineChart, monicChartCover, infinity_affine_cover, fromProjectiveChart,
   fromInfinityProjectiveChart, affineColength_eq_normDegree, infinityPoint,
-  scheme_isIntegral_of_isDomain, infinityRing_isDomain_of_isDomain}`,
+  scheme_isIntegral_of_isDomain, infinityRing_isDomain_of_isDomain,
+  toInfinityProjectiveChart_infinityV, fromInfinityProjectiveChart_constant}`,
   `UnitCocycle`, `UnitCocycle.lineBundle`, `UnitCocycle.localIso`,
   `zeroInclusion_kernel_eq_span_chart`, `nonzero_lineBundleMap_mono`, and
   `BirkarProblem6.Rules.isCartierZeroDivisor_of_mono_flat`.
 - Mathlib (`v4.34.1`, `d13f23b7`): reused `Algebra.norm_algebraMap`,
   `WeierstrassCurve.Affine.CoordinateRing.basis`, `Proj.awayToSection`,
-  `Proj.awayMap_awayToSection`, `Proj.basicOpenIsoAway`,
-  `TopCat.Sheaf.existsUnique_gluing'`, and `IdealSheafData.range_subschemeι`.
+  `Proj.awayMap_awayToSection`, `Proj.basicOpenIsoAway`, `Proj.awayι_toSpecZero`,
+  `Proj.awayι_preimage_basicOpen`, `Scheme.ΓSpecIso_inv_naturality`,
+  `IsAffineOpen.isLocalization_basicOpen`, `IsLocalization.Away.lift`,
+  `Module.finite_of_finrank_eq_succ`, `TopCat.Sheaf.existsUnique_gluing'`, and
+  `IdealSheafData.range_subschemeι`.
 - Also inspected `openai/math` commit `25d68c07` (merged 2026-12-20 UTC):
   `The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026`
   (`lean/docs/386.md`, `lean/ComparatorChallenges/TateDivisorsSurface.lean`),
@@ -83,4 +103,11 @@ Checked before writing (per `docs/LookupBeforeWrite.md`):
 
 ## 4. Verification
 
-Verified exclusively through GitHub Actions (`Lean Action CI`), per `AGENTS.md`.
+Verified exclusively through GitHub Actions (`Lean Action CI`), per `AGENTS.md`:
+- §§1–4 checkpoint: commit `7a086fe`, run
+  [50920852449](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50920852449)
+  (396 audited declarations, 0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
+- Complete §§1–5 (`Q_Z × k` and `finrank = 9`): commit `7372a8e`, run
+  [50927361849](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50927361849)
+  (`OK: Audited 403 declarations (5 axiom-free, 398 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`,
+  0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).

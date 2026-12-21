@@ -4,40 +4,67 @@ This is the single current progress record for the repository. Replace the
 status and evidence below at each stable checkpoint; do not create competing
 progress files.
 
-## Active objective
+## Active objective (completed)
 
-Deliver the **complete projective Weierstrass Hessian–flex / 3-division
-divisor**, including the infinity flex and the degree/rank-9 statement. The
-affine `z`-chart calculation is an intermediate rank-8 result, not the final
-projective boundary. Alongside it, integrate the fixed-rational-coordinate
-Usage B height theorem (`natDegree ≤ 8H`) and its sharpness witness.
+Delivered the **complete projective Weierstrass Hessian–flex / 3-division
+divisor** on Aglib's `WeierstrassCurve.Projective.scheme (shortWeierstrassCurve f g)`
+over any field `k` with `(3 : k) ≠ 0` (arbitrary `f, g`, including singular fibers
+`Δ = 0` and `char k = 2`; `char k = 3` excluded), including:
+
+- homogeneous cubic Hessian section `3XY² + 3fX²Z + 9gXZ² - f²Z³` (`H / 8`),
+- two-chart (`D₊(Y)`, `D₊(Z)`) `UnitCocycle` twisting bundle `𝒪_E(-3)` and global
+  section `φ_flex : 𝒪_E(-3) ⟶ 𝒪_E`,
+- `IsRelativeEffectiveCartier (zeroInclusion (flexSheafMap f g)) (structureMap W)`
+  and `projectiveFlexDivisorObj : Rules.CartierZeroDivisorObj (Spec k)`,
+- exact chart kernels `⟨h/Z³⟩` and `⟨h/Y³⟩`, infinity membership
+  (`infinityPoint_mem_projectiveFlex`), and complement `projectiveFlex_mem_affine_or_eq_infinity`,
+- exact local infinity multiplicity `1` (`⟨s₁⟩ = 𝔪_O`, `dim_k = 1`) and `z`-chart rank `8`,
+- global sections ring equivalence `Γ(zeroScheme (flexSheafMap f g), ⊤) ≃ₐ[k] Q_Z × k`
+  (`projectiveFlex_globalSections_algEquiv`, via elementary Bézout idempotent splitting
+  `infinityFlexQuotient_split` and two-open gluing), and
+- global rank `9` (`projectiveFlex_globalSections_finrank_eq_nine`).
+
+Also integrated the fixed-rational-coordinate Usage B height theorem
+(`natDegree ≤ 8H`), sharpness witness, and nonvanishing-distinction examples,
+reusing `StringTheory.Ψ₃_shortWeierstrassCurve` with no duplicate `Ψ₃` expansion.
 
 ## Verified checkpoints
 
-* Baseline after removing a duplicate `IsCartierZeroDivisor`: commit
+* Baseline after removing duplicate `IsCartierZeroDivisor`: commit
   `f3b1034b9be21869580efb98fd3f676270706a04`; GitHub Actions run
   [50860113052](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50860113052)
-  passed the Lean build and `gate.sh`.
-* Usage B branch `agent/flex-usage-b`, commit
-  `905f78e26218ff615ba3c31e294de224d5a8f97a`, PR
-  [#2](https://github.com/id5463/birkar-2612-25799-problem6/pull/2): run
-  [50865931501](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50865931501)
-  passed. It contains `flexValue`, ring-map compatibility, the `8H` bound,
-  closed-point / `diagLoss` / codimension-one consequences, and explicit
-  sharpness and nonvanishing-distinction examples.
+  passed.
+* PR [#1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1)
+  (`agent/weierstrass-flex`, `BirkarProblem6/StringTheory/WeierstrassFlex.lean`):
+  merged to `main` as `ad539af7805f652057da8ada42f0f236995b2a42`; run
+  [50897868534](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50897868534)
+  passed.
+* PR [#2](https://github.com/id5463/birkar-2612-25799-problem6/pull/2)
+  (`agent/flex-usage-b`, `BirkarProblem6/UsageB/WeierstrassFlexUsageB.lean`,
+  reusing `StringTheory.Ψ₃_shortWeierstrassCurve`): merged to `main` as
+  `51758bec80608b82305ec17ad80117f8e2fa8260`; run
+  [50910016753](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50910016753)
+  passed.
+* PR [#3](https://github.com/id5463/birkar-2612-25799-problem6/pull/3)
+  (`agent/flex-projective`, `BirkarProblem6/StringTheory/WeierstrassFlexProjective.lean`):
+  - §§1–4 checkpoint `7a086fe`: run
+    [50920852449](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50920852449)
+    passed (396 audited declarations, 0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
+  - Complete §§1–5 (`Q_Z × k` and `finrank = 9`) commit `7372a8eb8223b428fb0cd072aae8fb8441c12c7b`:
+    run [50927361849](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50927361849)
+    passed (`OK: Audited 403 declarations (5 axiom-free, 398 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`,
+    0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
+  - Merged to `main` as `7403b9009acdb1786356f20b9a01a89026bc9ebd`.
 
-## In progress
+## In progress / scope boundaries
 
-* PR [#1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1) contains
-  the first Hessian / affine CoordinateRing implementation. Its first cloud run
-  exposed algebraic rewriting errors; those are being repaired through cloud
-  CI. It is not yet an accepted result.
-* The projective extension must package the Hessian section (or an equivalent
-  explicit closed-subscheme construction), cover the `z`- and `y`-charts, prove
-  relative effective Cartier, and include the infinity point with multiplicity
-  one. The affine eight-point zero scheme alone does not meet this objective.
-* During integration, delete the duplicate Usage B `shortWeierstrass_Ψ₃` proof
-  and reuse `StringTheory.Ψ₃_shortWeierstrassCurve` from the Hessian module.
+* `WeierstrassFlexProjective.lean` is proved over any field `k` with `(3 : k) ≠ 0`
+  (including `Δ = 0` and `char k = 2`); `char k = 3` is excluded, and base change over
+  a general base ring `Spec (ℤ[1/3][f, g])` is not yet formalized.
+* `BirkarProblem6/Vendor/LogPairsAglib.lean` remains an unimported WIP draft.
+* External repos (`openai/math`, `AndrewVSutherland/alpoge-anon-claude`,
+  `facebookresearch/atlas-lean`, `riemann-hypothesis`) are **not** Lake dependencies;
+  `alpoge-anon-claude`'s `HironakaTheorem.lean` has not been transitively axiom-audited.
 
 ## Repository conventions
 
@@ -46,11 +73,16 @@ Use `gh` / GitHub source evidence, cloud CI only for Lean, zero `sorry` /
 Original contributions use MITNC-1.0 (MIT + NO CLAUDE); see `LICENSE` and
 `NOTICE`. Third-party works retain their upstream licenses.
 
-## Next exact steps
+## Next exact research targets
 
-1. Obtain a green Hessian / affine-chart PR.
-2. Implement and cloud-verify the projective rank-9 divisor and infinity chart.
-3. Merge the two flex directions, remove duplicated API, and run the combined
-   build plus axiom gate on `main`.
-4. Perform an independent mathematical / Lean diff review and replace this
-   handoff with the final commit, run URLs, and the next research target.
+1. **Universal projective Hessian–flex family over `Spec (ℤ[1/3][f, g])`**:
+   globalize `flexTwistingBundle`, `flexSheafMap`, and `IsRelativeEffectiveCartier`
+   to the universal short Weierstrass curve over `Spec (ℤ[1/3][f, g])` with arbitrary
+   ring-hom base change to fields `k` with `(3 : k) ≠ 0` (recovering the rank-9 fiber).
+2. **Transitive axiom audit** of `alpoge-anon-claude`'s `HironakaTheorem.lean`
+   before considering any formal resolution-of-singularities bridge.
+3. **Inspect `openai/math` recent additions**: `CartierSections/`, `LogKodaira/`,
+   and BSD Synthetic Intersection Theory (SIT `def:common-quotient`) for genuine
+   reusable patterns or functorial divisor / intersection bridges.
+4. **Promote `Vendor/LogPairsAglib.lean`** (currently unimported WIP) once ready,
+   or replace with verified Aglib-backed Cartier divisor lemmas.
