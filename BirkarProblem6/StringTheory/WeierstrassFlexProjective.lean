@@ -1257,7 +1257,8 @@ theorem infinityPoint_mem_projectiveFlex :
       have hι : V.ι.appLE V ⊤ (fun p _ => p.2) = V.topIso.inv := by
         rw [Scheme.Opens.ι_appLE]
         rfl
-      have htop_inv : (⊤ : (Spec (.of (chartRing W 1))).Opens) ≤
+      have htop_inv : (⊤ : (Spec (.of (HomogeneousLocalization.Away
+            (grading W) (coordinate W 1)))).Opens) ≤
           (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
             (coordinate_mem W 1) Nat.zero_lt_one).inv ⁻¹ᵁ ⊤ := fun _ _ => trivial
       have happ : (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
@@ -1265,9 +1266,10 @@ theorem infinityPoint_mem_projectiveFlex :
           (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
             (coordinate_mem W 1) Nat.zero_lt_one).inv.appTop := by
         rw [Scheme.Hom.appLE, Scheme.Hom.appTop]
-        have h1 : (homOfLE htop_inv).op = 𝟙 (op (⊤ : (Spec (.of (chartRing W 1))).Opens)) :=
-          Subsingleton.elim _ _
-        rw [h1, (Spec (.of (chartRing W 1))).presheaf.map_id, Category.comp_id]
+        have h1 : (homOfLE htop_inv).op =
+            𝟙 (op (⊤ : (Spec (.of (HomogeneousLocalization.Away
+              (grading W) (coordinate W 1)))).Opens)) := Subsingleton.elim _ _
+        rw [h1, CategoryTheory.Functor.map_id, Category.comp_id]
       have hcomp := Scheme.Hom.appLE_comp_appLE
         (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
           (coordinate_mem W 1) Nat.zero_lt_one).inv
