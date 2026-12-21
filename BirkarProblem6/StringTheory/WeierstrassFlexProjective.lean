@@ -76,7 +76,10 @@ set_option backward.isDefEq.respectTransparency.types false
 namespace BirkarProblem6.StringTheory
 
 open CategoryTheory AlgebraicGeometry MvPolynomial TopologicalSpace Opposite
+open AlgebraicGeometry.Scheme.Hom
+open AlgebraicGeometry.Scheme.Modules.Hom
 open AlgebraicGeometry.Scheme.Modules.Invertible
+open WeierstrassCurve
 open WeierstrassCurve.Projective
 open BirkarProblem6.Rules
 open scoped Polynomial
@@ -262,7 +265,7 @@ theorem infinityDehomogenize_flexHomSection {R : Type u} [CommRing R] (f g : R) 
       infinityDehomogenize W (Ideal.Quotient.mk (cubicIdeal W) (MvPolynomial.C a)) =
         algebraMap R (infinityRing W) a :=
     infinityDehomogenize_constant W a
-  rw [hu, hy, hv, hc f, hc g, hc (f ^ 2)]
+  rw [hu, hy, hv, hc f, hc g]
   ring
 
 /-! ## 2. Infinity flex multiplicity 1 and `z`-chart rank 8 -/
@@ -347,9 +350,8 @@ theorem weierstrassFlexInfinitySection_ne_zero (h3 : (3 : k) ≠ 0) :
   let π : k[X] →+* Q := Ideal.Quotient.mk _
   let φ : infinityRing W →+* Q :=
     infinityLift W (π.comp Polynomial.C) (π Polynomial.X) 0 (by
-      simp only [W, shortWeierstrassCurve, map_zero, zero_mul, add_zero, zero_add,
-        zero_pow (by norm_num : 3 ≠ 0), zero_sub, neg_eq_zero]
-      rw [← map_pow]
+      simp only [W, shortWeierstrassCurve, RingHom.comp_apply, map_zero, zero_mul, add_zero,
+        zero_add, zero_pow (by norm_num : 3 ≠ 0), zero_sub, neg_eq_zero, ← map_pow]
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _)))
   intro hz
   have h0 : φ (weierstrassFlexInfinitySection f g) = 0 := by rw [hz, map_zero]
@@ -361,10 +363,12 @@ theorem weierstrassFlexInfinitySection_ne_zero (h3 : (3 : k) ≠ 0) :
   rw [Ideal.mem_span_singleton] at hmem
   have hne : (3 * Polynomial.X : k[X]) ≠ 0 := by
     intro hzero
-    have := congrArg (fun p : k[X] => p.coeff 1) hzero
-    simpa [Polynomial.coeff_X_one] using this.trans (by simp)
+    have hc := congrArg (fun p : k[X] => p.coeff 1) hzero
+    rw [show (3 * Polynomial.X : k[X]) = Polynomial.C (3 : k) * Polynomial.X by simp,
+      Polynomial.coeff_C_mul, Polynomial.coeff_X_one, mul_one, Polynomial.coeff_zero] at hc
+    exact h3 hc
   have hle := Polynomial.natDegree_le_of_dvd hmem hne
-  have hdegL : (Polynomial.X ^ 3 : k[X]).natDegree = 3 := by compute_degree!
+  have hdegL : (Polynomial.X ^ 3 : k[X]).natDegree = 3 := Polynomial.natDegree_X_pow 3
   have hdegR : (3 * Polynomial.X : k[X]).natDegree = 1 := by
     rw [show (3 * Polynomial.X : k[X]) = Polynomial.C (3 : k) * Polynomial.X by simp]
     exact Polynomial.natDegree_C_mul_X 3 h3
@@ -446,19 +450,24 @@ theorem infinityFlexLocal_span_eq_maximalIdeal (h3 : (3 : k) ≠ 0) :
   let s₁ : R_O := ι (weierstrassFlexInfinitySection f g)
   let m : Ideal R_O := IsLocalRing.maximalIdeal R_O
   have hu_mem : u ∈ m := by
-    rw [IsLocalRing.mem_maximalIdeal, Localization.AtPrime.isUnit_to_map_iff]
-    change infinityU W ∈ infinityMaxIdeal f g
-    exact infinityEvalHom_u f g
+    rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
+      IsLocalization.AtPrime.isUnit_to_map_iff R_O (infinityMaxIdeal f g)]
+    intro hnot
+    exact hnot (infinityEvalHom_u f g)
   have hv_mem : v ∈ m := by
-    rw [IsLocalRing.mem_maximalIdeal, Localization.AtPrime.isUnit_to_map_iff]
-    change infinityV W ∈ infinityMaxIdeal f g
-    exact infinityEvalHom_v f g
+    rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
+      IsLocalization.AtPrime.isUnit_to_map_iff R_O (infinityMaxIdeal f g)]
+    intro hnot
+    exact hnot (infinityEvalHom_v f g)
   have hm_eq : m = Ideal.map ι (infinityMaxIdeal f g) :=
     (Localization.AtPrime.map_eq_maximalIdeal (I := infinityMaxIdeal f g)).symm
   have hrel : v * (1 - ι (algebraMap k _ f) * u * v - ι (algebraMap k _ g) * v ^ 2) = u ^ 3 := by
     have h := congrArg ι (infinity_relation W)
-    simp only [W, shortWeierstrassCurve, map_add, map_sub, map_mul, map_pow, map_zero,
-      zero_mul, add_zero, zero_add] at h
+    have hzero : W.a₁ = 0 ∧ W.a₂ = 0 ∧ W.a₃ = 0 ∧ W.a₄ = f ∧ W.a₆ = g := by
+      exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+    rw [hzero.1, hzero.2.1, hzero.2.2.1, hzero.2.2.2.1, hzero.2.2.2.2] at h
+    simp only [map_add, map_sub, map_mul, map_pow, map_zero, zero_mul, add_zero, zero_add] at h
+    change v - (u ^ 3 + ι (algebraMap k _ f) * u * v ^ 2 + ι (algebraMap k _ g) * v ^ 3) = 0 at h
     linear_combination h
   let w₁ : R_O := 1 - ι (algebraMap k _ f) * u * v - ι (algebraMap k _ g) * v ^ 2
   have hw₁_unit : IsUnit w₁ := by
@@ -467,7 +476,7 @@ theorem infinityFlexLocal_span_eq_maximalIdeal (h3 : (3 : k) ≠ 0) :
     have : w₁ = 1 - (ι (algebraMap k _ f) * u * v + ι (algebraMap k _ g) * v ^ 2) := by
       simp [w₁]; ring
     rw [this]
-    exact IsLocalRing.isUnit_of_mem_nonunits_sub (by simpa [IsLocalRing.mem_maximalIdeal] using hdiff)
+    exact IsLocalRing.isUnit_one_sub_self_of_mem_nonunits _ ((IsLocalRing.mem_maximalIdeal _).mp hdiff)
   obtain ⟨w₁u, hw₁u⟩ := hw₁_unit
   have hv_eq : v = (↑w₁u⁻¹ : R_O) * u ^ 3 := by
     calc
@@ -501,35 +510,43 @@ theorem infinityFlexLocal_span_eq_maximalIdeal (h3 : (3 : k) ≠ 0) :
       rw [this]
       exact (IsUnit.mk0 (3 : k) h3).map _
     by_contra hnu
-    have hq_mem : q ∈ m := IsLocalRing.mem_maximalIdeal.mpr hnu
+    have hq_mem : q ∈ m := (IsLocalRing.mem_maximalIdeal _).mpr hnu
     have h3_mem : (3 : R_O) ∈ m := by
       have : (3 : R_O) = q - (3 * ι (algebraMap k _ f) * u * v +
           9 * ι (algebraMap k _ g) * v ^ 2 -
           ι (algebraMap k _ (f ^ 2)) * (↑w₁u⁻¹ : R_O) * u ^ 2 * v ^ 2) := by simp [q]; ring
       rw [this]
       exact m.sub_mem hq_mem hrem
-    exact (IsLocalRing.mem_maximalIdeal.mp h3_mem) h3_unit
+    exact ((IsLocalRing.mem_maximalIdeal _).mp h3_mem) h3_unit
   apply le_antisymm
   · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (by
       rw [hs₁_factor]
       exact m.mul_mem_right _ hu_mem))
   · rw [hm_eq, infinityMaxIdeal_eq_span, Ideal.map_span]
     refine Ideal.span_le.mpr ?_
-    rintro _ ⟨x, rfl | rfl, rfl⟩
+    rintro _ ⟨x, hx, rfl⟩
+    rcases hx with rfl | rfl
     · rw [Ideal.mem_span_singleton']
       obtain ⟨qu, hqu⟩ := hq_unit
       refine ⟨(↑qu⁻¹ : R_O), ?_⟩
       change (↑qu⁻¹ : R_O) * s₁ = u
-      rw [hs₁_factor, ← hqu]
-      ring_nf
-      simp [mul_assoc, mul_left_comm, Units.inv_mul]
+      rw [hs₁_factor, show (3 + 3 * ι (algebraMap k _ f) * u * v +
+        9 * ι (algebraMap k _ g) * v ^ 2 -
+        ι (algebraMap k _ (f ^ 2)) * (↑w₁u⁻¹ : R_O) * u ^ 2 * v ^ 2) = q from rfl, ← hqu]
+      calc
+        (↑qu⁻¹ : R_O) * (u * (qu : R_O)) = ((↑qu⁻¹ : R_O) * (qu : R_O)) * u := by ring
+        _ = u := by rw [Units.inv_mul, one_mul]
     · rw [Ideal.mem_span_singleton']
       obtain ⟨qu, hqu⟩ := hq_unit
       refine ⟨(↑w₁u⁻¹ : R_O) * u ^ 2 * (↑qu⁻¹ : R_O), ?_⟩
       change (↑w₁u⁻¹ : R_O) * u ^ 2 * (↑qu⁻¹ : R_O) * s₁ = v
-      rw [hv_eq, hs₁_factor, ← hqu]
-      ring_nf
-      simp [mul_assoc, mul_left_comm, Units.inv_mul]
+      rw [hv_eq, hs₁_factor, show (3 + 3 * ι (algebraMap k _ f) * u * v +
+        9 * ι (algebraMap k _ g) * v ^ 2 -
+        ι (algebraMap k _ (f ^ 2)) * (↑w₁u⁻¹ : R_O) * u ^ 2 * v ^ 2) = q from rfl, ← hqu]
+      calc
+        (↑w₁u⁻¹ : R_O) * u ^ 2 * (↑qu⁻¹ : R_O) * (u * (qu : R_O))
+            = (↑w₁u⁻¹ : R_O) * u ^ 3 * ((↑qu⁻¹ : R_O) * (qu : R_O)) := by ring
+        _ = (↑w₁u⁻¹ : R_O) * u ^ 3 := by rw [Units.inv_mul, mul_one]
 
 /-- The local quotient at `O = [0 : 1 : 0]` is `k`-algebra isomorphic to `k`. -/
 def infinityFlexLocal_quotient_algEquiv (h3 : (3 : k) ≠ 0) :
@@ -547,7 +564,7 @@ def infinityFlexLocal_quotient_algEquiv (h3 : (3 : k) ≠ 0) :
     apply le_antisymm
     · intro x hx
       by_contra hnm
-      have hu : IsUnit x := not_not.mp (mt IsLocalRing.mem_maximalIdeal.mpr hnm)
+      have hu : IsUnit x := not_not.mp (mt (IsLocalRing.mem_maximalIdeal _).mpr hnm)
       exact (hu.map eHom.toRingHom).ne_zero hx
     · intro x hx
       rw [← Localization.AtPrime.map_eq_maximalIdeal (I := infinityMaxIdeal f g)] at hx
@@ -601,6 +618,7 @@ theorem projectiveFlex_degree_sum (h3 : (3 : k) ≠ 0) :
       Module.finrank k
         (R_O ⧸ Ideal.span ({algebraMap _ R_O (weierstrassFlexInfinitySection f g)} : Set R_O)) =
       9 := by
+  dsimp only
   rw [affineFlexQuotient_finrank_eq_eight f g h3, infinityFlexLocal_finrank_eq_one f g h3]
 
 end FieldLocal
@@ -636,20 +654,20 @@ def yDivZRatio :
     HomogeneousLocalization.Away (grading (SW f g))
       (coordinate (SW f g) 1 * coordinate (SW f g) 2) :=
   HomogeneousLocalization.Away.mk (grading (SW f g))
-    ((coordinate_mem (SW f g) 1).mul (coordinate_mem (SW f g) 2)) 1
+    (SetLike.mul_mem_graded (coordinate_mem (SW f g) 1) (coordinate_mem (SW f g) 2)) 1
     (coordinate (SW f g) 1 ^ 2)
     (by
-      simpa using (coordinate_mem (SW f g) 1).pow 2)
+      simpa using SetLike.pow_mem_graded 2 (coordinate_mem (SW f g) 1))
 
 /-- The degree-zero ratio `Z / Y = Z² / (Y Z)` on `D₊(Y Z)`. -/
 def zDivYRatio :
     HomogeneousLocalization.Away (grading (SW f g))
       (coordinate (SW f g) 1 * coordinate (SW f g) 2) :=
   HomogeneousLocalization.Away.mk (grading (SW f g))
-    ((coordinate_mem (SW f g) 1).mul (coordinate_mem (SW f g) 2)) 1
+    (SetLike.mul_mem_graded (coordinate_mem (SW f g) 1) (coordinate_mem (SW f g) 2)) 1
     (coordinate (SW f g) 2 ^ 2)
     (by
-      simpa using (coordinate_mem (SW f g) 2).pow 2)
+      simpa using SetLike.pow_mem_graded 2 (coordinate_mem (SW f g) 2))
 
 theorem yDivZRatio_mul_zDivYRatio : yDivZRatio f g * zDivYRatio f g = 1 := by
   apply HomogeneousLocalization.val_injective
@@ -668,18 +686,17 @@ def yzRatioUnit :
   val := yDivZRatio f g
   inv := zDivYRatio f g
   val_inv := yDivZRatio_mul_zDivYRatio f g
-  inv_val := by rw [mul_comm, yDivZRatio_mul_zDivYRatio]
+  inv_val := (mul_comm (zDivYRatio f g) (yDivZRatio f g)).trans (yDivZRatio_mul_zDivYRatio f g)
 
 /-- The actual structure-sheaf unit `(Y / Z)` on `D₊(Y) ⊓ D₊(Z)`. -/
 def yzSectionUnit :
     (Γ(scheme (SW f g), weierstrassTwoOpen f g ⟨false⟩ ⊓ weierstrassTwoOpen f g ⟨true⟩))ˣ :=
   Units.map
-    ((scheme (SW f g)).presheaf.map
-      (homOfLE (by
-        change Proj.basicOpen (grading (SW f g)) (coordinate (SW f g) 1) ⊓
-            Proj.basicOpen (grading (SW f g)) (coordinate (SW f g) 2) ≤
-          Proj.basicOpen (grading (SW f g)) (coordinate (SW f g) 1 * coordinate (SW f g) 2)
-        rw [Proj.basicOpen_mul])).op).hom.toMonoidHom
+    (sectionRestrict (scheme (SW f g))
+      (show weierstrassTwoOpen f g ⟨false⟩ ⊓ weierstrassTwoOpen f g ⟨true⟩ ≤
+          Proj.basicOpen (grading (SW f g)) (coordinate (SW f g) 1 * coordinate (SW f g) 2) from
+        (Proj.basicOpen_mul (grading (SW f g)) (coordinate (SW f g) 1)
+          (coordinate (SW f g) 2)).symm.le)).toMonoidHom
     (Units.map (Proj.awayToSection (grading (SW f g))
       (coordinate (SW f g) 1 * coordinate (SW f g) 2)).hom.toMonoidHom
       (yzRatioUnit f g))
@@ -695,12 +712,36 @@ def flexCocycle : UnitCocycle (weierstrassTwoOpen f g) where
       Units.map (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le).toMonoidHom
         ((yzSectionUnit f g)⁻¹ ^ 3)
   cocycle i j k V hi hj hk := by
+    let X := scheme (SW f g)
+    let U := weierstrassTwoOpen f g
+    let u₀ : (Γ(X, U ⟨false⟩ ⊓ U ⟨true⟩))ˣ := yzSectionUnit f g ^ 3
+    have hmul_inv (h1 : V ≤ U ⟨false⟩) (h2 : V ≤ U ⟨true⟩) :
+        Units.map (sectionRestrict X (le_inf h1 h2)).toMonoidHom u₀ *
+          Units.map (sectionRestrict X (le_inf h2 h1)).toMonoidHom
+            (Units.map (sectionRestrict X (inf_comm _ _).le).toMonoidHom u₀⁻¹) = 1 := by
+      apply Units.ext
+      change sectionRestrict X (le_inf h1 h2) (u₀ : Γ(X, _)) *
+        sectionRestrict X (le_inf h2 h1) (sectionRestrict X (inf_comm _ _).le (u₀⁻¹ : Γ(X, _))) = 1
+      rw [sectionRestrict_comp, ← map_mul, Units.mul_inv, map_one]
+    have hinv_mul (h1 : V ≤ U ⟨false⟩) (h2 : V ≤ U ⟨true⟩) :
+        Units.map (sectionRestrict X (le_inf h2 h1)).toMonoidHom
+            (Units.map (sectionRestrict X (inf_comm _ _).le).toMonoidHom u₀⁻¹) *
+          Units.map (sectionRestrict X (le_inf h1 h2)).toMonoidHom u₀ = 1 := by
+      rw [mul_comm]; exact hmul_inv h1 h2
+    have hinv_eq : ((yzSectionUnit f g)⁻¹ ^ 3) = u₀⁻¹ := by
+      simp only [u₀, inv_pow]
     cases i with | up bi =>
     cases j with | up bj =>
     cases k with | up bk =>
-    cases bi <;> cases bj <;> cases bk <;> apply Units.ext <;>
-      simp [sectionRestrict_comp, sectionRestrict_refl, map_one, map_pow, map_inv, mul_comm,
-        mul_left_comm, Units.mul_inv, Units.inv_mul]
+    cases bi <;> cases bj <;> cases bk
+    · simp only [map_one, mul_one]
+    · simp only [map_one, one_mul]
+    · simpa only [hinv_eq, map_one] using hmul_inv hi hj
+    · simp only [map_one, mul_one]
+    · simp only [map_one, mul_one]
+    · simpa only [hinv_eq, map_one] using hinv_mul hj hi
+    · simp only [map_one, one_mul]
+    · simp only [map_one, mul_one]
 
 /-- The line bundle `𝒪_E(-3)` on `scheme (shortWeierstrassCurve f g)`. -/
 def flexTwistingBundle : LineBundle (scheme (SW f g)) :=
@@ -729,15 +770,13 @@ def flexSectionZ : Γ(scheme (SW f g), weierstrassTwoOpen f g ⟨true⟩) :=
 /-- On the overlap `D₊(Y) ⊓ D₊(Z)`, `h / Y³ = (Z / Y)³ · (h / Z³)`. -/
 theorem flexSectionY_eq_transition_mul_flexSectionZ :
     sectionRestrict (scheme (SW f g)) inf_le_left (flexSectionY f g) =
-      (((flexCocycle f g).transition ⟨true⟩ ⟨false⟩)⁻¹ |> fun u =>
-        sectionRestrict (scheme (SW f g)) (inf_comm _ _).le (u : Γ(scheme (SW f g), _))) *
+      sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
+        (((flexCocycle f g).transition ⟨true⟩ ⟨false⟩ : Γ(scheme (SW f g), _))) *
       sectionRestrict (scheme (SW f g)) inf_le_right (flexSectionZ f g) := by
   let W := SW f g
   let hle : weierstrassTwoOpen f g ⟨false⟩ ⊓ weierstrassTwoOpen f g ⟨true⟩ ≤
-      Proj.basicOpen (grading W) (coordinate W 1 * coordinate W 2) := by
-    change Proj.basicOpen (grading W) (coordinate W 1) ⊓
-        Proj.basicOpen (grading W) (coordinate W 2) ≤ _
-    rw [Proj.basicOpen_mul]
+      Proj.basicOpen (grading W) (coordinate W 1 * coordinate W 2) :=
+    (Proj.basicOpen_mul (grading W) (coordinate W 1) (coordinate W 2)).symm.le
   let hY : weierstrassTwoOpen f g ⟨false⟩ ⊓ weierstrassTwoOpen f g ⟨true⟩ ≤
       weierstrassTwoOpen f g ⟨false⟩ := inf_le_left
   let hZ : weierstrassTwoOpen f g ⟨false⟩ ⊓ weierstrassTwoOpen f g ⟨true⟩ ≤
@@ -783,8 +822,17 @@ theorem flexSectionY_eq_transition_mul_flexSectionZ :
   rw [hL, map_mul, map_mul, map_pow, map_pow, hR] at hpush
   refine hpush.trans ?_
   congr 1
-  simp [flexCocycle, yzSectionUnit, yzRatioUnit, sectionRestrict_comp, sectionRestrict_refl,
-    map_pow]
+  change (sectionRestrict (scheme W) hle
+      (Proj.awayToSection (grading W) (coordinate W 1 * coordinate W 2) (zDivYRatio f g))) ^ 3 =
+    sectionRestrict (scheme W) (inf_comm _ _).le
+      (sectionRestrict (scheme W) (inf_comm _ _).le
+        ((yzSectionUnit f g)⁻¹ ^ 3 : Γ(scheme W, _)))
+  rw [sectionRestrict_comp, sectionRestrict_refl]
+  change (sectionRestrict (scheme W) hle
+      (Proj.awayToSection (grading W) (coordinate W 1 * coordinate W 2) (zDivYRatio f g))) ^ 3 =
+    ((yzSectionUnit f g)⁻¹ : Γ(scheme W, _)) ^ 3
+  congr 1
+  simp [yzSectionUnit, yzRatioUnit]
 
 /-- Exact overlap identity for any subopen `V ⊆ D₊(Y) ⊓ D₊(Z)`:
 `(h / Y³) · t_y = (h / Z³) · t_z` for every matching section `t` of `𝒪_E(-3)`. -/
@@ -804,20 +852,26 @@ theorem flexSection_mul_matching_eq {V W : (scheme (SW f g)).Opens}
   have hunit :
       sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
           (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
-            (((flexCocycle f g).transition ⟨true⟩ ⟨false⟩)⁻¹ : Γ(scheme (SW f g), _))) *
+            ((flexCocycle f g).transition ⟨true⟩ ⟨false⟩ : Γ(scheme (SW f g), _))) *
         ((flexCocycle f g).transitionOn ⟨false⟩ ⟨true⟩ hY hZ : Γ(scheme (SW f g), W)) = 1 := by
-    simp [UnitCocycle.transitionOn, flexCocycle, sectionRestrict_comp, sectionRestrict_refl,
-      map_pow, map_inv]
+    change sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
+        (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
+          (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
+            (((yzSectionUnit f g)⁻¹ ^ 3 : (Γ(scheme (SW f g), _))ˣ) : Γ(scheme (SW f g), _)))) *
+      sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
+        (((yzSectionUnit f g ^ 3 : (Γ(scheme (SW f g), _))ˣ) : Γ(scheme (SW f g), _))) = 1
+    rw [sectionRestrict_comp, sectionRestrict_refl, ← map_mul, ← Units.val_mul,
+      inv_pow, Units.inv_mul, Units.val_one, map_one]
   calc
     sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
         (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
-          (((flexCocycle f g).transition ⟨true⟩ ⟨false⟩)⁻¹ : Γ(scheme (SW f g), _))) *
+          ((flexCocycle f g).transition ⟨true⟩ ⟨false⟩ : Γ(scheme (SW f g), _))) *
       sectionRestrict (scheme (SW f g)) hZ (flexSectionZ f g) *
       (((flexCocycle f g).transitionOn ⟨false⟩ ⟨true⟩ hY hZ : Γ(scheme (SW f g), W)) *
         sectionRestrict (scheme (SW f g)) (le_inf hWV hZ) (t.val ⟨true⟩))
       = (sectionRestrict (scheme (SW f g)) (le_inf hY hZ)
             (sectionRestrict (scheme (SW f g)) (inf_comm _ _).le
-              (((flexCocycle f g).transition ⟨true⟩ ⟨false⟩)⁻¹ : Γ(scheme (SW f g), _))) *
+              ((flexCocycle f g).transition ⟨true⟩ ⟨false⟩ : Γ(scheme (SW f g), _))) *
           ((flexCocycle f g).transitionOn ⟨false⟩ ⟨true⟩ hY hZ : Γ(scheme (SW f g), W))) *
         (sectionRestrict (scheme (SW f g)) hZ (flexSectionZ f g) *
           sectionRestrict (scheme (SW f g)) (le_inf hWV hZ) (t.val ⟨true⟩)) := by ring
@@ -1013,7 +1067,7 @@ theorem flexSheafMap_mono (h3 : (3 : k) ≠ 0) : Mono (flexSheafMap f g) := by
 valid for all `f, g : k` whenever `(3 : k) ≠ 0` (including `Δ = 0` and `char k = 2`). -/
 theorem projectiveFlex_isRelativeEffectiveCartier (h3 : (3 : k) ≠ 0) :
     IsRelativeEffectiveCartier
-      (Scheme.Hom.zeroInclusion (flexSheafMap f g)) (structureMap (SW f g)) := by
+      (zeroInclusion (flexSheafMap f g)) (structureMap (SW f g)) := by
   haveI : Mono (flexSheafMap f g) := flexSheafMap_mono f g h3
   haveI : Subsingleton (Spec (CommRingCat.of k)) := by
     change Subsingleton (PrimeSpectrum k)
@@ -1025,7 +1079,7 @@ def projectiveFlexDivisorObj (h3 : (3 : k) ≠ 0) :
     CartierZeroDivisorObj (Spec (CommRingCat.of k)) :=
   CartierZeroDivisorObj.ofIsRelativeEffectiveCartier
     (structureMap (SW f g))
-    (Scheme.Hom.zeroInclusion (flexSheafMap f g))
+    (zeroInclusion (flexSheafMap f g))
     (projectiveFlex_isRelativeEffectiveCartier f g h3)
 
 /-- The ambient scheme of `projectiveFlexDivisorObj` is literally the projective short
@@ -1036,7 +1090,7 @@ theorem projectiveFlexDivisorObj_X (h3 : (3 : k) ≠ 0) :
 /-- On the `z`-chart `D₊(Z)`, the kernel of the projective flex divisor is `⟨h / Z³⟩`
 (which identifies with `⟨W.Ψ₃(x)⟩` in `affineRing W`). -/
 theorem projectiveFlex_kernel_chartZ :
-    RingHom.ker ((Scheme.Hom.zeroInclusion (flexSheafMap f g)).app
+    RingHom.ker ((zeroInclusion (flexSheafMap f g)).app
       (weierstrassTwoOpen f g ⟨true⟩)).hom =
       Ideal.span ({flexSectionZ f g} : Set _) := by
   have haff : IsAffineOpen (weierstrassTwoOpen f g ⟨true⟩) :=
@@ -1051,7 +1105,7 @@ theorem projectiveFlex_kernel_chartZ :
 /-- On the `y`-chart `D₊(Y)`, the kernel of the projective flex divisor is `⟨h / Y³⟩`
 (which identifies with `⟨3u + 3fu²v + 9guv² - f²v³⟩` in `infinityRing W`). -/
 theorem projectiveFlex_kernel_chartY :
-    RingHom.ker ((Scheme.Hom.zeroInclusion (flexSheafMap f g)).app
+    RingHom.ker ((zeroInclusion (flexSheafMap f g)).app
       (weierstrassTwoOpen f g ⟨false⟩)).hom =
       Ideal.span ({flexSectionY f g} : Set _) := by
   have haff : IsAffineOpen (weierstrassTwoOpen f g ⟨false⟩) :=
@@ -1096,62 +1150,15 @@ theorem infinityToChartYSectionEquiv_flex :
 /-- Evaluating `flexAwayY` at the infinity point `(0 : 1 : 0)` gives `0`. -/
 theorem infinityChartEval_flexAwayY :
     infinityChartEval (SW f g) (flexAwayY f g) = 0 := by
-  have heq : (infinityChartEval (SW f g)).comp (toInfinityProjectiveChart (SW f g)) =
-      infinityEvalHom f g := by
-    apply AdjoinRoot.ringHom_ext
-    · apply Polynomial.ringHom_ext
-      · intro a
-        change infinityChartEval (SW f g) (toInfinityProjectiveChart (SW f g) (algebraMap k _ a)) = a
-        have hc : toInfinityProjectiveChart (SW f g) (algebraMap k _ a) = chartConstant (SW f g) 1 a := by
-          apply (infinityChartRingEquiv (SW f g)).symm.injective
-          change fromInfinityProjectiveChart (SW f g) (toInfinityProjectiveChart (SW f g) _) =
-            fromInfinityProjectiveChart (SW f g) _
-          rw [from_toInfinityProjectiveChart, fromInfinityProjectiveChart_constant]
-        rw [hc, infinityChartEval_constant]
-      · change infinityChartEval (SW f g) (toInfinityProjectiveChart (SW f g) (infinityV (SW f g))) = 0
-        have hv : toInfinityProjectiveChart (SW f g) (infinityV (SW f g)) =
-            normalizedCoordinate (SW f g) 1 2 := by
-          apply (infinityChartRingEquiv (SW f g)).symm.injective
-          change fromInfinityProjectiveChart (SW f g) (toInfinityProjectiveChart (SW f g) _) =
-            fromInfinityProjectiveChart (SW f g) _
-          rw [from_toInfinityProjectiveChart]
-          change infinityV (SW f g) = fromInfinityProjectiveChart (SW f g)
-            (HomogeneousLocalization.Away.mk (grading (SW f g)) (coordinate_mem (SW f g) 1) 1
-              (coordinate (SW f g) 2) (by simpa using coordinate_mem (SW f g) 2))
-          rw [fromInfinityProjectiveChart_mk, infinityDehomogenize_coordinate]
-          rfl
-        rw [hv]
-        exact infinityChartEval_mk (SW f g) 1 (coordinate (SW f g) 2) _
-          |>.trans (by simp [infinityEval])
-    · change infinityChartEval (SW f g) (toInfinityProjectiveChart (SW f g) (infinityU (SW f g))) = 0
-      have hu : toInfinityProjectiveChart (SW f g) (infinityU (SW f g)) =
-          normalizedCoordinate (SW f g) 1 0 := by
-        apply (infinityChartRingEquiv (SW f g)).symm.injective
-        change fromInfinityProjectiveChart (SW f g) (toInfinityProjectiveChart (SW f g) _) =
-          fromInfinityProjectiveChart (SW f g) _
-        rw [from_toInfinityProjectiveChart]
-        change infinityU (SW f g) = fromInfinityProjectiveChart (SW f g)
-          (HomogeneousLocalization.Away.mk (grading (SW f g)) (coordinate_mem (SW f g) 1) 1
-            (coordinate (SW f g) 0) (by simpa using coordinate_mem (SW f g) 0))
-        rw [fromInfinityProjectiveChart_mk, infinityDehomogenize_coordinate]
-        rfl
-      rw [hu]
-      exact infinityChartEval_mk (SW f g) 1 (coordinate (SW f g) 0) _
-        |>.trans (by simp [infinityEval])
-  have h1 : flexAwayY f g =
-      toInfinityProjectiveChart (SW f g) (weierstrassFlexInfinitySection f g) := by
-    apply (infinityChartRingEquiv (SW f g)).symm.injective
-    change fromInfinityProjectiveChart (SW f g) (flexAwayY f g) =
-      fromInfinityProjectiveChart (SW f g) (toInfinityProjectiveChart (SW f g) _)
-    rw [fromInfinityProjectiveChart_flexAwayY, from_toInfinityProjectiveChart]
-  rw [h1]
-  exact (congrArg (fun φ => φ (weierstrassFlexInfinitySection f g)) heq).trans
-    (weierstrassFlexInfinitySection_mem_maxIdeal f g)
+  rw [flexAwayY, infinityChartEval_mk]
+  change infinityEval (SW f g) (Ideal.Quotient.mk (cubicIdeal (SW f g))
+    (weierstrassFlexCubicPoly f g)) = 0
+  simp [weierstrassFlexCubicPoly, infinityEval, map_add, map_sub, map_mul, map_pow, map_ofNat]
 
 /-- The infinity point `O = [0 : 1 : 0]` lies in the range of the projective flex divisor. -/
 theorem infinityPoint_mem_projectiveFlex :
     infinityPoint (SW f g) ∈
-      Set.range (Scheme.Hom.zeroInclusion (flexSheafMap f g)) := by
+      Set.range (zeroInclusion (flexSheafMap f g)) := by
   let W := SW f g
   let φ := flexSheafMap f g
   let U : (scheme W).Opens := weierstrassTwoOpen f g ⟨false⟩
@@ -1164,13 +1171,13 @@ theorem infinityPoint_mem_projectiveFlex :
         (affineChart W).opensRange := by
       rw [infinity_affine_cover]; trivial
     exact hcov.resolve_right (fun h => (affineChart_range_complement W ▸ h) rfl)
-  rw [Scheme.Hom.zeroInclusion, Scheme.IdealSheafData.range_subschemeι,
+  rw [zeroInclusion, Scheme.IdealSheafData.range_subschemeι,
     Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨U, haff⟩) hO_mem]
-  have hI : (Scheme.Hom.imageIdealData φ).ideal ⟨U, haff⟩ =
+  have hI : (imageIdealData φ).ideal ⟨U, haff⟩ =
       Ideal.span ({flexSectionY f g} : Set _) := by
     letI := lineBundle_isLocallyFree (scheme W) (flexTwistingBundle f g)
     letI : (flexTwistingBundle f g).val.IsQuasicoherent := inferInstance
-    rw [Scheme.Hom.imageIdealData_eq φ (Scheme.Hom.imageIdealLocalizes_of_isQuasicoherent φ)
+    rw [imageIdealData_eq φ (imageIdealLocalizes_of_isQuasicoherent φ)
       ⟨U, haff⟩, ← flexSheafMap_chartY_generator f g]
     have hs := sectionImageIdeal_eq_span_chart (flexTwistingBundle f g) φ U
       ((flexCocycle f g).localIso ⟨false⟩) U le_rfl
@@ -1182,9 +1189,6 @@ theorem infinityPoint_mem_projectiveFlex :
   rw [Scheme.mem_basicOpen (scheme W) _ (infinityPoint W) hO_mem, map_mul] at hmem
   have hunit : IsUnit ((scheme W).presheaf.germ U (infinityPoint W) hO_mem (flexSectionY f g)) :=
     isUnit_of_mul_isUnit_left hmem
-  -- Pull back `flexSectionY` along `chart W 1` to `infinityChartPoint W`, where it maps to `0`.
-  have hle : U ≤ (chart W 1).opensRange := by
-    rw [chart_range]; exact le_rfl
   have hpre : infinityChartPoint W ∈ (chart W 1) ⁻¹ᵁ U := by
     change chart W 1 (infinityChartPoint W) ∈ U
     exact hO_mem
@@ -1198,8 +1202,6 @@ theorem infinityPoint_mem_projectiveFlex :
         (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op
         ((Scheme.ΓSpecIso (.of (chartRing W 1))).hom (flexAwayY f g)) =
       (chart W 1).app U (flexSectionY f g) := by
-    have htop := Proj.basicOpenIsoSpec_inv_ι (grading W) (coordinate W 1)
-      (coordinate_mem W 1) Nat.zero_lt_one
     have hspec : (chart W 1).appLE U ⊤ (le_top.trans (by rw [← chart_range]; rfl)) =
         (Proj.basicOpenIsoAway (grading W) (coordinate W 1)
           (coordinate_mem W 1) Nat.zero_lt_one).inv ≫
@@ -1219,9 +1221,10 @@ theorem infinityPoint_mem_projectiveFlex :
   apply hnotunit
   have hg := Presheaf.germ_res (Spec (.of (chartRing W 1))).presheaf
     (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op (infinityChartPoint W) hpre
-  have hres := congrArg (fun f => f ((Scheme.ΓSpecIso (.of (chartRing W 1))).hom (flexAwayY f g))) hg
-  rw [show (Spec (.of (chartRing W 1))).presheaf.map _ _ = _ from haway_eq] at hres
-  exact hres.symm ▸ hpull_unit
+  have hres := congrArg (fun k => k ((Scheme.ΓSpecIso (.of (chartRing W 1))).hom (flexAwayY f g))) hg
+  rw [haway_eq] at hres
+  rw [← hres]
+  exact hpull_unit
 
 /-- Every point of the projective flex divisor lies either in the affine `z`-chart or equals
 `infinityPoint W = [0 : 1 : 0]`. -/
