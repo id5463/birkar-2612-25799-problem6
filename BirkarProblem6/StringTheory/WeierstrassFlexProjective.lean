@@ -1260,10 +1260,16 @@ theorem infinityPoint_mem_projectiveFlex :
             (coordinate_mem W 1) Nat.zero_lt_one).inv.appLE ⊤ ⊤ (fun _ _ => trivial) =
           (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
             (coordinate_mem W 1) Nat.zero_lt_one).inv.appTop := by
-        simp [Scheme.Hom.appLE, Scheme.Hom.appTop]
-      rw [show (chart W 1) = (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
-          (coordinate_mem W 1) Nat.zero_lt_one).inv ≫ V.ι from rfl,
-        Scheme.Hom.appLE_comp_appLE _ _ V ⊤ ⊤ (fun p _ => p.2) (fun _ _ => trivial), hι, happ]
+        rw [Scheme.Hom.appLE, Scheme.Hom.appTop]
+        have h1 : (homOfLE (fun _ _ => trivial :
+            (⊤ : (Spec (.of (chartRing W 1))).Opens) ≤
+              (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
+                (coordinate_mem W 1) Nat.zero_lt_one).inv ⁻¹ᵁ ⊤)).op = 𝟙 (op ⊤) := rfl
+        rw [h1, (Spec (.of (chartRing W 1))).presheaf.map_id, Category.comp_id]
+      exact (Scheme.Hom.appLE_comp_appLE
+          (Proj.basicOpenIsoSpec (grading W) (coordinate W 1)
+            (coordinate_mem W 1) Nat.zero_lt_one).inv
+          V.ι V ⊤ ⊤ (fun p _ => p.2) (fun _ _ => trivial)).trans (by rw [hι, happ])
     have hmul :
         (Scheme.ΓSpecIso (.of (chartRing W 1))).hom ≫
           Proj.awayToSection (grading W) (coordinate W 1) ≫
@@ -1291,9 +1297,10 @@ theorem infinityPoint_mem_projectiveFlex :
     rw [← h1]
     change ((chart W 1).app U ≫ (Spec (.of (chartRing W 1))).presheaf.map (homOfLE htop).op ≫
         (Spec (.of (chartRing W 1))).presheaf.map (homOfLE le_top).op) (flexSectionY f g) = _
-    rw [← CategoryTheory.Functor.map_comp,
-      show (homOfLE htop).op ≫ (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op = 𝟙 _ from rfl,
-      CategoryTheory.Functor.map_id, Category.comp_id]
+    rw [← CategoryTheory.Functor.map_comp]
+    have hid : (homOfLE htop).op ≫ (homOfLE (le_top : (chart W 1) ⁻¹ᵁ U ≤ ⊤)).op =
+        𝟙 (op ((chart W 1) ⁻¹ᵁ U)) := rfl
+    rw [hid, (Spec (.of (chartRing W 1))).presheaf.map_id, Category.comp_id]
   rw [← haway_eq, Scheme.basicOpen_res] at hpre_b
   have htop_b : infinityChartPoint W ∈
       (Spec (.of (chartRing W 1))).basicOpen
