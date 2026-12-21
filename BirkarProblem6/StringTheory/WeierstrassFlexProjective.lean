@@ -1,5 +1,5 @@
 import Mathlib.RingTheory.Artinian.Ring
-import Mathlib.RingTheory.Localization.Quotient
+import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.Norm.Basic
 import Mathlib.RingTheory.Norm.Defs
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
