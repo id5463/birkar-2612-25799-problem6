@@ -1000,12 +1000,15 @@ def flexSheafMap :
           (fun i => W.unop ⊓ weierstrassTwoOpen f g i) W.unop
           (fun _ => homOfLE inf_le_left) (flexCover_le_iSup f g W.unop)
         intro i
-        change sectionRestrict _ _ (sectionRestrict _ (leOfHom h.unop)
-            (flexSheafMapApp f g V.unop t)) =
-          sectionRestrict _ _ (flexSheafMapApp f g W.unop
-            ((flexCocycle f g).restrictSections (leOfHom h.unop) t))
+        change sectionRestrict (scheme (SW f g)) inf_le_left
+            (flexSheafMapApp f g W.unop
+              ((flexCocycle f g).restrictSections (leOfHom h.unop) t)) =
+          sectionRestrict (scheme (SW f g)) inf_le_left
+            (sectionRestrict (scheme (SW f g)) (leOfHom h.unop)
+              (flexSheafMapApp f g V.unop t))
         rw [flexSheafMapApp_spec, sectionRestrict_comp]
-        have hcomp := congrArg (sectionRestrict (scheme (SW f g)) (inf_le_inf (leOfHom h.unop) le_rfl))
+        have hcomp := congrArg
+          (sectionRestrict (scheme (SW f g)) (inf_le_inf (leOfHom h.unop) le_rfl))
           (flexSheafMapApp_spec f g V.unop t i)
         rw [sectionRestrict_comp] at hcomp
         rw [hcomp]
@@ -1213,14 +1216,16 @@ theorem infinityPoint_mem_projectiveFlex :
       ((imageIdealData (flexSheafMap f g)).support : Set (scheme W)) :=
     Scheme.IdealSheafData.range_subschemeι (imageIdealData (flexSheafMap f g))
   refine (Set.ext_iff.mp hrange (infinityPoint W)).mpr ?_
-  rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨U, haff⟩) hO_mem]
-  have hI : (imageIdealData φ).ideal ⟨U, haff⟩ =
+  refine (Scheme.IdealSheafData.mem_support_iff_of_mem
+    (I := imageIdealData (flexSheafMap f g)) (U := ⟨U, haff⟩) hO_mem).mpr ?_
+  have hI : (imageIdealData (flexSheafMap f g)).ideal ⟨U, haff⟩ =
       Ideal.span ({flexSectionY f g} : Set _) := by
     have : (flexTwistingBundle f g).val.IsQuasicoherent :=
       (flexCocycle f g).isQuasicoherent (weierstrassTwoOpen_iSup f g)
-    rw [imageIdealData_eq φ (imageIdealLocalizes_of_isQuasicoherent φ)
+    rw [imageIdealData_eq (flexSheafMap f g)
+      (imageIdealLocalizes_of_isQuasicoherent (flexSheafMap f g))
       ⟨U, haff⟩, ← flexSheafMap_chartY_generator f g]
-    have hs := sectionImageIdeal_eq_span_chart (flexTwistingBundle f g) φ U
+    have hs := sectionImageIdeal_eq_span_chart (flexTwistingBundle f g) (flexSheafMap f g) U
       ((flexCocycle f g).localIso ⟨false⟩) U le_rfl
     simpa only [sectionRestrict_refl] using hs
   rw [hI, Scheme.mem_zeroLocus_iff]
