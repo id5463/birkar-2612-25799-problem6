@@ -75,10 +75,11 @@ on 2026-12-21 before writing any code.
 
 ## 3. Exported API — `BirkarProblem6/Rules/CartierDivisorRuleInstance.lean`
 
-Note: imports `Aglib` directly rather than `BirkarProblem6.Rules.CartierZeroRule` to avoid an
-`.olean` race during concurrent builds.
+The module imports `BirkarProblem6.Rules.CartierZeroRule` for the shared zero-locus predicate
+and imports the additional Aglib APIs it uses directly.
 
-- `IsCartierZeroDivisor` — `abbrev` for `IsRelativeEffectiveCartier (zeroInclusion φ) p`.
+- `IsCartierZeroDivisor` — reused from `Rules.CartierZeroRule`; the duplicate local `abbrev`
+  was removed after the combined root import exposed the name collision in cloud CI.
 - `imageIdealData_pullbackToUnit_eq_comap`, `zeroSchemePullbackIso`,
   `zeroSchemePullbackIso_inclusion`, `isPullback_zeroSchemePullback` — canonical isomorphism
   `zeroScheme (pullbackToUnit b φ) ≅ ((imageIdealData φ).comap b).subscheme` via

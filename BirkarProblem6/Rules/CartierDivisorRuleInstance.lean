@@ -19,6 +19,7 @@ import Aglib.AlgebraicGeometry.IdealSheaf.Affine
 import Aglib.RingTheory.Ideal.RegularPrincipal
 import Aglib.AlgebraicGeometry.EllipticCurve.Weierstrass.Projective
 import BirkarProblem6.Core.FunctorialDivisorRulePoly
+import BirkarProblem6.Rules.CartierZeroRule
 
 /-!
 # A Genuine `Scheme.{u}`-Indexed `PseudoFunctorialDivisorRule` Using Aglib
@@ -29,8 +30,8 @@ Resolves the structural obstruction documented in `BirkarProblem6/Rules/CartierZ
 Aglib relative effective Cartier zero-locus divisors `(X, p : X ⟶ S, M, φ : M ⟶ O_X,
 IsRelativeEffectiveCartier (zeroInclusion φ) p)`.
 
-Imports `Aglib` directly (rather than `BirkarProblem6.Rules.CartierZeroRule`) to avoid build
-races while reproducing the exact predicate `IsCartierZeroDivisor` and base-change proof from
+Reuses `IsCartierZeroDivisor` from `BirkarProblem6.Rules.CartierZeroRule` and imports Aglib
+directly for the additional pullback and affine-divisor APIs.  The base-change proof uses
 Aglib's `IsRelativeEffectiveCartier.of_isPullback`, `imageIdealData_pullback`,
 `isPullback_subschemeMap_comap`, `zeroSchemeIsoOfImageIdealDataEq`, and
 `zeroIdealInclusionIso`.
@@ -99,13 +100,6 @@ open BirkarProblem6.Core
 universe u
 
 /-! ## 1. Predicate, Canonical Pullback Isomorphism, and Base Change -/
-
-/-- A module-to-unit map `φ : M ⟶ O_X` has a *Cartier zero locus* over `p : X ⟶ T`
-if `zeroInclusion φ : zeroScheme φ ⟶ X` is a relative effective Cartier divisor over `p`
-(matching `BirkarProblem6.Rules.CartierZeroRule.IsCartierZeroDivisor`). -/
-abbrev IsCartierZeroDivisor {X T : Scheme.{u}} (p : X ⟶ T) {M : X.Modules}
-    (φ : M ⟶ (show X.Modules from SheafOfModules.unit X.ringCatSheaf)) : Prop :=
-  IsRelativeEffectiveCartier (zeroInclusion φ) p
 
 /-- Equality between the image ideal data of `pullbackToUnit b φ` and the kernel ideal
 inclusion of `(imageIdealData φ).comap b`. -/
