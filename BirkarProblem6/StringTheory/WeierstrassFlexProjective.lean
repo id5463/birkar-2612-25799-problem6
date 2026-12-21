@@ -1495,30 +1495,30 @@ private def infinityFlexQuotient_splitAux (h3 : (3 : k) ≠ 0)
       exact I1.neg_mem (Ideal.subset_span (Set.mem_singleton _)))
   let βRing : Localization.Away vbar →+* Q ⧸ I1 :=
     IsLocalization.Away.lift vbar hunit_q
+  have hβ_eq (q : Q) :
+      βRing (algebraMap Q (Localization.Away vbar) q) = Ideal.Quotient.mk I1 q :=
+    IsLocalization.Away.lift_eq vbar hunit_q q
   let β : Localization.Away vbar →ₐ[k] Q ⧸ I1 :=
     { βRing with
       commutes' := fun a => by
-        change IsLocalization.Away.lift vbar hunit_q
-          (algebraMap Q (Localization.Away vbar) (algebraMap k Q a)) = algebraMap k (Q ⧸ I1) a
-        rw [IsLocalization.Away.lift_eq]
-        rfl }
+        change βRing (algebraMap Q (Localization.Away vbar) (algebraMap k Q a)) =
+          Ideal.Quotient.mk I1 (algebraMap k Q a)
+        exact hβ_eq (algebraMap k Q a) }
   have hαβ : ∀ z, α (β z) = z := by
-    have hcomp : α.toRingHom.comp β.toRingHom = RingHom.id _ := by
+    have hcomp : α.toRingHom.comp βRing = RingHom.id _ := by
       apply IsLocalization.ringHom_ext (Submonoid.powers vbar)
       refine RingHom.ext fun q => ?_
-      change α (IsLocalization.Away.lift vbar hunit_q (algebraMap Q _ q)) = algebraMap Q _ q
-      rw [IsLocalization.Away.lift_eq]
+      change α (βRing (algebraMap Q (Localization.Away vbar) q)) =
+        algebraMap Q (Localization.Away vbar) q
+      rw [hβ_eq q]
       rfl
     intro z
     exact congrArg (fun ψ => ψ z) hcomp
   have hβα : ∀ w, β (α w) = w := by
-    have hcomp : β.toRingHom.comp α.toRingHom = RingHom.id _ := by
-      apply Ideal.Quotient.ringHom_ext
-      refine RingHom.ext fun q => ?_
-      change IsLocalization.Away.lift vbar hunit_q (algebraMap Q _ q) = Ideal.Quotient.mk I1 q
-      rw [IsLocalization.Away.lift_eq]
     intro w
-    exact congrArg (fun ψ => ψ w) hcomp
+    obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective w
+    change βRing (algebraMap Q (Localization.Away vbar) q) = Ideal.Quotient.mk I1 q
+    exact hβ_eq q
   let eMod1 : (Q ⧸ I1) ≃ₐ[k] Localization.Away vbar :=
     AlgEquiv.ofAlgHom α β (AlgHom.ext hαβ) (AlgHom.ext hβα)
   let eModE : (Q ⧸ Ie) ≃ₐ[k] k :=
@@ -2021,9 +2021,9 @@ def projectiveFlex_globalSections_algEquiv (h3 : (3 : k) ≠ 0) :
       toLoc (resY b) = algebraMap QY (Localization.Away vbar) (eY.symm b) := by
     change toLocCore (isoToBasic.hom (resY b)) = locHomY b
     rw [hres_basic b]
-    exact IsLocalization.Away.lift_eq (S := Γ(D, D.basicOpen wY)) hwY_loc_unit b
+    exact IsLocalization.Away.lift_eq (S := Γ(D, D.basicOpen wY)) wY hwY_loc_unit b
   have hfromLoc_map (q : QY) : fromLoc (algebraMap QY (Localization.Away vbar) q) = resY (eY q) :=
-    IsLocalization.Away.lift_eq hvbar_res_unit q
+    IsLocalization.Away.lift_eq vbar hvbar_res_unit q
   have hto_from (z : Localization.Away vbar) : toLoc (fromLoc z) = z := by
     have hcomp : toLoc.comp fromLoc = RingHom.id _ := by
       apply IsLocalization.ringHom_ext (Submonoid.powers vbar)
