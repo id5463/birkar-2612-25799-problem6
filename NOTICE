@@ -101,3 +101,50 @@ These 20 ported files remain licensed under the Apache License, Version 2.0
 and are NOT relicensed under MITNC-1.0. The repository MITNC-1.0 license applies
 only to original project contributions of this repository. Full Apache-2.0 text
 is provided in LICENSES/Apache-2.0.txt.
+
+Additional third-party notice: OpenAI math IdealCoefficientBaseChange bundle port (Apache License 2.0)
+----------------------------------------------------------------------------------
+The 11 files listed below are ported from OpenAI's `openai/math` repository and
+retain their upstream copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/openai/math
+  Exact commit:        25d68c071b4859f800ddbe07a3d51f37830104d2
+
+  Copyright (c) 2026 OpenAI. All rights reserved.
+  Released under Apache 2.0 license.
+  Authors: OpenAI
+
+  Upstream source path -> local ported path:
+  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/IdealFunctoriality.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/IdealFunctoriality.lean
+  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Closed/Families.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Closed/Families.lean
+  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/BaseChange.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/BaseChange.lean
+  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/Transport.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/Transport.lean
+  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Projective/ProjectivePresentations.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Projective/ProjectivePresentations.lean
+  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean
+  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientTests.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientTests.lean
+  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Closed/ImmersionIdealEmbedding.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Closed/ImmersionIdealEmbedding.lean
+  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Ideal/PullbackVanishing.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Ideal/PullbackVanishing.lean
+  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/KernelFlatBaseChange.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/KernelFlatBaseChange.lean
+  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/SpectrumIdealCoordinates.lean
+    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/SpectrumIdealCoordinates.lean
+
+Only the import module paths were rewritten to `BirkarProblem6.Vendor.OAI.*`;
+all upstream namespaces and declarations are unchanged. Each ported file
+carries a provenance header recording its exact source commit and license.
+
+These 11 ported files are licensed under the Apache License, Version 2.0 (the
+full license text is provided in LICENSES/Apache-2.0.txt and is also available
+at http://www.apache.org/licenses/LICENSE-2.0). They are not relicensed under
+MITNC-1.0: these ported files retain the Apache-2.0 license, while the
+repository's MITNC-1.0 license applies only to original project contributions
+of this repository.
