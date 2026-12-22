@@ -105,7 +105,6 @@ theorem mul_coefficientSlope_ratio {m p q : ℕ} (hm : 0 < m) :
   unfold coefficientSlope
   push_cast
   field_simp [hm']
-  ring
 
 /-- Degree bound of the principal coefficient generator in terms of the input height `H`.
 After dividing by `m`, the effective slope is `4α + 6β`. -/
