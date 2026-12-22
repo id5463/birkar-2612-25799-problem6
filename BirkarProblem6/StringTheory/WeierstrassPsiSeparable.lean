@@ -64,7 +64,7 @@ theorem bezout_cubic_psiThree {R : Type u} [CommRing R] (f g : R) :
       C (weierstrassDiscriminant f g) := by
   rw [psi_eq_psiThreeExplicit]
   unfold bezCubic bezQuad cubicRightPoly psiThreeExplicit weierstrassDiscriminant
-  simp only [map_mul, map_ofNat, map_sub, map_pow]
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_pow, map_natCast]
   ring
 
 /-- Exact derivative formula `Ψ₃' = 12 P(x)` over every commutative ring. -/
@@ -72,7 +72,9 @@ theorem derivative_psiThreeExplicit {R : Type u} [CommRing R] (f g : R) :
     (psiThreeExplicit f g).derivative = C (12 : R) * cubicRightPoly f g := by
   unfold psiThreeExplicit cubicRightPoly
   simp only [derivative_sub, derivative_add, derivative_C_mul, derivative_X_pow,
-    derivative_C, mul_zero, add_zero, zero_add, sub_zero, mul_one, one_mul, map_mul, map_ofNat]
+    derivative_C, derivative_X]
+  simp only [map_mul, map_ofNat, map_natCast, Nat.reduceSub, mul_zero, zero_mul,
+    mul_one, one_mul, pow_one, pow_zero, zero_add, add_zero, sub_zero]
   ring
 
 theorem derivative_short_psiThree {R : Type u} [CommRing R] (f g : R) :
