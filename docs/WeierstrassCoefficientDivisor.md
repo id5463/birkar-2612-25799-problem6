@@ -124,6 +124,28 @@ For `(α,β) = (1/4,1/6)`, `m = 12` and on K3 over `ℙ¹` the class scale is `a
 `v = (D)^2 = 6`, so the target polynomial is `σ'(t) = 6t²` (`coefficientTarget_k3_polynom`
 verifies the exact `c'`, `Γ'`, and polynomial shape).
 
+Additional target-coefficient checks:
+
+* `coefficient_boundary_coefficients_mem_phiSet`: the coefficients `1`, `p/m`, `q/m`
+  of `D_R` on `σ`, `V(f)`, `V(g)` all belong to `Φ_{1/m}`.
+* `coefficient_small_t_boundary_lt_one`: for `α,β ≥ 0`, `t ≥ 0`, whenever
+  `t(1+α+β) < 1`, all three boundary coefficient groups `t`, `tα`, `tβ` are
+  nonnegative and strictly `< 1`.
+* `coefficient_k3_small_t_witness`: at `(α,β)=(1/4,1/6)`, `t=1/2` gives exact
+  boundary coefficients `(1/2, 1/8, 1/12)` (and `t(1+α+β)=17/24 < 1`).
+
+At the scheme level, the corresponding external bridge now has an exact upstream
+signature (`AxiomMath/MMP`, commit `53e5ba1a99cff54a19cae10b910942ef991710e2`,
+`MMP/AlgebraicGeometry/Singularities/SncDiscrepancy.lean`):
+
+`MMP.Mori.isKltPair_of_isSNC` — for an algebraically closed field of characteristic
+zero, on a smooth variety with a `Q`-divisor `B` whose support is SNC and with
+`B.coeff E < 1` for every prime divisor `E`, proves `IsKltPair`. Together with the
+portable `isKlt.isLogCanonical` / `IsKlt` direction and the paper's own `slc` target
+definition, this is the external SNC-klt bridge for our domain. It is not a Lake
+dependency of the `v4.34.1` repository; the next integration step is to port or call
+the matching theorem in the toolchain used by the full-paper Core.
+
 ## 5. Verification policy
 
 All Lean compilation, `#print axioms` gates, and forbidden-token gates run in GitHub

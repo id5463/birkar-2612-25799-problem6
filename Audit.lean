@@ -523,3 +523,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.coefficientTargetSigma_eval
 #print axioms BirkarProblem6.StringTheory.coefficientTargetSigma_pos
 #print axioms BirkarProblem6.StringTheory.coefficientTarget_k3_polynom
+#print axioms BirkarProblem6.StringTheory.coefficient_boundary_coefficients_mem_phiSet
+#print axioms BirkarProblem6.StringTheory.coefficient_small_t_boundary_lt_one
+#print axioms BirkarProblem6.StringTheory.coefficient_k3_small_t_witness

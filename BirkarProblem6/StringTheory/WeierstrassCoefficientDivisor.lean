@@ -268,6 +268,47 @@ theorem coefficientTarget_k3_polynom :
   refine ⟨?_, rfl, rfl⟩
   norm_num [coefficientTargetC]
 
+/-- Coefficient membership for `D_R` itself: on `σ` its coefficient is `1`, on
+`V(f)` it is `α = p/m`, and on `V(g)` it is `β = q/m`; all lie in `Φ_{1/m}`. -/
+theorem coefficient_boundary_coefficients_mem_phiSet {m p q : ℕ} (hm : 0 < m) :
+    (1 : ℚ) ∈ BirkarProblem6.Core.PhiSet (1 / (m : ℚ)) ∧
+      ((p : ℚ) / m) ∈ BirkarProblem6.Core.PhiSet (1 / (m : ℚ)) ∧
+      ((q : ℚ) / m) ∈ BirkarProblem6.Core.PhiSet (1 / (m : ℚ)) := by
+  refine ⟨BirkarProblem6.Core.nat_mem_phiSet_inv m 1 hm, ?_, ?_⟩
+  · refine ⟨p, ?_⟩
+    ring
+  · refine ⟨q, ?_⟩
+    ring
+
+/-- Explicit arithmetic interval for `t·D_R` on the SNC domain. If the weighted sum
+of boundary coefficients after scaling is `< 1`, then every individual coefficient
+among `t`, `tα`, `tβ` is nonnegative and `< 1`, exactly the hypotheses needed by the
+SNC klt theorem on smooth geometric fibers. -/
+theorem coefficient_small_t_boundary_lt_one {α β t : ℚ}
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (ht0 : 0 ≤ t)
+    (ht : t * (1 + α + β) < 1) :
+    (0 ≤ t ∧ t < 1) ∧
+      (0 ≤ t * α ∧ t * α < 1) ∧
+      (0 ≤ t * β ∧ t * β < 1) := by
+  have hαt : 0 ≤ t * α := mul_nonneg ht0 hα
+  have hβt : 0 ≤ t * β := mul_nonneg ht0 hβ
+  have hsum : t * (1 + α + β) = t + t * α + t * β := by ring
+  rw [hsum] at ht
+  constructor
+  · exact ⟨ht0, by nlinarith⟩
+  · constructor
+    · exact ⟨hαt, by nlinarith⟩
+    · exact ⟨hβt, by nlinarith⟩
+
+/-- Concrete small-`t` witness for `α = 1/4`, `β = 1/6`: `t = 1/2` gives coefficients
+`1/2` (on `σ`), `1/8` (on `V(f)`), and `1/12` (on `V(g)`), all in `[0,1)`. -/
+theorem coefficient_k3_small_t_witness :
+    (1 / 2 : ℚ) * (1 + (1 / 4 : ℚ) + (1 / 6 : ℚ)) < 1 ∧
+      (0 ≤ (1 / 2 : ℚ) ∧ (1 / 2 : ℚ) < 1) ∧
+      (0 ≤ (1 / 8 : ℚ) ∧ (1 / 8 : ℚ) < 1) ∧
+      (0 ≤ (1 / 12 : ℚ) ∧ (1 / 12 : ℚ) < 1) := by
+  norm_num
+
 end BirkarProblem6.StringTheory
 
 end
