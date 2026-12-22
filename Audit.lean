@@ -581,3 +581,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.separable_short_psiThree
 #print axioms BirkarProblem6.StringTheory.squarefree_short_psiThree
 #print axioms BirkarProblem6.StringTheory.psiThree_bezout_certificate_example
+
+-- StringTheory.WeierstrassJetCartierBridge
+#print axioms BirkarProblem6.StringTheory.curveCoordRing
+#print axioms BirkarProblem6.StringTheory.curveMk
+#print axioms BirkarProblem6.StringTheory.curveX
+#print axioms BirkarProblem6.StringTheory.curveY
+#print axioms BirkarProblem6.StringTheory.curveMk_scalar
+#print axioms BirkarProblem6.StringTheory.curveX_sq_relation
+#print axioms BirkarProblem6.StringTheory.eval_psi_at_curveX_eq_flexSection
+#print axioms BirkarProblem6.StringTheory.jetDeterminant_span_eq_flexSection
+#print axioms BirkarProblem6.StringTheory.jetWronskian_matches_relativeCartier_flex
