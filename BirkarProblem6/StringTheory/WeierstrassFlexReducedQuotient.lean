@@ -78,48 +78,52 @@ theorem isReduced_of_distinct_maximal_finrank {ι : Type*} [Fintype ι]
     refine ⟨r, ?_⟩
     funext i
     exact hr i
-  let W := (i : ι) → (Q ⧸ M i)
-  haveI hMF : Module.Finite k W := Module.Finite.of_surjective Φ hSurj
-  haveI hMFi : ∀ i : ι, Module.Finite k (Q ⧸ M i) :=
+  have hMF : Module.Finite k ((i : ι) → (Q ⧸ M i)) := Module.Finite.of_surjective Φ hSurj
+  have hMFi : ∀ i : ι, Module.Finite k (Q ⧸ M i) :=
     fun i => Module.Finite.of_surjective (quotLinearMap (M i)) (fun z => by
       obtain ⟨q, hq⟩ := Ideal.Quotient.mk_surjective (I := M i) z
       exact ⟨q, hq⟩)
-  have hlow : Fintype.card ι ≤ Module.finrank k W := by
+  haveI : Module.Finite k ((i : ι) → (Q ⧸ M i)) := hMF
+  haveI : ∀ i : ι, Module.Finite k (Q ⧸ M i) := hMFi
+  have hpi : Module.finrank k ((i : ι) → (Q ⧸ M i)) = ∑ i : ι, Module.finrank k (Q ⧸ M i) :=
+    Module.finrank_pi_fintype k
+  have hlow : Fintype.card ι ≤ Module.finrank k ((i : ι) → (Q ⧸ M i)) := by
     have hpos : ∀ i : ι, 1 ≤ Module.finrank k (Q ⧸ M i) := by
       intro i
-      letI hi : (M i).IsMaximal := hMmax i
-      letI := Ideal.Quotient.field (M i)
+      haveI hi : (M i).IsMaximal := hMmax i
+      haveI := Ideal.Quotient.field (M i)
       exact Module.finrank_pos
     have hsum : (∑ _i : ι, (1 : ℕ)) ≤ ∑ i : ι, Module.finrank k (Q ⧸ M i) :=
       Finset.sum_le_sum (fun i _ => hpos i)
-    have hpi : Module.finrank k W = ∑ i : ι, Module.finrank k (Q ⧸ M i) :=
-      Module.finrank_pi_fintype
     rw [hpi]
     simpa using hsum
-  have hadd := Submodule.finrank_quotient_add_finrank (LinearMap.ker Φ)
-  have heq := (LinearMap.quotKerEquivOfSurjective Φ hSurj).finrank_eq
+  have S : Submodule k Q := LinearMap.ker Φ
+  have hadd : Module.finrank k (Q ⧸ S) + Module.finrank k S = Module.finrank k Q :=
+    Submodule.finrank_quotient_add_finrank S
+  have heq : Module.finrank k (Q ⧸ S) = Module.finrank k ((i : ι) → (Q ⧸ M i)) := by
+    exact (LinearMap.quotKerEquivOfSurjective Φ hSurj).finrank_eq
   rw [heq] at hadd
-  have hkernat : Module.finrank k (LinearMap.ker Φ) = 0 := by omega
-  have hker : LinearMap.ker Φ = ⊥ := Submodule.finrank_eq_zero.mp hkernat
+  have hkernat : Module.finrank k S = 0 := by omega
+  have hSbot : S = ⊥ := Submodule.finrank_eq_zero.mp hkernat
   refine { eq_zero := ?_ }
   intro x hx
   rcases hx with ⟨n, hxn⟩
   have hxM : ∀ i : ι, x ∈ M i := by
     intro i
-    letI hi : (M i).IsMaximal := hMmax i
-    letI := Ideal.Quotient.field (M i)
+    haveI hi : (M i).IsMaximal := hMmax i
+    haveI := Ideal.Quotient.field (M i)
     have hpow : (Ideal.Quotient.mk (M i) x) ^ n = 0 := by
       calc
         (Ideal.Quotient.mk (M i) x) ^ n = Ideal.Quotient.mk (M i) (x ^ n) := (map_pow _ _ _).symm
         _ = Ideal.Quotient.mk (M i) 0 := congrArg (Ideal.Quotient.mk (M i)) hxn
         _ = 0 := map_zero _
-    have h0 : Ideal.Quotient.mk (M i) x = 0 := pow_eq_zero hpow
+    have h0 : Ideal.Quotient.mk (M i) x = 0 := IsReduced.eq_zero _ ⟨n, hpow⟩
     exact Ideal.Quotient.eq_zero_iff_mem.mp h0
-  have hxker : x ∈ LinearMap.ker Φ := by
+  have hxker : x ∈ S := by
     rw [LinearMap.mem_ker]
     funext i
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (hxM i)
-  rw [hker] at hxker
+  rw [hSbot] at hxker
   simpa using hxker
 
 end GeneralAlgebra
@@ -169,7 +173,7 @@ theorem isReduced_affineFlexQuotient_smooth {f g : k} (h12 : (12 : k) ≠ 0)
     obtain ⟨a, ha⟩ := evalAtPoint_surjective f g i.1.1 i.1.2 i.2.1 z
     refine ⟨Ideal.Quotient.mk J a, ?_⟩
     have hl : ψ i (Ideal.Quotient.mk J a) =
-        evalAtPoint f g i.1.1 i.1.2 i.2.1 a := by simp [ψ]
+        evalAtPoint f g i.1.1 i.1.2 i.2.1 a := rfl
     rw [hl]
     exact ha
   let M (i : ι) : Ideal Q := RingHom.ker (ψ i)
@@ -196,7 +200,7 @@ theorem isReduced_affineFlexQuotient_smooth {f g : k} (h12 : (12 : k) ≠ 0)
     exact Subtype.ext heq
   have hQ8 : Module.finrank k Q = 8 := by
     exact affineFlexQuotient_finrank_eq_eight (f := f) (g := g) h3
-  letI : Module.Finite k Q := Module.finite_of_finrank_eq_succ hQ8
+  haveI : Module.Finite k Q := Module.finite_of_finrank_eq_succ hQ8
   have hfinQ : Module.finrank k Q = Fintype.card ι := by
     rw [hcardι]
     exact hQ8
