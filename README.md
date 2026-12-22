@@ -1,5 +1,10 @@
 # Birkar `arXiv:2612.25799` Problem (6) × Arithmetic Tensor Geometry (Usage B)
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
+
+> Original contributions are licensed under **MIT + NO CLAUDE (`MITNC-1.0`)** (`LicenseRef-MITNC-1.0`);
+> see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Third-party works retain their upstream licenses.
+
 A **Lean 4 + Mathlib** formalization refactoring `Problem6DivisorRules.lean` against Caucher Birkar's
 *Functorial divisor rules and moduli of polarised varieties* (`arXiv:2612.25799v1`, Dec 16, 2026),
 connected via **Usage B** to OpenAI's arithmetic tensor geometry:
@@ -11,7 +16,7 @@ connected via **Usage B** to OpenAI's arithmetic tensor geometry:
 - **OpenAI (Dec 11, 2026)**, *Adelic comparison for tensors and Hodge filtrations*
   (Theorem A.1 `thm:Aprices`, §H1 `sec:H1`)
 
-**Status:** Zero `sorry`, zero `admit`, zero custom `axiom`s — every headline theorem is audited in [`Audit.lean`](Audit.lean) and verified by [`gate.sh`](gate.sh) in GitHub Actions CI to depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+**Status (`main` at `986d9ae`, PRs #1–#13 merged):** Zero `sorry`, zero `admit`, zero custom `axiom`s — **517** headline declarations audited in [`Audit.lean`](Audit.lean) (11 axiom-free, 506 using only subsets of `propext`, `Classical.choice`, `Quot.sound`) and verified by [`gate.sh`](gate.sh) in GitHub Actions CI ([run `50999157039`](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50999157039)). See [`docs/NEXT.md`](docs/NEXT.md) and [`docs/HigherDimRuleRoadmap2026.md`](docs/HigherDimRuleRoadmap2026.md) for the current **P0 → P4** plan (including open PR [#14](https://github.com/id5463/birkar-2612-25799-problem6/pull/14)).
 
 ---
 
@@ -73,7 +78,7 @@ The original `Problem6DivisorRules.lean` had two structural issues:
 | [`BirkarProblem6/Problem6Instance.lean`](BirkarProblem6/Problem6Instance.lean) | **First concrete `FunctorialDivisorRule` instances** (Birkar §3.1, Problem (6)): `weierstrassDiscriminantRule` (`assign (f,g) = Δ(f,g)` with `smmObj` = `D = Δ ∧ D ∈ maxMinorIdeal (sylvesterCubic f g)`) and `weierstrassFittRule` (`assign = Fitt₀(coker sylvesterCubic) = ⟨Δ⟩`, base change via `maxMinorIdeal_map`); `weierstrassDiscriminantNatTrans : F ⟶ S'` via `toNatTrans`. |
 | [`BirkarProblem6/ExternalCitations.lean`](BirkarProblem6/ExternalCitations.lean) | Explicit provenance registry for Birkar `arXiv:2612.25799v1`, `openai/math` (`d8a83e95`), and `AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`). No `axiom` declarations. |
 
-See [`docs/WeierstrassHigherDim.md`](docs/WeierstrassHigherDim.md) for the higher-dimensional (`d = n + 1`) F-theory Weierstrass CY `d`-fold deep dive, [`docs/Cy3SingularLocus.md`](docs/Cy3SingularLocus.md) for the affine singular locus of the explicit elliptic CY3 over `ℙ²`, [`docs/Problem6Instance.md`](docs/Problem6Instance.md) for the initial `FunctorialDivisorRule` instances, [`docs/LookupBeforeWrite.md`](docs/LookupBeforeWrite.md) and [`docs/ExternalLean4LookupReport2026.md`](docs/ExternalLean4LookupReport2026.md) for verified external Lean 4 formalization leads (including `alpoge-anon-claude`'s `HironakaTheorem.lean` and `openai/math`'s `Blowup/`/`CartierSections/`/`LogKodaira/`), and [`docs/StringTheoryDivisorRules.md`](docs/StringTheoryDivisorRules.md) for the broader string-theory report.
+See [`docs/WeierstrassHigherDim.md`](docs/WeierstrassHigherDim.md) for the higher-dimensional (`d = n + 1`) F-theory Weierstrass CY `d`-fold deep dive, [`docs/Cy3SingularLocus.md`](docs/Cy3SingularLocus.md) for the affine singular locus of the explicit elliptic CY3 over `ℙ²`, [`docs/Problem6Instance.md`](docs/Problem6Instance.md) for the initial `FunctorialDivisorRule` instances, [`docs/OriginFreeR2RuleSpec.md`](docs/OriginFreeR2RuleSpec.md) for the origin-free `R₂(L)` rule contract, [`docs/HigherDimRuleRoadmap2026.md`](docs/HigherDimRuleRoadmap2026.md) for the `P0 → P4` master roadmap, [`docs/LookupBeforeWrite.md`](docs/LookupBeforeWrite.md) and [`docs/ExternalLean4LookupReport2026.md`](docs/ExternalLean4LookupReport2026.md) for verified external Lean 4 formalization leads (including `TauCeti`, `AxiomMath/MMP`, `openai/math`, and `alpoge-anon-claude`'s `HironakaTheorem.lean`), and [`docs/StringTheoryDivisorRules.md`](docs/StringTheoryDivisorRules.md) for the broader string-theory report.
 
 ---
 
@@ -96,7 +101,7 @@ For a matrix/morphism `Φ` of rank `q` over a DVR `O_{X,E}` with Smith invariant
 ## Scope & Honesty Note
 
 1. **What is proved vs abstracted:** This repo does **not** solve Birkar Problem (6) as a scheme-theoretic moduli theorem. Schemes, relative Cartier/Mumford divisors, `MCl(X/S)`, full klt/lc/slc log discrepancies, principal-parts sheaves `P_X^m(L)`, and coarse moduli spaces (`[Birkar-Moduli, Thm 1.14]`) are represented via algebraic/categorical abstractions and explicit hypotheses rather than hidden `axiom`s.
-2. **External repositories (not Lake dependencies):** Neither `openai/math` (`d8a83e95`) nor the 14.57M-line `AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`) is imported as a Lake dependency or verified with `lake comparator` against this repo; their relevant inequality shapes (`ColdPrice.ProductFormulaAt`, `VojtaConjecture`, `BogomolovMiyaokaYau`, `ManyTermAbc`, `TensorRestriction`) are mirrored as explicit structure hypotheses. See [`BirkarProblem6/ExternalCitations.lean`](BirkarProblem6/ExternalCitations.lean) for exact commit SHAs and file paths.
+2. **External repositories (not Lake dependencies):** Only `kangxyz/aglib` (`4f65be4e`) is a Lake dependency. Neither `openai/math` (`d8a83e95` for Dec 11/14 Usage B; `25d68c07` indexed on 2026-12-22), `TauCetiProject/TauCeti` (`98f1a4b6`, `v4.38.0-rc2`, Apache-2.0), `AxiomMath/MMP` (`53e5ba1a`, `v4.36.0`), nor the 14.57M-line `AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`) is imported as a Lake dependency or verified with `lake comparator` against this repo; the relevant inequality shapes (`ColdPrice.ProductFormulaAt`, `VojtaConjecture`, `BogomolovMiyaokaYau`, `ManyTermAbc`, `TensorRestriction`) are mirrored as explicit structure hypotheses. See [`BirkarProblem6/ExternalCitations.lean`](BirkarProblem6/ExternalCitations.lean) and [`docs/ExternalLean4LookupReport2026.md`](docs/ExternalLean4LookupReport2026.md) §6 for exact commit SHAs and file paths.
 3. **Preprint status:** OpenAI's Dec 11 / Dec 14, 2026 manuscripts are modeled from their LaTeX sources (`openai/math` commit `d8a83e95`); `ColdPrice.exists_pf` exists in `openai/math/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean`, whereas the Dec 14 probabilistic simultaneous law `thm:A3` had no standalone Lean file in `openai/math/lean` at that commit.
 
 ---

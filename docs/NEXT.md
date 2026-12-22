@@ -4,134 +4,116 @@ This is the single current progress record for the repository. Replace the
 status and evidence below at each stable checkpoint; do not create competing
 progress files.
 
-## Active objective (completed)
+## Active status (`main` at `986d9ae`)
 
-Delivered the **complete projective Weierstrass Hessian–flex / 3-division
-divisor** on Aglib's `WeierstrassCurve.Projective.scheme (shortWeierstrassCurve f g)`
-over any field `k` with `(3 : k) ≠ 0` (arbitrary `f, g`, including singular fibers
-`Δ = 0` and `char k = 2`; `char k = 3` excluded), including:
+GitHub Actions CI run [50999157039](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50999157039)
+on `main` (`986d9ae3cfc41763d279e4ef30eba42bc6fdd024`) passed with:
+`OK: Audited 517 declarations (11 axiom-free, 506 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`
 
-- homogeneous cubic Hessian section `3XY² + 3fX²Z + 9gXZ² - f²Z³` (`H / 8`),
-- two-chart (`D₊(Y)`, `D₊(Z)`) `UnitCocycle` twisting bundle `𝒪_E(-3)` and global
-  section `φ_flex : 𝒪_E(-3) ⟶ 𝒪_E`,
-- `IsRelativeEffectiveCartier (zeroInclusion (flexSheafMap f g)) (structureMap W)`
-  and `projectiveFlexDivisorObj : Rules.CartierZeroDivisorObj (Spec k)`,
-- exact chart kernels `⟨h/Z³⟩` and `⟨h/Y³⟩`, infinity membership
-  (`infinityPoint_mem_projectiveFlex`), and complement `projectiveFlex_mem_affine_or_eq_infinity`,
-- exact local infinity multiplicity `1` (`⟨s₁⟩ = 𝔪_O`, `dim_k = 1`) and `z`-chart rank `8`,
-- global sections ring equivalence `Γ(zeroScheme (flexSheafMap f g), ⊤) ≃ₐ[k] Q_Z × k`
-  (`projectiveFlex_globalSections_algEquiv`, via elementary Bézout idempotent splitting
-  `infinityFlexQuotient_split` and two-open gluing), and
-- global rank `9` (`projectiveFlex_globalSections_finrank_eq_nine`).
+**Completed & merged (`PR #1–#13`):**
 
-Also integrated the fixed-rational-coordinate Usage B height theorem
-(`natDegree ≤ 8H`), sharpness witness, and nonvanishing-distinction examples,
-reusing `StringTheory.Ψ₃_shortWeierstrassCurve` with no duplicate `Ψ₃` expansion.
+1. **Origin-fixed short Weierstrass Hessian–flex / 3-division track:**
+   - Affine Cartier divisor `WeierstrassFlex.lean` (PR [#1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1)),
+     Usage B height/sharpness `WeierstrassFlexUsageB.lean` (PR [#2](https://github.com/id5463/birkar-2612-25799-problem6/pull/2)),
+     and complete projective divisor `WeierstrassFlexProjective.lean` (PR [#3](https://github.com/id5463/birkar-2612-25799-problem6/pull/3):
+     `3XY² + 3fX²Z + 9gXZ² - f²Z³`, `𝒪_E(-3)` `UnitCocycle`,
+     `IsRelativeEffectiveCartier`, arbitrary field `k` with `(3 : k) ≠ 0` including
+     singular fibers `Δ = 0` and `char k = 2`, `Γ(D, ⊤) ≃ₐ[k] Q_Z × k`, `finrank = 9`).
+   - 2-jet Wronskian identity `WeierstrassJetWronskian.lean` (PR [#7](https://github.com/id5463/birkar-2612-25799-problem6/pull/7)),
+     Bézout `Ψ₃` separability/squarefreeness `WeierstrassPsiSeparable.lean` (PR [#8](https://github.com/id5463/birkar-2612-25799-problem6/pull/8)),
+     coordinate-ring 2-jet = Cartier flex ideal `WeierstrassJetCartierBridge.lean` (PR [#11](https://github.com/id5463/birkar-2612-25799-problem6/pull/11)),
+     8 distinct affine flex points `WeierstrassFlexPointSet.lean` (PR [#12](https://github.com/id5463/birkar-2612-25799-problem6/pull/12)),
+     and 8 distinct maximal-ideal closed support points `WeierstrassFlexSupportPoints.lean` (PR [#13](https://github.com/id5463/birkar-2612-25799-problem6/pull/13)).
+2. **Origin-free `deg A = 3` Hessian / 2-jet rule (`R₂(L)`) core & spec:**
+   - Group/coset reconstructibility, cardinality-9 model, smooth klt interval `0 ≤ t < 1`,
+     and target data (`c' = 1`, `Γ' = {1, 9}`, `σ'(t) = 9t`) in `PolarizedFlexLevel.lean` (PR [#6](https://github.com/id5463/birkar-2612-25799-problem6/pull/6)).
+   - Proof & Lean interface contract in [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md) (PR [#9](https://github.com/id5463/birkar-2612-25799-problem6/pull/9)).
+   - Seesaw-to-relative-class quotient bridge `RelativePicLevelBridge.lean` (PR [#10](https://github.com/id5463/birkar-2612-25799-problem6/pull/10)).
+   - Higher-dimensional rule roadmap in [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md) (`6201803`).
+3. **Secondary coefficient candidate (`D_{α,β} = σ + α div(f) + β div(g)` — parked baseline):**
+   - `WeierstrassCoefficientDivisor.lean` (PR [#4](https://github.com/id5463/birkar-2612-25799-problem6/pull/4) & PR [#5](https://github.com/id5463/birkar-2612-25799-problem6/pull/5)).
+   - Parked as a baseline/contrast unless unmarked fibration recovery and `deg f = 8`, `deg g = 12`
+     on `ℙ¹` are solved.
+
+## Open PR & known maintenance items
+
+- **Open PR [#14](https://github.com/id5463/birkar-2612-25799-problem6/pull/14)**
+  (`agent/flex-reduced-quotient`, commit `6e76a8a`, `BirkarProblem6/StringTheory/WeierstrassFlexReducedQuotient.lean`):
+  proves `IsReduced` for the smooth affine flex quotient over algebraically closed `k`
+  (`12 ≠ 0`, `Δ ≠ 0`). CI run `50993349421` failed on 4 minor errors:
+  - line `63:6`: `No goals to be solved` (redundant `exact` after `rw`);
+  - line `71:35`: `Unknown identifier on` (missing `open Function` / `Function.onFun`);
+  - lines `158:6`, `159:6`: `Ideal.Quotient.lift` missing explicit ideal argument `J`;
+  - line `164:18`: `pointIdeal_eq_ker_evalAtPoint` given extra proof argument `i.2.2`.
+- **Unimported WIP file:** `BirkarProblem6/Vendor/LogPairsAglib.lean` (not imported in `BirkarProblem6.lean`).
+- **Non-blocking linter warnings:** ~30 minor warnings introduced across PRs #5–#13 (unused `simp` args,
+  unused `ring`/`rfl`/`norm_num`, `<;>` → `;`, unused variable names `hp`/`hq`/`g`) plus pre-existing
+  warnings in `Vendor/LogPairs.lean`, `WeierstrassFlex.lean`, `WeierstrassFlexUsageB.lean`, `EllipticPnBirkarCore.lean`.
 
 ## Verified checkpoints
 
-* Baseline after removing duplicate `IsCartierZeroDivisor`: commit
-  `f3b1034b9be21869580efb98fd3f676270706a04`; GitHub Actions run
-  [50860113052](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50860113052)
-  passed.
-* PR [#1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1)
-  (`agent/weierstrass-flex`, `BirkarProblem6/StringTheory/WeierstrassFlex.lean`):
-  merged to `main` as `ad539af7805f652057da8ada42f0f236995b2a42`; run
-  [50897868534](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50897868534)
-  passed.
-* PR [#2](https://github.com/id5463/birkar-2612-25799-problem6/pull/2)
-  (`agent/flex-usage-b`, `BirkarProblem6/UsageB/WeierstrassFlexUsageB.lean`,
-  reusing `StringTheory.Ψ₃_shortWeierstrassCurve`): merged to `main` as
-  `51758bec80608b82305ec17ad80117f8e2fa8260`; run
-  [50910016753](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50910016753)
-  passed.
-* PR [#3](https://github.com/id5463/birkar-2612-25799-problem6/pull/3)
-  (`agent/flex-projective`, `BirkarProblem6/StringTheory/WeierstrassFlexProjective.lean`):
-  - §§1–4 checkpoint `7a086fe`: run
-    [50920852449](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50920852449)
-    passed (396 audited declarations, 0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
-  - Complete §§1–5 (`Q_Z × k` and `finrank = 9`) commit `7372a8eb8223b428fb0cd072aae8fb8441c12c7b`:
-    run [50927361849](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50927361849)
-    passed (`OK: Audited 403 declarations (5 axiom-free, 398 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`,
-    0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
-  - Merged to `main` as `7403b9009acdb1786356f20b9a01a89026bc9ebd`.
+* Baseline after removing duplicate `IsCartierZeroDivisor`: `f3b1034b9be21869580efb98fd3f676270706a04`, run [50860113052](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50860113052).
+* PR [#1](https://github.com/id5463/birkar-2612-25799-problem6/pull/1) (`WeierstrassFlex.lean`): merged as `ad539af7805f652057da8ada42f0f236995b2a42`, run [50897868534](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50897868534).
+* PR [#2](https://github.com/id5463/birkar-2612-25799-problem6/pull/2) (`WeierstrassFlexUsageB.lean`): merged as `51758bec80608b82305ec17ad80117f8e2fa8260`, run [50910016753](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50910016753).
+* PR [#3](https://github.com/id5463/birkar-2612-25799-problem6/pull/3) (`WeierstrassFlexProjective.lean`): `7372a8eb8223b428fb0cd072aae8fb8441c12c7b`, run [50927361849](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50927361849) (403 audited decls); merged as `7403b9009acdb1786356f20b9a01a89026bc9ebd`.
+* PR [#4](https://github.com/id5463/birkar-2612-25799-problem6/pull/4) (`agent/coefficient-divisor`) & PR [#5](https://github.com/id5463/birkar-2612-25799-problem6/pull/5) (`25f8c27`, `WeierstrassCoefficientDivisor.lean`): merged.
+* PR [#6](https://github.com/id5463/birkar-2612-25799-problem6/pull/6) (`82b1eca`, `PolarizedFlexLevel.lean`): merged.
+* PR [#7](https://github.com/id5463/birkar-2612-25799-problem6/pull/7) (`698d3a2`, `WeierstrassJetWronskian.lean`): merged.
+* PR [#8](https://github.com/id5463/birkar-2612-25799-problem6/pull/8) (`b1b42ca`, `WeierstrassPsiSeparable.lean`): merged.
+* PR [#9](https://github.com/id5463/birkar-2612-25799-problem6/pull/9) (`77ccc16`, `docs/OriginFreeR2RuleSpec.md`): merged.
+* PR [#10](https://github.com/id5463/birkar-2612-25799-problem6/pull/10) (`e3e5c61`, `RelativePicLevelBridge.lean`): merged.
+* PR [#11](https://github.com/id5463/birkar-2612-25799-problem6/pull/11) (`d893325`, `WeierstrassJetCartierBridge.lean`): merged.
+* PR [#12](https://github.com/id5463/birkar-2612-25799-problem6/pull/12) (`605e4fa`, `WeierstrassFlexPointSet.lean`): merged.
+* PR [#13](https://github.com/id5463/birkar-2612-25799-problem6/pull/13) (`d523228`, `WeierstrassFlexSupportPoints.lean`): merged (run `50993302766`).
+* Roadmap doc sync (`6201803`, `986d9ae3cfc41763d279e4ef30eba42bc6fdd024`): run [50999157039](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50999157039) passed (517 audited decls).
 
-## Active research track: origin-free `deg A = 3` Hessian / 2-jet rule (`R_2(L)`)
+## Scope boundaries & lookup-before-write summary (2026-12-22)
 
-Primary full-rule candidate is now the origin-free locus `D_L = {p : O_E(3p) ≅ L}` for
-a smooth genus-one curve with polarization line bundle `L` of degree `3` — equivalently
-the plane-cubic Hessian of the embedding `|L|` and Birkar's second jet / Wronskian
-divisor `R_2(L)`. Unlike fixed-origin `E[3]`, it depends only on the polarization class,
-and actual-set equality `D_L = D_{L'}` forces `L ≅ L'` (choose a common point `p`).
-Source data `Ξ = (1, Φ_0, {3}, 3t)` on smooth genus-1 families with `A ∈ Pic(X/S)` of
-fiber degree `3`; target `Ξ' = (1, Φ_1, {1,9}, 9t)`, `c'=1`, `N_R = R_2(L)` integral
-Cartier, sharp klt interval `0 ≤ t < 1` on smooth char-0 fibers.
+See [`docs/ExternalLean4LookupReport2026.md`](ExternalLean4LookupReport2026.md) §6 for full paths.
+Only `kangxyz/aglib` (`4f65be4e`, `v4.34.1`) is a Lake dependency; all other repos below are external non-dependencies:
 
-`agent/r2-flex-level` proves the exact group/coset, reconstructibility, cardinality,
-smooth-multiplicity interval, and target-number core in `PolarizedFlexLevel.lean`.
-It does not yet claim full `S_{Ξ'}` membership, which needs the scheme-level jet divisor
-theorem (`prop-relative-jet-divisors` / Wronskian corollary), seesaw, `MCl`, and local
-stability. The full-paper formalization line has been instructed to prioritize the
-jet numerical/Wronskian and target-family interfaces.
+* **`kangxyz/aglib` (`4f65be4e`, Lake dep, `v4.34.1`):** already provides `Weierstrass/BaseChange.lean`, `structureMap_flat`, `structureMap_proper`, `structureMap_geometricallyIntegral`, `EffectiveCartierDivisor/Relative/ZeroScheme.lean`, `Curves/Picard/*` (`DivisorClass`, `DivisorSheaf`, `EffectiveClass`, `KummerExactness`, `NormDegree`), and `RightDerivedFunctorPlus/BaseChange/*`.
+* **`openai/math` (`25d68c07`, 2026-12-19, `v4.34.1`, non-dep; earlier `d8a83e95` cited for Dec 11/14 Usage B):**
+  - `Scheme.{u}` (preferred ports): `HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean`, `Quotients/FiniteDescent/Seesaw.lean`, `CartierSections/{LocalMultiplier,WeightIdeals}.lean`.
+  - `Scheme.{0}` (needs universe lift or wrapper): `Divisors/LineBundles/Relative/{CartierBaseChange,CartierDegreeBaseChange}.lean`.
+  - `#066` (`CartierChartCompactnessSupport.lean`) is single-chart compactness only; `#039` (`MaximalSeshadriConstants.lean`) gives non-explicit, `(S, L)`-dependent `r₀(S, L)`.
+* **`TauCetiProject/TauCeti` (`98f1a4b6`, Apache-2.0, `v4.38.0-rc2`, non-dep):** already has smooth `E[n]` / `ThreeTorsion.lean` / `LevelThreeNormalForm.lean`, `Div_{X/S}`, `divisorialPart` (Stacks 0BIB), sheaf-level `Modules/FittingIdeal/Pullback.lean`, and `PicardFunctor/Abel/GenusOne.lean`. Reference/selective-port only due to Lean version gap.
+* **`AxiomMath/MMP` (`53e5ba1a`, `v4.36.0`, non-dep):** already has `SlcPrescribedSections.lean`, `NormalizationConductorFormula.lean`, `Positivity/Kleiman/RelativeCartier.lean`, `RiemannRochHodgeIndex.lean`.
+* **`AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`, non-dep):** `HironakaTheorem.lean` transitive axiom audit is **still pending**; do not bridge before auditing.
+* **Confirmed open gaps across all repos:** (1) singular-inclusive (`Δ = 0`, no `[W.IsElliptic]`) universal projective Hessian–flex divisor over `Spec (ℤ[1/3][f, g])`; (2) genuine `d ≥ 2` Birkar `arXiv:2612.25799` Problem (6) functorial divisor rules `F ⟶ 𝔖_{Ξ'}` × arithmetic tensor geometry (Usage B).
 
-The earlier coefficient combination remains as a secondary candidate (its branch
-`agent/coefficient-divisor` and PR #4 are already merged; PR #5 target bounds also
-merged at `25f8c27`). Its domain additionally needs `deg f=8`, `deg g=12` on `P¹` to
-exclude simultaneous zeros at infinity, and a canonical way to recover the fibration
-from unmarked `(X,A)` (or an explicit marked subfunctor statement).
+## Master execution plan (P0 → P4)
 
-### Secondary coefficient candidate record
-
-Branch `agent/coefficient-divisor` introduces
-`BirkarProblem6/StringTheory/WeierstrassCoefficientDivisor.lean`, the verified
-algebraic/cokernel core of `D_{α,β} = σ + α div(f) + β div(g)` for
-`α = p/m`, `β = q/m`, with principal generator `f^p g^q`. Its target is not yet
-claimed to satisfy full `S_{Ξ'}`. The required next proofs are universal relative
-Cartier data, a non-empty base-change-closed target domain with slc/lct bounds, and
-true general-fiber volume membership in `Γ'`. This track runs alongside the separate
-full-paper formalization repository.
-
-## In progress / scope boundaries
-
-* `WeierstrassFlexProjective.lean` is proved over any field `k` with `(3 : k) ≠ 0`
-  (including `Δ = 0` and `char k = 2`); `char k = 3` is excluded, and base change over
-  a general base ring `Spec (ℤ[1/3][f, g])` is not yet formalized.
-* `BirkarProblem6/Vendor/LogPairsAglib.lean` remains an unimported WIP draft.
-* External repos (`openai/math`, `AndrewVSutherland/alpoge-anon-claude`,
-  `facebookresearch/atlas-lean`, `riemann-hypothesis`, `TauCetiProject/TauCeti`,
-  `AxiomMath/MMP`) are **not** Lake dependencies;
-  `alpoge-anon-claude`'s `HironakaTheorem.lean` has not been transitively axiom-audited.
-* **Lookup-before-write update (2026-12-22):** see
-  [`docs/ExternalLean4LookupReport2026.md`](ExternalLean4LookupReport2026.md) §6.
-  Smooth `E[3]` / `E[n]` over arbitrary bases (rank `n²`, étale away from `n`),
-  `3P = 0 ↔ Ψ₃(x) = 0` over arbitrary `CommRing R` (`[W.IsElliptic]`), universal
-  level-3 normal form, `Div_{X/S}`, and `divisorialPart` (Stacks 0BIB) **already exist**
-  in `TauCetiProject/TauCeti` (`98f1a4b6`, Apache-2.0, Lean **`v4.38.0-rc2`**).
-  Relative Cartier base change and `LogKodaira/*` **already exist** in `openai/math`
-  (`25d68c07`, `v4.34.1`) and Aglib (`4f65be4e`, already a Lake dep).
-  Do **not** re-implement those generic foundations from scratch.
+* **P0 — Stabilize & sync (immediate, 1–2 small PRs):**
+  1. Fix the 4 minor errors in open PR [#14](https://github.com/id5463/birkar-2612-25799-problem6/pull/14) (`WeierstrassFlexReducedQuotient.lean`) and merge.
+  2. Clean up PR #5–#13 non-blocking linter warnings and decide `Vendor/LogPairsAglib.lean` (promote unique pieces and audit, or archive so `BirkarProblem6/` has no unimported WIP).
+  3. Keep `docs/NEXT.md`, [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md), [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md), and `README.md` synced.
+* **P1 — Close the universal `d = 1` milestone (2 PRs):**
+  1. `WeierstrassFlexProjectiveReduced.lean`: combine `Q_Z × k` (`WeierstrassFlexProjective.lean`) with PR #14 (`IsReduced Q_Z`) for smooth algebraically closed `k`, `12 ≠ 0` (9 reduced closed points for `L = O(3O)`).
+  2. `WeierstrassFlexUniversal.lean`: singular-inclusive Hessian–flex `IsRelativeEffectiveCartier` divisor over `Spec (ℤ[1/3][f, g])`, assembled directly from Aglib (`Weierstrass/BaseChange.lean`, `structureMap_flat`, `structureMap_geometricallyIntegral`, `ZeroScheme.lean`).
+* **P2 — Thin `v4.34.1` infrastructure reuse layer (2–3 PRs, no re-implementation):**
+  - First inspect `Aglib`'s `Curves/Picard/*` and `RightDerivedFunctorPlus/BaseChange/*`.
+  - Port/adapt from `openai/math` (`25d68c07`, preserving Apache-2.0 headers & exact commit provenance in `NOTICE`): `IdealCoefficientBaseChange.lean` (`Scheme.{u}`), `FiniteDescent/Seesaw.lean` (`Scheme.{u}`), `CartierSections/{LocalMultiplier,WeightIdeals}.lean`, and `CartierBaseChange.lean` / `CartierDegreeBaseChange.lean` (handling the `Scheme.{0}` pin).
+* **P3 — Primary `d ≥ 2` functorial divisor rule track (focus on one track first):**
+  - **Recommended primary: Track B (weighted initial-order / `Fitt₀` / ideal-coefficient rule on flat families)** — leverages `CokernelAndMinors`, `SmithNormalForm`, `WeierstrassHigherDim`, `Cy3WeightedBlowupLct`, Usage B (`diagLoss` / `FunctionFieldHeight`), and ported `IdealCoefficientBaseChange` / `LocalMultiplier` / `WeightIdeals`.
+    1. Define an explicit `d ≥ 2` source subfunctor (distinguishing marked vs unmarked).
+    2. Prove strict base-change compatibility over arbitrary flat families.
+    3. Prove sharp uniform small-`t` thresholds / Usage B height bounds (explicitly excluding unbounded collisions like `1/(72m+60) → 0`).
+    4. Prove reconstructibility or state the exact obstruction honestly.
+  - Secondary: Track A (`#039` Seshadri boundary rule on polarized surfaces, after checking `r₀(S, L)` uniformity and dependency cost).
+  - Long-term: Track C (`#066` Fano-contraction uniform Cartier sections — preprint-only core; keep separate from zero-axiom spine).
+* **P4 — Scheme-level `R₂(L)` §3.1 closure & on-demand audit:**
+  - Close [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md) (`prop-relative-jet-divisors`, `lem-wronskian`, `cor-relative-wronskians`, `L ↦ L ⊗ p^* N` invariance, curve `IsSLC`/`IsKlt`/`vol`), reusing `Aglib/Curves/Picard/*` and ported `Seesaw.lean`.
+  - Run transitive axiom audit on `alpoge-anon-claude`'s `HironakaTheorem.lean` only if a char-0 resolution bridge is needed.
+  - Keep `D_{α,β}` (PR #4/#5) parked unless unmarked fibration recovery and `deg f = 8, deg g = 12` are resolved.
 
 ## Repository conventions
 
-Use `gh` / GitHub source evidence, cloud CI only for Lean, zero `sorry` /
-`admit` / custom axioms, and `Audit.lean` for every headline declaration.
-Original contributions use MITNC-1.0 (MIT + NO CLAUDE); see `LICENSE` and
-`NOTICE`. Third-party works retain their upstream licenses.
+Use `gh` / GitHub source evidence, GitHub Actions CI only for Lean (no local `lake build` CI),
+zero `sorry` / `admit` / custom axioms, import every new module in `BirkarProblem6.lean`,
+and audit headline declarations in `Audit.lean`. Original contributions use MITNC-1.0 (`LICENSE`, `NOTICE`);
+third-party works retain their upstream licenses.
 
-## Next exact research targets (choose before writing new Lean)
-
-1. **Universal singular-inclusive Hessian–flex family over `Spec (ℤ[1/3][f, g])`**:
-   genuinely absent from `TauCeti` (`[W.IsElliptic]` only, no Hessian cubic), Aglib,
-   `openai/math`, and `AxiomMath/MMP` — assemble directly from Aglib's existing
-   `Weierstrass/BaseChange.lean`, `structureMap_flat`, `structureMap_geometricallyIntegral`,
-   and `EffectiveCartierDivisor/Relative/ZeroScheme.lean`.
-2. **Reuse/port existing `v4.34.1` / `TauCeti` infrastructure instead of hand-writing**:
-   - from `openai/math` (`25d68c07`, same `v4.34.1` toolchain): `Divisors/LineBundles/Relative/CartierBaseChange.lean`, `CartierDegreeBaseChange.lean`, `LogKodaira/`, `CartierSections/`;
-   - from `TauCeti` (`98f1a4b6`, `v4.38.0-rc2`, Apache-2.0): port `DivisorialPart.lean` or `EffectiveCartierDivisor/Functor/` only if needed for Birkar Problem (6).
-3. **Transitive axiom audit** of `alpoge-anon-claude`'s `HironakaTheorem.lean`
-   before considering any formal resolution-of-singularities bridge.
-4. **Promote `Vendor/LogPairsAglib.lean`** (currently unimported WIP) once ready,
-   or replace with verified Aglib-backed Cartier divisor lemmas.
-
-- Detailed proof and Lean interface specification for the origin-free `deg A = 3` `R_2(L)` rule: [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md).
-- Higher-dimensional (`d ≥ 2`) functorial divisor rule roadmap grounded in `openai/math` (`#066`, `#039`, `CartierBaseChange`, `CartierSections`) and `alpoge-anon-claude`: [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md).
+- Detailed proof and Lean interface specification for origin-free `R₂(L)`: [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md).
+- Higher-dimensional (`d ≥ 2`) functorial divisor rule roadmap: [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md).
+- External Lean 4 lookup audit: [`docs/ExternalLean4LookupReport2026.md`](ExternalLean4LookupReport2026.md).

@@ -177,7 +177,7 @@ This is stronger than §3.1 requires but true on our domain.
 
 Target formal objects and exact source files in current `birkar-2612-25799-problem6`:
 
-Already cloud-verified on `main`:
+Already cloud-verified on `main` (`986d9ae`, 517 audited declarations):
 - `PolarizedFlexLevel.lean` (PR #6):
   - `levelFlex_parameter_injective` / `levelFlex_set_eq_iff` (pure group level-set model of
     reconstructibility, no parameter torsion-free assumption);
@@ -187,10 +187,34 @@ Already cloud-verified on `main`:
   - `levelFlexTargetC`, `levelFlexTargetGamma`, `levelFlexTargetSigma` and proofs of
     `c' > 0`, `c/c' ∈ ℤ`, `Φ_1` membership, `Γ'` positivity and `9 ∈ Γ'`, and
     `levelFlex_targetVolumePoly_consistency`.
-- `WeierstrassFlexProjective.lean` and `WeierstrassFlex.lean`: explicit Cartier / rank-9 and
-  rank-8 coordinate-ring calculations in the special case `L = O_E(3O)` on short Weierstrass.
-- `WeierstrassJetWronskian.lean` (PR #7 in cloud CI): explicit `2`-jet determinant identity
+- `WeierstrassFlexProjective.lean` (PR #3) and `WeierstrassFlex.lean` (PR #1): explicit
+  Cartier / rank-9 (`Q_Z × k`) and rank-8 coordinate-ring calculations for `L = O_E(3O)` on
+  short Weierstrass curves (arbitrary field `k`, `3 ≠ 0`, including `Δ = 0` and `char k = 2`).
+- `WeierstrassJetWronskian.lean` (PR #7): explicit `2`-jet determinant identity
   `det M₂ = 2 Ψ₃(x) + 24x(y² − (x³+fx+g))` and unit-`2` principal ideal equality.
+- `WeierstrassPsiSeparable.lean` (PR #8): Bézout separability and squarefreeness of `Ψ₃`
+  (`12 ≠ 0`, `Δ ≠ 0`).
+- `RelativePicLevelBridge.lean` (PR #10): seesaw-to-relative-class quotient bridge.
+- `WeierstrassJetCartierBridge.lean` (PR #11): 2-jet determinant ideal equals Cartier flex
+  section in `W.toAffine.CoordinateRing`.
+- `WeierstrassFlexPointSet.lean` (PR #12): exact 8-point affine flex set (`Set.ncard = 8`,
+  algebraically closed `k`, `12 ≠ 0`, `Δ ≠ 0`).
+- `WeierstrassFlexSupportPoints.lean` (PR #13): 8 distinct maximal-ideal closed points in
+  flex Cartier support.
+
+Pending PR:
+- PR #14 (`agent/flex-reduced-quotient`, `6e76a8a`, `WeierstrassFlexReducedQuotient.lean`):
+  smooth affine flex quotient `IsReduced` (4 minor compiler errors in CI run `50993349421`).
+
+Reuse before writing (2026-12-22 lookup audit — see [`docs/ExternalLean4LookupReport2026.md`](ExternalLean4LookupReport2026.md) §6):
+- **`kangxyz/aglib` (`4f65be4e`, Lake dep, `v4.34.1`):** check `Curves/Picard/*` and
+  `RightDerivedFunctorPlus/BaseChange/*` before writing new relative curve Picard or base-change lemmas.
+- **`openai/math` (`25d68c07`, `v4.34.1`, non-dep):** `Quotients/FiniteDescent/Seesaw.lean`
+  (`Scheme.{u}`) and `Divisors/LineBundles/Relative/CartierBaseChange.lean` (`Scheme.{0}`).
+- **`TauCetiProject/TauCeti` (`98f1a4b6`, Apache-2.0, `v4.38.0-rc2`, non-dep):** reference for
+  `Modules/FittingIdeal/Pullback.lean`, `PicardFunctor/Abel/GenusOne.lean`, and `Div_{X/S}`.
+- **`AxiomMath/MMP` (`53e5ba1a`, `v4.36.0`, non-dep):** reference for
+  `MMP/Abundance/Curve/SlcPrescribedSections.lean` and `Positivity/Kleiman/RelativeCartier.lean`.
 
 Needed from full-paper repository (priority requested of `paper-owner`):
 1. Paper labels `r_{d,m}` / `c_{d,m}` and numerical identities (`r_{1,2} = 3`, `c_{1,2} = 3`,

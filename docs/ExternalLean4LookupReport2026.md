@@ -125,6 +125,8 @@
 - `TauCeti/AlgebraicGeometry/EllipticCurve/DivisionPolynomial/Universal.lean`：泛 Weierstrass 曲线及 `ψ₂, Ψ₃, ψₙ, φₙ, ωₙ` 基变换。
 - `TauCeti/AlgebraicGeometry/EffectiveCartierDivisor/Functor/Basic.lean` + `Degree/Universal.lean`：`Div_{X/S}` 函子及被表示度 `d` 函子的泛有限平坦 Cartier 除子。
 - `TauCeti/AlgebraicGeometry/EffectiveCartierDivisor/DivisorialPart.lean`：局部唯一分解 Noetherian 概形上理想层的除子部分 `I = D · J`、`codim V(J) ≥ 2`（Stacks 0BIB）。
+- `TauCeti/AlgebraicGeometry/Modules/FittingIdeal/Pullback.lean`：有限型拟凝聚模 Fitting 理想层的拉回兼容性。
+- `TauCeti/AlgebraicGeometry/PicardFunctor/Abel/GenusOne.lean`：亏格 ≤ 1 光滑适当几何连通曲线上度 1 线丛的 Abel–Jacobi 映射。
 
 ### 2. `kangxyz/aglib`（commit `4f65be4e`，**已是本仓库 `v4.34.1` Lake 依赖**）
 - `Aglib/AlgebraicGeometry/EllipticCurve/Weierstrass/BaseChange.lean`：`coefficientBaseChange_isPullback`（任意环同态的射影 Weierstrass 曲线基变换）。
@@ -132,15 +134,22 @@
 - `Aglib/AlgebraicGeometry/EllipticCurve/Weierstrass/Geometry.lean`：`structureMap_geometricallyIntegral`（域上任意方程，含奇异）。
 - `Aglib/AlgebraicGeometry/EffectiveCartierDivisor/Relative/BaseChange.lean`：`isRelativeEffectiveCartier_iff_of_isPullback`（任意基变换判据）。
 - `Aglib/AlgebraicGeometry/EffectiveCartierDivisor/Relative/ZeroScheme.lean`：`isRelativeEffectiveCartier_zeroInclusion_of_geometricallyIntegral`（Kleiman Thm 3.13）。
+- `Aglib/AlgebraicGeometry/Curves/Picard/*`（`DivisorClass`、`DivisorSheaf`、`EffectiveClass`、`KummerExactness`、`NormDegree`）及 `Aglib/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlus/BaseChange/*`。
 
 ### 3. `openai/math`（commit `25d68c07`，`v4.34.1` 同工具链，非 Lake 依赖）
-- `lean/OAI/AlgebraicGeometry/Divisors/LineBundles/Relative/CartierBaseChange.lean`、`CartierDegreeBaseChange.lean`（相对 Cartier 除子与顶部 Chow 推前基变换）。
-- `lean/OAI/AlgebraicGeometry/LogKodaira/{Adjunction,BaseChange,Blowup,BoundaryPullback,RelativeCanonical,...}.lean`。
-- `lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Level/GroupDivisionOverBase.lean`。
+- **`Scheme.{u}` 宇宙多态（优先移植）**：
+  - `lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean`（平坦源上仿射基变换下的系数理想）；
+  - `lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean`（`trivial` 下降步骤）；
+  - `lean/OAI/AlgebraicGeometry/CartierSections/{LocalMultiplier,WeightIdeals}.lean`。
+- **`Scheme.{0}`（移植时需升宇宙或封装）**：
+  - `lean/OAI/AlgebraicGeometry/Divisors/LineBundles/Relative/CartierBaseChange.lean`（`relativeCartier_regularPrincipalImageIdeals_baseChange`）、`CartierDegreeBaseChange.lean`。
+- 其余相关模块：`lean/OAI/AlgebraicGeometry/LogKodaira/{Adjunction,BaseChange,Blowup,BoundaryPullback,RelativeCanonical,...}.lean`、`lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Level/GroupDivisionOverBase.lean`。
+- `#066`（`CartierChartCompactnessSupport.lean`）仅证单卡紧致性；`#039`（`MaximalSeshadriConstants.lean`）中 `r₀(S, L)` 依赖 `(S, L)` 且非显式。
 
 ### 4. `AxiomMath/MMP`（commit `53e5ba1a`，`v4.36.0`，非 Lake 依赖）
 - 完整极小模型纲领相关模块（`MMP/AlgebraicGeometry/MMP/*`、`Chow/*`、`Bertini/*`、`Analytic/CartierDivisorDictionary.lean`）。
+- 与曲线/slc/相对 Cartier 直接相关：`MMP/AlgebraicGeometry/MMP/Abundance/Curve/SlcPrescribedSections.lean`、`Singularities/Slc/NormalizationConductorFormula.lean`、`Positivity/Kleiman/RelativeCartier.lean`、`Intersection/Surface/RiemannRochHodgeIndex.lean`。
 
 ### 5. 经全量检索后**确认仍未被上述仓库覆盖**的真正空白
-1. **奇异纤维（`Δ = 0`，不要求 `[W.IsElliptic]`）上的射影 Hessian–flex 除子**：`TauCeti` 的 `ThreeTorsion` / `E[3]` 均要求光滑椭圆曲线，且无 Hessian 三次式 `3XY² + 3fX²Z + 9gXZ² - f²Z³`。本仓库 `WeierstrassFlexProjective.lean` 已完成域 `k`（`3 ≠ 0`，含 `Δ = 0`、`char k = 2`）；若要升级至 `Spec (ℤ[1/3][f, g])` 泛族，应直接复用 Aglib 上述 `BaseChange` + `ZeroScheme` + `structureMap_flat` 装配，不要手写基础引理。
+1. **奇异纤维（`Δ = 0`，不要求 `[W.IsElliptic]`）上的射影 Hessian–flex 除子**：`TauCeti` 的 `ThreeTorsion` / `E[3]` 均要求光滑椭圆曲线，且无 Hessian 三次式 `3XY² + 3fX²Z + 9gXZ² - f²Z³`。本仓库 `WeierstrassFlexProjective.lean` 已完成域 `k`（`3 ≠ 0`，含 `Δ = 0`、`char k = 2`）；升级至 `Spec (ℤ[1/3][f, g])` 泛族应直接复用 Aglib 的 `BaseChange` + `ZeroScheme` + `structureMap_flat` 装配。
 2. **Birkar `arXiv:2612.25799` Problem (6) 函子除子规则 × 算术张量几何（Usage B）**：上述外部仓库中零命中。
