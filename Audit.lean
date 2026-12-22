@@ -638,3 +638,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms OAI.CartierSections.LocalMultiplier.admittingExponents_relativelyOpen
 #print axioms OAI.CartierSections.LocalMultiplier.admittingExponents_contractible
 #print axioms OAI.CartierSections.LocalMultiplier.exists_eq_top_of_iSup_eq_top
+
+-- StringTheory.WeierstrassFlexProjectiveReduced
+#print axioms BirkarProblem6.StringTheory.affineFlexQZ_isReduced
+#print axioms BirkarProblem6.StringTheory.affineFlexQZ_prod_k_isReduced
+#print axioms BirkarProblem6.StringTheory.projectiveFlex_globalSections_isReduced
+#print axioms BirkarProblem6.StringTheory.projectiveFlex_smooth_reduced_rank_nine_and_support
+#print axioms BirkarProblem6.StringTheory.projectiveFlex_reduced_algebraicClosure_example
