@@ -628,3 +628,13 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.isReduced_of_distinct_maximal_finrank
 #print axioms BirkarProblem6.StringTheory.isReduced_affineFlexQuotient_smooth
 #print axioms BirkarProblem6.StringTheory.isReduced_affineFlexQuotient_algebraicClosure_example
+
+-- Vendor.OpenAILocalMultiplier (openai/math port, Apache-2.0)
+#print axioms OAI.CartierSections.LocalMultiplier.exists_unit_quotient_of_span_eq
+#print axioms OAI.CartierSections.LocalMultiplier.rounding_criterion
+#print axioms OAI.CartierSections.LocalMultiplier.mem_admittingExponents_iff
+#print axioms OAI.CartierSections.LocalMultiplier.admittingExponents_convex
+#print axioms OAI.CartierSections.LocalMultiplier.admittingExponents_nonempty_iff
+#print axioms OAI.CartierSections.LocalMultiplier.admittingExponents_relativelyOpen
+#print axioms OAI.CartierSections.LocalMultiplier.admittingExponents_contractible
+#print axioms OAI.CartierSections.LocalMultiplier.exists_eq_top_of_iSup_eq_top

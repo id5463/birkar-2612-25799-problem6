@@ -124,3 +124,8 @@ Original contributions are under **MIT + NO CLAUDE License (`MITNC-1.0`)**;
 see [`LICENSE`](LICENSE). The SPDX expression is `LicenseRef-MITNC-1.0`.
 Third-party works retain their upstream licenses and attribution; see
 [`NOTICE`](NOTICE).
+
+Vendored ported files under `BirkarProblem6/Vendor/OpenAI*` (and other files
+explicitly marked as Apache-2.0 ports) remain under their upstream Apache
+License 2.0; see their file headers, [`NOTICE`](NOTICE), and
+[`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).

@@ -47,4 +47,5 @@ import BirkarProblem6.Vendor.ExteriorPowerGrading
 import BirkarProblem6.Vendor.LogPairs
 import BirkarProblem6.Vendor.AffineLogThresholds
 import BirkarProblem6.Vendor.LogPairsWitness
+import BirkarProblem6.Vendor.OpenAILocalMultiplier
 import BirkarProblem6.ExternalCitations
