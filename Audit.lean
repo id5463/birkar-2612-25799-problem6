@@ -598,3 +598,11 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.levelFlex_relative_parameter_injective
 #print axioms BirkarProblem6.StringTheory.levelFlex_seesaw_kernel_difference
 #print axioms BirkarProblem6.StringTheory.levelFlex_seesaw_concrete_rationals
+
+-- StringTheory.WeierstrassFlexPointSet
+#print axioms BirkarProblem6.StringTheory.affineFlexPoints
+#print axioms BirkarProblem6.StringTheory.y_ne_zero_mem_affineFlexPoints
+#print axioms BirkarProblem6.StringTheory.negY_mem_affineFlexPoints
+#print axioms BirkarProblem6.StringTheory.negY_fixed_point_free
+#print axioms BirkarProblem6.StringTheory.ncard_affineFlexPoints
+#print axioms BirkarProblem6.StringTheory.affineFlex_algebraicClosure_example
