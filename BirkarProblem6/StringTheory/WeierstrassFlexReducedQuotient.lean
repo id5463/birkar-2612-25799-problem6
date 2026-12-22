@@ -97,21 +97,22 @@ theorem isReduced_of_distinct_maximal_finrank {ι : Type*} [Fintype ι]
       Finset.sum_le_sum (fun i _ => hpos i)
     rw [hpi]
     simpa using hsum
-  have S : Submodule k Q := LinearMap.ker Φ
-  have hadd : Module.finrank k (Q ⧸ S) + Module.finrank k S = Module.finrank k Q :=
-    Submodule.finrank_quotient_add_finrank S
-  have heq : Module.finrank k (Q ⧸ S) = Module.finrank k ((i : ι) → (Q ⧸ M i)) := by
+  have hadd : Module.finrank k (Q ⧸ (LinearMap.ker Φ : Submodule k Q)) +
+      Module.finrank k (LinearMap.ker Φ) = Module.finrank k Q :=
+    Submodule.finrank_quotient_add_finrank (LinearMap.ker Φ)
+  have heq : Module.finrank k (Q ⧸ (LinearMap.ker Φ : Submodule k Q)) =
+      Module.finrank k ((i : ι) → (Q ⧸ M i)) := by
     exact (LinearMap.quotKerEquivOfSurjective Φ hSurj).finrank_eq
   rw [heq] at hadd
-  have hkernat : Module.finrank k S = 0 := by omega
-  have hSbot : S = ⊥ := Submodule.finrank_eq_zero.mp hkernat
+  have hkernat : Module.finrank k (LinearMap.ker Φ) = 0 := by omega
+  have hker : LinearMap.ker Φ = ⊥ := Submodule.finrank_eq_zero.mp hkernat
   refine { eq_zero := ?_ }
   intro x hx
   rcases hx with ⟨n, hxn⟩
   have hxM : ∀ i : ι, x ∈ M i := by
     intro i
     haveI hi : (M i).IsMaximal := hMmax i
-    haveI := Ideal.Quotient.field (M i)
+    letI := Ideal.Quotient.field (M i)
     have hpow : (Ideal.Quotient.mk (M i) x) ^ n = 0 := by
       calc
         (Ideal.Quotient.mk (M i) x) ^ n = Ideal.Quotient.mk (M i) (x ^ n) := (map_pow _ _ _).symm
@@ -119,11 +120,11 @@ theorem isReduced_of_distinct_maximal_finrank {ι : Type*} [Fintype ι]
         _ = 0 := map_zero _
     have h0 : Ideal.Quotient.mk (M i) x = 0 := IsReduced.eq_zero _ ⟨n, hpow⟩
     exact Ideal.Quotient.eq_zero_iff_mem.mp h0
-  have hxker : x ∈ S := by
+  have hxker : x ∈ LinearMap.ker Φ := by
     rw [LinearMap.mem_ker]
     funext i
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (hxM i)
-  rw [hSbot] at hxker
+  rw [hker] at hxker
   simpa using hxker
 
 end GeneralAlgebra
