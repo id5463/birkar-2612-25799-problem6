@@ -553,3 +553,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.levelFlex_nine_mem_gamma
 #print axioms BirkarProblem6.StringTheory.levelFlex_coeff_mem_targetPhi
 #print axioms BirkarProblem6.StringTheory.levelFlex_targetVolumePoly_consistency
+
+-- StringTheory.WeierstrassJetWronskian
+#print axioms BirkarProblem6.StringTheory.scaledSecondJetMatrix
+#print axioms BirkarProblem6.StringTheory.det_scaledSecondJetMatrix
+#print axioms BirkarProblem6.StringTheory.map_scaledSecondJetMatrix
+#print axioms BirkarProblem6.StringTheory.det_scaledSecondJetMatrix_eq_psi_add_curve
+#print axioms BirkarProblem6.StringTheory.det_scaledSecondJetMatrix_on_curve
+#print axioms BirkarProblem6.StringTheory.span_det_scaledSecondJet_eq_span_psi_on_curve
+#print axioms BirkarProblem6.StringTheory.det_scaledSecondJetMatrix_map_on_curve
+#print axioms BirkarProblem6.StringTheory.jetTwo_concrete_flex_and_nonflex
+#print axioms BirkarProblem6.StringTheory.jetTwo_concrete_principal_ideals_differ
