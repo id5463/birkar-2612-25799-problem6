@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace BirkarProblem6.StringTheory
 
-open Polynomial AlgebraicGeometry.Scheme.Hom
+open Polynomial AlgebraicGeometry AlgebraicGeometry.Scheme.Hom
 
 universe u
 
@@ -53,7 +53,7 @@ theorem curveMk_scalar {k : Type u} [Field k] (f g a : k) :
     curveMk f g (Polynomial.C (Polynomial.C a)) = algebraMap k (curveCoordRing f g) a := by
   unfold curveMk
   rw [IsScalarTower.algebraMap_apply k (Polynomial k) (curveCoordRing f g),
-    Algebra.algebraMap_eq_smul_one, WeierstrassCurve.Affine.CoordinateRing.smul, one_mul] <;> simp
+    Algebra.algebraMap_eq_smul_one, WeierstrassCurve.Affine.CoordinateRing.smul, mul_one] <;> simp
 
 /-- The standard coordinate-ring classes `(xA, yA)` satisfy the short Weierstrass equation. -/
 theorem curveX_sq_relation {k : Type u} [Field k] (f g : k) :
@@ -69,7 +69,7 @@ theorem curveX_sq_relation {k : Type u} [Field k] (f g : k) :
     refine ⟨1, ?_⟩
     rw [WeierstrassCurve.Affine.polynomial]
     dsimp [xB, yB, cB, shortWeierstrassCurve]
-    simp only [Polynomial.C_0, zero_mul, add_zero, zero_add]
+    simp only [Polynomial.C_0, map_add, map_sub, map_mul, map_pow, zero_mul, add_zero, zero_add]
     ring
   have hraw : curveY f g ^ 2 =
       curveX f g ^ 3 +
@@ -92,8 +92,12 @@ theorem eval_psi_at_curveX_eq_flexSection {k : Type u} [Field k] (f g : k) :
       (curveMk f g).comp Polynomial.C := by
     apply Polynomial.ringHom_ext
     · intro a
-      simp [curveMk_scalar, φ]
-    · simp [xA, curveX]
+      show Polynomial.eval₂ φ xA (Polynomial.C a) =
+        curveMk f g (Polynomial.C (Polynomial.C a))
+      rw [curveMk_scalar, Polynomial.eval₂_C] <;> rfl
+    · show Polynomial.eval₂ φ xA Polynomial.X =
+        curveMk f g (Polynomial.C Polynomial.X)
+      rw [Polynomial.eval₂_X] <;> rfl
   have h1 := congrArg (fun r : k[X] →+* A => r W.Ψ₃) hhom
   have h_eval : W.Ψ₃.eval₂ φ xA = curveMk f g (Polynomial.C W.Ψ₃) := by
     simpa [RingHom.comp_apply] using h1
@@ -114,7 +118,8 @@ theorem jetDeterminant_span_eq_flexSection {k : Type u} [Field k] (f g : k)
   let A := curveCoordRing f g
   have hu2 : IsUnit (2 : A) := by
     have hu : IsUnit (2 : k) := isUnit_iff_ne_zero.mpr h2
-    simpa using hu.map (algebraMap k A)
+    have hu2map := hu.map (algebraMap k A)
+    rwa [map_ofNat] at hu2map
   have hspan := span_det_scaledSecondJet_eq_span_psi_on_curve (R := A) hu2
     (algebraMap k A f) (algebraMap k A g) (curveX f g) (curveY f g)
     (curveX_sq_relation f g)
