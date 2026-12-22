@@ -614,6 +614,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.evalAtPoint
 #print axioms BirkarProblem6.StringTheory.evalAtPoint_surjective
 #print axioms BirkarProblem6.StringTheory.pointIdeal_eq_ker_evalAtPoint
+#print axioms BirkarProblem6.StringTheory.pointIdealAlgEquiv
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_eq
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_eq_zero_of_mem
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_algebraMap
 #print axioms BirkarProblem6.StringTheory.pointIdeal_isMaximal
 #print axioms BirkarProblem6.StringTheory.flexSection_mem_pointIdeal
 #print axioms BirkarProblem6.StringTheory.pointIdeal_injOn_affineFlexPoints
