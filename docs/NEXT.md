@@ -56,6 +56,17 @@ reusing `StringTheory.Ψ₃_shortWeierstrassCurve` with no duplicate `Ψ₃` exp
     0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
   - Merged to `main` as `7403b9009acdb1786356f20b9a01a89026bc9ebd`.
 
+## Active research track: coefficient divisor candidate
+
+Branch `agent/coefficient-divisor` introduces
+`BirkarProblem6/StringTheory/WeierstrassCoefficientDivisor.lean`, the verified
+algebraic/cokernel core of `D_{α,β} = σ + α div(f) + β div(g)` for
+`α = p/m`, `β = q/m`, with principal generator `f^p g^q`. Its target is not yet
+claimed to satisfy full `S_{Ξ'}`. The required next proofs are universal relative
+Cartier data, a non-empty base-change-closed target domain with slc/lct bounds, and
+true general-fiber volume membership in `Γ'`. This track runs alongside the separate
+full-paper formalization repository.
+
 ## In progress / scope boundaries
 
 * `WeierstrassFlexProjective.lean` is proved over any field `k` with `(3 : k) ≠ 0`
