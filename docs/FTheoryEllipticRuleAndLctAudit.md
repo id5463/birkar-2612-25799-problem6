@@ -88,9 +88,63 @@
 
 ---
 
-## 5. 下一步可执行项
+## 5. `saasom/effective-rational-szpiro` 源码核查结论
 
-1. **核查并借鉴 `saasom/effective-rational-szpiro`**：读其 `SzpiroTamagawa/Solution.lean` 与 `SzpiroKO/Content.lean`，评估其绕开 Kodaira 分类控制局部指标的手法能否平移至二维基环 $\mathbb{C}[[s, t]]$ 上的判别式与 `lct` 下界。
-2. **形式化补全 `Y_q` / `Z_{7,41}` 与约化判别式 Corollary**（仅在确定值得入仓后，按蓝图→Lean 骨架→CI 门禁流程推进）。
-3. **并行对照 `smithian/atg` 与 `kimihiro64/hodge-tensor`**，以及在等 *Three tests* PDF 期间评估路线 C（纯 $(X, A)$ 上的典范 Fourier–Mukai 核）。
+已直接核读 `SzpiroKO/Content.lean`、`SzpiroTamagawa/Solution.lean` 与 `SzpiroTamagawa/ComponentBound.lean`：
+
+- **可平移至余维 1（特征 $0$ 曲线的 DVR $\mathcal{O}_{B,C}$，无 `2, 3` 野素数）**：
+  1. `SzpiroKO.common` 不经 Kodaira 分类，仅凭极小性（$\operatorname{ord}_C(f) < 4$ 或 $\operatorname{ord}_C(g) < 6$）导出 $\operatorname{ord}_C(\gcd(f^3, g^2)) \le 10$；
+  2. `ComponentBound.local_bound` 将坏素理想按**尖点/加性约化**（指标 $\le 4$）与**乘法约化**（指标 $\le \operatorname{ord}_p(\Delta)$）二分，绕开逐类枚举 Kodaira 纤维。
+- **不可直接平移至余维 2（二维正则局部环 $\mathbb{C}[[s,t]]$）**：
+  $\mathbb{C}[[s,t]]$ 不是离散赋值环，余维 1 极小性无法排除余维 2 处任意高的加权消失阶（即 `rFoldIIstarG 2 k` 与 `Y_q` 给出局部 $\operatorname{lct} \to 0$ 的根源）。因此全局 $\delta_3(\mathbb{P}^2) > 0$ 必须结合**全局次数约束**（$\deg f = 12,\; \deg g = 18$）与**二维加权爆破 / 有界性论证**。
+
+---
+
+## 6. 2026 年椭圆 CY 文献防撞车补充
+
+1. **`arXiv:2611.37923v1`（2026-11-27，Seung-Joo Lee）**：综述 6D $\mathcal{N}=(1,0)$ F-theory 椭圆 CY3 显式界——张量多重态 $T \le 567$（底曲面 Picard 秩 $\rho(Z) \le 568$，借助 $(Z, \Lambda_Z + M_Z)$ 一致 lc 条件）与阿贝尔矢量 $N = \operatorname{rk}\mathrm{MW}(\pi) \le 18$（有理纤维化底）、$N \le 28$（$\mathbb{P}^2$ 底，见 `arXiv:2603.24666v3`，2026-12-11 更新）。
+2. **`arXiv:2607.27048`（2026-07-29）**：非乘积型椭圆 CY4 有界性与 Hodge 丛 b-Cartier 指标。
+3. **`arXiv:2511.16562v5`（2026-03-22）**：与 Sylvester 数列 `2, 3, 7, 43, ...` 相关的完备模空间塔 $\mathcal{E}_n$；第 5 节已将 Weierstrass 极小形式、canonical 判据、纤维 `lct` 公式、典范丛公式、Tate 算法与 Kodaira 分类推广至高维。
+
+**差异定位**：上述文献均未构建总空间 $X$ 上 $D_c = \sigma + c\pi^*\Delta$ 的 Birkar §3.1 函子除子规则，也未确定固定 $\mathbb{P}^2$ 上所有 klt 极小 Weierstrass CY3 的全局最优阈值 $\delta_3(\mathbb{P}^2) = \inf \operatorname{lct}(X, \pi^*\Delta)$。
+
+---
+
+## 7. 固定 $\mathbb{P}^2$ 极值初检与自纠记录
+
+在 $B = \mathbb{P}^2$（$\deg f = 12,\; \deg g = 18,\; \deg \Delta = 36$）上：
+
+- **`f = 0`（$j = 0$）**：
+  - 次数 $\le 18$ 的全部 Brieskorn–Pham 型 $s^p + t^q$（klt 充要条件 $(p-6)(q-6) < 36$）中最小值为 `s^{11} + t^{13}`（`1/1716`）；
+  - 次数 $\le 18$ 的全部双单项式 $s^{a_1}t^{b_1} + s^{a_2}t^{b_2}$（排除余维 1 非极小与原点 `(8,12)`）中最小者仍为 `s^{11} + t^{13}`（`1/1716`），其次 $st^9 + s^{14}t$（`1/1500`）与 $t^{17} + s^7t^4$（`1/1428`）；
+  - 无次数上限时 Brieskorn–Pham 最小值为 `s^7 + t^{41}`（`1/3444`），对应 Sylvester 数 $s_2 = 7$ 与 $s_3 - 2 = 41$。
+- **自纠记录（`(s² - t³)⁵` 微扰陷阱）**：
+  先前猜测给 $(s^2 - t^3)^5$ 加权重大于 $30$ 的微扰（如 $st^{14}$，权 `31`）可得到 klt 比值 `1/1860`。但在尖点消解图表 $(z, e)$（$s = z^3 a,\; t = z^2,\; e = a^2 - 1$）中展开后，微扰仅贡献 $z^{31}$，例外除子 $\{z = 0\}$ 仍满足 $\operatorname{ord}_z(g) = 30$ 与 $a(E_{\mathrm{cusp}}) = 0$，**仍为 lc 而非 klt**。若要恢复 klt，微扰权须严格小于 $30$（如 $s^3 t^{10}$，权 `29`，此时 $a = 1/6$、$\operatorname{ord}(\Delta) = 58$，比值 `1/348`）。
+- **`f ≠ 0` 乘法/节点抵消（$f = -3u^2,\; g = 2u^3 + \epsilon$）**：
+  换元 $x \mapsto x + u$ 后得 $y^2 - x^2(x + 3u) - \epsilon = 0$；余维 1 极小性禁止 $u$ 沿曲线重数 $\ge 2$。精确有理数验算样例：
+  - $u = s^3 + t^3,\; \epsilon = t^{17}$：比值 `1/40`；
+  - $u = s^3 + t^4,\; \epsilon = t^{17}$：比值 `1/87`；
+  - $u = s^3 + t^4,\; \epsilon = s^{18}$：比值 `1/108`。
+
+---
+
+## 8. 路线 A 的 6 命题自然语言蓝图
+
+输入为带标记子函子 $\mathfrak{F}_{\mathrm{ell}}$（固定 $B = \mathbb{P}^2$ 或光滑 Fano 曲面上的 klt 极小短 Weierstrass CY3，带零截面 $\sigma$ 且 $\Delta \not\equiv 0$）；输出 $D_c = \sigma + c\pi^*\Delta$（$c \in \mathbb{Q}_{>1/12}$）。
+
+1. **命题 1（良定义、等变性与基变换）**：$D_c$ 为相对 Mumford 除子，在 $f \mapsto u^4 f,\; g \mapsto u^6 g$ 与底簇同构下不变，且与不落出 $\mathfrak{F}_{\mathrm{ell}}$ 的基变换相容。*现状*：已有仓内代数与 `Scheme` 拉回骨架，待封装至全局射影相对 Mumford 除子。
+2. **命题 2（丰盈性与 $\sigma'$）**：由 $D_c|_\sigma = (12c-1)(-K_B)$ 与 $D_c \cdot F = 1$ 得 $c > \frac{1}{12}$，并固定体积 $((12c)^3 - (12c-1)^3)(-K_B)^2$。*现状*：代数公式已证，待补含奇异纤维总空间的完整丰盈性证明。
+3. **命题 3（非 klt 障碍定理）**：若 $X$ 有 lc 中心落在 $\{\Delta = 0\}$ 上，则对所有 $t > 0$ 违反 §2.6 稳定性（`cy3_cuspidal_IIstar_non_klt`）。*现状*：已闭合。
+4. **命题 4（全局一致阈值 $\delta_3(\mathbb{P}^2) > 0$ 与显式下界）**：*开放核心*，需排查 `f = 0` 三项及以上、非环面坐标变换、`f ≠ 0` 抵消项，并验证全局 $\mathbb{P}^2$ 样例在全空间（含 $u = 0$）满足 klt 与极小性。
+5. **命题 5（退化边界与完备化闭包）**：明确 $\Delta_0 \equiv 0$ 或非 klt `(4,6)`/`(8,12)` 退化处的处理（开子函子 vs 参照 `arXiv:2511.16562v5` 紧化边界）。*现状*：待定。
+6. **命题 6（去标记化判定）**：判定 $d = 3$ 能否仅凭无标记 $(X, A)$ 等变恢复 $\sigma$ 与 $\pi$；若不能，须诚实保留 $\mathfrak{F}_{\mathrm{ell}}$ 子函子限定或转向路线 C。*现状*：待定。
+
+---
+
+## 9. 下一步执行顺序（C → A → B）
+
+1. **C（本节已完成）**：同步以上核查结果与 6 命题蓝图至本文件并推送 GitHub。
+2. **A（进行中）**：排查命题 4 的两个盲区（`f = 0` 三项及以上/非环面与一般 `f ≠ 0` 抵消），并逐图表验证全局 $\mathbb{P}^2$ 模型 $g = s^{11}u^7 + t^{13}u^5 + s^{18} + t^{18}$ 的全空间 klt 与极小性。
+3. **B（待做）**：精读 `arXiv:2611.37923v1` §3 与 `arXiv:2511.16562v5` §5，摘录可直接引用的已知引理与证明技巧。
 4. **待确认旧 PR**：PR #18（`agent/flex-universal`，`d = 1` 冻结线）是否关闭。
+
