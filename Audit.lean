@@ -684,3 +684,42 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.PowerSheaf.tensorPowerHomEquiv_postcomp
 #print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.Maps.tensorPowerMap_id
 #print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.RestrictionMaps.tensorPowerRestrictIso_naturality
+
+-- Vendor/OAI IdealCoefficientBaseChange bundle (openai/math commit 25d68c07, Apache-2.0)
+-- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientBaseChange (bundle main root module)
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientBaseChange.affineIdealCoefficient_baseChange
+-- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_kernel_ideal
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_subscheme_kernel
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_ideal_map
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_ideal_comap
+-- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families.FlatClosedFamily.proper
+-- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.BaseChange
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.BaseChange.closedFamilyBaseChange_isPullback
+-- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.Transport
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.Transport.closedFamilyTransport_isPullback
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families.FlatClosedFamily.ext
+-- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations.ProjectivePresentation.proper
+#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations.QuasiProjectivePresentation.separated
+-- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests.affineIdealCoefficient_unique
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests.affineIdealCoefficient_test
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests.affineIdealCoefficient_of_tests
+-- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_comap_map_closed
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_map_closed_injective
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_map_comap_closed
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_map_closed_range
+-- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing.ideal_comap_iso_eq_bot_iff
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing.pullback_ideal_vanishing_comp
+-- OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange.toImage_schemeTheoreticallyDominant
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange.kernel_flat_baseChange
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange.ideal_vanishing_flat_baseChange
+-- OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_map
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_comap
+#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_kernel
