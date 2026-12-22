@@ -27,6 +27,7 @@ import BirkarProblem6.StringTheory.WeierstrassJetCartierBridge
 import BirkarProblem6.StringTheory.WeierstrassPsiSeparable
 import BirkarProblem6.StringTheory.WeierstrassFlexPointSet
 import BirkarProblem6.StringTheory.WeierstrassFlexSupportPoints
+import BirkarProblem6.StringTheory.WeierstrassFlexReducedQuotient
 import BirkarProblem6.StringTheory.WeierstrassHigherDim
 import BirkarProblem6.StringTheory.WeierstrassProjective
 import BirkarProblem6.StringTheory.WeierstrassFermatAllDim
