@@ -564,3 +564,20 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.det_scaledSecondJetMatrix_map_on_curve
 #print axioms BirkarProblem6.StringTheory.jetTwo_concrete_flex_and_nonflex
 #print axioms BirkarProblem6.StringTheory.jetTwo_concrete_principal_ideals_differ
+
+-- StringTheory.WeierstrassPsiSeparable
+#print axioms BirkarProblem6.StringTheory.cubicRightPoly
+#print axioms BirkarProblem6.StringTheory.psiThreeExplicit
+#print axioms BirkarProblem6.StringTheory.bezCubic
+#print axioms BirkarProblem6.StringTheory.bezQuad
+#print axioms BirkarProblem6.StringTheory.psi_eq_psiThreeExplicit
+#print axioms BirkarProblem6.StringTheory.bezout_cubic_psiThree
+#print axioms BirkarProblem6.StringTheory.derivative_psiThreeExplicit
+#print axioms BirkarProblem6.StringTheory.derivative_short_psiThree
+#print axioms BirkarProblem6.StringTheory.no_common_root_cubic_psiThree
+#print axioms BirkarProblem6.StringTheory.y_ne_zero_of_flex_on_smooth_curve
+#print axioms BirkarProblem6.StringTheory.isCoprime_psiThree_cubicRight_of_disc_ne_zero
+#print axioms BirkarProblem6.StringTheory.isCoprime_psiThree_derivative
+#print axioms BirkarProblem6.StringTheory.separable_short_psiThree
+#print axioms BirkarProblem6.StringTheory.squarefree_short_psiThree
+#print axioms BirkarProblem6.StringTheory.psiThree_bezout_certificate_example
