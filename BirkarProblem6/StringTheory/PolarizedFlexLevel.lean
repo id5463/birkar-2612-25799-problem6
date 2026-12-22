@@ -130,6 +130,7 @@ def levelFlexFiberEquivTorsion {E : Type u} [AddCommGroup E] (q : ℕ) (b : E)
   invFun t := ⟨p₀ + (t : E), by
     have ht : q • (t : E) = 0 := t.2
     have h0 : q • p₀ = b := hp0
+    change q • (p₀ + (t : E)) = b
     rw [smul_add, h0, ht, add_zero]⟩
   left_inv x := by
     apply Subtype.ext
@@ -248,7 +249,8 @@ theorem levelFlex_targetVolumePoly_consistency :
   have hC : (Polynomial.C (3 : ℚ)) ^ 2 = Polynomial.C (9 : ℚ) := by
     rw [← map_pow]
     norm_num
-  simp [BirkarProblem6.Core.targetVolumePoly, levelFlexTargetSigma, Finset.sum_range_succ, hC]
+  simp [BirkarProblem6.Core.targetVolumePoly, levelFlexTargetSigma, Finset.sum_range_succ]
+  rw [hC]
   ring
 
 end BirkarProblem6.StringTheory
