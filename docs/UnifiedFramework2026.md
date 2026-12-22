@@ -6,8 +6,9 @@ in it is a pointer to [`docs/NEXT.md`](NEXT.md) and the linked PR pages, and whe
 `docs/NEXT.md` disagree, `docs/NEXT.md` plus the PR pages win. The direction → carrier map that
 turns this outline into concrete repository locations is [`docs/ResearchMap2026.md`](ResearchMap2026.md).
 Item §5.1 below (pushing the local `WeierstrassLineContact.lean` PR) was still pending when this
-file was committed: no `agent/line-contact-vanishing` branch and no line-contact PR existed on the
-remote at that point.
+file was first committed; 截至 `2026-12-22T15:25Z` the branch `agent/line-contact-vanishing` and
+PR #25 now exist, but PR #25's head run `51093077834` concluded `failure`, so nothing from that
+line is merged — 以 PR 页为准.
 **Purpose:** contract the four existing research threads of `birkar-2612-25799-problem6`
 into one framework that links them theorem-by-theorem, then turn that framework into a
 paper aimed at a Q4 (四区) journal.
