@@ -4,20 +4,29 @@ This is the single current progress record for the repository. Replace the
 status and evidence below at each stable checkpoint; do not create competing
 progress files.
 
-## Active status (`main` after PR #23, plus this docs sync)
+Every state claim below is **截至核实时点** (as of one verification timestamp, given in each
+section) and is read from the GitHub API and from GitHub Actions job logs. Anything that can move
+between reads — open PRs, PR CI, the companion repository's metrics — is explicitly marked
+"以 PR 页 / 仓库页为准" instead of being frozen here.
 
-Verified via GitHub API when this file was written (2026-12-22, after the `main` push CI of PR #23):
+## Active status (`main` after PR #24 docs sync) — 截至 `2026-12-22T15:25Z`
 
-- `main` HEAD: `7475e440e7d680649a24ecef85d63812db657ed8` (merge commit of PR #23).
+- `main` HEAD: `4f2fbc5efe41b2c959c70dead4a911a35add9545` (merge commit of PR #24; docs only).
 - Latest `main` push CI: `Lean Action CI` run
-  [51056942523](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51056942523)
-  — `completed` / `success` (created `2026-12-22T12:25:39Z`, finished `12:27:49Z`); steps
+  [51092581496](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51092581496)
+  — `completed` / `success` (created `2026-12-22T15:13:31Z`, finished `15:15:55Z`); steps
   `Build Lean project` and `Run gate verification` both `success`.
 - Gate output from that run's job log:
   - `OK: Scanned 85 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.`
   - `OK: Audited 605 declarations (11 axiom-free, 594 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`
-  - The 85 files are the 84 modules imported by `BirkarProblem6.lean` plus `BirkarProblem6.lean`
-    itself; `gate.sh` scans exactly `BirkarProblem6/**/*.lean` + `BirkarProblem6.lean`.
+- Those numbers are unchanged across the docs-only merge: the PR #24 head run
+  [51091708699](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51091708699)
+  (sha `58de69bf`) logged the same `Scanned 85` / `Audited 605`, and the previous `main` push run
+  [51056942523](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51056942523)
+  (sha `7475e44`, PR #23) did too. A docs change cannot move them: `gate.sh` scans exactly
+  `BirkarProblem6/**/*.lean` + `BirkarProblem6.lean`.
+- The 85 files are the 84 modules imported by `BirkarProblem6.lean` plus `BirkarProblem6.lean`
+  itself.
 - Toolchain: `leanprover/lean4:v4.34.1` (`lean-toolchain`).
 
 Recent consecutive `main` push CI successes (`Lean Action CI`, all `completed` / `success`; listed
@@ -33,23 +42,28 @@ in merge order, one row per merged PR):
 | #20 P2 `Seesaw` bundle port | `d2d4f8e790309816bc93fe74a91bdb5e4eca19fe` | [51050047112](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51050047112) |
 | #22 P2 `IdealCoefficientBaseChange` bundle port | `e98f0e3fe27d5278202608ebe916664fee690b4d` | [51052124810](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51052124810) |
 | #23 tangent contact order 3 at flex / 2 elsewhere | `7475e440e7d680649a24ecef85d63812db657ed8` | [51056942523](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51056942523) |
+| #24 docs: unified framework + research map + NEXT sync | `4f2fbc5efe41b2c959c70dead4a911a35add9545` | [51092581496](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51092581496) |
 
-## Open PR and known maintenance items
+## Open PR and known maintenance items — 截至 `2026-12-22T15:25Z`
 
 Checked via the GitHub API together with the table above; anything that can move is "以 PR 页为准".
 
 - **Open PR #18 — P1.2** (`WeierstrassFlexUniversal.lean`, branch `agent/flex-universal`): the
   universal singular-inclusive projective Hessian–flex `IsRelativeEffectiveCartier` divisor over
-  `Spec` of the `3`-inverted polynomial parameter ring. CI is **still being repaired**: earlier head
-  runs finished `failure`, the head sha itself changed during this check, and a head run was
-  `in_progress` at the time of the check (`mergeable_state: unstable`). Do **not** record P1.2 as
-  done; read PR #18's latest head and its CI conclusion.
+  `Spec` of the `3`-inverted polynomial parameter ring. CI is **still being repaired**: head
+  `b449b763` (updated `15:00:36Z`) and its head run
+  [51089630731](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51089630731)
+  finished `completed` / `failure` (`15:03:07Z`); earlier heads failed too. Do **not** record
+  P1.2 as done.
+- **Open PR #25 — line vanishing orders 0, 1, n on smooth cubic points** (branch
+  `agent/line-contact-vanishing`, head `95a614c66c27fbadd5e695690aeefe4b4944b062`, 5 files, +298):
+  a new open PR; its head run
+  [51093077834](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51093077834)
+  finished `completed` / `failure` (`15:15:37Z` → `15:17:44Z`). So the branch and PR **do** exist
+  now (an earlier revision of this file said they did not — that statement was correct at its own
+  check time and is superseded here), but the line-contact result is **not merged**. The merged
+  tangent-contact work remains PR #23 (`StringTheory/WeierstrassTangentContact.lean`).
 - **PR #21** carries the same title as #23 and is closed **unmerged** — #23 is the merged one.
-- **`agent/line-contact-vanishing` / `WeierstrassLineContact`**: at the time of writing there is
-  **no** remote branch of that name and **no** open PR for it (branches list and open-PR list both
-  checked). The tangent-contact work that *is* on `main` is PR #23
-  (`StringTheory/WeierstrassTangentContact.lean`). A `WeierstrassLineContact.lean` draft exists only
-  in a local working copy; it must not be counted as merged.
 - **Warnings on `main`**: the only remaining warnings are the 4 intentional ones documented in
   `docs/P0CleanupReport.md` (2 `IsAlgClosed` section-variable hypotheses kept to preserve theorem
   types, 2 pre-existing `classDefReducibility` warnings in `Vendor/LogPairs.lean`). The latest
@@ -79,8 +93,8 @@ Checked via the GitHub API together with the table above; anything that can move
    `51048648470` success): synced this file with the master plan and converted the 8 Prop/data
    instance binder forms flagged by `haveILetI` in `WeierstrassFlexReducedQuotient.lean` to named
    `have`/`let` (types and proofs unchanged).
-4. **This docs sync** keeps P0 closed: no Lean file changes, only `docs/NEXT.md` plus the two new
-   framework documents below.
+4. **Docs syncs (PR #24 and its follow-up)** keep P0 closed: docs-only changes — `docs/NEXT.md`,
+   `docs/UnifiedFramework2026.md`, `docs/ResearchMap2026.md` — with no Lean file touched.
 
 ### P1 — Close the universal `d = 1` milestone
 
@@ -93,9 +107,9 @@ Checked via the GitHub API together with the table above; anything that can move
   `projectiveFlex_smooth_reduced_rank_nine_and_support`), plus the concrete `AlgebraicClosure ℚ`
   witness.
 - **P1.2 IN PR — PR #18** (`WeierstrassFlexUniversal.lean`, branch `agent/flex-universal`): see
-  "Open PR and known maintenance items". This is the single medium open item, owned by its
-  subagent; it was confirmed open across all indexed external Lean repos
-  (`docs/ExternalLean4LookupReport2026.md` §6).
+  "Open PR and known maintenance items" for its 截至 `2026-12-22T15:25Z` state (head `b449b763`,
+  head run `51089630731` `completed` / `failure`); 以 PR 页为准. The target was confirmed open
+  across all indexed external Lean repos (`docs/ExternalLean4LookupReport2026.md` §6).
 
 ### P2 — Thin `v4.34.1` infrastructure reuse layer (3 bundles merged, 1 remaining)
 
@@ -112,7 +126,7 @@ licence boundary in `LICENSES/Apache-2.0.txt`):
 3. **PR #22 — `IdealCoefficientBaseChange` bundle** (merge `e98f0e3`, `main` run `51052124810`
    success); `docs/PortIdealCoeffBaseChange.md` records provenance and the upstream bundle scope.
 
-Landed `Vendor/OAI` files on `main` at the time of writing: **31** module files — 6 under
+Landed `Vendor/OAI` files on `main` 截至 `2026-12-22T15:25Z`: **31** module files — 6 under
 `Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/`, 6 under
 `Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/`, 19 under
 `Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/`. Bundle sizes quoted on the PR
@@ -121,8 +135,8 @@ as the authority for a bundle's scope.
 
 Still open in this phase:
 
-- **`CartierSections/WeightIdeals.lean`** (roadmap §4 P2 item 2) — delegated, no PR open at the time
-  of writing; 以 PR 页为准.
+- **`CartierSections/WeightIdeals.lean`** (roadmap §4 P2 item 2) — delegated; 截至
+  `2026-12-22T15:25Z` no open PR exists for it; 以 PR 页为准.
 - **`CartierBaseChange.lean` / `CartierDegreeBaseChange.lean`** (`Scheme.{0}` pin, roadmap §4 P2
   item 3) — not started; needs a universe lift or a `Scheme.{0}` wrapper.
 
@@ -149,11 +163,16 @@ core.
   `L ↦ L ⊗ p^* N`, `Pic(X/S) ↪ MCl(X/S)`, and curve `IsSLC`/`IsKlt` + `vol`. Target membership in
   `S_{Ξ'}` is therefore **not** established scheme-theoretically on `main`.
 - Sister full-paper repository: `https://github.com/id5463/birkar-2026-functorial-divisor-rules`
-  (PaperLib `v4.37.0`, `paper-map.json` schema `2.0.0` strict line-partition ledger). Its README —
-  the authority for any metric — reported when this file was written: `theorems_proved` **0/61**,
-  `definitions_formalized` **2/134**, `equations_proved` **3/403**, connective prose reviewed **0**,
-  with preliminary `Φ_c` / `v t^d` helper lemmas in `Basic.lean`. Read the current metrics there
-  rather than copying them here.
+  (PaperLib `v4.37.0`, `paper-map.json` schema `2.0.0` strict line-partition ledger). 截至
+  `2026-12-22T15:25Z` its `main` is `65e6ae988c5758cee711e35c59291527444e1ef6` — the merge of
+  PR #12 "Weierstrass 2-jet Wronskian & Ψ₃ bridge lemmas (ported MITNC-1.0, strict)" (merged
+  `12:34:12Z`), whose `main` CI run `51058638817` is `completed` / `success`
+  (`12:34:15Z` → `12:40:09Z`). Earlier merged PRs there: #3 CokernelAlgebra (worker), #9
+  JetNumerics wave 1 (worker #4), #10 TargetCore wave 1 (worker #5), #13 JetNumerics wave-2
+  supplement (worker #11). Its README — the authority for any metric — reported 截至 then:
+  `theorems_proved` **0/61**, `definitions_formalized` **2/134**, `equations_proved` **3/403**,
+  connective prose reviewed **0**, with preliminary `Φ_c` / `v t^d` helper lemmas in `Basic.lean`.
+  **见全文仓 README 最新指标** rather than copying numbers here.
 - `BirkarProblem6` source/Problem (6) rules motivate that project, but `smmObj` proxies in this
   repository are explicitly **not** treated as Birkar's `S_{Ξ'}` definition.
 
@@ -182,7 +201,7 @@ hypothesis layer that feeds thread 2.
 - No `paper/` directory exists in this repository yet; the LaTeX draft is not started. `docs/NEXT.md`,
   `docs/ResearchMap2026.md` and `docs/UnifiedFramework2026.md` are the current written record.
 
-## Verified checkpoints (PRs #1–#23)
+## Verified checkpoints (PRs #1–#24)
 
 - Baseline after removing duplicate `IsCartierZeroDivisor`: `f3b1034`, run `50860113052`.
 - PRs #1–#13 merged (affine & projective Weierstrass flex, coefficient core, `PolarizedFlexLevel`,
@@ -193,8 +212,11 @@ hypothesis layer that feeds thread 2.
   `51042939548`), #16 (`4b84514`, run `51044410481`), #19 (`3f4c90d`, run `51048648470`), #20
   (`d2d4f8e`, run `51050047112`), #22 (`e98f0e3`, run `51052124810`), #23 (`7475e44`, run
   `51056942523`) — all `main` push CI `completed` / `success`.
-- This docs PR adds `docs/UnifiedFramework2026.md` and `docs/ResearchMap2026.md` and rewrites this
-  file; it touches no Lean source, so the audited inventory and `gate.sh` scan count are unchanged.
+- PR #24 (merge `4f2fbc5`, run `51092581496`) added `docs/UnifiedFramework2026.md` and
+  `docs/ResearchMap2026.md` and rewrote this file; this follow-up docs-only sync refreshes the
+  "截至" markers, the PR #18 / #25 status and the companion-repository snapshot. Neither touches
+  Lean source, so the audited inventory and `gate.sh` scan count stay at `605 declarations` /
+  `85 files`.
 
 ## Repository conventions
 
