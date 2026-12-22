@@ -734,3 +734,30 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.flex_tangent_residual_eq_cube
 #print axioms BirkarProblem6.StringTheory.nonflex_tangent_contact_order_two
 #print axioms BirkarProblem6.StringTheory.tangent_contact_concrete_flex_and_nonflex
+
+-- StringTheory.WeierstrassFlexUniversal
+#print axioms BirkarProblem6.StringTheory.flexUniversalBaseRing_three_isUnit
+#print axioms BirkarProblem6.StringTheory.flexSpecializeHom
+#print axioms BirkarProblem6.StringTheory.flexSpecializeHom_f
+#print axioms BirkarProblem6.StringTheory.flexSpecializeHom_g
+#print axioms BirkarProblem6.StringTheory.flexUniversalCurve_map_specialize
+#print axioms BirkarProblem6.StringTheory.shortWeierstrassCurve_Δ
+#print axioms BirkarProblem6.StringTheory.structureMap_geometricallyIntegral_of_commRing
+#print axioms BirkarProblem6.StringTheory.flexUniversalCurve_geometricallyIntegral
+#print axioms BirkarProblem6.StringTheory.pullback_map_ne_zero_of_app_ne_zero
+#print axioms BirkarProblem6.StringTheory.coefficientSchemeMap_app_flexSectionZ_ne_zero
+#print axioms BirkarProblem6.StringTheory.flexSectionZ_chart_pullback_ne_zero
+#print axioms BirkarProblem6.StringTheory.universalFlex_pullback_map_ne_zero_of_ringHom
+#print axioms BirkarProblem6.StringTheory.universalFlex_fiber_pullback_map_ne_zero
+#print axioms BirkarProblem6.StringTheory.flexUniversalCurve_isRelativeEffectiveCartier
+#print axioms BirkarProblem6.StringTheory.flexUniversalCurve_isCartierZeroDivisor
+#print axioms BirkarProblem6.StringTheory.flexUniversalProjectiveFlexDivisorObj
+#print axioms BirkarProblem6.StringTheory.flexUniversalProjectiveFlexDivisorObj_X
+#print axioms BirkarProblem6.StringTheory.flexUniversalCartierRule
+#print axioms BirkarProblem6.StringTheory.nodalFlexCurve_eq
+#print axioms BirkarProblem6.StringTheory.nodalFlexCurve_Δ
+#print axioms BirkarProblem6.StringTheory.nodalFlexCurve_flexSection_ne_zero
+#print axioms BirkarProblem6.StringTheory.nodalFlexCurve_Ψ₃_natDegree
+#print axioms BirkarProblem6.StringTheory.nodalGeometricPoint_fiber_Δ
+#print axioms BirkarProblem6.StringTheory.cuspFlexCurve_Δ
+#print axioms BirkarProblem6.StringTheory.cuspGeometricPoint_fiber_Δ
