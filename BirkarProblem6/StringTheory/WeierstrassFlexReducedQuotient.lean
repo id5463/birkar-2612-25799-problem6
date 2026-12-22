@@ -189,8 +189,7 @@ theorem isReduced_affineFlexQuotient_smooth {f g : k} (h12 : (12 : k) ≠ 0)
     change ψ i (Ideal.Quotient.mk J a) = 0 ↔
       evalAtPoint f g i.1.1 i.1.2 i.2.1 a = 0
     have hl : ψ i (Ideal.Quotient.mk J a) =
-        evalAtPoint f g i.1.1 i.1.2 i.2.1 a := by
-      simp [ψ]
+        evalAtPoint f g i.1.1 i.1.2 i.2.1 a := rfl
     rw [hl]
   have hMinj : Function.Injective M := by
     intro i j hM
