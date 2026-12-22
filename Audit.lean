@@ -623,3 +623,8 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.pointIdeal_injOn_affineFlexPoints
 #print axioms BirkarProblem6.StringTheory.ncard_maximal_ideals_support_eq_eight
 #print axioms BirkarProblem6.StringTheory.support_maximal_ideals_algebraicClosure_example
+
+-- StringTheory.WeierstrassFlexReducedQuotient
+#print axioms BirkarProblem6.StringTheory.isReduced_of_distinct_maximal_finrank
+#print axioms BirkarProblem6.StringTheory.isReduced_affineFlexQuotient_smooth
+#print axioms BirkarProblem6.StringTheory.isReduced_affineFlexQuotient_algebraicClosure_example
