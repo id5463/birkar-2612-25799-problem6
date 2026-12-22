@@ -48,7 +48,7 @@ def bezCubic {R : Type u} [CommRing R] (f g : R) : R[X] :=
   C (9 : R) * X ^ 3 + C (21 * f) * X + C (27 * g)
 
 /-- Bézout polynomial multiplying `Q` with minus sign (`3x² + 4f`). -/
-def bezQuad {R : Type u} [CommRing R] (f g : R) : R[X] :=
+def bezQuad {R : Type u} [CommRing R] (f _g : R) : R[X] :=
   C (3 : R) * X ^ 2 + C (4 * f)
 
 theorem psi_eq_psiThreeExplicit {R : Type u} [CommRing R] (f g : R) :
@@ -64,7 +64,7 @@ theorem bezout_cubic_psiThree {R : Type u} [CommRing R] (f g : R) :
       C (weierstrassDiscriminant f g) := by
   rw [psi_eq_psiThreeExplicit]
   unfold bezCubic bezQuad cubicRightPoly psiThreeExplicit weierstrassDiscriminant
-  simp only [map_add, map_sub, map_mul, map_ofNat, map_pow, map_natCast]
+  simp only [map_add, map_mul, map_ofNat, map_pow]
   ring
 
 /-- Exact derivative formula `Ψ₃' = 12 P(x)` over every commutative ring. -/
@@ -73,8 +73,8 @@ theorem derivative_psiThreeExplicit {R : Type u} [CommRing R] (f g : R) :
   unfold psiThreeExplicit cubicRightPoly
   simp only [derivative_sub, derivative_add, derivative_C_mul, derivative_X_pow,
     derivative_C, derivative_X]
-  simp only [map_mul, map_ofNat, map_natCast, Nat.reduceSub, mul_zero, zero_mul,
-    mul_one, one_mul, pow_one, pow_zero, zero_add, add_zero, sub_zero]
+  simp only [map_mul, map_ofNat, map_natCast, Nat.reduceSub,
+    mul_one, pow_one, sub_zero]
   ring
 
 theorem derivative_short_psiThree {R : Type u} [CommRing R] (f g : R) :
@@ -90,7 +90,7 @@ theorem no_common_root_cubic_psiThree {k : Type u} [Field k] (f g x : k)
     (hQ : (shortWeierstrassCurve f g).Ψ₃.eval x = 0) : False := by
   have hev := congrArg (fun p : k[X] => p.eval x) (bezout_cubic_psiThree f g)
   simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, hP, hQ,
-    mul_zero, zero_mul, sub_self, sub_zero] at hev
+    mul_zero, sub_self] at hev
   exact hΔ hev.symm
 
 /-- Equivalently, when `Δ ≠ 0`, a point on `y² = P(x)` with `Ψ₃(x)=0` cannot have `y = 0`

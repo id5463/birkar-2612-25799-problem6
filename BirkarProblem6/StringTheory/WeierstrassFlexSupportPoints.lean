@@ -47,7 +47,7 @@ theorem XClass_eq_curveX_sub (f g x : k) :
   change curveMk f g (Polynomial.C (Polynomial.X - Polynomial.C x)) =
     curveX f g - algebraMap k (curveCoordRing f g) x
   simp only [map_sub]
-  rw [curveMk_scalar] <;> rfl
+  rw [curveMk_scalar]; rfl
 
 /-- `YClass W (C y) = yA − algebraMap k A y`. -/
 theorem YClass_eq_curveY_sub (f g y : k) :
@@ -57,7 +57,7 @@ theorem YClass_eq_curveY_sub (f g y : k) :
       ((Polynomial.X : Polynomial (Polynomial k)) - Polynomial.C (Polynomial.C y)) =
     curveY f g - algebraMap k (curveCoordRing f g) y
   simp only [map_sub]
-  rw [curveMk_scalar] <;> rfl
+  rw [curveMk_scalar]; rfl
 
 theorem XClass_mem_pointIdeal (f g x y : k) :
     WeierstrassCurve.Affine.CoordinateRing.XClass (shortWeierstrassCurve f g) x ∈

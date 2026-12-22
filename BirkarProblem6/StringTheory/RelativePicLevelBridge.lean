@@ -48,7 +48,7 @@ theorem levelFlex_mulSurj_of_surjective_hom {P : Type u} {M : Type v}
   change q • p = p₀ at hp
   refine ⟨π p, ?_⟩
   change q • π p = m
-  rw [← map_nsmul_local π q p, hp, hp₀] <;> rfl
+  rw [← map_nsmul_local π q p, hp, hp₀]
 
 /-- Injectivity of level-fiber parameters on the relative class group `M`. -/
 theorem levelFlex_relative_parameter_injective {P : Type u} {M : Type v}
@@ -86,7 +86,7 @@ theorem levelFlex_seesaw_concrete_rationals :
   refine ⟨hSurjQ, ?_, ?_⟩
   · refine ⟨5 / 9, ?_⟩
     change (3 : ℕ) • ((5 : ℚ) / 9) = (5 : ℚ) / 3
-    simp [nsmul_eq_mul] <;> ring
+    simp [nsmul_eq_mul]; ring
   · intro p p' hEq
     obtain ⟨d, hd0, heq⟩ := levelFlex_seesaw_kernel_difference (AddMonoidHom.id ℚ) hpi 3 hSurjQ p p' hEq
     exact ⟨d, hd0, heq⟩

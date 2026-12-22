@@ -250,7 +250,7 @@ theorem levelFlex_targetVolumePoly_consistency :
     rw [← map_mul]
     norm_num
   simp [BirkarProblem6.Core.targetVolumePoly, levelFlexTargetSigma, Finset.sum_range_succ]
-  rw [← mul_assoc, hC2] <;> ring
+  rw [← mul_assoc, hC2]
 
 end BirkarProblem6.StringTheory
 

@@ -214,7 +214,7 @@ theorem weierstrassDiscriminant_eval_ne_zero_of_g_root {k : Type u} [Field k]
   have hev : (4 : k) * f.eval r ^ 3 + (27 : k) * g.eval r ^ 2 = 0 := by
     simpa [weierstrassDiscriminant] using hz
   rw [hg] at hev
-  simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_add, add_zero] at hev
+  simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, add_zero] at hev
   have hf3 : f.eval r ^ 3 = 0 := (mul_eq_zero.mp hev).resolve_left h4
   by_contra hfne
   exact (pow_ne_zero 3 hfne) hf3
@@ -225,7 +225,7 @@ coefficient boundary components only meet smooth elliptic fibers, and the two
 families of components have disjoint supports. -/
 theorem coefficientSncInput_disc_ne_zero_at_generator_root {k : Type u} [Field k]
     (h4 : (4 : k) ≠ 0) (h27 : (27 : k) ≠ 0) {f g : k[X]}
-    (hdom : coefficientSncInput f g) {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
+    (hdom : coefficientSncInput f g) {p q : ℕ} (_hp : 0 < p) (_hq : 0 < q)
     {r : k} (hroot : (coefficientGenerator p q f g).eval r = 0) :
     (weierstrassDiscriminant f g).eval r ≠ 0 := by
   have hprod : f.eval r ^ p * g.eval r ^ q = 0 := by
