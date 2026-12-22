@@ -83,14 +83,14 @@ theorem isReduced_of_distinct_maximal_finrank {ι : Type*} [Fintype ι]
     fun i => Module.Finite.of_surjective (quotLinearMap (M i)) (fun z => by
       obtain ⟨q, hq⟩ := Ideal.Quotient.mk_surjective (I := M i) z
       exact ⟨q, hq⟩)
-  haveI : Module.Finite k ((i : ι) → (Q ⧸ M i)) := hMF
-  haveI : ∀ i : ι, Module.Finite k (Q ⧸ M i) := hMFi
+  have hMFinst : Module.Finite k ((i : ι) → (Q ⧸ M i)) := hMF
+  have hMFiinst : ∀ i : ι, Module.Finite k (Q ⧸ M i) := hMFi
   have hpi : Module.finrank k ((i : ι) → (Q ⧸ M i)) = ∑ i : ι, Module.finrank k (Q ⧸ M i) :=
     Module.finrank_pi_fintype k
   have hlow : Fintype.card ι ≤ Module.finrank k ((i : ι) → (Q ⧸ M i)) := by
     have hpos : ∀ i : ι, 1 ≤ Module.finrank k (Q ⧸ M i) := by
       intro i
-      haveI hi : (M i).IsMaximal := hMmax i
+      have hi : (M i).IsMaximal := hMmax i
       haveI := Ideal.Quotient.field (M i)
       exact Module.finrank_pos
     have hsum : (∑ _i : ι, (1 : ℕ)) ≤ ∑ i : ι, Module.finrank k (Q ⧸ M i) :=
@@ -111,8 +111,8 @@ theorem isReduced_of_distinct_maximal_finrank {ι : Type*} [Fintype ι]
   rcases hx with ⟨n, hxn⟩
   have hxM : ∀ i : ι, x ∈ M i := by
     intro i
-    haveI hi : (M i).IsMaximal := hMmax i
-    letI := Ideal.Quotient.field (M i)
+    have hi : (M i).IsMaximal := hMmax i
+    have hField2 : Field (Q ⧸ M i) := Ideal.Quotient.field (M i)
     have hpow : (Ideal.Quotient.mk (M i) x) ^ n = 0 := by
       calc
         (Ideal.Quotient.mk (M i) x) ^ n = Ideal.Quotient.mk (M i) (x ^ n) := (map_pow _ _ _).symm
@@ -152,7 +152,7 @@ theorem isReduced_affineFlexQuotient_smooth {f g : k} (h12 : (12 : k) ≠ 0)
   let ι := ↥(affineFlexPoints f g)
   have hfinSet : (affineFlexPoints f g).Finite :=
     Set.finite_of_ncard_ne_zero (by rw [ncard_affineFlexPoints h12 hΔ]; norm_num)
-  letI : Fintype ι := hfinSet.fintype
+  let hFintype : Fintype ι := hfinSet.fintype
   have hcardι : Fintype.card ι = 8 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
     exact ncard_affineFlexPoints h12 hΔ
@@ -200,7 +200,7 @@ theorem isReduced_affineFlexQuotient_smooth {f g : k} (h12 : (12 : k) ≠ 0)
     exact Subtype.ext heq
   have hQ8 : Module.finrank k Q = 8 := by
     exact affineFlexQuotient_finrank_eq_eight (f := f) (g := g) h3
-  haveI : Module.Finite k Q := Module.finite_of_finrank_eq_succ hQ8
+  have hMFQ : Module.Finite k Q := Module.finite_of_finrank_eq_succ hQ8
   have hfinQ : Module.finrank k Q = Fintype.card ι := by
     rw [hcardι]
     exact hQ8
