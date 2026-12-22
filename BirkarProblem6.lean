@@ -21,6 +21,7 @@ import BirkarProblem6.StringTheory.WeierstrassFlex
 import BirkarProblem6.StringTheory.WeierstrassFlexProjective
 import BirkarProblem6.StringTheory.WeierstrassCoefficientDivisor
 import BirkarProblem6.StringTheory.PolarizedFlexLevel
+import BirkarProblem6.StringTheory.RelativePicLevelBridge
 import BirkarProblem6.StringTheory.WeierstrassJetWronskian
 import BirkarProblem6.StringTheory.WeierstrassJetCartierBridge
 import BirkarProblem6.StringTheory.WeierstrassPsiSeparable

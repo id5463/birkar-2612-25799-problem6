@@ -592,3 +592,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.eval_psi_at_curveX_eq_flexSection
 #print axioms BirkarProblem6.StringTheory.jetDeterminant_span_eq_flexSection
 #print axioms BirkarProblem6.StringTheory.jetWronskian_matches_relativeCartier_flex
+
+-- StringTheory.RelativePicLevelBridge
+#print axioms BirkarProblem6.StringTheory.levelFlex_mulSurj_of_surjective_hom
+#print axioms BirkarProblem6.StringTheory.levelFlex_relative_parameter_injective
+#print axioms BirkarProblem6.StringTheory.levelFlex_seesaw_kernel_difference
+#print axioms BirkarProblem6.StringTheory.levelFlex_seesaw_concrete_rationals
