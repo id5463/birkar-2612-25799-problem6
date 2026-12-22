@@ -123,7 +123,7 @@ theorem line_orders_zero_one_tangent {k : Type u} [Field k] (x y f g : k)
         (((X - C x) ^ 3 ∣
           ((lineSectionPoly ((3 * x ^ 2 + f) / (2 * y)) (y - ((3 * x ^ 2 + f) / (2 * y)) * x)) ^ 2 -
             cubicRightPoly f g)) ↔
-          (shortWeierstrassCurve f g).Ψ₃.eval x = 0)) := by
+          (shortWeierstrassCurve f g).Ψ₃.eval x = 0) := by
   have h2 : (2 : k) ≠ 0 := by
     intro h
     apply h12
