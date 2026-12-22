@@ -132,3 +132,5 @@ Original contributions use MITNC-1.0 (MIT + NO CLAUDE); see `LICENSE` and
    before considering any formal resolution-of-singularities bridge.
 4. **Promote `Vendor/LogPairsAglib.lean`** (currently unimported WIP) once ready,
    or replace with verified Aglib-backed Cartier divisor lemmas.
+
+- Detailed proof and Lean interface specification for the origin-free `deg A = 3` `R_2(L)` rule: [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md).
