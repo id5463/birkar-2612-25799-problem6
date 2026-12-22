@@ -2,8 +2,9 @@
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
-> **本文件是本仓库唯一的 Markdown 文档（总纲）。**
-> 原 `AGENTS.md` 与 `docs/*.md`（共 40 个文件，含刚合入 PR #25 的 `WeierstrassLineContact.md`）已清空，完整历史文本永久保留在 git 提交 `841f34bc8325bbb6c15335eea826182e66f8b03a` / `9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`。
+> **本文件是本仓库总纲。**
+> 原 `AGENTS.md` 与旧 `docs/*.md`（共 40 个文件，含刚合入 PR #25 的 `WeierstrassLineContact.md`）已清空，完整历史文本永久保留在 git 提交 `841f34bc8325bbb6c15335eea826182e66f8b03a` / `9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`。
+> 最新阶段性蓝图、`1/132` 边界复核与 2026-12 外部调研见 [`docs/FTheoryEllipticRuleAndLctAudit.md`](docs/FTheoryEllipticRuleAndLctAudit.md)。
 > 原创代码采用 **MIT + NO CLAUDE (`MITNC-1.0`)**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）；移植的第三方代码保留各自 **Apache-2.0** 版权与许可（见 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)）。
 
 - **基线提交（清理前 `main`）**：`9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`（刚合入 PR #25 `WeierstrassLineContact.lean`）
