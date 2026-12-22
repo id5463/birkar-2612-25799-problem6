@@ -734,3 +734,16 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.flex_tangent_residual_eq_cube
 #print axioms BirkarProblem6.StringTheory.nonflex_tangent_contact_order_two
 #print axioms BirkarProblem6.StringTheory.tangent_contact_concrete_flex_and_nonflex
+
+-- StringTheory.WeierstrassLineContact
+#print axioms BirkarProblem6.StringTheory.lineSectionPoly
+#print axioms BirkarProblem6.StringTheory.hornerQuadPoly
+#print axioms BirkarProblem6.StringTheory.line_horner_factor
+#print axioms BirkarProblem6.StringTheory.hornerQuadPoly_eval_x
+#print axioms BirkarProblem6.StringTheory.line_section_eval_at_point
+#print axioms BirkarProblem6.StringTheory.line_section_factor_through
+#print axioms BirkarProblem6.StringTheory.hornerQuadPoly_eval_x_through
+#print axioms BirkarProblem6.StringTheory.line_section_sq_dvd_iff_slope
+#print axioms BirkarProblem6.StringTheory.line_orders_zero_one_tangent
+#print axioms BirkarProblem6.StringTheory.flex_line_orders_zero_one_three
+#print axioms BirkarProblem6.StringTheory.nonflex_line_orders_zero_one_two
