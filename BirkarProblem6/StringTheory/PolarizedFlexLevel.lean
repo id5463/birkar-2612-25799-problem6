@@ -246,12 +246,11 @@ theorem levelFlex_coeff_mem_targetPhi (m : ℕ) :
 and source `σ(u) = 3u`: the polynomial transform is `9t`. -/
 theorem levelFlex_targetVolumePoly_consistency :
     BirkarProblem6.Core.targetVolumePoly 1 3 0 (3 * Polynomial.X) = levelFlexTargetSigma := by
-  have hC : (Polynomial.C (3 : ℚ)) ^ 2 = Polynomial.C (9 : ℚ) := by
-    rw [← map_pow]
+  have hC2 : (Polynomial.C (3 : ℚ)) * Polynomial.C (3 : ℚ) = Polynomial.C (9 : ℚ) := by
+    rw [← map_mul]
     norm_num
   simp [BirkarProblem6.Core.targetVolumePoly, levelFlexTargetSigma, Finset.sum_range_succ]
-  rw [hC]
-  ring
+  rw [← mul_assoc, hC2] <;> ring
 
 end BirkarProblem6.StringTheory
 
