@@ -58,3 +58,46 @@ contributions of this repository; this ported file, and any other files or
 portions containing upstream Apache-2.0 code that carry an upstream license
 notice, retain their respective upstream Apache-2.0 licenses and copyright
 notices.
+
+Additional third-party notice: OpenAI math Seesaw bundle port (Apache License 2.0)
+----------------------------------------------------------------------------------
+The 20 files below are ported from the OpenAI `openai/math` repository and retain
+their upstream copyright and license (Apache License 2.0). Only `OAI.*` import
+module paths were rewritten to `BirkarProblem6.Vendor.OAI.*` and a provenance
+comment block was added at the top of each file; namespaces and declarations
+are unchanged.
+
+  Upstream repository: https://github.com/openai/math
+  Exact commit:        25d68c071b4859f800ddbe07a3d51f37830104d2
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Copyright (c) 2026 OpenAI. All rights reserved.
+  Released under Apache 2.0 license.
+  Authors: OpenAI
+
+  Ported files (upstream source path -> local port path):
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/LineBundles.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/LineBundles.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Line/Bundles.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Line/Bundles.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/LineBundle/Powers.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/LineBundle/Powers.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Local/ModuleIsomorphisms.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Local/ModuleIsomorphisms.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/MultilinearRestriction.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/MultilinearRestriction.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Power/Nonvanishing.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Power/Nonvanishing.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Section/Nonvanishing.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Section/Nonvanishing.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Isomorphisms.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Isomorphisms.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Powers.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Powers.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/TensorRestriction.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/TensorRestriction.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Maps.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Maps.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/PowerSheaf.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/PowerSheaf.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Presheaf.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Presheaf.lean
+    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/RestrictionMaps.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/RestrictionMaps.lean
+    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenCounit.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenCounit.lean
+    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenModule.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenModule.lean
+    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenPullbackIs.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenPullbackIs.lean
+    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/PullbackSectionRestrict.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/PullbackSectionRestrict.lean
+    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean
+    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/StructurePullback.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/StructurePullback.lean
+
+These 20 ported files remain licensed under the Apache License, Version 2.0
+and are NOT relicensed under MITNC-1.0. The repository MITNC-1.0 license applies
+only to original project contributions of this repository. Full Apache-2.0 text
+is provided in LICENSES/Apache-2.0.txt.
