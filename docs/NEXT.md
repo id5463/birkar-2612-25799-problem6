@@ -134,3 +134,4 @@ Original contributions use MITNC-1.0 (MIT + NO CLAUDE); see `LICENSE` and
    or replace with verified Aglib-backed Cartier divisor lemmas.
 
 - Detailed proof and Lean interface specification for the origin-free `deg A = 3` `R_2(L)` rule: [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md).
+- Higher-dimensional (`d ≥ 2`) functorial divisor rule roadmap grounded in `openai/math` (`#066`, `#039`, `CartierBaseChange`, `CartierSections`) and `alpoge-anon-claude`: [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md).
