@@ -67,3 +67,79 @@ the toolchain) is the way to get them here.
 
 The `IsKlt`/`IsLogCanonical` predicates of §2 apply to `trivialLogPairC`;
 evaluating them needs the `HasModelCalculus` instance, which is not built here.
+
+## 6. Disposition of the unimported `LogPairsAglib.lean` draft (P0 cleanup)
+
+As of the Master Plan P0 cleanup (baseline `main` commit
+`f49c044fafffecfbf6196f8939f100edd4d3e441`), the unimported WIP file
+`BirkarProblem6/Vendor/LogPairsAglib.lean` has been **moved out of `BirkarProblem6/` and
+archived verbatim** to [`docs/archive/LogPairsAglibDraft.lean.txt`](archive/LogPairsAglibDraft.lean.txt).
+
+### Provenance and integrity
+
+| field | value |
+|---|---|
+| Original repository path | `BirkarProblem6/Vendor/LogPairsAglib.lean` |
+| Introduced in commit | `2d24f2ae955cbeae3b754dfbe9e59465d224bd8e` (`feat: integrate 9 subagent-verified modules, save LogPairsAglib WIP, and add docs + external lookup report`) |
+| Last baseline commit containing it | `f49c044fafffecfbf6196f8939f100edd4d3e441` |
+| Original Git blob SHA-1 | `80610d32297d60f740edc9184c0bac2cfa7000fb` |
+| Byte size / line count | 81,056 bytes / 1,518 lines |
+| Archived path | `docs/archive/LogPairsAglibDraft.lean.txt` (byte-identical; `git hash-object` equals `80610d32297d60f740edc9184c0bac2cfa7000fb`) |
+
+Because the archived copy is named `*.lean.txt` and lives under `docs/archive/` (outside
+`BirkarProblem6/`), it is not a Lean module, is not compiled by Lake, and is not scanned by
+`gate.sh`. Every other `.lean` file remaining under `BirkarProblem6/` (49 modules) is directly
+imported by `BirkarProblem6.lean`, which is unchanged.
+
+### Content summary and overlap analysis
+
+The draft contains four sections built on the coefficient-only types of `LogPairs.lean`
+(`NormalVariety`, `PrimePoint`, `CartierAtlas`, `CartierLine`, `CartierCombination`,
+`CanonicalData`, `LogPair`) and on `LogPairsWitness.lean`:
+
+1. **Normal-stalks bridge (§1):** `isNormalIntegral_of_normalStalks`,
+   `normalStalks_iff_isNormalIntegral`, `normalStalks_Spec_of_isIntegrallyClosed`. These wrap
+   Aglib's `Scheme.NormalStalks` into `LogPairs.IsNormalIntegral` (`∀ x, IsIntegrallyClosed (stalk x)`),
+   overlapping the existing `LogPairs.lean` predicate; the draft's own docstring notes Aglib's
+   `Properties.Normal.Affine` already proves the affine stalk criterion
+   (`Scheme.isIntegrallyClosed_and_isDomain_stalk_Spec`).
+2. **Aglib Cartier wrapper and forgetful bridge to `CartierAtlas` (§2):** `AglibCartierDivisor`
+   wraps Aglib's `Scheme.Hom.IsRelativeEffectiveCartier`, and `toCartierAtlas` / `toCartierLine`
+   convert it back into the coefficient-only `CartierAtlas` / `CartierLine` encoding, with
+   principal-divisor and `Spec (B ⧸ span {f})` quotient constructions.
+3. **1D witness (§3):** `affineLineC : NormalVariety ℂ 1` (`Spec ℂ[t]`), `originPrimePoint`,
+   `originDivisor` (`V(t)`), `canonicalDataAffineLineC` (`dt`), `affineLineLogPair` (`c • [0]`).
+4. **2D witness (§4):** `affinePlaneC : NormalVariety ℂ 2` (`Spec ℂ[x, y]`), `xAxisPrimePoint`,
+   `xAxisDivisor` (`V(x)`), `canonicalDataAffinePlaneC` (`dx ∧ dy`), `affinePlaneLogPair`.
+
+### Why archived rather than promoted into an imported module
+
+- **Unverified WIP, not kernel-checked content:** commit `2d24f2ae` explicitly separated the
+  "9 subagent-verified modules" (all added to `BirkarProblem6.lean` and `Audit.lean`, with companion
+  docs, and merged green) from "save LogPairsAglib WIP". `LogPairsAglib.lean` was deliberately left
+  out of `BirkarProblem6.lean` and `Audit.lean` and labelled WIP in `README.md`. Because
+  `lakefile.toml` sets `defaultTargets = ["BirkarProblem6"]` (the root import closure), **none of its
+  1,518 lines have ever been elaborated by Lean in CI**. Absence of `sorry` tokens in draft source is
+  not a proof; none of its declarations are audited, kernel-verified results available to promote.
+- **Bridge direction overlaps legacy `CartierAtlas` machinery:** `docs/LookupBeforeWrite.md`
+  (§"Why this rule exists", lines 56–58 and 66–67) records that the hand-written coefficient-only
+  `CartierAtlas` / `CartierLine` in `Vendor/LogPairs.lean` are to be replaced by Aglib's native
+  `Scheme.Hom.IsRelativeEffectiveCartier` and `LineBundle`. The draft's central §2 construction goes
+  in the opposite direction (building a `CartierAtlas` out of an Aglib Cartier divisor), whereas native
+  Aglib `IsRelativeEffectiveCartier` divisor rules are already formalized and audited in the imported
+  module `BirkarProblem6/Rules/CartierDivisorRuleInstance.lean`. Its §3–§4 witnesses extend the
+  `LogPairs.lean`/`LogPairsWitness.lean` `NormalVariety`/`CanonicalData`/`LogPair` witness family
+  rather than the current `d = 1` flex / `R₂(L)` mainline (`WeierstrassFlex*`).
+- **Isolation from parallel work and bounded scope:** promoting 90 unverified declarations would
+  require editing `BirkarProblem6.lean` and `Audit.lean` (concurrently modified by PR #14) and could
+  entail many rounds of unbounded CI repair on unelaborated `germToFunctionField`, `KaehlerDifferential`,
+  and ideal-base-change proofs. Archiving preserves the complete draft losslessly for future reference
+  while immediately removing the repository's only unimported `.lean` file under `BirkarProblem6/`.
+
+### Future revival guidance
+
+If Aglib-backed log-pair divisors are revisited later (e.g., after `LogPairs.lean` migrates away
+from coefficient-only `CartierAtlas`), start from a fresh small PR built directly on native Aglib
+`Scheme.Hom.IsRelativeEffectiveCartier` and `LineBundle` (following `Rules/CartierDivisorRuleInstance.lean`),
+and mine the archived draft only for lemma ideas, verifying each snippet through normal CI before
+importing.

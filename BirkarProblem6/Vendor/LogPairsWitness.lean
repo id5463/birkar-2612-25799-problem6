@@ -31,18 +31,18 @@ instance isIntegral_specC : IsIntegral specC.left := by
 /-- `Spec ℂ` is a one-point space. -/
 instance subsingleton_specC : Subsingleton (specC.left : Type) := by
   change Subsingleton (PrimeSpectrum ℂ)
-  haveI : Nontrivial ℂ := inferInstance
-  haveI : IsDomain ℂ := inferInstance
-  haveI : Ring.KrullDimLE 0 ℂ := ⟨le_of_eq (ringKrullDim_eq_zero_of_field ℂ)⟩
-  haveI : IsLocalRing ℂ := inferInstance
-  haveI : Unique (PrimeSpectrum ℂ) := PrimeSpectrum.unique_of_ringKrullDimLE_zero
+  have : Nontrivial ℂ := inferInstance
+  have : IsDomain ℂ := inferInstance
+  have : Ring.KrullDimLE 0 ℂ := ⟨le_of_eq (ringKrullDim_eq_zero_of_field ℂ)⟩
+  have : IsLocalRing ℂ := inferInstance
+  have : Unique (PrimeSpectrum ℂ) := PrimeSpectrum.unique_of_ringKrullDimLE_zero
   infer_instance
 
 /-- On `Spec ℂ` (a one-point space), every point's closure is everything, so
 its stalk is a field. -/
 theorem isField_stalk_specC (x : specC.left) :
     IsField (specC.left.presheaf.stalk x) := by
-  haveI : Subsingleton (specC.left : Type) := subsingleton_specC
+  have : Subsingleton (specC.left : Type) := subsingleton_specC
   refine isField_stalk_of_closure_mem_irreducibleComponents (X := specC.left) x ?_
   have h : ({x} : Set (specC.left : Type)) = Set.univ :=
     Subsingleton.eq_univ_of_nonempty ⟨x, rfl⟩
@@ -57,7 +57,7 @@ noncomputable def normalVarietyC : NormalVariety ℂ 0 where
     infer_instance
   normal := by
     intro x
-    letI hx : Field (specC.left.presheaf.stalk x) := (isField_stalk_specC x).toField
+    let hx : Field (specC.left.presheaf.stalk x) := (isField_stalk_specC x).toField
     exact Field.instIsIntegrallyClosed _
   dimension := by
     change topologicalKrullDim (PrimeSpectrum ℂ) = (0 : ℕ)
@@ -70,7 +70,7 @@ section PrimePointsEmpty
 has `coheight = 1`. -/
 theorem coheight_specC_le_zero (x : specC.left) : coheight x ≤ 0 := by
   have h1 := Order.coheight_le_krullDim (α := specC.left) x
-  haveI : Subsingleton (specC.left : Type) := subsingleton_specC
+  have : Subsingleton (specC.left : Type) := subsingleton_specC
   have h2 := Order.krullDim_nonpos_of_subsingleton (α := specC.left)
   have h3 : (↑(coheight x) : WithBot ℕ∞) ≤ (0 : WithBot ℕ∞) := le_trans h1 h2
   exact WithBot.coe_le_coe.mp (by simpa using h3)
@@ -102,7 +102,7 @@ noncomputable def canonFormC : RationalTopForms normalVarietyC :=
   ⟨1, ExteriorAlgebra.one_mem_exteriorPower⟩
 
 theorem canonFormC_ne_zero : canonFormC ≠ 0 := by
-  letI : Algebra ℂ (FunctionField normalVarietyC) := fractionAlgebra normalVarietyC
+  let : Algebra ℂ (FunctionField normalVarietyC) := fractionAlgebra normalVarietyC
   intro h
   have h1 : (1 : ExteriorAlgebra (FunctionField normalVarietyC)
       (KaehlerDifferential ℂ (FunctionField normalVarietyC))) = 0 :=

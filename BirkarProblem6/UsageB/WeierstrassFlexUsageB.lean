@@ -161,7 +161,7 @@ theorem flexValue_sharp_closed_point_comparison {k : Type*} [Field k] [Decidable
 theorem flexValue_sharp_example :
     flexValue (Polynomial.X ^ 4 : ℚ[X]) (Polynomial.X ^ 6) (1 : ℚ) =
       3 + 6 * Polynomial.X ^ 4 + 12 * Polynomial.X ^ 6 - Polynomial.X ^ 8 := by
-  norm_num [flexValue_eq] <;> ring
+  norm_num [flexValue_eq]; ring
 
 /-- The sharpness witness has degree exactly `8 = 8 * 1`. -/
 theorem flexValue_sharp_example_natDegree :

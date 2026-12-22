@@ -53,7 +53,7 @@ theorem curveMk_scalar {k : Type u} [Field k] (f g a : k) :
     curveMk f g (Polynomial.C (Polynomial.C a)) = algebraMap k (curveCoordRing f g) a := by
   unfold curveMk
   rw [IsScalarTower.algebraMap_apply k (Polynomial k) (curveCoordRing f g),
-    Algebra.algebraMap_eq_smul_one, WeierstrassCurve.Affine.CoordinateRing.smul, mul_one] <;> simp
+    Algebra.algebraMap_eq_smul_one, WeierstrassCurve.Affine.CoordinateRing.smul, mul_one]; simp
 
 /-- The standard coordinate-ring classes `(xA, yA)` satisfy the short Weierstrass equation. -/
 theorem curveX_sq_relation {k : Type u} [Field k] (f g : k) :
@@ -69,7 +69,7 @@ theorem curveX_sq_relation {k : Type u} [Field k] (f g : k) :
     refine ⟨1, ?_⟩
     rw [WeierstrassCurve.Affine.polynomial]
     dsimp [xB, yB, cB, shortWeierstrassCurve]
-    simp only [Polynomial.C_0, map_add, map_sub, map_mul, map_pow, zero_mul, add_zero, zero_add]
+    simp only [Polynomial.C_0, map_add, map_mul, map_pow, zero_mul, add_zero]
     ring
   have hraw : curveY f g ^ 2 =
       curveX f g ^ 3 +
@@ -94,10 +94,10 @@ theorem eval_psi_at_curveX_eq_flexSection {k : Type u} [Field k] (f g : k) :
     · intro a
       show Polynomial.eval₂ φ xA (Polynomial.C a) =
         curveMk f g (Polynomial.C (Polynomial.C a))
-      rw [curveMk_scalar, Polynomial.eval₂_C] <;> rfl
+      rw [curveMk_scalar, Polynomial.eval₂_C]
     · show Polynomial.eval₂ φ xA Polynomial.X =
         curveMk f g (Polynomial.C Polynomial.X)
-      rw [Polynomial.eval₂_X] <;> rfl
+      rw [Polynomial.eval₂_X]; rfl
   have h1 := congrArg (fun r : k[X] →+* A => r W.Ψ₃) hhom
   have h_eval : W.Ψ₃.eval₂ φ xA = curveMk f g (Polynomial.C W.Ψ₃) := by
     simpa [RingHom.comp_apply] using h1

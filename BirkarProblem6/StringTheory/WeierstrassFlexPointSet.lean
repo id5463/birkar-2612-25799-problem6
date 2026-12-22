@@ -54,8 +54,8 @@ theorem y_ne_zero_mem_affineFlexPoints {f g : k} (hΔ : weierstrassDiscriminant 
   y_ne_zero_of_flex_on_smooth_curve f g p.1 p.2 hp.1 hp.2 hΔ
 
 /-- Negation of the `y` coordinate is a fixed-point-free involution on the flex point set. -/
-theorem negY_mem_affineFlexPoints {f g : k} (h12 : (12 : k) ≠ 0)
-    (hΔ : weierstrassDiscriminant f g ≠ 0) {p : k × k} (hp : p ∈ affineFlexPoints f g) :
+theorem negY_mem_affineFlexPoints {f g : k} (_h12 : (12 : k) ≠ 0)
+    (_hΔ : weierstrassDiscriminant f g ≠ 0) {p : k × k} (hp : p ∈ affineFlexPoints f g) :
     (p.1, -p.2) ∈ affineFlexPoints f g := by
   exact ⟨by simpa using hp.1, hp.2⟩
 
@@ -153,7 +153,7 @@ theorem ncard_affineFlexPoints {f g : k} (h12 : (12 : k) ≠ 0)
   have hSet : (↑D : Set (k × k)) = affineFlexPoints f g := by
     apply Set.ext
     intro p
-    simp only [Finset.mem_coe, affineFlexPoints, Set.mem_setOf_eq]
+    simp only [Finset.mem_coe, affineFlexPoints, Set.mem_ofPred_eq]
     constructor
     · intro hpD
       simp only [D, pairF, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton] at hpD

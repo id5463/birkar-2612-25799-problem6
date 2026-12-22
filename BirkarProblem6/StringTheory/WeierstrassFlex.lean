@@ -57,7 +57,7 @@ def weierstrassFlexForm {R : Type u} [CommRing R] (f g x z : R) : R :=
 theorem det_weierstrassHessianMatrix {R : Type u} [CommRing R] (f g x y z : R) :
     (weierstrassHessianMatrix f g x y z).det = weierstrassHessianForm f g x y z := by
   rw [Matrix.det_fin_three]
-  simp [weierstrassHessianMatrix, weierstrassHessianForm] <;> ring
+  simp [weierstrassHessianMatrix, weierstrassHessianForm]; ring
 
 /-- Multiplication by `z` relates the Hessian, the flex form, and the curve equation:
 `zH = 8 flexForm + 24xF`. -/

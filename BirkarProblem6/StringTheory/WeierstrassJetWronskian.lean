@@ -45,7 +45,7 @@ open Polynomial BirkarProblem6.Rules
 universe u v
 
 /-- Twice-row-scaled second Wronskian matrix of `(1, x, y)` for the curve `y² = x³+fx+g`. -/
-def scaledSecondJetMatrix {R : Type u} [CommRing R] (f g x y : R) :
+def scaledSecondJetMatrix {R : Type u} [CommRing R] (f _g x y : R) :
     Matrix (Fin 3) (Fin 3) R :=
   ![![2, 0, 0],
     ![2 * x, 2 * y, 3 * x ^ 2 + f],
@@ -56,7 +56,7 @@ theorem det_scaledSecondJetMatrix {R : Type u} [CommRing R] (f g x y : R) :
     (scaledSecondJetMatrix f g x y).det =
       24 * x * y ^ 2 - 18 * x ^ 4 - 12 * f * x ^ 2 - 2 * f ^ 2 := by
   rw [Matrix.det_fin_three]
-  simp [scaledSecondJetMatrix] <;> ring
+  simp [scaledSecondJetMatrix]; ring
 
 /-- Functoriality of the scaled jet matrix under every ring homomorphism. -/
 theorem map_scaledSecondJetMatrix {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -64,7 +64,7 @@ theorem map_scaledSecondJetMatrix {R : Type u} {S : Type v} [CommRing R] [CommRi
     (scaledSecondJetMatrix f g x y).map φ =
       scaledSecondJetMatrix (φ f) (φ g) (φ x) (φ y) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.map, scaledSecondJetMatrix, map_ofNat] <;> norm_num
+  fin_cases i <;> fin_cases j <;> simp [Matrix.map, scaledSecondJetMatrix, map_ofNat]
 
 /-- Exact remainder identity over every commutative ring, linking the determinant to Mathlib's
 short-form third division polynomial `Ψ₃`. -/
@@ -102,7 +102,7 @@ theorem det_scaledSecondJetMatrix_map_on_curve {R : Type u} {S : Type v}
   have hmapdet : φ ((scaledSecondJetMatrix f g x y).det) =
       (scaledSecondJetMatrix (φ f) (φ g) (φ x) (φ y)).det := by
     rw [det_scaledSecondJetMatrix, det_scaledSecondJetMatrix]
-    simp [map_ofNat] <;> ring <;> norm_num
+    simp [map_ofNat]
   rw [hmapdet]
   apply det_scaledSecondJetMatrix_on_curve
   simpa using congrArg φ hcurve
