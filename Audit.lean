@@ -526,3 +526,30 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.coefficient_boundary_coefficients_mem_phiSet
 #print axioms BirkarProblem6.StringTheory.coefficient_small_t_boundary_lt_one
 #print axioms BirkarProblem6.StringTheory.coefficient_k3_small_t_witness
+
+-- StringTheory.PolarizedFlexLevel
+#print axioms BirkarProblem6.StringTheory.levelFlexFiber
+#print axioms BirkarProblem6.StringTheory.levelFlexTorsion
+#print axioms BirkarProblem6.StringTheory.mem_levelFlexFiber_iff
+#print axioms BirkarProblem6.StringTheory.mem_levelFlexTorsion_iff
+#print axioms BirkarProblem6.StringTheory.levelFlexFiber_nonempty
+#print axioms BirkarProblem6.StringTheory.levelFlex_parameter_injective
+#print axioms BirkarProblem6.StringTheory.levelFlex_set_eq_iff
+#print axioms BirkarProblem6.StringTheory.levelFlex_disjoint_of_ne
+#print axioms BirkarProblem6.StringTheory.levelFlexFiberEquivTorsion
+#print axioms BirkarProblem6.StringTheory.levelFlex_natCard_eq_torsion
+#print axioms BirkarProblem6.StringTheory.levelFlex_natCard_of_torsion_card
+#print axioms BirkarProblem6.StringTheory.levelFlex_concrete_card_nine
+#print axioms BirkarProblem6.StringTheory.levelFlex_smooth_klt_coeff_interval
+#print axioms BirkarProblem6.StringTheory.levelFlex_t_one_coeff_eq_one
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetC
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetGamma
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetSigma
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetC_pos
+#print axioms BirkarProblem6.StringTheory.levelFlex_source_over_target_int
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetSigma_eval
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetSigma_natDegree_le
+#print axioms BirkarProblem6.StringTheory.levelFlexTargetGamma_pos
+#print axioms BirkarProblem6.StringTheory.levelFlex_nine_mem_gamma
+#print axioms BirkarProblem6.StringTheory.levelFlex_coeff_mem_targetPhi
+#print axioms BirkarProblem6.StringTheory.levelFlex_targetVolumePoly_consistency

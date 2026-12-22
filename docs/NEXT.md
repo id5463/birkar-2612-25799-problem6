@@ -56,7 +56,31 @@ reusing `StringTheory.Ψ₃_shortWeierstrassCurve` with no duplicate `Ψ₃` exp
     0 errors, 0 warnings in `WeierstrassFlexProjective.lean`).
   - Merged to `main` as `7403b9009acdb1786356f20b9a01a89026bc9ebd`.
 
-## Active research track: coefficient divisor candidate
+## Active research track: origin-free `deg A = 3` Hessian / 2-jet rule (`R_2(L)`)
+
+Primary full-rule candidate is now the origin-free locus `D_L = {p : O_E(3p) ≅ L}` for
+a smooth genus-one curve with polarization line bundle `L` of degree `3` — equivalently
+the plane-cubic Hessian of the embedding `|L|` and Birkar's second jet / Wronskian
+divisor `R_2(L)`. Unlike fixed-origin `E[3]`, it depends only on the polarization class,
+and actual-set equality `D_L = D_{L'}` forces `L ≅ L'` (choose a common point `p`).
+Source data `Ξ = (1, Φ_0, {3}, 3t)` on smooth genus-1 families with `A ∈ Pic(X/S)` of
+fiber degree `3`; target `Ξ' = (1, Φ_1, {1,9}, 9t)`, `c'=1`, `N_R = R_2(L)` integral
+Cartier, sharp klt interval `0 ≤ t < 1` on smooth char-0 fibers.
+
+`agent/r2-flex-level` proves the exact group/coset, reconstructibility, cardinality,
+smooth-multiplicity interval, and target-number core in `PolarizedFlexLevel.lean`.
+It does not yet claim full `S_{Ξ'}` membership, which needs the scheme-level jet divisor
+theorem (`prop-relative-jet-divisors` / Wronskian corollary), seesaw, `MCl`, and local
+stability. The full-paper formalization line has been instructed to prioritize the
+jet numerical/Wronskian and target-family interfaces.
+
+The earlier coefficient combination remains as a secondary candidate (its branch
+`agent/coefficient-divisor` and PR #4 are already merged; PR #5 target bounds also
+merged at `25f8c27`). Its domain additionally needs `deg f=8`, `deg g=12` on `P¹` to
+exclude simultaneous zeros at infinity, and a canonical way to recover the fibration
+from unmarked `(X,A)` (or an explicit marked subfunctor statement).
+
+### Secondary coefficient candidate record
 
 Branch `agent/coefficient-divisor` introduces
 `BirkarProblem6/StringTheory/WeierstrassCoefficientDivisor.lean`, the verified
