@@ -63,8 +63,18 @@ reusing `StringTheory.Ψ₃_shortWeierstrassCurve` with no duplicate `Ψ₃` exp
   a general base ring `Spec (ℤ[1/3][f, g])` is not yet formalized.
 * `BirkarProblem6/Vendor/LogPairsAglib.lean` remains an unimported WIP draft.
 * External repos (`openai/math`, `AndrewVSutherland/alpoge-anon-claude`,
-  `facebookresearch/atlas-lean`, `riemann-hypothesis`) are **not** Lake dependencies;
+  `facebookresearch/atlas-lean`, `riemann-hypothesis`, `TauCetiProject/TauCeti`,
+  `AxiomMath/MMP`) are **not** Lake dependencies;
   `alpoge-anon-claude`'s `HironakaTheorem.lean` has not been transitively axiom-audited.
+* **Lookup-before-write update (2026-12-22):** see
+  [`docs/ExternalLean4LookupReport2026.md`](ExternalLean4LookupReport2026.md) §6.
+  Smooth `E[3]` / `E[n]` over arbitrary bases (rank `n²`, étale away from `n`),
+  `3P = 0 ↔ Ψ₃(x) = 0` over arbitrary `CommRing R` (`[W.IsElliptic]`), universal
+  level-3 normal form, `Div_{X/S}`, and `divisorialPart` (Stacks 0BIB) **already exist**
+  in `TauCetiProject/TauCeti` (`98f1a4b6`, Apache-2.0, Lean **`v4.38.0-rc2`**).
+  Relative Cartier base change and `LogKodaira/*` **already exist** in `openai/math`
+  (`25d68c07`, `v4.34.1`) and Aglib (`4f65be4e`, already a Lake dep).
+  Do **not** re-implement those generic foundations from scratch.
 
 ## Repository conventions
 
@@ -73,16 +83,17 @@ Use `gh` / GitHub source evidence, cloud CI only for Lean, zero `sorry` /
 Original contributions use MITNC-1.0 (MIT + NO CLAUDE); see `LICENSE` and
 `NOTICE`. Third-party works retain their upstream licenses.
 
-## Next exact research targets
+## Next exact research targets (choose before writing new Lean)
 
-1. **Universal projective Hessian–flex family over `Spec (ℤ[1/3][f, g])`**:
-   globalize `flexTwistingBundle`, `flexSheafMap`, and `IsRelativeEffectiveCartier`
-   to the universal short Weierstrass curve over `Spec (ℤ[1/3][f, g])` with arbitrary
-   ring-hom base change to fields `k` with `(3 : k) ≠ 0` (recovering the rank-9 fiber).
-2. **Transitive axiom audit** of `alpoge-anon-claude`'s `HironakaTheorem.lean`
+1. **Universal singular-inclusive Hessian–flex family over `Spec (ℤ[1/3][f, g])`**:
+   genuinely absent from `TauCeti` (`[W.IsElliptic]` only, no Hessian cubic), Aglib,
+   `openai/math`, and `AxiomMath/MMP` — assemble directly from Aglib's existing
+   `Weierstrass/BaseChange.lean`, `structureMap_flat`, `structureMap_geometricallyIntegral`,
+   and `EffectiveCartierDivisor/Relative/ZeroScheme.lean`.
+2. **Reuse/port existing `v4.34.1` / `TauCeti` infrastructure instead of hand-writing**:
+   - from `openai/math` (`25d68c07`, same `v4.34.1` toolchain): `Divisors/LineBundles/Relative/CartierBaseChange.lean`, `CartierDegreeBaseChange.lean`, `LogKodaira/`, `CartierSections/`;
+   - from `TauCeti` (`98f1a4b6`, `v4.38.0-rc2`, Apache-2.0): port `DivisorialPart.lean` or `EffectiveCartierDivisor/Functor/` only if needed for Birkar Problem (6).
+3. **Transitive axiom audit** of `alpoge-anon-claude`'s `HironakaTheorem.lean`
    before considering any formal resolution-of-singularities bridge.
-3. **Inspect `openai/math` recent additions**: `CartierSections/`, `LogKodaira/`,
-   and BSD Synthetic Intersection Theory (SIT `def:common-quotient`) for genuine
-   reusable patterns or functorial divisor / intersection bridges.
 4. **Promote `Vendor/LogPairsAglib.lean`** (currently unimported WIP) once ready,
    or replace with verified Aglib-backed Cartier divisor lemmas.
