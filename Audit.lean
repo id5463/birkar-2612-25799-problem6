@@ -723,3 +723,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_map
 #print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_comap
 #print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_kernel
+
+-- StringTheory.WeierstrassTangentContact
+#print axioms BirkarProblem6.StringTheory.tangentThirdX
+#print axioms BirkarProblem6.StringTheory.tangentLinePoly
+#print axioms BirkarProblem6.StringTheory.tangent_line_sq_sub_cubic_decomp
+#print axioms BirkarProblem6.StringTheory.tangent_line_sq_sub_cubic_factor
+#print axioms BirkarProblem6.StringTheory.four_y_sq_tangentThirdX_sub_x_add_psi
+#print axioms BirkarProblem6.StringTheory.tangentThirdX_eq_x_iff_psi
+#print axioms BirkarProblem6.StringTheory.flex_tangent_residual_eq_cube
+#print axioms BirkarProblem6.StringTheory.nonflex_tangent_contact_order_two
+#print axioms BirkarProblem6.StringTheory.tangent_contact_concrete_flex_and_nonflex
