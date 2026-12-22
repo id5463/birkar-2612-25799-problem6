@@ -88,6 +88,42 @@ This module proves the algebraic/cokernel core. A complete rule still needs:
 The coefficient `m` should be the common denominator of `α,β`; `c' = 1/m` then
 captures the boundary coefficients via `Φ_{1/m}`.
 
+## 4b. SNC domain and `K+B ≡ 0` target simplification from the original LaTeX
+
+Direct inspection of `arXiv:2612.25799v1` source
+(`canonical-marking-modular-compactification-12.tex`, lines 735–780, 934–976,
+1012–1068) gives two exact simplifications:
+
+* For a stable minimal model `(X,B),D`, the target conditions are: projective
+  connected `slc` pair, effective `D`, `K_X+B` semi-ample defining `f`, `D` ample
+  over `Z`, and `(X,B+tD)` `slc` for small `t`. `Ξ'`-data additionally requires
+  `c' > 0`, `c/c' ∈ ℤ_{≥0}`, coefficient conditions, `vol(D|_F) ∈ Γ'` for
+  general fibers of `f`, and `vol(K_X+B+tD) = σ'(t)` near zero.
+* When `K_X+B ≡ 0`, the contraction `f` is constant, `D_R` is globally ample,
+  general fibers are zero-dimensional with convention `vol(D_R|_F)=1`, and
+  `σ'(t) = (D_R)^d t^d`. Therefore `Γ' = {1}` and `c' = 1/m` for the integralized
+  representative `mD_R = mσ + div(f^p g^q)`.
+
+The domain predicate `coefficientSncInput f g` is `Squarefree f ∧ Squarefree g ∧
+IsCoprime f g`. The new root theorem
+`coefficientSncInput_disc_ne_zero_at_generator_root` proves that for positive
+`p,q` and `(2,3) ≠ 0`, **every zero of `f^p g^q` has `Δ(f,g) ≠ 0`**. The proof is
+direct Bézout evaluation: a root of `f` cannot be a root of `g` by `IsCoprime`, and
+`Δ = 4f³+27g²` is then nonzero (and symmetrically at a root of `g`). Geometrically:
+
+* the base zero divisors of `f` and `g` have disjoint reduced supports;
+* over every point of those supports, the elliptic fiber is smooth (`Δ ≠ 0`), so
+  the pulled-back fiber components and `σ` avoid singular-fiber loci and form an
+  SNC boundary;
+* the remaining singularity ingredient is the standard `slc/klt` theorem for SNC
+  boundaries with all coefficients `< 1`, giving a positive small-`t` interval;
+* with `v = (D_{α,β})^d = a^d - (a-1)^d` times the base volume factor, the target
+  numbers are `c' = 1/m`, `Γ' = {1}`, and `σ'(t) = v t^d`.
+
+For `(α,β) = (1/4,1/6)`, `m = 12` and on K3 over `ℙ¹` the class scale is `a = 2` and
+`v = (D)^2 = 6`, so the target polynomial is `σ'(t) = 6t²` (`coefficientTarget_k3_polynom`
+verifies the exact `c'`, `Γ'`, and polynomial shape).
+
 ## 5. Verification policy
 
 All Lean compilation, `#print axioms` gates, and forbidden-token gates run in GitHub

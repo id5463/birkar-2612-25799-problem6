@@ -512,3 +512,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.coefficientVolCoeff_pos
 #print axioms BirkarProblem6.StringTheory.coefficient_k3_candidate_table
 #print axioms BirkarProblem6.StringTheory.coefficientGenerator_span_ne_discriminant_example
+#print axioms BirkarProblem6.StringTheory.coefficientSncInput
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_eval_ne_zero_of_f_root
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_eval_ne_zero_of_g_root
+#print axioms BirkarProblem6.StringTheory.coefficientSncInput_disc_ne_zero_at_generator_root
+#print axioms BirkarProblem6.StringTheory.coefficientTargetC
+#print axioms BirkarProblem6.StringTheory.coefficientTargetGamma
+#print axioms BirkarProblem6.StringTheory.coefficientTargetSigma
+#print axioms BirkarProblem6.StringTheory.coefficientTargetC_pos
+#print axioms BirkarProblem6.StringTheory.coefficientTargetSigma_eval
+#print axioms BirkarProblem6.StringTheory.coefficientTargetSigma_pos
+#print axioms BirkarProblem6.StringTheory.coefficientTarget_k3_polynom

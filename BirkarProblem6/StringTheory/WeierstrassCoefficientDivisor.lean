@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Squarefree.Basic
 import BirkarProblem6.Rules.CokernelAndMinors
 import BirkarProblem6.Rules.FunctionFieldHeight
 import BirkarProblem6.StringTheory.Weierstrass7Brane
@@ -169,6 +170,103 @@ theorem coefficientGenerator_span_ne_discriminant_example :
   rcases hmem with ⟨q, hq⟩
   have hev := congrArg (fun p : ℚ[X] => p.eval 0) hq
   norm_num [coefficientGenerator, weierstrassDiscriminant] at hev
+
+/-- Domain condition for reduced, non-overlapping coefficient supports: `f` and `g`
+are squarefree and have no common factor, hence no common zero in a field extension. -/
+def coefficientSncInput {k : Type u} [Field k] (f g : k[X]) : Prop :=
+  Squarefree f ∧ Squarefree g ∧ IsCoprime f g
+
+private theorem eval_right_ne_zero_of_isCoprime {k : Type u} [Field k]
+    {f g : k[X]} (hcop : IsCoprime f g) {r : k} (hf : f.eval r = 0) :
+    g.eval r ≠ 0 := by
+  rcases hcop with ⟨a, b, hab⟩
+  intro hg
+  have hev := congrArg (fun p : k[X] => p.eval r) hab
+  simp [hf, hg] at hev
+
+private theorem eval_left_ne_zero_of_isCoprime {k : Type u} [Field k]
+    {f g : k[X]} (hcop : IsCoprime f g) {r : k} (hg : g.eval r = 0) :
+    f.eval r ≠ 0 := by
+  exact eval_right_ne_zero_of_isCoprime hcop.symm hg
+
+/-- At a zero of `f` that is not a zero of `g`, `Δ = 4f³ + 27g²` is nonzero in
+characteristic not dividing `27`. -/
+theorem weierstrassDiscriminant_eval_ne_zero_of_f_root {k : Type u} [Field k]
+    (h27 : (27 : k) ≠ 0) {f g : k[X]} (hcop : IsCoprime f g) {r : k}
+    (hf : f.eval r = 0) : (weierstrassDiscriminant f g).eval r ≠ 0 := by
+  intro hz
+  apply eval_right_ne_zero_of_isCoprime hcop hf
+  have hev : (4 : k) * f.eval r ^ 3 + (27 : k) * g.eval r ^ 2 = 0 := by
+    simpa [weierstrassDiscriminant] using hz
+  rw [hf] at hev
+  simp only [zero_pow (by decide : (3 : ℕ) ≠ 0), mul_zero, zero_add] at hev
+  have hg2 : g.eval r ^ 2 = 0 := (mul_eq_zero.mp hev).resolve_left h27
+  by_contra hgne
+  exact (pow_ne_zero 2 hgne) hg2
+
+/-- At a zero of `g` that is not a zero of `f`, `Δ` is nonzero in characteristic
+not dividing `4`. -/
+theorem weierstrassDiscriminant_eval_ne_zero_of_g_root {k : Type u} [Field k]
+    (h4 : (4 : k) ≠ 0) {f g : k[X]} (hcop : IsCoprime f g) {r : k}
+    (hg : g.eval r = 0) : (weierstrassDiscriminant f g).eval r ≠ 0 := by
+  intro hz
+  apply eval_left_ne_zero_of_isCoprime hcop hg
+  have hev : (4 : k) * f.eval r ^ 3 + (27 : k) * g.eval r ^ 2 = 0 := by
+    simpa [weierstrassDiscriminant] using hz
+  rw [hg] at hev
+  simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_add, add_zero] at hev
+  have hf3 : f.eval r ^ 3 = 0 := (mul_eq_zero.mp hev).resolve_left h4
+  by_contra hfne
+  exact (pow_ne_zero 3 hfne) hf3
+
+/-- Under the squarefree / coprime domain condition and `2,3 ≠ 0`, every root of
+the positive-exponent generator `f^p g^q` has nonzero discriminant. Hence the
+coefficient boundary components only meet smooth elliptic fibers, and the two
+families of components have disjoint supports. -/
+theorem coefficientSncInput_disc_ne_zero_at_generator_root {k : Type u} [Field k]
+    (h4 : (4 : k) ≠ 0) (h27 : (27 : k) ≠ 0) {f g : k[X]}
+    (hdom : coefficientSncInput f g) {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
+    {r : k} (hroot : (coefficientGenerator p q f g).eval r = 0) :
+    (weierstrassDiscriminant f g).eval r ≠ 0 := by
+  have hprod : f.eval r ^ p * g.eval r ^ q = 0 := by
+    simpa [coefficientGenerator] using hroot
+  by_cases hf : f.eval r = 0
+  · exact weierstrassDiscriminant_eval_ne_zero_of_f_root h27 hdom.2.2 hf
+  · have hg : g.eval r = 0 := by
+      by_contra hgne
+      exact (mul_ne_zero (pow_ne_zero p hf) (pow_ne_zero q hgne)) hprod
+    exact weierstrassDiscriminant_eval_ne_zero_of_g_root h4 hdom.2.2 hg
+
+/-- Target coefficient scale `c' = 1/m` for the integralized divisor `N_R`. -/
+def coefficientTargetC (m : ℕ) : ℚ := 1 / (m : ℚ)
+
+/-- When `K_X + B ≡ 0`, the contraction is constant and zero-dimensional general
+fibers have `vol(D|_F) = 1` by the paper's convention, so `Γ' = {1}`. -/
+def coefficientTargetGamma : Finset ℚ := {1}
+
+/-- Target polynomial `σ'(t) = v · t^d` for `K_X + B ≡ 0` and `v = (D_R)^d`. -/
+noncomputable def coefficientTargetSigma (d : ℕ) (v : ℚ) : ℚ[X] :=
+  Polynomial.C v * Polynomial.X ^ d
+
+theorem coefficientTargetC_pos {m : ℕ} (hm : 0 < m) : 0 < coefficientTargetC m := by
+  unfold coefficientTargetC
+  positivity
+
+theorem coefficientTargetSigma_eval (d : ℕ) (v t : ℚ) :
+    (coefficientTargetSigma d v).eval t = v * t ^ d := by
+  simp [coefficientTargetSigma]
+
+theorem coefficientTargetSigma_pos {d : ℕ} {v t : ℚ} (hv : 0 < v) (ht : 0 < t) :
+    0 < (coefficientTargetSigma d v).eval t := by
+  rw [coefficientTargetSigma_eval]
+  exact mul_pos hv (pow_pos ht d)
+
+theorem coefficientTarget_k3_polynom :
+    coefficientTargetC 12 = 1 / 12 ∧
+      coefficientTargetGamma = {1} ∧
+      coefficientTargetSigma 2 6 = Polynomial.C (6 : ℚ) * Polynomial.X ^ 2 := by
+  refine ⟨?_, rfl, rfl⟩
+  norm_num [coefficientTargetC]
 
 end BirkarProblem6.StringTheory
 
