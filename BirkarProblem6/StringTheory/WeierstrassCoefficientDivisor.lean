@@ -1,0 +1,176 @@
+import BirkarProblem6.Rules.CokernelAndMinors
+import BirkarProblem6.Rules.FunctionFieldHeight
+import BirkarProblem6.StringTheory.Weierstrass7Brane
+
+/-!
+# Coefficient divisors `σ + α div(f) + β div(g)` as cokernel divisors
+
+For rational coefficients `α = p/m`, `β = q/m`, the Cartier sum `m α div(f) + m β div(g)`
+is the principal divisor of `f^p g^q`, and the full integralized combination is
+`m σ + div(f^p g^q)`. This module proves the algebraic/cokernel core: cokernel
+`Fitt_0` realization, arbitrary ring-map base change, Weierstrass rescaling invariance
+of its principal ideal, nonvanishing and degree bounds, the rational slope identity
+`m (4α + 6β) = 4p + 6q`, and a support witness separating it from `Δ`.
+
+Scope: these are exact commutative-algebra and polynomial-height theorems. They do
+not yet claim the full scheme-level `S_{Ξ'}` membership of a Birkar divisor rule;
+the required slc/lct and semi-ampleness domain is recorded in the companion note.
+-/
+
+noncomputable section
+
+set_option autoImplicit false
+
+namespace BirkarProblem6.StringTheory
+
+open scoped Matrix Polynomial
+open Polynomial BirkarProblem6.Rules
+
+universe u v
+
+/-- Principal generator for `p div(f) + q div(g)`. With `m` a common denominator,
+`α = p/m`, `β = q/m`, this represents the Cartier part of `m(α div(f) + β div(g))`. -/
+def coefficientGenerator {R : Type u} [CommRing R] (p q : ℕ) (f g : R) : R :=
+  f ^ p * g ^ q
+
+/-- A `2 × 2` diagonal cokernel presentation whose `Fitt_0` is `⟨f^p g^q⟩`. -/
+def coefficientCokernelMatrix {R : Type u} [CommRing R] (p q : ℕ) (f g : R) :
+    Matrix (Fin 2) (Fin 2) R :=
+  ![![f ^ p, 0], ![0, g ^ q]]
+
+/-- The slope parameter `a = 4α + 6β` of `σ + α div(f) + β div(g)` on a Weierstrass
+model, since `div(f) ~ 4L` and `div(g) ~ 6L`. -/
+def coefficientSlope (α β : ℚ) : ℚ := 4 * α + 6 * β
+
+/-- Volume coefficient of `σ + a π^*L` at dimension `d`, generalizing the
+`12c`-parametrized `weierstrassVolCoeff`. -/
+def coefficientVolCoeff (d : ℕ) (a : ℚ) : ℚ := a ^ d - (a - 1) ^ d
+
+/-- Base change of the coefficient generator by any ring homomorphism. -/
+theorem map_coefficientGenerator {R : Type u} {S : Type v} [CommRing R] [CommRing S]
+    (φ : R →+* S) (p q : ℕ) (f g : R) :
+    φ (coefficientGenerator p q f g) =
+      coefficientGenerator p q (φ f) (φ g) := by
+  simp [coefficientGenerator]
+
+/-- The diagonal cokernel matrix has determinant `f^p g^q`. -/
+theorem coefficientCokernelMatrix_det {R : Type u} [CommRing R]
+    (p q : ℕ) (f g : R) :
+    (coefficientCokernelMatrix p q f g).det = coefficientGenerator p q f g := by
+  rw [Matrix.det_fin_two]
+  simp [coefficientCokernelMatrix, coefficientGenerator]
+
+/-- Cokernel realization: `Fitt_0(coker Φ) = ⟨f^p g^q⟩`. -/
+theorem maxMinorIdeal_coefficientCokernelMatrix {R : Type u} [CommRing R]
+    (p q : ℕ) (f g : R) :
+    maxMinorIdeal (coefficientCokernelMatrix p q f g) =
+      Ideal.span ({coefficientGenerator p q f g} : Set R) := by
+  rw [maxMinorIdeal_square, coefficientCokernelMatrix_det]
+
+/-- The cokernel `Fitt_0` commutes strictly with arbitrary ring-map base change. -/
+theorem maxMinorIdeal_coefficientCokernelMatrix_map {R : Type u} {S : Type v}
+    [CommRing R] [CommRing S] (φ : R →+* S) (p q : ℕ) (f g : R) :
+    maxMinorIdeal ((coefficientCokernelMatrix p q f g).map φ) =
+      Ideal.span ({coefficientGenerator p q (φ f) (φ g)} : Set S) := by
+  rw [← maxMinorIdeal_map, maxMinorIdeal_coefficientCokernelMatrix, Ideal.map_span]
+  simp [map_coefficientGenerator]
+
+/-- Weierstrass rescaling multiplies the generator by `u^(4p+6q)`. -/
+theorem coefficientGenerator_rescale {R : Type u} [CommRing R]
+    (u f g : R) (p q : ℕ) :
+    coefficientGenerator p q (u ^ 4 * f) (u ^ 6 * g) =
+      u ^ (4 * p + 6 * q) * coefficientGenerator p q f g := by
+  simp only [coefficientGenerator, mul_pow, pow_mul, pow_add]
+  ring
+
+/-- For a unit rescaling parameter `u`, the principal Cartier divisor is unchanged. -/
+theorem span_coefficientGenerator_rescale {R : Type u} [CommRing R]
+    {u : R} (hu : IsUnit u) (p q : ℕ) (f g : R) :
+    Ideal.span ({coefficientGenerator p q (u ^ 4 * f) (u ^ 6 * g)} : Set R) =
+      Ideal.span ({coefficientGenerator p q f g} : Set R) := by
+  rw [coefficientGenerator_rescale]
+  exact Ideal.span_singleton_mul_left_unit (hu.pow (4 * p + 6 * q)) _
+
+/-- Nonvanishing for nonzero section data over a domain. -/
+theorem coefficientGenerator_ne_zero {R : Type u} [CommRing R] [NoZeroDivisors R]
+    (p q : ℕ) {f g : R} (hf : f ≠ 0) (hg : g ≠ 0) :
+    coefficientGenerator p q f g ≠ 0 :=
+  mul_ne_zero (pow_ne_zero _ hf) (pow_ne_zero _ hg)
+
+/-- Rational slope clears the common denominator to the integer weight `4p + 6q`. -/
+theorem mul_coefficientSlope_ratio {m p q : ℕ} (hm : 0 < m) :
+    (m : ℚ) * coefficientSlope ((p : ℚ) / m) ((q : ℚ) / m) =
+      ((4 * p + 6 * q : ℕ) : ℚ) := by
+  have hm' : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  unfold coefficientSlope
+  push_cast
+  field_simp [hm']
+  ring
+
+/-- Degree bound of the principal coefficient generator in terms of the input height `H`.
+After dividing by `m`, the effective slope is `4α + 6β`. -/
+theorem coefficientGenerator_natDegree_le {k : Type u} [CommRing k]
+    (f g : k[X]) (p q H : ℕ) (hf : f.natDegree ≤ 4 * H) (hg : g.natDegree ≤ 6 * H) :
+    (coefficientGenerator p q f g).natDegree ≤ (4 * p + 6 * q) * H := by
+  unfold coefficientGenerator
+  calc
+    (f ^ p * g ^ q).natDegree ≤ (f ^ p).natDegree + (g ^ q).natDegree :=
+      Polynomial.natDegree_mul_le
+    _ ≤ p * f.natDegree + q * g.natDegree :=
+      Nat.add_le_add Polynomial.natDegree_pow_le Polynomial.natDegree_pow_le
+    _ ≤ p * (4 * H) + q * (6 * H) :=
+      Nat.add_le_add (Nat.mul_le_mul_left p hf) (Nat.mul_le_mul_left q hg)
+    _ = (4 * p + 6 * q) * H := by ring
+
+/-- Direct closed-point multiplicity consequence of the generator degree bound. -/
+theorem coefficientGenerator_closed_points_le {k : Type u} [Field k] [DecidableEq k[X]]
+    (f g : k[X]) (p q H : ℕ) (hf : f.natDegree ≤ 4 * H) (hg : g.natDegree ≤ 6 * H)
+    (hgen : coefficientGenerator p q f g ≠ 0)
+    (S : Finset k[X]) (hirr : ∀ s ∈ S, Irreducible s)
+    (hpair : Set.Pairwise (S : Set k[X]) fun a b => ¬ Associated a b) :
+    ∑ s ∈ S, (emultiplicity s (coefficientGenerator p q f g)).toNat * s.natDegree ≤
+      (4 * p + 6 * q) * H :=
+  (sum_irreducible_ord_deg_le _ hgen S hirr hpair).trans
+    (coefficientGenerator_natDegree_le f g p q H hf hg)
+
+/-- Positivity of the generalized self-intersection coefficient for `a > 1`, `d ≥ 1`. -/
+theorem coefficientVolCoeff_pos {d : ℕ} {a : ℚ} (hd : 1 ≤ d) (ha : 1 < a) :
+    0 < coefficientVolCoeff d a := by
+  unfold coefficientVolCoeff
+  have h0 : 0 < a - 1 := by linarith
+  have hlt : a - 1 < a := by linarith
+  have hp : (a - 1) ^ d < a ^ d := pow_lt_pow_left₀ hlt h0.le (by omega)
+  linarith
+
+/-- The distinguished K3 candidate `(α, β) = (1/4, 1/6)`: slope `a = 2` and the same
+class/volume scale as the earlier `c = 1/6` discriminant combination, while its
+support is controlled by `V(f)` and `V(g)` rather than `V(Δ)`. -/
+theorem coefficient_k3_candidate_table :
+    coefficientSlope (1 / 4) (1 / 6) = 2 ∧
+      coefficientVolCoeff 2 (coefficientSlope (1 / 4) (1 / 6)) = 3 ∧
+      2 * coefficientVolCoeff 2 (coefficientSlope (1 / 4) (1 / 6)) = 6 ∧
+      weierstrassVolCoeff 2 (1 / 6) = 3 := by
+  norm_num [coefficientSlope, coefficientVolCoeff, weierstrassVolCoeff]
+
+/-- Concrete support separation over `ℚ[X]`: for `f = X`, `g = X + 1` (both nonzero),
+the generator vanishes at `X = 0` while `Δ(f,g)` evaluates to `27` there; hence
+their principal ideals — and thus their principal divisors — differ. -/
+theorem coefficientGenerator_span_ne_discriminant_example :
+    Ideal.span ({coefficientGenerator 1 1 (Polynomial.X : ℚ[X]) (Polynomial.X + 1)} :
+        Set ℚ[X]) ≠
+      Ideal.span ({weierstrassDiscriminant (Polynomial.X : ℚ[X]) (Polynomial.X + 1)} :
+        Set ℚ[X]) := by
+  intro hEq
+  have hmem : weierstrassDiscriminant (Polynomial.X : ℚ[X]) (Polynomial.X + 1) ∈
+      Ideal.span ({coefficientGenerator 1 1 (Polynomial.X : ℚ[X]) (Polynomial.X + 1)} :
+        Set ℚ[X]) := by
+    rw [hEq]
+    exact Ideal.subset_span (Set.mem_singleton _)
+  rw [Ideal.mem_span_singleton] at hmem
+  rcases hmem with ⟨q, hq⟩
+  have hev := congrArg (fun p : ℚ[X] => p.eval 0) hq
+  norm_num [coefficientGenerator, weierstrassDiscriminant] at hev
+
+end BirkarProblem6.StringTheory
+
+end

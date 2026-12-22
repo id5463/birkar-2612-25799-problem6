@@ -19,6 +19,7 @@ import BirkarProblem6.Rules.CartierDivisorRuleInstance
 import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassFlex
 import BirkarProblem6.StringTheory.WeierstrassFlexProjective
+import BirkarProblem6.StringTheory.WeierstrassCoefficientDivisor
 import BirkarProblem6.StringTheory.WeierstrassHigherDim
 import BirkarProblem6.StringTheory.WeierstrassProjective
 import BirkarProblem6.StringTheory.WeierstrassFermatAllDim

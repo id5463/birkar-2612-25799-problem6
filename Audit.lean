@@ -493,3 +493,22 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.infinityToChartYSectionEquiv_algebraMap
 #print axioms BirkarProblem6.StringTheory.projectiveFlex_globalSections_algEquiv
 #print axioms BirkarProblem6.StringTheory.projectiveFlex_globalSections_finrank_eq_nine
+
+-- StringTheory.WeierstrassCoefficientDivisor
+#print axioms BirkarProblem6.StringTheory.coefficientGenerator
+#print axioms BirkarProblem6.StringTheory.coefficientCokernelMatrix
+#print axioms BirkarProblem6.StringTheory.coefficientSlope
+#print axioms BirkarProblem6.StringTheory.coefficientVolCoeff
+#print axioms BirkarProblem6.StringTheory.map_coefficientGenerator
+#print axioms BirkarProblem6.StringTheory.coefficientCokernelMatrix_det
+#print axioms BirkarProblem6.StringTheory.maxMinorIdeal_coefficientCokernelMatrix
+#print axioms BirkarProblem6.StringTheory.maxMinorIdeal_coefficientCokernelMatrix_map
+#print axioms BirkarProblem6.StringTheory.coefficientGenerator_rescale
+#print axioms BirkarProblem6.StringTheory.span_coefficientGenerator_rescale
+#print axioms BirkarProblem6.StringTheory.coefficientGenerator_ne_zero
+#print axioms BirkarProblem6.StringTheory.mul_coefficientSlope_ratio
+#print axioms BirkarProblem6.StringTheory.coefficientGenerator_natDegree_le
+#print axioms BirkarProblem6.StringTheory.coefficientGenerator_closed_points_le
+#print axioms BirkarProblem6.StringTheory.coefficientVolCoeff_pos
+#print axioms BirkarProblem6.StringTheory.coefficient_k3_candidate_table
+#print axioms BirkarProblem6.StringTheory.coefficientGenerator_span_ne_discriminant_example
