@@ -4,106 +4,211 @@ This is the single current progress record for the repository. Replace the
 status and evidence below at each stable checkpoint; do not create competing
 progress files.
 
-## Active status (`main` after PR #16, plus this P0 closeout)
+## Active status (`main` after PR #23, plus this docs sync)
 
-Baseline `main` verified green before this closeout:
-- Merge commit `4b8451445db19b19e130b2682f55b1d717cd3a0b` (PR #16): GitHub Actions run
-  [51044410481](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51044410481) **success**
-  (`lake build` + `gate.sh` with zero `sorry`/`admit`/custom axioms).
-- Recent consecutive `main` push CI successes: `51039016019` (`d6cdbd4`, PR #14), `51039122981`
-  (`2bf67fa`, PR #15), `51042939548` (`aed0f9b`, PR #17, `Audited 528 declarations`), `51044410481` (`4b84514`, PR #16).
+Verified via GitHub API when this file was written (2026-12-22, after the `main` push CI of PR #23):
+
+- `main` HEAD: `7475e440e7d680649a24ecef85d63812db657ed8` (merge commit of PR #23).
+- Latest `main` push CI: `Lean Action CI` run
+  [51056942523](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51056942523)
+  — `completed` / `success` (created `2026-12-22T12:25:39Z`, finished `12:27:49Z`); steps
+  `Build Lean project` and `Run gate verification` both `success`.
+- Gate output from that run's job log:
+  - `OK: Scanned 85 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.`
+  - `OK: Audited 605 declarations (11 axiom-free, 594 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`
+  - The 85 files are the 84 modules imported by `BirkarProblem6.lean` plus `BirkarProblem6.lean`
+    itself; `gate.sh` scans exactly `BirkarProblem6/**/*.lean` + `BirkarProblem6.lean`.
+- Toolchain: `leanprover/lean4:v4.34.1` (`lean-toolchain`).
+
+Recent consecutive `main` push CI successes (`Lean Action CI`, all `completed` / `success`; listed
+in merge order, one row per merged PR):
+
+| PR | merge commit | `main` push run |
+| --- | --- | --- |
+| #14 reduced affine flex quotient | `d6cdbd46c68edeeae71e2155470cea7025465d2c` | [51039016019](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51039016019) |
+| #15 P0 cleanup + archive unimported WIP | `2bf67faa8e83974e1af4c93890b8f20b7b0832c0` | [51039122981](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51039122981) |
+| #17 P2 `LocalMultiplier` port | `aed0f9bd6c19a7e50c867845a2a7b744d9bef662` | [51042939548](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51042939548) |
+| #16 P1.1 reduced projective flex section ring | `4b8451445db19b19e130b2682f55b1d717cd3a0b` | [51044410481](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51044410481) |
+| #19 P0 closeout: NEXT sync + PR14 binder warnings | `3f4c90d876dd54aaf658ba4b070c79a4de9c8fdf` | [51048648470](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51048648470) |
+| #20 P2 `Seesaw` bundle port | `d2d4f8e790309816bc93fe74a91bdb5e4eca19fe` | [51050047112](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51050047112) |
+| #22 P2 `IdealCoefficientBaseChange` bundle port | `e98f0e3fe27d5278202608ebe916664fee690b4d` | [51052124810](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51052124810) |
+| #23 tangent contact order 3 at flex / 2 elsewhere | `7475e440e7d680649a24ecef85d63812db657ed8` | [51056942523](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51056942523) |
+
+## Open PR and known maintenance items
+
+Checked via the GitHub API together with the table above; anything that can move is "以 PR 页为准".
+
+- **Open PR #18 — P1.2** (`WeierstrassFlexUniversal.lean`, branch `agent/flex-universal`): the
+  universal singular-inclusive projective Hessian–flex `IsRelativeEffectiveCartier` divisor over
+  `Spec` of the `3`-inverted polynomial parameter ring. CI is **still being repaired**: earlier head
+  runs finished `failure`, the head sha itself changed during this check, and a head run was
+  `in_progress` at the time of the check (`mergeable_state: unstable`). Do **not** record P1.2 as
+  done; read PR #18's latest head and its CI conclusion.
+- **PR #21** carries the same title as #23 and is closed **unmerged** — #23 is the merged one.
+- **`agent/line-contact-vanishing` / `WeierstrassLineContact`**: at the time of writing there is
+  **no** remote branch of that name and **no** open PR for it (branches list and open-PR list both
+  checked). The tangent-contact work that *is* on `main` is PR #23
+  (`StringTheory/WeierstrassTangentContact.lean`). A `WeierstrassLineContact.lean` draft exists only
+  in a local working copy; it must not be counted as merged.
+- **Warnings on `main`**: the only remaining warnings are the 4 intentional ones documented in
+  `docs/P0CleanupReport.md` (2 `IsAlgClosed` section-variable hypotheses kept to preserve theorem
+  types, 2 pre-existing `classDefReducibility` warnings in `Vendor/LogPairs.lean`). The latest
+  `main` CI log still prints the `consider restructuring your variable declarations ...` notes for
+  the kept hypotheses; they are not failures.
+- **Branch protection**: `main` is currently **unprotected** (`protected: false` via API), so merges
+  are gated by convention — green `Lean Action CI` and zero `sorry` — not by GitHub rules.
+- **No local Lean builds**: Lean is only built in GitHub Actions CI; never run `lake`/`lean`
+  locally.
 
 ## Master Plan P0 → P4 status
 
-### P0 — Stabilize & sync: COMPLETE (after this PR merges)
+### P0 — Stabilize & sync: COMPLETE
 
-1. **PR #14 (`WeierstrassFlexReducedQuotient.lean`) merged**: proves general CRT + dimension criterion
-   `isReduced_of_distinct_maximal_finrank` and `IsReduced` of the affine flex quotient on smooth models
-   over algebraically closed `k` (`12 ≠ 0`, `Δ ≠ 0`). PR head CI run `51037587137` success, merge `d6cdbd4`, `main` run `51039016019` success.
+1. **PR #14 (`WeierstrassFlexReducedQuotient.lean`) merged**: proves general CRT + dimension
+   criterion `isReduced_of_distinct_maximal_finrank` and `IsReduced` of the affine flex quotient on
+   smooth models over algebraically closed `k` (`12 ≠ 0`, `Δ ≠ 0`). Merge `d6cdbd4`, `main` run
+   `51039016019` success.
 2. **PR #15 (`agent/p0-cleanup`) merged** (merge `2bf67fa`, `main` run `51039122981` success):
-   - Cleaned **49 of 53** measured Lean warnings from CI logs (PR #5–#13 modules `40 → 2` warnings), with
-     public declaration names/types and `Audit.lean` unchanged (`docs/P0CleanupReport.md`).
-   - Archived the never-imported, never-compiled WIP draft `Vendor/LogPairsAglib.lean` verbatim (git blob
-     `80610d32...`) to `docs/archive/LogPairsAglibDraft.lean.txt` (reasoning in `docs/LogPairsPort.md` §6).
-     Every `.lean` module under `BirkarProblem6/` is now imported in `BirkarProblem6.lean`.
-3. **This closeout PR**: converts the 8 Prop/data-instance binder forms flagged by `haveILetI` in
-   `WeierstrassFlexReducedQuotient.lean` to named `have`/`let` (types and proofs unchanged) and updates
-   this `docs/NEXT.md`. Remaining warnings on main are only the 4 intentional ones documented in
-   `docs/P0CleanupReport.md` (2 `IsAlgClosed` section-variable hypotheses kept to preserve theorem types,
-   and 2 pre-existing `classDefReducibility` warnings in `Vendor/LogPairs.lean`).
+   - Cleaned **49 of 53** measured Lean warnings from CI logs (PR #5–#13 modules `40 → 2` warnings),
+     with public declaration names/types and `Audit.lean` unchanged (`docs/P0CleanupReport.md`).
+   - Archived the never-imported, never-compiled WIP draft `Vendor/LogPairsAglib.lean` verbatim (git
+     blob `80610d32...`) to `docs/archive/LogPairsAglibDraft.lean.txt` (reasoning in
+     `docs/LogPairsPort.md` §6). Every `.lean` module under `BirkarProblem6/` is now imported in
+     `BirkarProblem6.lean`.
+3. **PR #19 (`docs/p0-next-and-warning-closeout`) merged** (merge `3f4c90d`, `main` run
+   `51048648470` success): synced this file with the master plan and converted the 8 Prop/data
+   instance binder forms flagged by `haveILetI` in `WeierstrassFlexReducedQuotient.lean` to named
+   `have`/`let` (types and proofs unchanged).
+4. **This docs sync** keeps P0 closed: no Lean file changes, only `docs/NEXT.md` plus the two new
+   framework documents below.
 
 ### P1 — Close the universal `d = 1` milestone
 
-- **P1.1 COMPLETE — PR #16 merged** (`WeierstrassFlexProjectiveReduced.lean`, merge commit `4b84514`):
-  combines `IsReduced Q_Z` with `Q_Z × k` via `projectiveFlex_globalSections_algEquiv` to prove
-  `IsReduced Γ(zeroScheme (flexSheafMap f g), ⊤)` on smooth short curves over algebraically closed `k`
-  with `12 ≠ 0`, `Δ ≠ 0`, together with `finrank = 9` and the 8 distinct affine maximal-ideal support
-  points (`projectiveFlex_globalSections_isReduced`, `projectiveFlex_smooth_reduced_rank_nine_and_support`),
-  plus concrete `AlgebraicClosure ℚ` witness. CI run `51043810650` / `main` run `51044410481` success.
-- **P1.2 IN PR — PR #18** (`WeierstrassFlexUniversal.lean`, branch `agent/flex-universal`): universal
-  singular-inclusive (`Δ = 0`, no `[W.IsElliptic]`) projective Hessian–flex `IsRelativeEffectiveCartier`
-  divisor over the `3`-inverted polynomial parameter ring (`Spec` of base ring with `f,g`). This target
-  was confirmed open across all indexed external Lean repos (`docs/ExternalLean4LookupReport2026.md` §6).
+- **P1.1 COMPLETE — PR #16 merged** (`WeierstrassFlexProjectiveReduced.lean`, merge `4b84514`,
+  `main` run `51044410481` success): combines `IsReduced Q_Z` with `Q_Z × k` via
+  `projectiveFlex_globalSections_algEquiv` to prove `IsReduced Γ(zeroScheme (flexSheafMap f g), ⊤)`
+  on smooth short curves over algebraically closed `k` with `12 ≠ 0`, `Δ ≠ 0`, together with
+  `finrank = 9` and the 8 distinct affine maximal-ideal support points
+  (`projectiveFlex_globalSections_isReduced`,
+  `projectiveFlex_smooth_reduced_rank_nine_and_support`), plus the concrete `AlgebraicClosure ℚ`
+  witness.
+- **P1.2 IN PR — PR #18** (`WeierstrassFlexUniversal.lean`, branch `agent/flex-universal`): see
+  "Open PR and known maintenance items". This is the single medium open item, owned by its
+  subagent; it was confirmed open across all indexed external Lean repos
+  (`docs/ExternalLean4LookupReport2026.md` §6).
 
-### P2 — Thin `v4.34.1` infrastructure reuse layer (in progress)
+### P2 — Thin `v4.34.1` infrastructure reuse layer (3 bundles merged, 1 remaining)
 
-- **Merged — PR #17** (`BirkarProblem6/Vendor/OpenAILocalMultiplier.lean`): verbatim port (only provenance
-  docstring added) of `openai/math` `LocalMultiplier.lean` at commit `25d68c071b4859f800ddbe07a3d51f37830104d2`
-  (Apache-2.0), all 8 public theorems audited (`rounding_criterion`, `admittingExponents_convex`, etc., only
-  standard axioms). Merge `aed0f9b`, `main` run `51042939548` success (`528` audited declarations).
-  License hygiene: upstream OpenAI header verbatim, `LICENSES/Apache-2.0.txt` byte-identical to upstream
-  license blob, `NOTICE` appended with explicit Apache-2.0 vs MITNC-1.0 boundary.
-- **In progress (parallel port PRs)**:
-  - `IdealCoefficientBaseChange` closure (**11** OAI modules, all transitive OAI deps, `Scheme.{u}`) — local cache and port branch `agent/port-ideal-coeff-bc`;
-  - `Seesaw` closure (**20** OAI modules, `FiniteDescent/Seesaw`) — port branch `agent/port-seesaw`.
+Merged so far (all `Vendor/OAI` provenance recorded in `NOTICE`, upstream headers kept, Apache-2.0
+licence boundary in `LICENSES/Apache-2.0.txt`):
 
-### P3 — Primary `d ≥ 2` track
+1. **PR #17 — `CartierSections/LocalMultiplier`** (`Vendor/OpenAILocalMultiplier.lean`, merge
+   `aed0f9b`, `main` run `51042939548` success): verbatim port (only a provenance docstring added) of
+   `openai/math` `LocalMultiplier.lean` at commit `25d68c071b4859f800ddbe07a3d51f37830104d2`; all 8
+   public theorems audited (`rounding_criterion`, `admittingExponents_convex`, …) with only standard
+   axioms. `docs/PortLocalMultiplier.md`.
+2. **PR #20 — `FiniteDescent/Seesaw` bundle** (merge `d2d4f8e`, `main` run `51050047112` success);
+   `docs/PortSeesaw.md` records provenance and the upstream bundle scope.
+3. **PR #22 — `IdealCoefficientBaseChange` bundle** (merge `e98f0e3`, `main` run `51052124810`
+   success); `docs/PortIdealCoeffBaseChange.md` records provenance and the upstream bundle scope.
 
-Primary Track B (weighted initial-order / `Fitt₀` / ideal-coefficient rule on flat families), after P1/P2
-land. Existing relevant assets on main: `CokernelAndMinors` (`Fitt_0` base change `maxMinorIdeal_map`),
-`SmithNormalForm`, `WeierstrassHigherDim` (`weierstrassScheme_isPullback`, `weierstrassDiscLocus_isPullback`
-for arbitrary commutative rings), `Weierstrass7Brane` (`D_c` volume polynomial), and sharp Kodaira / CY3
-collision bounds in `BlowupLogDiscrepancy.lean` / `Cy3LctSharp.lean` showing why unbounded collision families
-must be excluded to get uniform small-`t` bounds.
+Landed `Vendor/OAI` files on `main` at the time of writing: **31** module files — 6 under
+`Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/`, 6 under
+`Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/`, 19 under
+`Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/`. Bundle sizes quoted on the PR
+pages (20 and 11 modules) and the landed file counts here are different measures; take the PR page
+as the authority for a bundle's scope.
 
-### P4 — Scheme-level `R₂(L)` §3.1 closure & bidirectional link with full-paper repository
+Still open in this phase:
 
-Proof/interface contract: `docs/OriginFreeR2RuleSpec.md`. Sister PaperLib-ledger full-paper repository:
-`https://github.com/id5463/birkar-2026-functorial-divisor-rules` (PaperLib `v4.37.0`, strict schema-v2
-line-partition ledger and non-writer review gate `reviewer != worker` enforced in CI).
+- **`CartierSections/WeightIdeals.lean`** (roadmap §4 P2 item 2) — delegated, no PR open at the time
+  of writing; 以 PR 页为准.
+- **`CartierBaseChange.lean` / `CartierDegreeBaseChange.lean`** (`Scheme.{0}` pin, roadmap §4 P2
+  item 3) — not started; needs a universe lift or a `Scheme.{0}` wrapper.
 
-Current paper-repo status (independently verified via `gh` on paper `main` around `bb52af6`):
-- Merged with strict three axioms and `main` CI green: CokernelAlgebra wave 1 (77 declarations) and
-  JetNumerics wave 1 (126 declarations); TargetCore integration PR #10 merging; non-writer faithfulness
-  gate on `main`.
-- Honest v2 metrics at that snapshot: `theorems_proved` **0/61** (`theorems_in_progress` 8 — partial work is
-  never labeled `proved`), `definitions_formalized` **2/134** (real `r_{d,m}` and `c_{d,m}` binomial `def`s),
-  `equations_proved` **3/403** (3 reviewed formula units).
-- Already proved on paper `main` and directly reusable for `R₂` statements (names verified in
-  `JetNumerics*.lean`): `Papers.arxiv_2612_25799.JetNumerics.curve_R2_coeff_and_degree`,
-  `genus_one_ell_three_R2_degree`, `planeCubic_multiplicity_flex`, `planeCubic_multiplicity_nonflex`,
-  `wronskian_genus_one_ell_three_rat`, `det_binomMat_ne_zero_of_strictMono`,
-  `det_jetMat_ne_zero_iff_det_wronskianMat`. Next jet paper targets: `prop-relative-jet-divisors`
-  (`prop:2968`, wave 2 running), `lem-wronskian` (`lem:6725`), `cor-relative-wronskians` (`cor:6858`).
+### P3 — Primary `d ≥ 2` track: NOT IMPLEMENTED
 
-## Verified checkpoints (PRs #1–#16)
+No `d ≥ 2` functorial divisor rule module exists on `main` yet. Primary **Track B** (weighted
+initial-order / `Fitt₀` / ideal-coefficient rule on flat families), **Track A** (Seshadri-boundary /
+point-blowup rule) secondary, **Track C** (Fano-contraction uniform Cartier section rule) long-term;
+the phase plan and its external evidence are in `docs/HigherDimRuleRoadmap2026.md` §3–§4 P3.
+Existing assets a Track B start can lean on: `Rules/CokernelAndMinors` (`Fitt_0` base change
+`maxMinorIdeal_map`), `Rules/SmithNormalForm`, `Rules/FunctionFieldHeight`,
+`StringTheory/WeierstrassHigherDim` (`weierstrassScheme_isPullback`,
+`weierstrassDiscLocus_isPullback` for arbitrary commutative rings), `StringTheory/Weierstrass7Brane`
+(`D_c` volume polynomial), and the sharp Kodaira / CY3 collision bounds in
+`StringTheory/BlowupLogDiscrepancy.lean` / `StringTheory/Cy3LctSharp.lean` showing why unbounded
+collision families must be excluded to get uniform small-`t` bounds. Track C's full theorem is
+preprint-only upstream and must stay an external working premise, never mixed into the zero-axiom
+core.
+
+### P4 — Scheme-level `R₂(L)` §3.1 closure & full-paper link: NOT CLOSED
+
+- Proof/interface contract: `docs/OriginFreeR2RuleSpec.md`. Outstanding items: the relative jet
+  divisor proposition, the Wronskian lemma and corollary, representative independence
+  `L ↦ L ⊗ p^* N`, `Pic(X/S) ↪ MCl(X/S)`, and curve `IsSLC`/`IsKlt` + `vol`. Target membership in
+  `S_{Ξ'}` is therefore **not** established scheme-theoretically on `main`.
+- Sister full-paper repository: `https://github.com/id5463/birkar-2026-functorial-divisor-rules`
+  (PaperLib `v4.37.0`, `paper-map.json` schema `2.0.0` strict line-partition ledger). Its README —
+  the authority for any metric — reported when this file was written: `theorems_proved` **0/61**,
+  `definitions_formalized` **2/134**, `equations_proved` **3/403**, connective prose reviewed **0**,
+  with preliminary `Φ_c` / `v t^d` helper lemmas in `Basic.lean`. Read the current metrics there
+  rather than copying them here.
+- `BirkarProblem6` source/Problem (6) rules motivate that project, but `smmObj` proxies in this
+  repository are explicitly **not** treated as Birkar's `S_{Ξ'}` definition.
+
+## Four threads map
+
+The four formal research threads — (1) Birkar Problem (6) rule engine, (2) Usage B arithmetic tensor
+geometry, (3) the Alpöge premise layer, (4) F-theory / CY3 / log pairs — plus the extension lines
+(`d = 1` flex / `R₂(ℒ)`, P1.2 universal family, P2 ports, P3 `d ≥ 2`, the companion full-paper
+repository) are mapped to their Lean carriers, documents and paper sections in
+[`docs/ResearchMap2026.md`](ResearchMap2026.md). As recorded in
+`docs/ExternalLean4LookupReport2026.md` lines 20–32, thread 3 is not a separate topic but the
+hypothesis layer that feeds thread 2.
+
+## Unified framework and paper
+
+- [`docs/UnifiedFramework2026.md`](UnifiedFramework2026.md) is the 2026 framework draft: it contracts
+  the four threads into three dictionary layers plus a model/sharpness layer, states the
+  **Height–Multiplicity–Threshold Correspondence (HMTC)**, marks honestly which parts are proved in
+  the Lean model and which remain conditional, and lays out the paper (working title, 8-section
+  outline, Q4 target to be re-verified at submission).
+- Its standing caveats are part of the record: the `d = 1` rule `R₂(ℒ)` is a specialization of
+  Birkar's own jet rule `R_m`, so the paper's novelty must be located in the
+  Fitting/height/threshold dictionary, the base-change failure classification, the intrinsic Smith
+  normal form comparison, and the sharpness/obstruction examples — not in claiming a new divisor
+  rule; and no journal quartile claim is made before checking the current year's partition.
+- No `paper/` directory exists in this repository yet; the LaTeX draft is not started. `docs/NEXT.md`,
+  `docs/ResearchMap2026.md` and `docs/UnifiedFramework2026.md` are the current written record.
+
+## Verified checkpoints (PRs #1–#23)
 
 - Baseline after removing duplicate `IsCartierZeroDivisor`: `f3b1034`, run `50860113052`.
-- PR #1–#13 merged (affine & projective Weierstrass flex, coefficient core, `PolarizedFlexLevel`,
-  Wronskian `2Ψ₃`, Bézout separability, R2 spec, seesaw bridge, jet=Cartier ideal, 8-point sets and
-  maximal-ideal support). Full list and run links are retained in git history of `docs/NEXT.md` and PR pages.
-- PR #14 merged (`d6cdbd4`, CI `51039016019`); PR #15 merged (`2bf67fa`, CI `51039122981`);
-  PR #16 merged (`4b84514`, CI `51044410481`); PR #17 merged (`aed0f9b`, CI `51042939548`).
+- PRs #1–#13 merged (affine & projective Weierstrass flex, coefficient core, `PolarizedFlexLevel`,
+  Wronskian `2Ψ₃`, Bézout separability, `R₂` spec, seesaw bridge, jet=Cartier ideal, 8-point sets and
+  maximal-ideal support). Full list and run links are retained in the git history of `docs/NEXT.md`
+  and on the PR pages.
+- PR #14 (`d6cdbd4`, run `51039016019`), #15 (`2bf67fa`, run `51039122981`), #17 (`aed0f9b`, run
+  `51042939548`), #16 (`4b84514`, run `51044410481`), #19 (`3f4c90d`, run `51048648470`), #20
+  (`d2d4f8e`, run `51050047112`), #22 (`e98f0e3`, run `51052124810`), #23 (`7475e44`, run
+  `51056942523`) — all `main` push CI `completed` / `success`.
+- This docs PR adds `docs/UnifiedFramework2026.md` and `docs/ResearchMap2026.md` and rewrites this
+  file; it touches no Lean source, so the audited inventory and `gate.sh` scan count are unchanged.
 
 ## Repository conventions
 
 Use `gh` / GitHub source evidence, GitHub Actions CI only for Lean (no local `lake`/`lean` builds),
 zero `sorry` / `admit` / custom axioms, import every new module in `BirkarProblem6.lean`, and audit
-headline declarations in `Audit.lean` (`gate.sh` permits only `propext`, `Classical.choice`, `Quot.sound`).
-Original contributions use MITNC-1.0 (`LICENSE`, `NOTICE`); vendored Apache-2.0 ports retain their
-upstream headers and Apache-2.0 (`NOTICE`, `LICENSES/Apache-2.0.txt`).
+headline declarations in `Audit.lean` (`gate.sh` permits only `propext`, `Classical.choice`,
+`Quot.sound`). Original contributions use MITNC-1.0 (`LICENSE`, `NOTICE`); vendored Apache-2.0 ports
+retain their upstream headers and Apache-2.0 (`NOTICE`, `LICENSES/Apache-2.0.txt`). Documentation
+changes stay docs-only so they cannot collide with the open Lean PRs.
 
+- Unified framework and paper plan: [`docs/UnifiedFramework2026.md`](UnifiedFramework2026.md).
+- Direction → carrier map: [`docs/ResearchMap2026.md`](ResearchMap2026.md).
 - Proof spec for origin-free `R₂(L)`: [`docs/OriginFreeR2RuleSpec.md`](OriginFreeR2RuleSpec.md).
-- Higher-dimensional roadmap (P0–P4): [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md).
+- Higher-dimensional roadmap (P0–P4): [`docs/HigherDimRuleRoadmap2026.md`](HigherDimRuleRoadmap2026.md)
+  (its §1 baseline still describes the pre-P0 state; this file is the current status).
 - External Lean lookup audit: [`docs/ExternalLean4LookupReport2026.md`](ExternalLean4LookupReport2026.md).
 - P0 cleanup evidence: [`docs/P0CleanupReport.md`](P0CleanupReport.md).
