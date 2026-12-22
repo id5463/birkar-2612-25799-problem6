@@ -35,3 +35,26 @@ This repository uses or adapts material from:
 
 External theorem citations and precise source revisions are recorded in
 BirkarProblem6/ExternalCitations.lean and docs/ExternalLean4LookupReport2026.md.
+
+Additional third-party notice: OpenAI math LocalMultiplier port (Apache License 2.0)
+----------------------------------------------------------------------------------
+The file below is ported from OpenAI's `openai/math` repository and retains its
+upstream copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/openai/math
+  Source path:         lean/OAI/AlgebraicGeometry/CartierSections/LocalMultiplier.lean
+  Exact commit:        25d68c071b4859f800ddbe07a3d51f37830104d2
+  Local file:          BirkarProblem6/Vendor/OpenAILocalMultiplier.lean
+
+  Copyright (c) 2026 OpenAI. All rights reserved.
+  Released under Apache 2.0 license.
+  Authors: OpenAI
+
+This ported file is licensed under the Apache License, Version 2.0 (the full
+license text is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0). It is not relicensed under
+MITNC-1.0. The repository's MITNC-1.0 license applies only to original project
+contributions of this repository; this ported file, and any other files or
+portions containing upstream Apache-2.0 code that carry an upstream license
+notice, retain their respective upstream Apache-2.0 licenses and copyright
+notices.
