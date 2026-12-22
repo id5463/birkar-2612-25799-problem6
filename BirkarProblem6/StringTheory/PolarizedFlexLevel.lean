@@ -83,18 +83,30 @@ theorem levelFlex_parameter_injective {E : Type u} [AddCommGroup E] (q : ℕ)
     (hSurj : Function.Surjective (fun p : E => q • p)) :
     Function.Injective (fun b : E => levelFlexFiber q b) := by
   intro b b' hEq
+  change levelFlexFiber (E := E) q b = levelFlexFiber q b' at hEq
   obtain ⟨p, hp⟩ := hSurj b
-  have hpLeft : p ∈ levelFlexFiber q b := hp
-  have hpRight : p ∈ levelFlexFiber q b' := by
-    rw [← hEq]
-    exact hpLeft
-  exact hp.trans hpRight.symm
+  have hpLeft : q • p = b := hp
+  have hpRight : q • p = b' := by
+    have hmem : p ∈ levelFlexFiber q b' := by
+      exact (congrArg (fun s : Set E => p ∈ s) hEq) ▸ hpLeft
+    exact hmem
+  exact hpLeft.symm.trans hpRight
 
 /-- Equivalence form of reconstructibility on level sets. -/
 theorem levelFlex_set_eq_iff {E : Type u} [AddCommGroup E] (q : ℕ)
     (hSurj : Function.Surjective (fun p : E => q • p)) (b b' : E) :
-    levelFlexFiber q b = levelFlexFiber q b' ↔ b = b' :=
-  ⟨levelFlex_parameter_injective q hSurj, by intro h; rw [h]⟩
+    levelFlexFiber q b = levelFlexFiber q b' ↔ b = b' := by
+  constructor
+  · intro hEq
+    obtain ⟨p, hp⟩ := hSurj b
+    have hpLeft : q • p = b := hp
+    have hpRight : q • p = b' := by
+      have hmem : p ∈ levelFlexFiber q b' := by
+        exact (congrArg (fun s : Set E => p ∈ s) hEq) ▸ hpLeft
+      exact hmem
+    exact hpLeft.symm.trans hpRight
+  · intro h
+    rw [h]
 
 /-- Distinct parameter fibers are disjoint, matching different cosets of the torsion subgroup. -/
 theorem levelFlex_disjoint_of_ne {E : Type u} [AddCommGroup E] {q : ℕ} {b b' : E}
@@ -109,7 +121,7 @@ theorem levelFlex_disjoint_of_ne {E : Type u} [AddCommGroup E] {q : ℕ} {b b' :
 by a chosen point `p₀` of the fiber. -/
 def levelFlexFiberEquivTorsion {E : Type u} [AddCommGroup E] (q : ℕ) (b : E)
     {p₀ : E} (hp0 : p₀ ∈ levelFlexFiber q b) :
-    levelFlexFiber q b ≃ levelFlexTorsion q where
+    ↥(levelFlexFiber (E := E) q b) ≃ ↥(levelFlexTorsion (E := E) q) where
   toFun x := ⟨x.1 - p₀, by
     have hx : q • x.1 = b := x.2
     have h0 : q • p₀ = b := hp0
@@ -131,15 +143,15 @@ def levelFlexFiberEquivTorsion {E : Type u} [AddCommGroup E] (q : ℕ) (b : E)
 /-- Every non-empty level fiber has cardinality equal to the `q`-torsion subgroup. -/
 theorem levelFlex_natCard_eq_torsion {E : Type u} [AddCommGroup E] (q : ℕ) (b : E)
     {p₀ : E} (hp0 : p₀ ∈ levelFlexFiber q b) :
-    Nat.card (levelFlexFiber q b) = Nat.card (levelFlexTorsion q) :=
+    Nat.card ↥(levelFlexFiber (E := E) q b) = Nat.card ↥(levelFlexTorsion (E := E) q) :=
   Nat.card_congr (levelFlexFiberEquivTorsion q b hp0)
 
 /-- With `q`-torsion of cardinality `n`, every non-empty level fiber has `n` elements
 (in geometric level 3 over characteristic not `3`, `n = 9`). -/
 theorem levelFlex_natCard_of_torsion_card {E : Type u} [AddCommGroup E] (q : ℕ) (b : E)
     {p₀ : E} (hp0 : p₀ ∈ levelFlexFiber q b) {n : ℕ}
-    (hCard : Nat.card (levelFlexTorsion q) = n) :
-    Nat.card (levelFlexFiber q b) = n := by
+    (hCard : Nat.card ↥(levelFlexTorsion (E := E) q) = n) :
+    Nat.card ↥(levelFlexFiber (E := E) q b) = n := by
   rw [levelFlex_natCard_eq_torsion q b hp0, hCard]
 
 private theorem zmod3_pair_three_nsmul (x : ZMod 3 × ZMod 3) : (3 : ℕ) • x = 0 := by
@@ -150,14 +162,14 @@ private theorem zmod3_pair_three_nsmul (x : ZMod 3 × ZMod 3) : (3 : ℕ) • x 
 multiplication by `3` on `(ZMod 3)²` has 9-element kernel and its zero fiber has cardinality `9`.
 (This is the algebraic group-model witness; smooth-curve point simplicity is proved separately.) -/
 theorem levelFlex_concrete_card_nine :
-    Nat.card (levelFlexTorsion (E := ZMod 3 × ZMod 3) 3) = 9 ∧
-      Nat.card (levelFlexFiber (E := ZMod 3 × ZMod 3) 3 0) = 9 := by
-  have hEquiv : levelFlexTorsion (E := ZMod 3 × ZMod 3) 3 ≃ ZMod 3 × ZMod 3 where
-    toFun x := x.1
-    invFun x := ⟨x, zmod3_pair_three_nsmul x⟩
-    left_inv x := by rfl
-    right_inv x := by rfl
-  have hT : Nat.card (levelFlexTorsion (E := ZMod 3 × ZMod 3) 3) = 9 := by
+    Nat.card ↥(levelFlexTorsion (E := ZMod 3 × ZMod 3) 3) = 9 ∧
+      Nat.card ↥(levelFlexFiber (E := ZMod 3 × ZMod 3) 3 0) = 9 := by
+  let hEquiv : ↥(levelFlexTorsion (E := ZMod 3 × ZMod 3) 3) ≃ (ZMod 3 × ZMod 3) :=
+    { toFun := fun x => x.1
+      invFun := fun x => ⟨x, zmod3_pair_three_nsmul x⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  have hT : Nat.card ↥(levelFlexTorsion (E := ZMod 3 × ZMod 3) 3) = 9 := by
     rw [Nat.card_congr hEquiv, Nat.card_eq_fintype_card]
     decide
   have h0 : (0 : ZMod 3 × ZMod 3) ∈ levelFlexFiber (E := ZMod 3 × ZMod 3) 3 0 := by
@@ -223,7 +235,7 @@ theorem levelFlex_nine_mem_gamma : (9 : ℚ) ∈ levelFlexTargetGamma := by
   simp [levelFlexTargetGamma]
 
 /-- On a smooth flex fiber, `D_R` coefficients are `0` or `1`, hence lie in `Φ_{c'} = Φ_1`. -/
-theorem levelFlex_coeff_mem_targetPhi {m : ℕ} (hm : m ≤ 1) :
+theorem levelFlex_coeff_mem_targetPhi (m : ℕ) :
     (m : ℚ) ∈ BirkarProblem6.Core.PhiSet levelFlexTargetC := by
   unfold levelFlexTargetC BirkarProblem6.Core.PhiSet
   refine ⟨m, ?_⟩
@@ -233,7 +245,10 @@ theorem levelFlex_coeff_mem_targetPhi {m : ℕ} (hm : m ≤ 1) :
 and source `σ(u) = 3u`: the polynomial transform is `9t`. -/
 theorem levelFlex_targetVolumePoly_consistency :
     BirkarProblem6.Core.targetVolumePoly 1 3 0 (3 * Polynomial.X) = levelFlexTargetSigma := by
-  simp [BirkarProblem6.Core.targetVolumePoly, levelFlexTargetSigma, Finset.sum_range_succ]
+  have hC : (Polynomial.C (3 : ℚ)) ^ 2 = Polynomial.C (9 : ℚ) := by
+    rw [← map_pow]
+    norm_num
+  simp [BirkarProblem6.Core.targetVolumePoly, levelFlexTargetSigma, Finset.sum_range_succ, hC]
   ring
 
 end BirkarProblem6.StringTheory
