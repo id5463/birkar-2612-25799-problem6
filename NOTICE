@@ -26,7 +26,8 @@ This repository uses or adapts material from:
 
 * atlas-lean (Apache License 2.0), copyright Meta Platforms, Inc. and affiliates,
   including the trimmed LogPairs and AffineLogThresholds ports whose source and
-  deviations are documented in BirkarProblem6/Vendor and docs/LogPairsPort.md.
+  deviations are documented in BirkarProblem6/Vendor and README.md (detailed
+  historical note preserved at git commit 841f34b under docs/LogPairsPort.md).
   https://github.com/facebookresearch/atlas-lean
 
 * Alpöge / anonymous Claude formalization archive (see upstream per-file
@@ -34,7 +35,8 @@ This repository uses or adapts material from:
   https://github.com/AndrewVSutherland/alpoge-anon-claude
 
 External theorem citations and precise source revisions are recorded in
-BirkarProblem6/ExternalCitations.lean and docs/ExternalLean4LookupReport2026.md.
+BirkarProblem6/ExternalCitations.lean and README.md (detailed historical lookup
+log preserved at git commit 841f34b under docs/ExternalLean4LookupReport2026.md).
 
 Additional third-party notice: OpenAI math LocalMultiplier port (Apache License 2.0)
 ----------------------------------------------------------------------------------

@@ -1,139 +1,142 @@
-# Birkar `arXiv:2612.25799` Problem (6) × Arithmetic Tensor Geometry (Usage B)
+# Birkar `arXiv:2612.25799` Problem (6) 总纲：弦论 × 算术张量几何
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
-> Original contributions are licensed under **MIT + NO CLAUDE (`MITNC-1.0`)** (`LicenseRef-MITNC-1.0`);
-> see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Third-party works retain their upstream licenses.
+> **本文件是本仓库唯一的 Markdown 文档（总纲）。**
+> 原 `AGENTS.md` 与 `docs/*.md`（共 40 个文件，含刚合入 PR #25 的 `WeierstrassLineContact.md`）已清空，完整历史文本永久保留在 git 提交 `841f34bc8325bbb6c15335eea826182e66f8b03a` / `9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`。
+> 原创代码采用 **MIT + NO CLAUDE (`MITNC-1.0`)**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）；移植的第三方代码保留各自 **Apache-2.0** 版权与许可（见 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)）。
 
-A **Lean 4 + Mathlib** formalization refactoring `Problem6DivisorRules.lean` against Caucher Birkar's
-*Functorial divisor rules and moduli of polarised varieties* (`arXiv:2612.25799v1`, Dec 16, 2026),
-connected via **Usage B** to OpenAI's arithmetic tensor geometry:
-
-- **OpenAI (`openai/math`, commit `d8a83e95f2784780115951f4e26343f0de305676`)**,
-  `OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf` (`Price/Global.lean`)
-- **OpenAI (Dec 14, 2026)**, *Simultaneous adelic comparison and arithmetic tensor geometry*
-  (Theorem 1.3 `thm:A3`, Definitions `def:restriction` / `def:A-price`, eq. `eq:A-scale`)
-- **OpenAI (Dec 11, 2026)**, *Adelic comparison for tensors and Hodge filtrations*
-  (Theorem A.1 `thm:Aprices`, §H1 `sec:H1`)
-
-**Status (`main` at `986d9ae`, PRs #1–#13 merged):** Zero `sorry`, zero `admit`, zero custom `axiom`s — **517** headline declarations audited in [`Audit.lean`](Audit.lean) (11 axiom-free, 506 using only subsets of `propext`, `Classical.choice`, `Quot.sound`) and verified by [`gate.sh`](gate.sh) in GitHub Actions CI ([run `50999157039`](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/50999157039)). See [`docs/NEXT.md`](docs/NEXT.md) and [`docs/HigherDimRuleRoadmap2026.md`](docs/HigherDimRuleRoadmap2026.md) for the current **P0 → P4** plan (including open PR [#14](https://github.com/id5463/birkar-2612-25799-problem6/pull/14)).
+- **基线提交（清理前 `main`）**：`9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`（刚合入 PR #25 `WeierstrassLineContact.lean`）
+- **工具链**：`leanprover/lean4:v4.34.1` / Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612` / 唯一 Lake 依赖 `kangxyz/aglib`（`4f65be4eafa8964bd1f7a83682e99aa8165bd418`）
+- **验证状态**：`841f34b` CI run [`51097432993`](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51097432993) 通过 —— **`OK: Audited 605 declarations (11 axiom-free, 594 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`**；`9ed1ff7` 的 CI run `51103711773` 在本次清理时仍为 `in_progress`。
+- **代码规模（清理前实测）**：87 个 `.lean` 文件，26,603 行（根目录 `BirkarProblem6.lean` + `Audit.lean` + `BirkarProblem6/` 下 85 个模块）。
 
 ---
 
-## Why the Original Draft Was Refactored
+## 1. 靶子：Problem (6) 原文硬定义（零降级）
 
-The original `Problem6DivisorRules.lean` had two structural issues:
-1. All 6 `sorry` theorems concluded an unconstrained free `Prop` field (`RuleCertificate.givesSMM`), making them logically unprovable (counterexample: `givesSMM _ := False`, all other fields `True`).
-2. `ClassGroup` lacked group axioms and used `Nat` scalar multiplication, omitting boundary terms (`+ b B`), rational target data (`c' = 1/v₀`, `Γ'`, `σ'(t)`), twist/unit cancellation (`⊗ L`, `u ∈ O_W^*`), and the snake lemma in Birkar §6.10.
+目标来源：Caucher Birkar, *Functorial divisor rules and moduli of polarised varieties*, `arXiv:2612.25799v1`（2026-12-16，v1 预印本，80 页）。
 
----
+**§1 Problem (6)（Further divisor rules）原文要求**：寻找**新的几何构造**，典范地给极化簇 $(X, A)$（或对 $(X, B), A$）指派有效除子——超越该文已做的 jet evaluation / principal parts / Wronskian 构造。原文点名但未展开的来源包括：evaluation 与 Gaussian maps、Hilbert scheme of points 插值、高阶对角线、乘积核与 Fourier–Mukai 变换、微分形式、Hodge 结构变分（VHS）、形变理论，以及更一般的余核/极大子式除子。
 
-## Architecture
+**§3.1 函子除子规则（Functorial divisor rule）严格契约**：
+在约化局部 Noether 底概形 $S, T$（特征 $0$）上，给定源子函子 $\mathfrak{F} \subseteq \mathfrak{F}_{\mathrm{slc}}(d, \Phi_c, \Gamma, \sigma)$ 与**固定**目标数据 $\Xi' = (d, \Phi_{c'}, \Gamma', \sigma')$（$c' \in \mathbb{Q}_{>0}$、$c/c' \in \mathbb{Z}_{\ge 0}$、有限 $\Gamma' \subset \mathbb{Q}_{>0}$、$\sigma' \in \mathbb{Q}[t]$），规则 $\mathfrak{R}$ 对每个族 $(X, B), A \to S \in \mathfrak{F}(S)$ 指派有效相对除子 $D_{\mathfrak{R}}(X/S, B, A) = c' N_{\mathfrak{R}} \ge 0$，必须满足：
 
-| Module | Contents & Key Theorems |
-| --- | --- |
-| [`BirkarProblem6/Core/NumericalData.lean`](BirkarProblem6/Core/NumericalData.lean) | Birkar §§2.3, 3.2, 3.3, 4.4: `PhiSet`, `c' = 1/v₀` & `1/lcm(v₁, v₂)` bounds, homogenized volume polynomial `targetVolumePoly` (`σ'(t) = (1 + bt)^d σ(at / (1 + bt))`), composition law `targetVolumePoly_comp`, `targetGamma`, `ℚ`-module boundary class identity `boundary_adjusted_class`, torsion reconstructibility `eq_of_nsmul_eq_of_torsion_free`. |
-| [`BirkarProblem6/Core/DivisorRule.lean`](BirkarProblem6/Core/DivisorRule.lean) | Birkar §§3.1, 3.3 & Problem (5): Mathlib `CategoryTheory` formalization of `FunctorialDivisorRule`, natural transformation `toNatTrans`, coarse moduli morphism `moduli_morphism_exists_unique`, fibrewise equality `sections_eq_of_eq_on_dense` (`lem-mumford-divisors-fibrewise`), `reconstruction_criterion`, `slc_threshold_scale_equiv`, convex harmonic sum threshold `lc_sum_rule_interval`. |
-| [`BirkarProblem6/Rules/CokernelAndMinors.lean`](BirkarProblem6/Rules/CokernelAndMinors.lean) | Birkar §4.4 & Problem (6): determinant cancellation `det_associated_of_compat`, `span_det_eq_of_compat`, DVR multiplicity invariance `emultiplicity_det_eq_of_compat`, twist cancellation; `0`-th Fitting ideal `maxMinorIdeal` (`Fitt_0(coker Φ)`): square reduction `maxMinorIdeal_square`, arbitrary base change `maxMinorIdeal_map`, Cauchy–Binet `GL(m) × GL(n)` + unit invariance `maxMinorIdeal_eq_of_compat`, and **explicit counterexample** (`exampleNonSquare = [X₀, X₁]`) showing the divisorial part fails base change under `X₁ ↦ 0`. |
-| [`BirkarProblem6/Rules/SmithNormalForm.lean`](BirkarProblem6/Rules/SmithNormalForm.lean) | **Intrinsic PID diagonalization**: via Mathlib's `Submodule.exists_smith_normal_form_of_rank_eq`, derives nonzero diagonal factors `a : Fin q → R` directly from ANY full-row-rank `q × n` matrix `T` over any PID `R` (`ℤ`, `k[X]`) and proves `maxMinorIdeal T = ⟨∏ a_i⟩` and `(∏ a_i) ∣ det(T.submatrix id f)` for every `f`. |
-| [`BirkarProblem6/Rules/PrincipalPartsAndForms.lean`](BirkarProblem6/Rules/PrincipalPartsAndForms.lean) | Birkar §§5.1–5.2, 6.10 (Parts 1 & 4): exact `r_{d,m}`, `c_{d,m}` recurrences and hockey-stick sums, `sym_det_exp_identity`, inductive determinant formulas `det_principalParts_rank1` & `det_principalParts_rank_s` (taking the short-exact-sequence recurrence `hstep` as hypothesis), `jetTargetData` (Theorem 1.3), `jet_reconstruct_polarisation`, `twisted_form_jet_det`, and the **exact §6.10 snake lemma** (`evalBundle_ker_equiv`, `evalBundle_coker_equiv`, `evalBundle_coker_length_eq`). |
-| [`BirkarProblem6/TensorGeometry/PlacedTensorPrice.lean`](BirkarProblem6/TensorGeometry/PlacedTensorPrice.lean) | OpenAI Dec 14 `def:A-price` / `OAI` `Price/Defs.lean`: `softR` width-shift bounds, `softBot` on `WithBot ℝ` (including `w = 0` `sup` and `softBot_coe_pos`), `PlacedPrice` local unit & `GL` invariance, `FlexPriceFull` (`ultra`, `val_eq_bot`, `val_smul`, `mono_restriction`), and **complete calculus of `diagLoss w a λ`**: zero, nonnegativity, Jensen upper bound, minimum lower bound, rank-drop upper bound, **`HasDerivAt` at `λ = 0` recovering average multiplicity `(∑ a_j)/m` with width `w` cancelling**, second derivative `-Var(a)/w` at `λ = 0`, rank-drop limit as `λ → +∞`, and tensor-product additivity `diagLoss_tensor_add`. |
-| [`BirkarProblem6/TensorGeometry/MatrixAndHeightProof.lean`](BirkarProblem6/TensorGeometry/MatrixAndHeightProof.lean) | **Unconditional OpenAI Dec 14 §1 proof for integer matrices (order 2)**: Hadamard's inequality (`matrix_abs_det_le_prod_row_norm`), AM–GM Frobenius sharpening `log |M.det|/q ≤ log ‖T‖_F - (1/2) log q` (`submatrix_det_sq_le_frobenius`, `log_submatrix_det_div_le`), exact prime-factorization log sum (`sum_factorization_mul_log_eq_log`), `int_matrix_simultaneous_comparison`, **intrinsic SNF version** `int_matrix_snf_simultaneous_comparison` (no externally supplied `d`/`hdvd`!), and codimension-1 multiplicity `< 1` threshold `int_matrix_birkar_klt_threshold`. |
-| [`BirkarProblem6/TensorGeometry/PlacedTensor3D.lean`](BirkarProblem6/TensorGeometry/PlacedTensor3D.lean) | OpenAI Nov 24 / Dec 14 three-site planar width `W(A, B, C) = semiperimeter`: singleton/pair collapse (`semiperimeter_pair_left`), scaling/translation invariance, edge-flattening bounds (`dist_le_semiperimeter_ab`), unit equilateral triangle `W = 3/2`, and exact width-comparison theorem `unit_triangle_vs_flattening` (`diagLoss 1 ≤ diagLoss (3/2) ≤ diagLoss 1 + (1/2) log m` with identical `λ = 0` derivative). |
-| [`BirkarProblem6/Rules/FunctionFieldHeight.lean`](BirkarProblem6/Rules/FunctionFieldHeight.lean) | **Unconditional function-field simultaneous comparison over ANY field `k` (including `ℂ`, `ℚ`, `𝔽_p`)**: ultrametric determinant degree bound `det_natDegree_le_mul_height`, **all closed points** (pairwise non-associated irreducibles weighted by `deg(f)`): `sum_irreducible_ord_deg_le`, `emultiplicity_prod_toNat_eq_sum`, `functionField_closed_point_comparison`, **intrinsic SNF version** `functionField_snf_closed_point_comparison` (no supplied `d`/`hdvd`, weighted count `∑ deg(f) ≤ q H`), plus linear-factor corollaries `functionField_simultaneous_comparison` and `birkar_curve_family_degen_and_klt`. |
-| [`BirkarProblem6/UsageB/AdelicBoundsAndThresholds.lean`](BirkarProblem6/UsageB/AdelicBoundsAndThresholds.lean) | **Usage B core**: global multiplicity sum bound `total_mult_le_of_simultaneous_comparison` (via `λ → 0⁺`), single-place bound `single_place_mult_le`, finite degeneration count `degen_place_count_le`, Markov bad-place bound `bad_place_count_bound`, codimension-1 multiplicity `≤ 1` / `< 1` threshold `(1 - β) / (b β + q h)` (necessary condition for lc/klt: `birkar_lc_threshold_bound`, `birkar_klt_threshold_bound`), `m`-jet instantiation `jet_rule_uniform_klt_threshold`, abstract finite-sample `ColdPriceSamplePF` (`coldPrice_pf_gap_bounds`), Dec 11 `W(S) + λ/2` inflation `arch_width_shift_penalty`, Hodge displacement non-vanishing `hodge_displacement_nonvanishing`, and Dec 11 → Dec 14 sign reconciliation `dec11_implies_dec14_gap_sum`. |
-| [`BirkarProblem6/UsageB/ExamplesAndSmithBridge.lean`](BirkarProblem6/UsageB/ExamplesAndSmithBridge.lean) | Exact Smith-form bridge `maxMinorIdeal (smithRectMatrix π a) = ⟨π ^ ∑ a_j⟩` and `q * diagLoss'(0) = ∑ a_j` (`smith_compat_fitt0_eq_and_deriv`), ratio identity `(d+1) c_{d,m} = m r_{d,m}`, Fano index criterion (`fano_jet_coeff_pos_iff`, `projective_space_R1_vanishes`), curve Wronskian degree (`curve_wronskian_degree`), Calabi–Yau volume scaling (`calabiYau_jet_volume_poly`), and K3 `1`-jet Usage B bound (`k3_R1_uniform_klt_threshold`). |
-| [`BirkarProblem6/UsageB/UnifiedPipeline.lean`](BirkarProblem6/UsageB/UnifiedPipeline.lean) | Composition law on `NumericalData` (`numericalData_transform_comp`), sharp finite-`λ` multiplicity-depth spike bound (`diagLoss_ge_single_spike`, `spike_exp_lower_bound`), inequality-based `ColdPriceSamplePF` → codimension-1 multiplicity `< 1` chain (`coldPrice_pf_to_birkar_klt_threshold`, taking `1 ≤ weight`, `log q ≤ coldVal`, `localVal ≤ softR 1 (-λ a)`, `pf.archVal ≤ archVal`), and complete `2 × 3` Smith-form verification (`example_2x3_smith_complete`). |
-| [`BirkarProblem6/UsageB/CurveFamilyAndTensorExamples.lean`](BirkarProblem6/UsageB/CurveFamilyAndTensorExamples.lean) | Sharp `2 × 3` 1-parameter Birkar curve family `birkarCurveMatrix` (`Fitt_0 = ⟨(t - a)(t - b)⟩`, exact specialization locus `{a, b}`, exact `2 = q * H` degenerate-fibre count), functorial base change `t ↦ p(u)` scaling `H ↦ H * deg(p)` (`functionField_baseChange_comparison`), concrete `ℤ` Dec 14 §1 matrix `[[6, 0, 2], [0, 10, 0]]` (`example_int_matrix_dec14_bound`, `example_int_matrix_klt_at_2`), tensor-product comparison & multiplicity bound (`diagLoss_tensor_simultaneous_comparison`), and 3-site triangle width → flattening & bad-place bounds (`triangle_width_bad_place_and_mult_bounds`). |
-| [`BirkarProblem6/UsageB/AlpogeVerifiedBridges.lean`](BirkarProblem6/UsageB/AlpogeVerifiedBridges.lean) | Verified-shape hypothesis bridges to [`AndrewVSutherland/alpoge-anon-claude`](https://github.com/AndrewVSutherland/alpoge-anon-claude) (commit `91ea0fd9`, Lean `v4.34.1`): `TensorRestriction` / `IntegralTensorRestriction` with **derived** `flexPrice_tensorRestriction_mono` (from `FlexPriceFull.mono_restriction`), `VojtaInequalitySample` with **derived** `vojta_single_component_mult_bound`, `BMYCurveSample` (all 4 `BoundsWith` inequalities + `detDeg2` bounds + sharp `bmyRho_le_min` / `bmyRho_large_sandwich`), and `ManyTermAbcSample` (`manyTermAbc_to_birkar_klt_threshold`). |
-| [`BirkarProblem6/Rules/RuleComparisonAndHigherDiag.lean`](BirkarProblem6/Rules/RuleComparisonAndHigherDiag.lean) | Parts 3, 5, 6: `fatPointConditions_strictMono`, `hilb_interpolation_fitt0_baseChange`, `VHSCertificate` (deriving `cert.isNonDeg` in `vhs_usageB_combined`), fixed `proportional_rules_equiv`, algebraic common-refinement properties `sum_rule_common_refinement`, and **true `Limits.prod` universal morphism** `common_refinement_product_morphism` (`∃! ρ₁₂ : M_F ⟶ M₁ ⨯ M₂`). |
-| [`BirkarProblem6/StringTheory/Weierstrass7Brane.lean`](BirkarProblem6/StringTheory/Weierstrass7Brane.lean) | **Zero-deviation F-theory 7-brane + section rule `D_c = σ + c π^* Δ`**: `det_sylvesterCubic` (`det(Syl) = 4f³ + 27g²`), gauge invariance & arbitrary ring-hom base change, `weierstrass_fiber_irreducible` (all chars), `weierstrass_section_smooth`, exact volume formula `D_c^d / (-K_B)^{d-1} = (12c)^d - (12c - 1)^d` (`c > 1/12` positivity, K3/CY3/CY4 specializations), and K3 `-2`-curve reconstructibility (`weierstrass_k3_reconstruct_sigma`). |
-| [`BirkarProblem6/StringTheory/WeierstrassFlex.lean`](BirkarProblem6/StringTheory/WeierstrassFlex.lean) | **Hessian flexes and an actual affine-curve 3-division Cartier divisor**: exact `det H = H`, `zH = 8 flexForm + 24xF`, short-form identification with Mathlib `W.Ψ₃`, weight-`8` rescaling and arbitrary base change, plus `weierstrassFlexDivisorObj` on `Spec W.toAffine.CoordinateRing` over every field with `3 ≠ 0`. See [`docs/WeierstrassFlex.md`](docs/WeierstrassFlex.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassHigherDim.lean`](BirkarProblem6/StringTheory/WeierstrassHigherDim.lean) | **Deep higher-dimensional (`d = n + 1`) F-theory Weierstrass CY `d`-folds**: genuine `AlgebraicGeometry.Scheme` `IsPullback` base-change squares for `X_{R,f,g}`, `Z(Δ)`, and `π^* Z(Δ)` under any `φ : R →+* S`; arbitrary-dimension Jacobian singular locus theorem (`weierstrass_jacobian_disc_identity`, nodal `I_m` & additive iff); codimension-`r` `(4k, 6k)` Reid weighted blow-up discrepancy `a = r - k`; `d = 3` CY3 collisions (`cy3_cuspidal_IIstar_non_klt`, `cy3_IIstar_IIstar_I2_beats_K3_bound` refuting K3's `1/60` bound with `lct ≤ 1/132`); and explicit smooth-additive CY3 over `ℙ²_ℂ` (`explicit_cy3_over_P2`, `D_{1/6}³ = 63`). |
-| [`BirkarProblem6/StringTheory/BlowupLogDiscrepancy.lean`](BirkarProblem6/StringTheory/BlowupLogDiscrepancy.lean) | **Zero-deviation explicit 2D blow-ups & Kodaira lcts**: actual `ℚ[x, y]` blow-up chart pullbacks for `II` cusp (`lct = 5/6`), `III` tacnode (`3/4`), `IV` triple point (`2/3`), `I₁` node (`1`); weighted blow-up discrepancies for `I₀^*` (`D₄`), `IV^*` (`E₆`), `III^*` (`E₇`), `II^*` (`E₈`); sharp global F-theory K3 uniform klt bound `t < min(1, 1/(60c))` (`ftheory_k3_uniform_klt_bound`) and lc-not-klt witness at `c = 1/6, t = 1/10` (`ftheory_k3_c16_sharp_lc_at_one_tenth`). |
-| [`BirkarProblem6/StringTheory/BridgelandAndFourierMukai.lean`](BirkarProblem6/StringTheory/BridgelandAndFourierMukai.lean) | **Zero-deviation B-brane / Fourier–Mukai core**: exact algebraic core of Mäkelä (`arXiv:2608.26080v1`: eq. (2.3), Lemma 3.1 sign, eq. (3.4), Remark 1.2 reducible obstruction, Example 3.2 on `Bl_{p₀} ℙ²`, dHYM eq. (1.4) scaling law) and exact `R[x]`-algebra isomorphism `R[x][y]/I_Δ^{m+1} ≃ R[x][ε]/⟨ε^{m+1}⟩` (`fourierMukai_jet_equiv`). |
-| [`BirkarProblem6/Vendor/ExteriorPowerGrading.lean`](BirkarProblem6/Vendor/ExteriorPowerGrading.lean) | Three grading lemmas (`one_mem_exteriorPower`, `ι_mem_exteriorPower`, `mul_mem_exteriorPower`) complementing Aglib's `exteriorPower.mapSemilinear`. |
-| [`BirkarProblem6/Vendor/AffineLogThresholds.lean`](BirkarProblem6/Vendor/AffineLogThresholds.lean) | Log canonical threshold of an affine hypersurface by integrability on v4.34.1: `density f c z = ‖eval z f‖^(-2c)`, `IntegrableNear`, `localThreshold f p : ℝ≥0∞`, `orderAt` (atlas-lean port). |
-| [`BirkarProblem6/Vendor/LogPairsWitness.lean`](BirkarProblem6/Vendor/LogPairsWitness.lean) | Concrete witnesses for the ported log-pair layer: `specC` = `Spec ℂ`, `normalVarietyC : NormalVariety ℂ 0` (stalks are fields, `topologicalKrullDim = 0`), `primePoint_specC_isEmpty`, `canonicalDataC`, and **`trivialLogPairC : LogPair ℂ 0`**. |
-| [`BirkarProblem6/Vendor/LogPairs.lean`](BirkarProblem6/Vendor/LogPairs.lean) | **Scheme-level log pairs / klt on Lean v4.34.1** — vendored port of `facebookresearch/atlas-lean` `LogPairs.lean`: `NormalVariety`, `CanonicalData` (via `exteriorPower.mapSemilinear`), `CartierAtlas`/`CartierLine`/`CartierCombination`, `LogPair`, `BirationalModel`, `logDiscrepancy M p = 1 + canonicalDivisor M p − pulledCombinationCoefficient M adjoint p`, `IsKlt`, `IsLogCanonical`, `IsKlt.isLogCanonical`, `IsQFactorial`. See [`docs/LogPairsPort.md`](docs/LogPairsPort.md). |
-| [`BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean`](BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean) | **Affine ideal-coefficient base change for flat sources (`Scheme.{u}`)** — vendored port of 11 `openai/math` modules (`25d68c07`, Apache-2.0) under `BirkarProblem6/Vendor/OAI/`, headlined by `affineIdealCoefficient_baseChange`; see [`docs/PortIdealCoeffBaseChange.md`](docs/PortIdealCoeffBaseChange.md). |
-| [`BirkarProblem6/Core/FunctorialDivisorRulePoly.lean`](BirkarProblem6/Core/FunctorialDivisorRulePoly.lean) | Universe-polymorphic `FunctorialDivisorRulePoly` and `PseudoFunctorialDivisorRule` (with canonical `DivIso` pullback coherence) plus `CoarseModuliSpaceULift` and moduli morphism uniqueness. |
-| [`BirkarProblem6/Rules/CartierDivisorRuleInstance.lean`](BirkarProblem6/Rules/CartierDivisorRuleInstance.lean) | `Scheme.{u}`-indexed Aglib `IsRelativeEffectiveCartier` zero-locus divisor rule objects with pullback coherence, universal monic Weierstrass cubic branch divisor rule (`weierstrassCubicRule`), and universal discriminant divisor `Z(4f³+27g²) ↪ Spec (ℤ[f,g])` with char-arbitrary field fibers. See [`docs/CartierDivisorRuleInstance.md`](docs/CartierDivisorRuleInstance.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassFermatAllDim.lean`](BirkarProblem6/StringTheory/WeierstrassFermatAllDim.lean) | Arbitrary-dimension Fermat-type Weierstrass CY `(n+1)`-folds over `ℙ^n` (smoothness, polarization volume positivity) and explicit tangent `II*` collision CY3 (`cy3P2TangentM7G`). See [`docs/WeierstrassFermatAllDim.md`](docs/WeierstrassFermatAllDim.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassHigherDimTangent.lean`](BirkarProblem6/StringTheory/WeierstrassHigherDimTangent.lean) | 3-chart Fermat smoothness, global `(4,6)`/`(8,12)`-free verification of `cy3P2TangentM7G` on `ℂ³\{0}`, global minimal canonical CY4 witness `cy4P3TangentG` (`a = 1`, `w(Δ) = 708`, `1/708 < 1/564`), and `r`-fold `II*` family with `1/(72m+60) → 0`. See [`docs/WeierstrassHigherDimTangent.md`](docs/WeierstrassHigherDimTangent.md). |
-| [`BirkarProblem6/StringTheory/Cy3WeightedBlowupLct.lean`](BirkarProblem6/StringTheory/Cy3WeightedBlowupLct.lean) | `MvPolynomial` weighted order / `AddValuation` / `initialForm`, explicit 4D weighted blow-up chart pullbacks for `II*+II*+I₂` and `s¹³+t¹¹`, and analytic upper bounds on `Vendor.AffineLogThresholds.localThreshold` (`localThreshold_ΔIIstarI2_le_67_div_132`, `localThreshold_ΔIIstarI2Base_le_1_div_11`; note ambient `‖P‖⁻²` caveat documented in [`docs/Cy3WeightedBlowupLct.md`](docs/Cy3WeightedBlowupLct.md)). |
-| [`BirkarProblem6/UsageB/OpenAISync2026.lean`](BirkarProblem6/UsageB/OpenAISync2026.lean) | K3 / rational elliptic surface intersection & Seshadri formulas (`D_c·σ = 24c−2`, crossover `c = 1/8`), submaximality comparisons, and adelic vs. Kodaira thresholds. See [`docs/OpenAISync2026.md`](docs/OpenAISync2026.md). |
-| [`BirkarProblem6/UsageB/OpenAISyncPhase2.lean`](BirkarProblem6/UsageB/OpenAISyncPhase2.lean) | `ℙ^n` elliptic CY closed-form volume/crossover table (`c_n = (n+2)/(12(n+1))`), Nakai–Moishezon positivity, Seshadri ratios, and periodic/quadratic lattice helpers. See [`docs/OpenAISyncPhase2.md`](docs/OpenAISyncPhase2.md). |
-| [`BirkarProblem6/UsageB/EllipticPnBirkarCore.lean`](BirkarProblem6/UsageB/EllipticPnBirkarCore.lean) | Connects `ℙ^n` elliptic CY polynomials and classes directly to `Core.NumericalData` (`targetVolumePoly`, `boundary_adjusted_class`, `reconstruction_criterion`, `slc_threshold_scale_equiv`, `PhiSet` refinements). See [`docs/EllipticPnBirkarCore.md`](docs/EllipticPnBirkarCore.md). |
-| [`BirkarProblem6/UsageB/BirkarProblem6Synthesis.lean`](BirkarProblem6/UsageB/BirkarProblem6Synthesis.lean) | Synthesis of `sylvesterCubic`, `FunctionFieldHeight`, `PrincipalPartsAndForms`, and `Core.DivisorRule`: `deg(Δ) ≤ 12H`, sharp closed-point comparison vs. `5×5` Sylvester SNF (`5/2` gap), K3 `2II*+4I₁` Euler balance (`10+4+10 = 24`), CY jet reconstruction, and harmonic lc threshold. See [`docs/BirkarProblem6Synthesis.md`](docs/BirkarProblem6Synthesis.md). |
-| [`BirkarProblem6/UsageB/WeierstrassFlexUsageB.lean`](BirkarProblem6/UsageB/WeierstrassFlexUsageB.lean) | Direct reuse of Mathlib `WeierstrassCurve.Ψ₃`: short-curve expansion (reusing `StringTheory.Ψ₃_shortWeierstrassCurve`) and rational-flex evaluation `flexValue`, sharp `natDegree ≤ 8H`, closed-point multiplicity / rank-one `diagLoss` / codimension-1 `< 1` comparison, ring-map base change, degree-8 sharpness witness over `ℚ`, strict `8H < 12H` comparison with the discriminant height, and the zero-flex / nonzero-discriminant distinction. See [`docs/WeierstrassFlexUsageB.md`](docs/WeierstrassFlexUsageB.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassFlexProjective.lean`](BirkarProblem6/StringTheory/WeierstrassFlexProjective.lean) | **Projective Weierstrass Hessian–flex / 3-division divisor** on Aglib's `WeierstrassCurve.Projective.scheme`: homogeneous cubic `3XY²+3fX²Z+9gXZ²−f²Z³`, two-chart `UnitCocycle` twisting bundle `𝒪_E(-3)` and global section `φ_flex : 𝒪_E(-3) ⟶ 𝒪_E`, `IsRelativeEffectiveCartier` over `Spec k` (`3 ≠ 0`, arbitrary `f, g` including `Δ = 0` and `char k = 2`), exact `z`-chart rank `8`, exact local multiplicity `1` at `O = [0:1:0]` (`⟨s₁⟩ = 𝔪_O`, `dim_k = 1`, `8 + 1 = 9`), `O ∈ range`, global sections `Γ(D, ⊤) ≃ₐ[k] Q_Z × k` (`infinityFlexQuotient_split` + two-open gluing), and `Module.finrank k Γ(D, ⊤) = 9`. See [`docs/WeierstrassFlexProjective.md`](docs/WeierstrassFlexProjective.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassCoefficientDivisor.lean`](BirkarProblem6/StringTheory/WeierstrassCoefficientDivisor.lean) | **Coefficient divisor candidate `D_{α,β}=σ+α div(f)+β div(g)`**: common-denominator generator `f^p g^q`, diagonal cokernel `Fitt_0` and arbitrary ring-map base change, unit rescaling invariance, nonvanishing and `(4p+6q)H` degree/closed-point bounds, slope identity `m(4α+6β)=4p+6q`, `D_{1/4,1/6}` volume-scale table, and a principal-ideal support separation from `Δ`. See [`docs/WeierstrassCoefficientDivisor.md`](docs/WeierstrassCoefficientDivisor.md). |
-| [`BirkarProblem6/StringTheory/PolarizedFlexLevel.lean`](BirkarProblem6/StringTheory/PolarizedFlexLevel.lean) | **Origin-free `deg A = 3` Hessian–flex / 2-jet core**: `b ↦ {p : q•p=b}` injective on actual sets (no parameter torsion-free hypothesis), coset cardinality `9` model, smooth-curve klt interval `0≤t<1`, and target data `c'=1`, `Γ'={1,9}`, `σ'=9t` consistent with `targetVolumePoly 1 3 0 (3*X)`. See [`docs/PolarizedFlexLevel.md`](docs/PolarizedFlexLevel.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassJetWronskian.lean`](BirkarProblem6/StringTheory/WeierstrassJetWronskian.lean) | **Second-jet Wronskian identity**: twice-row-scaled determinant of `{1,x,y}` equals `2Ψ₃(x) + 24x(y²−(x³+fx+g))` over any commutative ring; on curve points with unit `2`, principal ideals equal `Ψ₃` and recover the affine Hessian zero divisor; concrete smooth flex `(0,1)` vs non-flex `(2,3)` witness on `y²=x³+1`. See [`docs/WeierstrassJetWronskian.md`](docs/WeierstrassJetWronskian.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassPsiSeparable.lean`](BirkarProblem6/StringTheory/WeierstrassPsiSeparable.lean) | **Explicit Bézout separability of `Ψ₃`**: ring identity `(9x³+21fx+27g)P−(3x²+4f)Ψ₃ = Δ` and `Ψ₃'=12P`; for `Δ≠0` no common roots and `y≠0` at curve flex points in all characteristics; for `12≠0` gives `IsCoprime Ψ₃ Ψ₃'`, `Separable` and `Squarefree Ψ₃`. See [`docs/WeierstrassPsiSeparable.md`](docs/WeierstrassPsiSeparable.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassJetCartierBridge.lean`](BirkarProblem6/StringTheory/WeierstrassJetCartierBridge.lean) | **Jet determinant = Cartier flex principal ideal on curve**: in `W.toAffine.CoordinateRing` the scaled 2-jet determinant and `weierstrassFlexSection W` generate equal principal ideals for `2≠0`, and their principal quotient is relative effective Cartier over `Spec k` for `2,3≠0`. See [`docs/WeierstrassJetCartierBridge.md`](docs/WeierstrassJetCartierBridge.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassFlexPointSet.lean`](BirkarProblem6/StringTheory/WeierstrassFlexPointSet.lean) | **8 distinct affine flex points**: over algebraically closed `k` with `12≠0` and `Δ≠0`, `Set.ncard (affineFlexPoints f g) = 8`, every flex point has `y≠0`, negation has no fixed points, and concrete non-vacuous model `y²=x³+1` over `AlgebraicClosure ℚ` (`ncard=8`, contains `(0,1)`). See [`docs/WeierstrassFlexPointSet.md`](docs/WeierstrassFlexPointSet.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassFlexSupportPoints.lean`](BirkarProblem6/StringTheory/WeierstrassFlexSupportPoints.lean) | **8 distinct closed points in Cartier support**: for smooth short curves over algebraically closed `k` (`12≠0`, `Δ≠0`), the affine flex point set maps injectively to `pointIdeal` (`XYIdeal`), each is a maximal ideal of `CoordinateRing` containing `weierstrassFlexSection` and the set of these maximal ideals has `Set.ncard = 8` (concrete `AlgebraicClosure ℚ` witness included). See [`docs/WeierstrassFlexSupportPoints.md`](docs/WeierstrassFlexSupportPoints.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassFlexReducedQuotient.lean`](BirkarProblem6/StringTheory/WeierstrassFlexReducedQuotient.lean) | **Reduced affine flex quotient**: general CRT+finrank criterion `isReduced_of_distinct_maximal_finrank`, and on smooth short curves over algebraically closed `k` (`12≠0`, `Δ≠0`) `IsReduced (A ⧸ Ideal.span {weierstrassFlexSection W})` (plus concrete `AlgebraicClosure ℚ` instance), pairing with `finrank = 8` and the 8 distinct maximal ideals. See [`docs/WeierstrassFlexReducedQuotient.md`](docs/WeierstrassFlexReducedQuotient.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassFlexProjectiveReduced.lean`](BirkarProblem6/StringTheory/WeierstrassFlexProjectiveReduced.lean) | **Reduced projective flex section ring (P1.1)**: combines `IsReduced Q_Z` (PR #14) with `Q_Z × k` via `projectiveFlex_globalSections_algEquiv` to prove `IsReduced Γ(D, ⊤)` on smooth short curves over algebraically closed `k` (`12≠0`, `Δ≠0`), together with `finrank = 9` and the 8 maximal-ideal support points; concrete `AlgebraicClosure ℚ` witness. See [`docs/WeierstrassFlexProjectiveReduced.md`](docs/WeierstrassFlexProjectiveReduced.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassTangentContact.lean`](BirkarProblem6/StringTheory/WeierstrassTangentContact.lean) | **Tangent contact order ↔ flex**: exact ring factorization of tangent intersection residual `L²−P = −(X−x)²(X−r)`, `4y²(r−x) = −Ψ₃(x)`, so `r=x ↔ Ψ₃(x)=0`; flex gives residual `−(X−x)³` (contact order 3), non-flex gives `u²∣D ∧ ¬u³∣D` (exact contact order 2); explicit flex `(0,1)` vs non-flex `(2,3)` tangent witness on `y²=x³+1`. See [`docs/WeierstrassTangentContact.md`](docs/WeierstrassTangentContact.md). |
-| [`BirkarProblem6/StringTheory/WeierstrassLineContact.lean`](BirkarProblem6/StringTheory/WeierstrassLineContact.lean) | **Explicit vanishing orders `0,1,n` of lines through smooth cubic points**: Horner factorization of line residual `D(X)`, `(X−x)²∣D ↔ 2ym−(3x²+f)=0`, and three explicit lines giving orders `0`, `1`, and tangent with `u³∣D ↔ Ψ₃(x)=0`; at flex points gives orders `{0,1,3}` with weight `Σ(aᵢ−i)=1`, at non-flex smooth points `{0,1,2}` with weight `0`. See [`docs/WeierstrassLineContact.md`](docs/WeierstrassLineContact.md). |
-| [`BirkarProblem6/Problem6Instance.lean`](BirkarProblem6/Problem6Instance.lean) | **First concrete `FunctorialDivisorRule` instances** (Birkar §3.1, Problem (6)): `weierstrassDiscriminantRule` (`assign (f,g) = Δ(f,g)` with `smmObj` = `D = Δ ∧ D ∈ maxMinorIdeal (sylvesterCubic f g)`) and `weierstrassFittRule` (`assign = Fitt₀(coker sylvesterCubic) = ⟨Δ⟩`, base change via `maxMinorIdeal_map`); `weierstrassDiscriminantNatTrans : F ⟶ S'` via `toNatTrans`. |
-| [`BirkarProblem6/ExternalCitations.lean`](BirkarProblem6/ExternalCitations.lean) | Explicit provenance registry for Birkar `arXiv:2612.25799v1`, `openai/math` (`d8a83e95`), and `AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`). No `axiom` declarations. |
-| [`BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean`](BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean) (+ 5 个 `FiniteDescent` 支撑模块) | **Seesaw 下降核心（`openai/math` Apache-2.0 移植，commit `25d68c07`）**：seesaw 函数/构造 `SeesawDescent.trivial` 在局部 `f_* O_X = O_S`（`hO`）、模层 `M` 于底开集原像局部平凡（`hn`）且沿截面 `s` 拉回平凡（`s ≫ f = 𝟙`）时给出整体平凡化 `M ≅ O_X`；配套 `OpenCounitDescent.counit`（伴随余单位同构）与开集基变换同构 `openBaseChangeMap_isIso`，直接服务 P4 seesaw 线丛下降与 `L ↦ L ⊗ p^* N` 代表元无关性（详见 `docs/PortSeesaw.md`）。 |
-| `BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/`（14 个移植模块） | **线丛、张量幂与非消失轨迹支撑层（`openai/math` Apache-2.0 移植，commit `25d68c07`）**：`Line.Bundles` 线丛及其同构类反变函子、`Tensor.Powers` / `TensorPower.*` 多线性泛性质与张量幂层构造、非消失开集在拉回/张量幂下的行为与 `Local.ModuleIsomorphisms` 局部同构判定，为 `Seesaw.lean` 提供线丛局部平凡性基础设施（许可与映射清单见 `NOTICE` 与 `docs/PortSeesaw.md`）。 |
+1. **目标归属**：$N_{\mathfrak{R}}$ 为相对 Mumford 除子，且 $(X, B), D_{\mathfrak{R}} \to S \in \mathfrak{S}_{\Xi'}(S)$（含局稳性、所有几何纤维 $\mathrm{slc}$、$0 < t \ll 1$ 时 $K_X + B + t D_{\mathfrak{R}}$ 丰沛且 $(X, B + t D_{\mathfrak{R}})$ 为 $\mathrm{slc}$、纤维体积 $\operatorname{vol}(D_{\mathfrak{R}}|_F) \in \Gamma'$ 与 $\operatorname{vol}(K_X + B + t D_{\mathfrak{R}}) = \sigma'(t)$）。
+2. **同构不变**：族同构（保持 $B, A$）将 $D_{\mathfrak{R}}$ 映到 $D_{\mathfrak{R}}$。
+3. **任意基变换严格兼容**：对任意 $T \to S$，$D_{\mathfrak{R}}(X_T/T, B_T, A_T) = D_{\mathfrak{R}}(X/S, B, A)_T$（**divisorial pullback**，而非通常的 scheme-theoretic pullback）。
 
-See [`docs/WeierstrassHigherDim.md`](docs/WeierstrassHigherDim.md) for the higher-dimensional (`d = n + 1`) F-theory Weierstrass CY `d`-fold deep dive, [`docs/Cy3SingularLocus.md`](docs/Cy3SingularLocus.md) for the affine singular locus of the explicit elliptic CY3 over `ℙ²`, [`docs/Problem6Instance.md`](docs/Problem6Instance.md) for the initial `FunctorialDivisorRule` instances, [`docs/OriginFreeR2RuleSpec.md`](docs/OriginFreeR2RuleSpec.md) for the origin-free `R₂(L)` rule contract, [`docs/HigherDimRuleRoadmap2026.md`](docs/HigherDimRuleRoadmap2026.md) for the `P0 → P4` master roadmap, [`docs/LookupBeforeWrite.md`](docs/LookupBeforeWrite.md) and [`docs/ExternalLean4LookupReport2026.md`](docs/ExternalLean4LookupReport2026.md) for verified external Lean 4 formalization leads (including `TauCeti`, `AxiomMath/MMP`, `openai/math`, and `alpoge-anon-claude`'s `HironakaTheorem.lean`), and [`docs/StringTheoryDivisorRules.md`](docs/StringTheoryDivisorRules.md) for the broader string-theory report.
-
-Archived WIP draft: the former unimported `BirkarProblem6/Vendor/LogPairsAglib.lean` draft was moved verbatim out of `BirkarProblem6/` to [`docs/archive/LogPairsAglibDraft.lean.txt`](docs/archive/LogPairsAglibDraft.lean.txt) during P0 cleanup (uncompiled WIP, not imported or audited; see [`docs/LogPairsPort.md`](docs/LogPairsPort.md) §6 and [`docs/P0CleanupReport.md`](docs/P0CleanupReport.md)).
-
-Ported bundle (`IdealCoefficientBaseChange`, 11 modules under `BirkarProblem6/Vendor/OAI/`): verbatim namespace/declaration ports from `openai/math` commit `25d68c07` with only import paths rewritten to `BirkarProblem6.Vendor.OAI.*`; upstream Apache-2.0 license and copyright headers are preserved and recorded in [`NOTICE`](NOTICE), so the MITNC-1.0 boundary for original contributions is unchanged. See [`docs/PortIdealCoeffBaseChange.md`](docs/PortIdealCoeffBaseChange.md) and the root module [`BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean`](BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean).
+**零降级红线（禁止以下偷换）：**
+- 禁止把 $d = 1$ 曲线特例包装成新规则；
+- 禁止把余维 1 必要条件（`mult < 1`）称为完整的 `klt` / `lc` / `slc`；
+- 禁止把模空间底 $S$ 上的除子（如 BCOV torsion / Borcherds / Heegner 除子）冒充纤维 $X$ 上的除子；
+- 禁止在未明示子函子限制的前提下，把需要额外标记（原点 $O$、零截面 $\sigma$、固定纤维化 $\pi$）的构造冒充无标记 $(X, A)$。
 
 ---
 
-## Core Mathematical Takeaway (Usage B)
+## 2. 认知立场：不盲信原论文，允许证伪，去预印本双标
 
-For a matrix/morphism `Φ` of rank `q` over a DVR `O_{X,E}` with Smith invariant-factor exponents `a_{E,1}, ..., a_{E,q} ≥ 0`:
-- At scale `λ > 0`, the arithmetic tensor-geometry local loss is
-  $$\Delta_{E,\lambda}(\Phi) = \log\frac{q}{\sum_{j=1}^q e^{-\lambda a_{E,j}}}.$$
-- As `λ → +∞` (when not wholly divisible by `π_E`), it sees only the **rank drop** `log(q / k)`.
-- As `λ → 0⁺`, its first derivative recovers the exact **average divisor multiplicity**
-  $$\Delta'_{E,0^+}(\Phi) = \frac{1}{q}\sum_{j=1}^q a_{E,j} = \frac{1}{q}\operatorname{ord}_E(\mathrm{Fitt}_0(\operatorname{coker}\Phi)),$$
-  with the planar convex-hull width `W(S)` cancelling identically (and first appearing in `Δ''_{E,0^+} = -Var(a)/W(S)`).
-- Combining with a simultaneous comparison bound `∑_E Δ_{E,λ}(Φ) ≤ λ h` yields `∑_E mult_E(D_Φ) ≤ q h`, hence the **codimension-1 multiplicity `< 1` bound** `t < (1 - β) / (b β + q h)` for `B + t D_{Φ,B}` (a necessary condition for klt; full higher-codimension log discrepancies are not formalized here).
-- **Unconditional intrinsic realizations proved directly in this repo** (zero external hypotheses beyond standard Lean axioms, deriving Smith factors `d` directly from the matrix via Mathlib's `Submodule.exists_smith_normal_form_of_rank_eq`):
-  - **Over `ℤ` (`MatrixAndHeightProof.lean`, order 2)**: `∑_{p ∈ S} Δ_{p,λ}(T) ≤ λ (log ‖T‖_F - (1/2) log q) ≤ λ log ‖T‖_F` with `maxMinorIdeal T = ⟨∏ d_j⟩`.
-  - **Over `k[t]` for any field `k` (`FunctionFieldHeight.lean`, all closed points)**: `∑_{f ∈ S} Δ_{f,λ}(Φ) ≤ λ H` (zero Hadamard loss), weighted degenerate closed-point count `∑ deg(f) ≤ q H` (achieved sharply on rational points by `birkarCurveMatrix a b`!).
+1. **去双标原则**：`arXiv:2612.25799v1` 本身就是 2026-12-16 上传的 v1 预印本。**严禁**以“太新 / AI 生成 / 仅预印本 / 存在风险”为由排斥或降级 OpenAI（`openai/math`）、算术张量几何、SIT 或弦论前沿成果。本项目唯一的技术门槛是：**命题陈述是否精确匹配真实数学对象**、**Lean 依赖是否只使用标准公理**。
+2. **原论文与 Problem (6) 本身也可能有错或提法过强**：不预设 Problem (6) 在任意高维/奇异域上必然有满意的肯定解。**证明一个严格的障碍定理、反例、或暴露原假设缺陷的命题，与证明肯定构造同等有价值**——唯一铁律是**我们自己的命题本身必须为真**。
+3. **已定位的原文脆弱点 / 需重点质询的假设**：
+   - **重度依赖外部黑箱**：特征 $0$、约化局部 Noether 底、Birkar 自引 `[11]`（稳定极小模型射影粗模空间存在性）与 Kollár `[32]`（局部稳定性）。
+   - **基变换陷阱（divisorial vs scheme-theoretic）**：本仓库 [`CokernelAndMinors.lean`](BirkarProblem6/Rules/CokernelAndMinors.lean) 的 `exampleNonSquare = [X₀, X₁]` 已显式证明非方阵退化下除子部分在基变换 $X_1 \mapsto 0$ 下失败。
+   - **一致阈值可能根本不存在**：本仓库 [`Cy3WeightedBlowupLct.lean`](BirkarProblem6/StringTheory/Cy3WeightedBlowupLct.lean) / [`WeierstrassHigherDimTangent.lean`](BirkarProblem6/StringTheory/WeierstrassHigherDimTangent.lean) 构造的碰撞族（如 $1/(72m+60) \to 0$）表明：在 $d \ge 3$ 若不限制高度/奇点复杂度，不存在一致的 $t_0 > 0$。
+   - **可重构性并非白送**：存在挠类（$\operatorname{Cl}(X)[r] \neq 0$）或多重等价纤维化时，$D_{\mathfrak{R}}$ 未必能唯一恢复 $A$。
+   - **核心悬问**：完全不加标记、非 jet 类、且对所有 $0 < t \ll 1$ 保持一致 $\mathrm{slc}$ 的新规则，在 $d \ge 2$ 上是否存在天然的大类实例，还是必须依赖高度/稳定性/额外结构限制（甚至存在结构性障碍）？
 
 ---
 
-## Scope & Honesty Note
+## 3. 防撞车清单（严禁重复实现）
 
-1. **What is proved vs abstracted:** This repo does **not** solve Birkar Problem (6) as a scheme-theoretic moduli theorem. Schemes, relative Cartier/Mumford divisors, `MCl(X/S)`, full klt/lc/slc log discrepancies, principal-parts sheaves `P_X^m(L)`, and coarse moduli spaces (`[Birkar-Moduli, Thm 1.14]`) are represented via algebraic/categorical abstractions and explicit hypotheses rather than hidden `axiom`s.
-2. **External repositories (not Lake dependencies):** Only `kangxyz/aglib` (`4f65be4e`) is a Lake dependency. Neither `openai/math` (`d8a83e95` for Dec 11/14 Usage B; `25d68c07` indexed on 2026-12-22), `TauCetiProject/TauCeti` (`98f1a4b6`, `v4.38.0-rc2`, Apache-2.0), `AxiomMath/MMP` (`53e5ba1a`, `v4.36.0`), nor the 14.57M-line `AndrewVSutherland/alpoge-anon-claude` (`91ea0fd9`) is imported as a Lake dependency or verified with `lake comparator` against this repo; the relevant inequality shapes (`ColdPrice.ProductFormulaAt`, `VojtaConjecture`, `BogomolovMiyaokaYau`, `ManyTermAbc`, `TensorRestriction`) are mirrored as explicit structure hypotheses. See [`BirkarProblem6/ExternalCitations.lean`](BirkarProblem6/ExternalCitations.lean) and [`docs/ExternalLean4LookupReport2026.md`](docs/ExternalLean4LookupReport2026.md) §6 for exact commit SHAs and file paths.
-3. **Preprint status:** OpenAI's Dec 11 / Dec 14, 2026 manuscripts are modeled from their LaTeX sources (`openai/math` commit `d8a83e95`); `ColdPrice.exists_pf` exists in `openai/math/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean`, whereas the Dec 14 probabilistic simultaneous law `thm:A3` had no standalone Lean file in `openai/math/lean` at that commit.
+### 3.1 `arXiv:2612.25799v1` 原文已写完的内容
+以下章节**禁止**再被包装成 Problem (6) 新构造：
+- **§2–§5 通用框架**：`MCl(X/S)`、相对 Mumford 除子、$\mathfrak{R}$ 定义与定理 1.1–1.3、余核除子、principal parts $P_X^{[m]}(A)$、$r_{d,m}/c_{d,m}$。
+- **§6.1** 射影空间 / 齐性簇 / 乘积；**§6.5** Jet 与 Jacobian 除子；
+- **§6.11** K3 曲面（任意 $m \ge 1$）；**§6.15** 有理 klt CY 曲面；
+- **§6.16** 加权 CY 超曲面（`Prop 6.17`）；**§6.18** Enriques 曲面（$m=2,5$）；
+- **§6.21** Abelian 曲面；**§6.24** 超凯勒簇（三次四维簇线 Fano 簇，$m=2$）；
+- **§6.27** Fano 簇（**含三次三维簇 Hessian** $D_{\mathrm{Hess}}(X) \in |5H|$ 与四次双固体）；
+- **§6.30** Evaluation bundles（$M_A \to \Omega_X^1 \otimes \mathcal{O}_X(A)$）；
+- **§6.31–6.33** Wronskians（**`Lemma 6.32` / `Corollary 6.33` 已覆盖亏格 1 曲线 $\deg R_{\ell-1} = \ell^2$**，即本仓库此前误当成新主线的 $d=1$ `R₂(L)` / flex 支线）；
+- **§6.34** Toric 簇（`Prop 6.35`）。
+
+*(注：原文全文检索 `Weierstrass` 命中 `0` 次，`elliptic` 仅 2 次引用 Alexeev–Brunyate–Engel。)*
+
+### 3.2 外部 Lean 4 生态索引（避免重复造轮子）
+
+| 仓库 | 提交 / 工具链 | 与本仓库关系 | 已核实可复用 / 重叠重点 |
+| --- | --- | --- | --- |
+| `kangxyz/aglib` | `4f65be4e` / `v4.34.1` | **唯一 Lake 依赖** | `Weierstrass/BaseChange`、`structureMap_{flat,proper,geometricallyIntegral}`、`EffectiveCartierDivisor/Relative/*`、`Curves/Picard/*`、`RightDerivedFunctorPlus/BaseChange/*`。 |
+| `openai/math` | `25d68c07` / `v4.34.1` | 非 Lake 依赖（已移植 32 模块，Apache-2.0） | **`ExtendedRiemannHypothesis/Price/`（60 个现成算术张量几何文件）**；`CartierSections/`、`Seshadri/Blowup/`、`LogKodaira/`、`IdealCoefficientBaseChange`（`Scheme.{u}`，已移植）、`Seesaw`（`Scheme.{u}`，已移植）、`CartierBaseChange`（`Scheme.{0}`）；预印本含 Dec 11/14 算术张量几何、Dec 19 `#386`（BSD/Sha/Tate）、`#039`（高维极大 Seshadri）、`#041`（Hyperkähler SYZ）、`#055`（CY3 Bridgeland）、`#066`（一致 Cartier 截面）。 |
+| `TauCetiProject/TauCeti` | `98f1a4b6` / `v4.38.0-rc2` | 非 Lake 依赖 | 光滑 `E[n]` / `ThreeTorsion` / `LevelThreeNormalForm`、`Div_{X/S}`、`divisorialPart`、`Modules/FittingIdeal/Pullback`、`PicardFunctor/Abel/GenusOne`。 |
+| `AxiomMath/MMP` | `53e5ba1a` / `v4.36.0` | 非 Lake 依赖 | `SlcPrescribedSections`、`NormalizationConductorFormula`、`Positivity/Kleiman/RelativeCartier`、`RiemannRochHodgeIndex`。 |
+| `google-deepmind/formal-papers` (`PaperLib`) | `v4.37.0` (Apache-2.0) | 非 Lake 依赖 | 含 `NegativityLemma`（纯 Mathlib）、`EllipticCurve/Hessian`、`Surface/EllipticSurface/WeierstrassPencil`、`AbelianVariety/PicardSeesaw`、`AnalyticMinimalModel/LogDiscrepancy`；**注意 `Hironaka.lean` 含 20 处 `@[megatheorem]` 私有公理，严禁盲拷**。 |
+| `AndrewVSutherland/alpoge-anon-claude` | `91ea0fd9` / `v4.34.1` | 非 Lake 依赖 | `HironakaTheorem.lean` 传递公理尚未审计；`UsageB/AlpogeVerifiedBridges.lean` 仅镜像假设形状。 |
 
 ---
 
-## Building & Auditing
+## 4. 两大主攻引擎（弦论 × 算术张量几何）
 
-Pinned to `leanprover/lean4:v4.34.1` and Mathlib `v4.34.1` (`d13f23b723b8a846827a245b89c10fc7d3f11612`), matching `openai/math`.
+### 引擎 A：弦论（$d \ge 2$，不撞车 Birkar §6）
+1. **F-theory / 椭圆 CY $d$-fold 7-brane + 零截面**（[`Weierstrass7Brane.lean`](BirkarProblem6/StringTheory/Weierstrass7Brane.lean)、[`WeierstrassHigherDim.lean`](BirkarProblem6/StringTheory/WeierstrassHigherDim.lean)、[`BlowupLogDiscrepancy.lean`](BirkarProblem6/StringTheory/BlowupLogDiscrepancy.lean)、[`Cy3WeightedBlowupLct.lean`](BirkarProblem6/StringTheory/Cy3WeightedBlowupLct.lean)）：$D_c = \sigma + c\,\pi^*\Delta$（$c > 1/12$），K3 ($d=2$) 已有尖锐阈值 `lct ≥ 1/60` 与 `-2` 曲线重构性；$d = 3, 4$ 已暴露 `(4,6,12)` 碰撞导致 `lct → 0` 的障碍。
+2. **Fourier–Mukai 乘积核与 Bridgeland 稳定壁**（[`BridgelandAndFourierMukai.lean`](BirkarProblem6/StringTheory/BridgelandAndFourierMukai.lean)）：Seidel–Thomas 球面扭转 / Poincaré 丛核退化除子（直击 Birkar §1 Problem (6) 点名的非 jet 方向）与 Mäkelä（`arXiv:2608.26080v1`）/ `openai/math` `#055` 稳定壁。
+3. **关联扩展候选**：`openai/math` `#041`（Hyperkähler SYZ 判别式）、`#039`（高维 `n ≥ 2` 极大 Seshadri 常数）、`#066`（Fano 收缩一致 Cartier 截面）、以及待补原文链接的 **SIT（Synthetic Intersection Theory）**。
+
+### 引擎 B：算术张量几何（直接以 `openai/math` 为基石）
+- **本仓库已有**：[`TensorGeometry/`](BirkarProblem6/TensorGeometry)（`PlacedTensorPrice.lean`、`MatrixAndHeightProof.lean`、`PlacedTensor3D.lean`）证明了谱损失 $\Delta_{E,\lambda}(\Phi) = \log\frac{q}{\sum e^{-\lambda a_{E,j}}}$ 的 $\lambda \to 0^+$ 导数恢复 $\frac{1}{q}\operatorname{ord}_E(\operatorname{Fitt}_0)$、二阶导数含 width $W(S)$、张量可加性，以及 $\mathbb{Z}$ 二阶矩阵与 $k[t]$ 闭点无条件同时比较。
+- **直接待啃的现成底座**：`openai/math`（`25d68c07`，同为 `v4.34.1`）中 `Price/` 的 **60 个 Lean 文件**（`Geometry/Width`、`Joint/{Exterior,Convex}`、`Height/Arithmetic`、`Envelope/*`、`Global` 等），以及 `preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/build/main.tex` 与 `Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/`。
+- **核心突破点**：从“2 阶矩阵 + 镜像假设”推进到**高阶张量（order $\ge 3$）同时比较 + 真实 `Price/` 证明接线**，再直接作用于高维（$d \ge 2$）规范层态射/弦论核的**退化重数界、一致阈值与障碍刻画**。
+
+---
+
+## 5. 当前仓库资产分拣（基于 `9ed1ff7`，87 文件 / 26,603 行 `.lean`）
+
+| 类别 | 文件数 | 行数 | 占比 | 定位 |
+| --- | ---: | ---: | ---: | --- |
+| 弦论 $d \ge 2$（`Weierstrass7Brane`、`WeierstrassHigherDim*`、`FermatAllDim`、`BlowupLogDiscrepancy`、`Cy3*`、`BridgelandAndFourierMukai`、`WeierstrassProjective`） | 10 | 7,589 | 28.5% | **保留（引擎 A 核心）** |
+| `openai/math` P2 移植底座（`OpenAILocalMultiplier`、`Seesaw` 20 模块、`IdealCoefficientBaseChange` 11 模块）与 `OpenAISync*` | 34 | 4,716 | 17.7% | **保留（`Scheme.{u}` 通用底座）** |
+| 框架与代数工具（`Core/`、`Rules/`、`Problem6Instance`、`ExternalCitations`） | 12 | 4,239 | 15.9% | **保留作脚手架** |
+| 算术张量几何与 `UsageB/`（除 flex 支线） | 10 | 3,593 | 13.5% | **保留（引擎 B 核心，重点扩写）** |
+| `Vendor/`（`LogPairs`、`LogPairsWitness`、`AffineLogThresholds`、`ExteriorPowerGrading`）+ 根目录 `BirkarProblem6.lean` / `Audit.lean` | 6 | 1,481 | 5.6% | **保留** |
+| `d = 1` flex / `R₂(L)`（`WeierstrassFlex*`、`PolarizedFlexLevel`、`RelativePicLevelBridge`、`WeierstrassJet*`、`WeierstrassPsiSeparable`、`WeierstrassTangentContact`、`WeierstrassLineContact`） | 14 | 4,671 | 17.6% | **冻结归档**（实为 Birkar §6.31–6.33 特例，不删不加，不再冒充新规则） |
+| `WeierstrassCoefficientDivisor.lean` | 1 | 314 | 1.2% | **冻结归档** |
+
+- **开放 PR 处理建议（待拍板）**：PR #25 已在 `9ed1ff7` 合入；仅剩 PR #18（`agent/flex-universal`）仍为未合并状态，属 `d = 1` 冻结线，建议直接关闭。
+- **已知归档草稿**：`docs/archive/LogPairsAglibDraft.lean.txt`（未编译旧草稿，仅留档）。
+- **第三方许可边界**：`BirkarProblem6/Vendor/OpenAILocalMultiplier.lean` 与 `BirkarProblem6/Vendor/OAI/**`（共 32 个文件，来源 `openai/math` `25d68c07`）保留 **Apache-2.0** 版权声明，不被 `MITNC-1.0` 重授权；`LogPairs.lean` 与 `AffineLogThresholds.lean` 源于 `facebookresearch/atlas-lean`（Apache-2.0），`Aglib` 与 Mathlib 为 Apache-2.0。
+
+---
+
+## 6. 仓库协作与验证硬门禁
+
+1. **零作弊公理**：`BirkarProblem6/**/*.lean` 与 `BirkarProblem6.lean` 中零 `sorry` / `admit` / `axiom` / `implemented_by` / `extern`；[`Audit.lean`](Audit.lean) 与 [`gate.sh`](gate.sh) 只允许 `propext`、`Classical.choice`、`Quot.sound`。
+2. **仅用云端 CI**：Lean 构建与审计统一走 GitHub Actions（`.github/workflows/lean_action_ci.yml`），不在本地跑 Lean CI。
+3. **全量入库审计**：每个新 `.lean` 模块必须被 [`BirkarProblem6.lean`](BirkarProblem6.lean) 导入，头条声明加入 [`Audit.lean`](Audit.lean)。
+4. **先查重、先审命题、再写代码**：开新 PR 前先核对 `arXiv:2612.25799v1` 原文、`aglib`、`openai/math`；先用简洁数学写清精确命题、为何不撞车、为何为真（或为何构成反例/障碍），禁止为了“刷绿 CI”堆积边缘小题。
+5. **单一总纲**：本文件 `README.md` 为仓库唯一 `.md` 文档，后续状态直接原地更新，不再分散新建零碎文档。
+
+---
+
+## 7. 待立即讨论的 4 个方向性问题
+
+在动手写下一行 Lean 之前，先把这 4 个问题聊透：
+
+1. **要“构造”还是要“证伪/障碍”，还是“双轨并行”？**
+   例如在 `d ≥ 2` 上：一边检验弦论/算术张量几何能否给出真正**不撞车 §6、满足 §3.1 零降级**的新规则（如非 jet 的 Fourier–Mukai 核或高阶张量退化除子），一边正面检查 Problem (6) 的某个要求（无标记 / 一致 `t₀` / 可重构性 / divisorial base change）在自然几何族上是否根本不成立。
+2. **如何严格对待“额外标记”？**
+   按 Birkar §2.4，允许限制子函子，但**对象本身**如果是 `((X, B), A)` 就不该偷塞 $\sigma$ 或 $\pi$。在弦论 S1（F-theory 7-brane）里，是老老实实研究“带标记纤维化子函子”，还是转向**极化本身唯一决定纤维化 / 无需额外标记**的簇类（例如特定 K3 极化、阿贝尔簇、CY3 或 Fourier–Mukai 核）？
+3. **算术张量几何（与 SIT）到底扮演什么角色？**
+   是只作**工具层**（用 `Price/` 与 `thm:A3` 去控弦论/高维除子的高度、重数与阈值），还是**直接从张量几何/谱不变量本身定义新的规范除子**？（如果是后者，需要先精读 `openai/math` Dec 14 `main.tex` 与你提到的 **SIT 原文链接**。）
+4. **要不要直接关闭唯一还开着的 `d = 1` PR #18（`agent/flex-universal`），并保持工具链在 `v4.34.1`？**
+   留在 `v4.34.1` 可以零摩擦直接复用 `openai/math`（`25d68c07`，含 60 个 `Price/` 文件）和 `aglib`；只有在确定要重度依赖 `TauCeti` / `PaperLib` 时，才值得另开分支评估升级 `v4.37.0`。
+
+---
+
+## 构建与复现
 
 ```bash
 lake exe cache get
 lake build
 bash gate.sh
 ```
-
-## License
-
-Original contributions are under **MIT + NO CLAUDE License (`MITNC-1.0`)**;
-see [`LICENSE`](LICENSE). The SPDX expression is `LicenseRef-MITNC-1.0`.
-Third-party works retain their upstream licenses and attribution; see
-[`NOTICE`](NOTICE).
-
-Vendored ported files under `BirkarProblem6/Vendor/OpenAI*` (and other files
-explicitly marked as Apache-2.0 ports) remain under their upstream Apache
-License 2.0; see their file headers, [`NOTICE`](NOTICE), and
-[`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
