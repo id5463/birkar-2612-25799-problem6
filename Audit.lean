@@ -606,3 +606,20 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.negY_fixed_point_free
 #print axioms BirkarProblem6.StringTheory.ncard_affineFlexPoints
 #print axioms BirkarProblem6.StringTheory.affineFlex_algebraicClosure_example
+
+-- StringTheory.WeierstrassFlexSupportPoints
+#print axioms BirkarProblem6.StringTheory.pointIdeal
+#print axioms BirkarProblem6.StringTheory.XClass_eq_curveX_sub
+#print axioms BirkarProblem6.StringTheory.YClass_eq_curveY_sub
+#print axioms BirkarProblem6.StringTheory.evalAtPoint
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_surjective
+#print axioms BirkarProblem6.StringTheory.pointIdeal_eq_ker_evalAtPoint
+#print axioms BirkarProblem6.StringTheory.pointIdealAlgEquiv
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_eq
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_eq_zero_of_mem
+#print axioms BirkarProblem6.StringTheory.evalAtPoint_algebraMap
+#print axioms BirkarProblem6.StringTheory.pointIdeal_isMaximal
+#print axioms BirkarProblem6.StringTheory.flexSection_mem_pointIdeal
+#print axioms BirkarProblem6.StringTheory.pointIdeal_injOn_affineFlexPoints
+#print axioms BirkarProblem6.StringTheory.ncard_maximal_ideals_support_eq_eight
+#print axioms BirkarProblem6.StringTheory.support_maximal_ideals_algebraicClosure_example
