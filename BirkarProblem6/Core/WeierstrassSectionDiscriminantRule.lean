@@ -26,14 +26,10 @@ so that `D_c = (1 / k) · (k σ + p π^* Δ) = c' · N` with `c' = 1 / k` and
 `N = k σ + p π^* Δ`, exactly the shape required by Birkar §3.1
 (`D_R = c' N_R ≥ 0`, `c' ∈ ℚ_{>0}`, `c/c' = p ∈ ℤ_{≥0}`).
 
-The three axioms of `Core.FunctorialDivisorRule` are:
-
-* `assign_smm`   – target membership: the pair is `k σ + p div(Δ)` and `p Δ` lies
-                   in `Fitt₀(coker (sylvesterCubic f g)) = (Δ)`
-                   (`maxMinorIdeal_sylvesterCubic`);
-* `toSMM_map`    – isomorphism invariance of the discriminant value;
-* `assign_baseChange` – strict base-change compatibility along any `g : T ⟶ S`
-                   (`map_weierstrassDiscriminant`).
+The three axioms of `Core.FunctorialDivisorRule` are: `assign_smm` (target
+membership), `toSMM_map` (isomorphism / base-change invariance of the
+discriminant value), `assign_baseChange` (strict base-change compatibility along
+any `g : T ⟶ S`, via `map_weierstrassDiscriminant`).
 
 The scheme-level `σ` will replace the formal symbol `σ` in a later module by
 Aglib's `WeierstrassCurve.Projective.infinitySection` on the relative
@@ -47,12 +43,18 @@ open BirkarProblem6.Problem6Instance
 open BirkarProblem6.Rules
 open BirkarProblem6.StringTheory
 
-/-! ## The divisor object and its pullback -/
+/-! ## The divisor object, the assignment and its pullback -/
 
 /-- Divisor object of the affine formal-class model: `(n, d)` reads as
 `n · σ + div (d)`, where `σ` is the class of the zero section and `div (d)` is
 the principal part cut out by `d` on the base ring. -/
 abbrev SecDiv (S : BaseCat) : Type := ℤ × ringAt S
+
+/-- The assignment on Weierstrass data `(f, g)`: `(k, p · Δ(f, g))`, with `p`
+coerced into the base ring. -/
+noncomputable def secAssign (k p : ℤ) {S : BaseCat}
+    (x : weierstrassDataFunctor.obj (Opposite.op S)) : SecDiv S :=
+  (k, (p : ringAt S) * weierstrassDiscriminant x.1 x.2)
 
 /-- Pullback of `(n, div d)` along `g : T ⟶ S`: the section multiplicity `n` is
 unchanged (a zero section pulls back to a zero section), while the principal
@@ -72,19 +74,19 @@ noncomputable def weierstrassSectionDiscriminantRule (k p : ℤ) :
       discriminantTarget SecDiv where
   divPullback := fun {S T} (g : T ⟶ S) (D : SecDiv S) => secDivPullback g D
   smmObj := fun {S} (x : weierstrassDataFunctor.obj (Opposite.op S)) (D : SecDiv S) =>
-    D = (k, p * weierstrassDiscriminant x.1 x.2)
+    D = secAssign k p x
   toSMM := fun {S} _ (D : SecDiv S) _ => D.2
   toSMM_map := by
     intro S T g x D _h _h'
     change ringMapOf g.op D.2 = g.unop.hom D.2
     rfl
-  assign := fun _S x => (k, p * weierstrassDiscriminant x.1 x.2)
+  assign := fun S x => secAssign k p x
   assign_smm := fun _S _x => rfl
   assign_baseChange := by
     intro S T g x
     refine Prod.ext rfl ?_
-    change p * weierstrassDiscriminant (g.unop.hom x.1) (g.unop.hom x.2) =
-      g.unop.hom (p * weierstrassDiscriminant x.1 x.2)
+    change (p : ringAt T) * weierstrassDiscriminant (g.unop.hom x.1) (g.unop.hom x.2) =
+      g.unop.hom ((p : ringAt S) * weierstrassDiscriminant x.1 x.2)
     rw [map_mul, map_weierstrassDiscriminant]
     simp
 
@@ -94,15 +96,14 @@ noncomputable def weierstrassSectionDiscriminantRule (k p : ℤ) :
 literally `(k, p · Δ(f, g))`. -/
 theorem weierstrassSectionDiscriminantRule_assign (k p : ℤ) (S : BaseCat)
     (x : weierstrassDataFunctor.obj (Opposite.op S)) :
-    (weierstrassSectionDiscriminantRule k p).assign S x =
-      (k, p * weierstrassDiscriminant x.1 x.2) := rfl
+    (weierstrassSectionDiscriminantRule k p).assign S x = secAssign k p x := rfl
 
 /-- The induced natural transformation `F ⟶ S'` of the section–discriminant rule
-sends `(f, g)` to `p · Δ(f, g)`. -/
+sends `(f, g)` to `p · Δ(f, g)` (with `p` in the base ring). -/
 theorem weierstrassSectionDiscriminantRule_toSMM (k p : ℤ) (S : BaseCat)
     (x : weierstrassDataFunctor.obj (Opposite.op S)) :
     (FunctorialDivisorRule.toNatTrans (weierstrassSectionDiscriminantRule k p)).app
-        (Opposite.op S) x = p * weierstrassDiscriminant x.1 x.2 := by
+        (Opposite.op S) x = (p : ringAt S) * weierstrassDiscriminant x.1 x.2 := by
   rfl
 
 /-! ## The `p Δ ∈ Fitt₀ (coker sylvesterCubic)` membership -/
@@ -111,7 +112,7 @@ theorem weierstrassSectionDiscriminantRule_toSMM (k p : ℤ) (S : BaseCat)
 presentation of `(f, g)`. -/
 theorem p_mul_weierstrassDiscriminant_mem_maxMinorIdeal {R : Type} [CommRing R]
     (p : ℤ) (f g : R) :
-    p * weierstrassDiscriminant f g ∈ (maxMinorIdeal (sylvesterCubic f g) : Set R) := by
+    (p : R) * weierstrassDiscriminant f g ∈ (maxMinorIdeal (sylvesterCubic f g) : Set R) := by
   have hΔ : weierstrassDiscriminant f g ∈ (maxMinorIdeal (sylvesterCubic f g) : Set R) :=
     weierstrassDiscriminant_mem_maxMinorIdeal f g
   exact Ideal.mul_mem_left _ (p : R) hΔ
