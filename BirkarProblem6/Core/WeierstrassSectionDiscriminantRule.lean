@@ -44,6 +44,8 @@ namespace BirkarProblem6.Core
 
 open CategoryTheory
 open BirkarProblem6.Problem6Instance
+open BirkarProblem6.Rules
+open BirkarProblem6.StringTheory
 
 /-! ## The divisor object and its pullback -/
 
