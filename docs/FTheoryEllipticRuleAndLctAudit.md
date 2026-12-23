@@ -164,6 +164,7 @@
    - 全部 `(p, q)` 尖点乘积 $s^a t^b (s^p - t^q)^m$（$1 \le p < q \le 18,\; m \le 5,\; a, b \le 5,\; \deg \le 18,\; \operatorname{ord}_0 < 12$）中仅 7 例 $\le 1/1200$，**首位仍为 $s^{11} - t^{13}$（`1/1716`）**（次优 `1/1500`、`1/1428`）。
    - 全部 2 顶点 Newton 边（满足 $\min(a_1,a_2) \le 5,\; \min(b_1,b_2) \le 5$，交对角线于 $5.9 \le t_0 < 6$）共 50 条，**首位仍为 `(0,13)-(11,0)`（$t_0 = 143/24$，`1/1716`）**。注：多顶点 Newton 非退化多项式的紧边仍由两顶点决定，故上述扫描覆盖了全部 `(s, t)` 坐标下 Newton 非退化的 `f = 0` 曲线。
    - **仍待闭合的盲区**：非环面多 Puiseux 对曲线与一般 `f ≠ 0` 抵消项（超出了 $f = -3u^2, g = 2u^3 + \epsilon$ 特例）。
+   - **更正（见第 11 节对抗自检）**：上述“多顶点仍由两顶点决定，故覆盖全部 `(s, t)` 下 Newton 非退化曲线”仅适用于**固定 `(s, t)` 坐标**，遗漏了曲线坐标变换 $v = s - \varphi(t)$（Paemurru `arXiv:2404.18238v1` 定理 3.10 的弱正则化条件）。引入 $v = s - t^2$ 后 `1/1716` 立即被 **`1/2940`** 打破；引入 $v = s - t^2 - t^3$ 后线性代数进一步给出 **`1/3444`** 局部可行解。
 
 ### 10.2 步骤 B：从两篇 2026 论文摘录的可借鉴引理
 
@@ -177,5 +178,106 @@
    - **`Corollary 5.9–5.10`**：$X$ 在 $X_p$ 附近 lc $\iff \nu_p \le 1$；canonical（$\iff$ klt，因 Gorenstein）$\iff \nu_p < 1$ 且一般纤维 canonical。
    - **`Theorem 5.14`**：显式典范丛公式 $K_{X/C} = \pi^*(\sum_p \nu_p p + j_n^* \mathcal{O}_{E_n}(1))$，将模部分识别为加权射影模空间 $E_n$ 上 $\mathcal{O}_{E_n}(1)$ 的拉回。
    - *对命题 4/5 的边界提示*：该文结论适用于**一维曲线基 $C$**（含一参数退化族 $T$）；将其推广至二维基 $\mathbb{P}^2$ 的余维 2 点正是本仓库命题 4 的独立增量所在。
+
+---
+
+## 11. 对抗性自检（2026-12-22）：打破 `1/1716` 与全蓝图缺陷审计
+
+### 11.1 自纠一：`1/1716` 在全局 $\mathbb{P}^2_{\mathbb{C}}$ 上已被严格打破（`1/2940`，及候选 `1/3444`）
+
+1. **错误根源**：第 10.1 节仅扫描了固定 `(s, t)` 坐标下的 Newton 边。按 Paemurru（`arXiv:2404.18238v1` 定理 3.10 与命题 3.2），从 Newton 多面体读取二维奇点 $\operatorname{lct}$ 必须先做曲线坐标变换 $v = s - \varphi(t)$ 使之弱正则化。取 $v = s - t^2$ 时，18 次多项式 $u^p s^q t^r$（$2p + q + r \le 18$）在 $(v, t)$ 下的主项约束从 $i + j \le 18$ 放宽为 **$4i + j \le 36$**（条件为法向 $a > 2b$）。
+2. **手证全球 $\mathbb{P}^2_{\mathbb{C}}$ 模型 $g_{2940}(s, t, u) = t \cdot h(s, t, u)$，$h = (su - t^2)^7 u^3 + s^{17}$（`f = 0`，18 次）**：
+   - **全部奇点**：$h_t = -14tu^3(su-t^2)^6 = 0$ 逐支核查（$t = 0$ 得 $s^7(u^{10}+s^{10})=0$，$h_u = 10s^8u^9$ 仅剩 `[0:0:1]`；$u = 0$ 得 $s^{17}=0$ 即 `[0:1:0]`；$su = t^2$ 得 $s^{17}=0$ 即 `[0:0:1]`）。故 $h = 0$ 在全 $\mathbb{P}^2_{\mathbb{C}}$ 仅有两个奇点 `[0:0:1]` 与 `[0:1:0]`。
+   - **交点与不可约性**：$t = 0$ 与 $h = 0$ 除 `[0:0:1]` 外交于 10 个互异点 $s_0^{10} = -1$（$u = 1$），该处 $h_s(s_0, 0, 1) = -10 s_0^6 \ne 0$，均为横截节点（`lct = 1`）。在 `[0:0:1]` 处令 $v = s - t^2$，得 $h = v^7 + (v+t^2)^{17} = v^7 + t^{34} + \text{高权项}$（权 `(34, 7)`，`gcd = 1`，解析不可约）；在 `[0:1:0]` 处（$t = 1$），$h = (su-1)^7u^3 + s^{17} = -u^3 + s^{17} + \text{高权项}$（权 `(3, 17)`，`gcd = 1`，解析不可约）。由 Bézout 定理，$h$ 全局不可约，从而 $g_{2940}$ 约化（无 `(4,6)` 除子），且 $\operatorname{ord}_{[0:0:1]}(g_{2940}) = 8 < 12$、$\operatorname{ord}_{[0:1:0]}(g_{2940}) = 3 < 12$（无 `(8,12)` 点）。
+   - **精确阈值**：在 `[0:1:0]` 处 $\operatorname{lct} = \frac{1}{3} + \frac{1}{17} = \frac{20}{51} > \frac{1}{6}$；在 `[0:0:1]` 处 $(34, 7)$-初形为 $t(v^7 + t^{34})$（原点外光滑且重数 $1 < \frac{245}{41}$），由 Paemurru 命题 3.2 得 $\operatorname{lct}_{[0:0:1]}(\mathbb{P}^2, \operatorname{div} g_{2940}) = \frac{41}{245} = \frac{1}{6} + \frac{1}{1470}$。因 $f = 0 \implies M_{B'} \equiv 0$，典范丛公式给出全局 klt/canonical CY3 $X_{2940}$ 的精确阈值
+     $$\operatorname{lct}(X_{2940}, \pi^*\Delta) = \frac{1}{2}\left(\frac{41}{245} - \frac{1}{6}\right) = \frac{1}{2940} < \frac{1}{1716}.$$
+     直接验算四维加权爆破 $(x, y, v, t)$ 权 $(490, 735, 204, 42)$：$w(F) = 1470$，权和 $= 1471$（$A = 1$），$w(\Delta) = 2940$，完全吻合。
+3. **候选极值 `1/3444`（$v = s - t^2 - t^3$，未完成全局基点证书）**：
+   - 在 $\mathbb{C}[s,t]_{\le 18}$（190 维）中要求 $g(v + t^2 + t^3, t)$ 消除所有 $41i + 7j < 287$ 的单项式共 167 个线性方程。在 $\mathbb{F}_{10^9+7}$、$\mathbb{F}_{10^9+9}$ 与 $\mathbb{F}_{101}$ 上均验证 $\operatorname{rank}(M) = 167$、添加 $(0,41)$ 与 $(7,0)$ 两目标条件后 $\operatorname{rank} = 169$（21 维自由空间），故在 $\mathbb{Q}$ 上必存在实现初形 $v^7 + t^{41}$（$\operatorname{lct} = \frac{48}{287}$，比值 $\frac{1}{3444}$）的 18 次多项式。
+   - 限制检查：$s=0, t=0, u=0, s=t+1, s=t^2+t^3$ 上 22 个基多项式的最大公因式在 `[0:0:1]` 外无公共零点，且在 $\mathbb{F}_{101}^2 \setminus \{(0,0)\}$ 与 $u=0$ 上无公共零点。但**尚未**在 $\mathbb{Q}$ 上给出基点轨迹 $\mathrm{Bs}(V) = \{[0:0:1]\}$ 的严格 Gröbner 证书，故目前严格写为：**`1/2940` 已手证全局成立，`1/3444` 仅完成了线性代数可行性及有限域诊断**。
+
+### 11.2 Milnor 界、`f ≠ 0` 排查与非约化盲区
+
+1. **约化 `f = 0` 曲线的 Milnor 数边界**：18 次约化平面曲线任意奇点满足 $\mu_P \le 17^2 = 289$。遍历所有满足 $i_1, j_2 \le 5,\; 6 \le i_2 \le 79,\; 6 \le j_1 \le 149$、Kouchnirenko Milnor 下界 $\le 289$ 且 $\frac{1}{2}(\operatorname{lct} - \frac{1}{6}) \le \frac{1}{1716}$ 的双顶点 Newton 边（共 16 条）后，最小者唯一为 `(0, 41)-(7, 0)`（$\mu = 240$，`1/3444`），其次为 `(0, 35)-(7, 1)`（$\mu = 211$，`1/2940`）等。
+   - 双 Puiseux 对不可约曲线（$n_1 \ge 2, n_2 \ge 2$）满足 $\operatorname{lct} = \frac{n_1+m_1}{n_1 m_1 n_2}$，受 $m_1 n_2 \le 18$ 约束，最小间隙仅 `1/420`（`(5,7), n₂=2`）。
+2. **`f ≠ 0` 补充排查**：
+   - 未移位情形（$\deg f \le 12 \implies \mu_P(f) \le 121$）：$\frac{1}{3}(\operatorname{lct}(f) - \frac{1}{4})$ 最小为 `(0,19)-(5,0)`（`1/1140`）。
+   - 移位抵消情形（$f = -3u^2 + \alpha,\; g = 2u^3 - u\alpha + \beta,\; \deg u \le 6$）：$\mu_P(u) \le 25$ 下最小 $\operatorname{lct}(u) - \frac{1}{2}$ 为 `1/48`（`pts = (0,24), (2,1)`，如 $u = t(v^2 + t^{23})$）。由 Bézout 定理，$u$ 与不整除它的 18 次 $\beta$ 相交数 $\le 108 \implies w(\beta) \le 216 \implies \text{比值} \ge 1/360$（类似地 $\beta = 0$ 时 $u \cdot \alpha \le 72 \implies w(\alpha) \le 144 \implies \text{比值} \ge 1/384$）。
+3. **尚未闭合的命题 4 盲区**：
+   - 未完成非约化 18 次 `f = 0` 曲线的穷举排除证明；
+   - 一般 `f ≠ 0` 且 $j$ 非常数（$M_B \ne 0$，在 $\{f^3 = g^2 = 0\}$ 不定locus 爆破后模部分贡献非零）时的完整分析缺失；
+   - **最本质缺口**：仍无不依赖黑盒有界性定理（BAB / HMX ACC）的构造性全局下界 $\delta_3(\mathbb{P}^2) > 0$ 证明（`arXiv:2611.37923v1` 的 $T \le 567$ 依赖有理纤维化底簇，不直接适用于 $\mathbb{P}^2$），且尚未推广至其余 9 族光滑 del Pezzo 曲面底簇。
+
+### 11.3 6 命题蓝图的逐条重新审计（对照 `arXiv:2612.25799v1` 原文）
+
+- **命题 1（相对 Mumford 除子与基变换）**：在 $k \sigma + p \pi^*\Delta$（$c = p/k,\; c' = 1/k$）形式下，`3σ = {z = 0} ∩ X` 且 $\sigma$ 落于光滑纤维轨迹，故在固定 $(\pi, \sigma)$ 的 klt 极小子函子 $\mathfrak{F}_{\mathrm{ell}}$ 上是良定义的相对 Cartier/Mumford 除子。
+- **命题 2（丰盈性——较第 8 节收紧）**：在 $\mathbb{P}(\mathcal{O}_B \oplus L^{\otimes 2} \oplus L^{\otimes 3})$ 中，$z = 0$ 切出 $3\sigma \sim \mathcal{O}_{\mathbb{P}}(1)|_X$；故 $3(\sigma + c\pi^*\Delta) \sim (\mathcal{O}_{\mathbb{P}}(1) \otimes \pi^*L^{\otimes 36c})|_X$。因 $\pi_*\mathcal{O}_{\mathbb{P}}(1) = \mathcal{O}_B \oplus L^{-2} \oplus L^{-3}$，对所有 $c > \frac{1}{12}$ 令 $\varepsilon = 36c - 3 > 0$，有 $(\pi_*\mathcal{O}_{\mathbb{P}}(1)) \otimes L^{3+\varepsilon} = L^{3+\varepsilon} \oplus L^{1+\varepsilon} \oplus L^{\varepsilon}$（丰盈直和），从而 $\mathcal{O}_{\mathbb{P}}(1) \otimes \pi^*L^{36c}$ 在整个 $\mathbb{P}^2$ 丛上丰盈，限制到 $X$（含任意奇异纤维）亦严格丰盈。*注*：仍需在最终陈述中核对 `Proj(Sym)` 与 Grothendieck 约定符号一致。
+- **命题 5（边界完备化——修正第 8 节过度担忧）**：核读原文 §3.11 与 `Corollary 6.20` 后确认，Birkar 本人允许 $\mathfrak{F}$ 为**开子函子**（如 $\mathfrak{E}_F^{\mathrm{jet}}$），经模映射 $\rho$ 取像闭包正规化 $\overline{\rho(M)}^{\mathrm{red}}$ 即可得紧化。故排除 $\Delta \equiv 0$ 与非 klt 退化的开子函子并不违反 §3.1/§3.11 契约。
+- **命题 6（去标记化与等变性——真正硬障碍之一）**：原文问题 `(6)` 面向无标记的极化簇 $(X, A)$。在 CY3 上，Mordell–Weil 群平移会保持 $\pi^*\Delta$ 而移动零截面 $\sigma$，且多重椭圆纤维化也破坏唯一性；仅取 $A^{d-1}\cdot \sigma$ 极小截面会在模空间壁处跳跃，破坏 §3.1 基变换相容性。故若无法解决去标记化，路线 A 严格只能算“带标记椭圆子函子上的规则”，不可宣称为无降格的全 CY3 解。
+- **额外遗留问题（§3.7 准有限性）**：对 $f = 0$，除子 $\Delta = 27 g^2$ 决定 $g$ 至多差符号（同构）；对一般 $f \ne 0$，从单条判别式曲线 $\Delta = 4f^3 + 27g^2$ 能否至多有限个等价类恢复 $(f, g)$ 尚未核验。
+
+---
+
+## 12. 项 1、2、3 完整核验结论（2026-12-22，纯自然语言 + 计算机辅助代数校验）
+
+> 按用户指示：**未关闭 PR #18**，**未修改任何 `.lean` 代码**，**暂未推送 GitHub**。
+
+### 12.1 项 1：`g_{3444}` 的 $\mathbb{Z}/\mathbb{C}$ 严格光滑性证书与非约化 `f = 0` 排查
+
+1. **显式整系数多项式 $g_{3444} \in \mathbb{Z}[s, t, u]_{18}$**：
+   - 在 `v = s - t² - t³` 下经 6 个 30-bit 素数中国剩余定理重构与有理重构，得到 134 个非零整系数的本原 18 次多项式（保存于对话 scratch `g3444_int.txt`，分母 `lcm = 32`，最大系数 11 位数字）。
+   - 精确大整数验算：`g_{3444}(v + t² + t³, t)` 对全部 $41i + 7j < 287$ 的单项式系数**严格为 `0`**；权重 `287` 上仅存 $32 v^7 + 32 t^{41}$。故 `[0:0:1]` 处重数 $7 < 12$、$\mu_{[0:0:1]} = 6\times 40 = 240$、解析不可约（$\gcd(7,41)=1$），且由 Paemurru 命题 3.2 得 $\operatorname{lct}_{[0:0:1]}(\mathbb{P}^2, \operatorname{div} g_{3444}) = \frac{48}{287}$。
+   - **整系数结式约化光滑性证明（不用 Bertini，覆盖整个 $\mathbb{P}^2_{\mathbb{C}} \setminus \{[0:0:1]\}$）**：
+     - 核得 $C_{18,0} = 32$、$C_{17,1} = 32$（且无其他 $P \ge 17, Q \ge 1$ 项）、$C_{0,18} = 8477695$、$g_{3444}(s, 0)$ 最低项为 $32 s^7$。故 $\mathrm{lc}_s(g) = 32$、$\mathrm{lc}_s(g_s) = 576$、$\mathrm{lc}_s(g_t) = 32$ 均为与 $t$ 无关的常数，对 $p_1 = 10^9+7$ 与 $p_2 = 10^9+9$ 均不整除。
+     - **无穷远线 $u = 0$**：$C_{18,0}, C_{0,18} \not\equiv 0 \pmod p$，且 $\deg\gcd(g_{18}(s,1), g_{18}'(s,1)) = 0$，无奇点。
+     - **直线 $t = 0, u = 1$**：$\gcd(g(s,0), g_s(s,0)) = s^6 \pmod p$；因 $\mathrm{lc}(g(s,0)) = 32$ 且最低非零系数为 $32$（均不被 $p$ 整除），$s = 0$ 为 $\mathbb{C}$ 上唯一公共根。
+     - **开集 $t \ne 0, u = 1$**：在 $N = 320 > 306$ 个点用 $35\times 35$ Sylvester 行列式插值出 $R_1(t) = \mathrm{Res}_s(g, g_s)$ 与 $R_2(t) = \mathrm{Res}_s(g, g_t)$（加权次数上界严格为 $595-136-153 = 306$）。两个素数下均得：
+       $$\deg R_1 = 306,\;\operatorname{ord}_t R_1 = 246;\quad \deg R_2 = 306,\;\operatorname{ord}_t R_2 = 253;\quad \gcd(R_1/t^{246},\, R_2/t^{253}) = 1.$$
+       另一方面由局部 Puiseux 参数化 $t = \tau^7, v = \alpha\tau^{41}+\dots$（$\alpha^7 = -1$）知 $g_s$ 最低 $\tau$-阶为 $6\times 41 = 246$（$g_t$ 为 $246 + 7 = 253$），故 $\mathbb{Z}$ 上精确有 $R_1 = t^{246} A_0$ 且 $p \nmid A_0(0), p \nmid \mathrm{lc}(A_0)$、$p \nmid \mathrm{lc}(R_2)$。任何非平凡本原公因式 $H \in \mathbb{Z}[t]$ 必在 $\mathbb{F}_p[t]$ 中给出非平凡公因式，矛盾。
+     - 由 Bézout 定理与 `[0:0:1]` 解析不可约，$g_{3444}$ 全局不可约（无 `(4,6)` 除子、无 `(8,12)` 点），从而 $X_{3444}$ 全局 klt/canonical 且精确满足 $\operatorname{lct}(X_{3444}, \pi^*\Delta) = \frac{1}{2}\left(\frac{48}{287} - \frac{1}{6}\right) = \frac{1}{3444}$。
+2. **非约化 `f = 0` 18 次曲线排查**（$g = \prod C_r^{m_r},\; 1 \le m_r \le 5,\; \sum m_r d_r = 18$）：
+   - **情形 A（$C_1$ 光滑，$m_1 \in \{2,3,4,5\}$）**：由 $(C_1 \cdot H)_P \le d_1(18 - m_1 d_1)$ 遍历全部 $(m_1, j_1)-(i_2, j_2)$ 边，最小值仅 `1/2436`（`(2,29)-(7,0)`，严格 $> 1/3444$）。另核对 $B_1^2 B_2^2 H$ 情形（`m₁ = 4, j₁ ≤ 40`）无 $\le 1/1716$ 的边。
+   - **情形 B（$C_1$ 奇异不可约，$m_1 \in \{2,3,4,5\}$，允许 $H = C_1^k Q + R$）**：
+     - $m_1 = 5$ 强制 $\operatorname{lct}(C_1) > 5/6$，不可实现（非 klt）；
+     - 1-Puiseux 对（含 $A_{q-1}$ 两支）与 2-Puiseux 对（同时检验 $E_1$ 与 $E_2$）在 $2\delta(C_1) \le (d_1-1)(d_1-2)$ 与保守上界 $w(H) \le k w(C_1) + d_1(h - k d_1)$ 下均满足 $\text{比值} \ge 1/1356$；
+     - $\ge 3$-Puiseux 对不可约曲线有 $n_1 n_2 n_3 \ge 8$ 且 $\operatorname{lct}(C_1) \le \frac{5}{24} < \frac{1}{3}$，故对任意 $m_1 \ge 2$ 均为非 klt。
+   - **遗留说明**：情形 B 中 $\ge 3$ 个混合解析分支（例如尖点+光滑分支，$m_1 = 2, d_1 \in \{6,7,8\}$）仅用 $(r, q)$ 近似估算，未做完全有限枚举；但其一致正下界仍由第 12.2 节的构造性定理无条件兜底。
+
+### 12.2 项 2：`f ≠ 0`（含 $M_B \ne 0$）、约化 `f = 0` 锐界证明与无 BAB 构造性下界
+
+1. **约化 `f = 0` 的无 BAB 锐界定理：$\operatorname{lct}(X, \pi^*\Delta) \ge \frac{1}{3444}$**：
+   - 在二维光滑曲面 $\mathbb{P}^2$ 上，由 Kawakita/Kollár（`arXiv:2105.11945` 定理 1.1）与 Paemurru 定理 3.10，$\operatorname{lct}_P(\mathbb{P}^2, D)$ 总由某个局部解析坐标 $(v, t)$ 下的**单次** $(a, b)$ 加权爆破 $F$（$a \ge b \ge 1$ 互素）达到。
+   - 将 $a/b$ 展为连分数 $[q_1; q_2, \dots, q_r]$，对应的普通爆破重数 $m_1 \ge \dots \ge m_s \ge 1$ 与欧氏方砖边长 $e_k$ 满足精确恒等式：
+     $$A_{\mathbb{P}^2}(F) = a + b = 1 + \sum_{k=1}^s e_k, \qquad N = \operatorname{ord}_F(D) = \sum_{k=1}^s e_k m_k, \qquad \sum_{k=1}^s e_k^2 = ab,$$
+     且满足：① $m_1 \le 11$（排除 `(8,12)` 非 klt 点）；② $2\delta_P(D) = \sum m_k(m_k-1) \le d^2 - 3d + 2R \le 18\times 17 = 306$；③ 邻近不等式（每个游程末端 $M_j[-1] \ge \sum M_{j+1} + M_{j+2}[0]$）；④ $6(a+b) - N \ge 1$。
+   - 对于第一游程含 $m \le 5$ 的情形，设 $P = b\sum_{M_1, m\ge 7}(m-6) \le 13b$、$X = \sum_{m\le 5} e_k(6-m)$、$Q = b\sum_{M_1, m\ge 6} m \le 73b$。利用 $m \le 5(6-m)$（$1\le m\le 5$）得 $N \le Q + 5X \le 138b + 5(X-P)$ 与 $\mathrm{diff} = 6 + (X-P)$；故只要 $X - P \ge b$，必有 $N/\mathrm{diff} < 5 + 138 = 143 < 287$。因此只需在 $\sum_{M_1,m\le 5}(6-m) \le \sum_{M_1,m\ge 7}(m-6)$ 内有限枚举。
+   - **穷举结果**（1.39 秒，162,392 节点）：在全部满足 ①–④ 的序列中，$N/(6(a+b)-N)$ 的全局最大值严格为 **`287`**（唯一取得者 $(a, b) = (41, 7),\; N = 287,\; \mathrm{diff} = 1$，游程 `[[7,7,7,7,7],[6],[1,1,1,1,1,1]]`）。结合第 12.1 节的 $g_{3444}$，**约化 `f = 0` 族的精确锐阈值为 $\frac{1}{3444}$**（不依赖任何 BAB / HMX 有界性定理）。
+2. **一般 `f ≠ 0`（含 $M_B \ne 0$，即 $j = [4f^3:\Delta]$ 不定轨迹爆破）的精确差异公式**：
+   - 令 $\mathcal{J} = (f^3, g^2) = (4f^3, \Delta) \subset \mathcal{O}_B$（特征 0 下为 $j$ 的基理想）。对 $B$ 上任意除子赋值 $v$，记 $d_v = v(\mathcal{J}) = \min(3v(f), 2v(g))$，$v_\Delta = v(\Delta) \ge d_v$。
+   - 无论是否发生 $4f_v^3 + 27g_v^2 = 0$ 抵消（抵消时取 $h_v = -\frac{3g_v}{2f_v} \in \mathrm{Frac}(\mathrm{gr}_v\mathcal{O}_B)$ 平移 $x \mapsto x + h$，无需开方），提升到 $X$ 的赋值均给出 $A_X(\tilde{v}) = A_B(v) - \frac{d_v}{12}$（`I_n^*` 即 $d_v \equiv 6 \pmod{12}$ 且 $v_\Delta > d_v$ 时，分母 2 的指标 2 覆盖给出 $A_X = 2A_B(v) - \frac{d_v}{6}$ 与 $v(\Delta)$ 加倍，比值不变）。特别地：
+     - $X$ 为 klt $\implies (B, \mathcal{J}^{1/12})$ 为 klt；
+     - 因 $\min(3a, 2b) \not\equiv 1,5,7,11 \pmod{12}$，恒有 $12 A_B(v) - d_v \ge 2$，即 **$A_X(v) \ge \frac{1}{6}$**（全 $f, g$ 普适！）。
+   - 无抵消时（$v_\Delta = d_v$）：比值化为 $\frac{1}{3}(\operatorname{lct}(f)-\frac{1}{4})$（`deg f ≤ 12` 下最小 `1/1140`）或 $\frac{1}{2}(\operatorname{lct}(g)-\frac{1}{6})$（`1/3444`）。
+   - 有抵消时（$M_B \ne 0$，仅发生在 `I_n` 即 $12\mid d_v$ 或 `I_n^*` 即 $d_v\equiv 6\pmod{12}$）：在 $D_{\mathrm{tot}} = \operatorname{div}(f\cdot g\cdot \Delta)$ 的极小对数消解 $\mu : B' \to B$ 上，任何交点 $E_1 \cap E_2$ 因 $\Delta_0$ 为单位，仅允许“同为 `I_n`/`I_n^*`”（由恒等式 $x'' = x' - h'$ 化为 $y'^2 = x'''^3 + u x_1^{\varepsilon_1} x_2^{\varepsilon_2} x'''^2 + u' x_1^{\delta_1-2\varepsilon_1} x_2^{\delta_2-2\varepsilon_2}$，Newton 非退化）或“同一主项严格主导”（`d_E = p d_1 + q d_2`，无抵消），从而 $\operatorname{lct}(X, \pi^*\Delta)$ 在 $\mu^* D_{\mathrm{tot}}$ 的分量上取到最小值。
+   - **全族（含 $f \ne 0, M_B \ne 0$ 与非约化）的无 BAB 构造性正下界**：
+     - 对任意约化平面曲线 $D_{\mathrm{red}}$（次数 $d$），消解奇点至多 $\delta \le \frac{1}{2}d(d-1)$ 次爆破，此后每次爆破满足 $C_{\mathrm{new}}\cdot E_{\mathrm{new}} = C'\cdot E' + m_k(1-m_E) \le C'\cdot E' + m_k$，故化为 snc 的总爆破数 $S_{\mathrm{log}} \le \sum (1+m_k) \le 3\delta \le \frac{3}{2}d(d-1)$。
+     - 每次爆破中心至多落在 2 条旧例外除子上，故强归纳得 $v_k(\Delta) \le m_{\max}(F_{k+2} - 1)$。
+     - 在 $\mathbb{P}^2$ 上：$d \le 12+18+36 = 66 \implies S_{\mathrm{log}} \le 6435$，$m_{\max}(\Delta) \le 36$，连同 $A_X(E_k) \ge \frac{1}{6}$ 得：
+       $$\delta_3(\mathbb{P}^2) \ge \frac{1}{216\,(F_{6437} - 1)} \approx 10^{-1347.24} > 0$$
+       （对 `f = 0` 全部含非约化曲线，有 $d \le 18 \implies S_{\mathrm{log}} \le 459$，给出 $\delta_3^{f=0}(\mathbb{P}^2) \ge \frac{1}{216(F_{461}-1)}$）。
+     - 在全部 10 族光滑 del Pezzo 曲面 $B$（$K_B^2 \in \{1..9\}$）上：$D_{\mathrm{tot}} \in |-22 K_B|$，由 Hodge 指标定理得 $2\delta(D_{\mathrm{red}}) \le 484 K_B^2 + 44 K_B^2 - 1 = 528 K_B^2 - 1 \le 4751 \implies S_{\mathrm{log}} \le 7126$，且由非常丰盈线性系（$|-K_B|$ 对 $d\ge 3$、$|-2K_B|$ 对 $d=2$、$|-3K_B|$ 对 $d=1$）得 $m_{\max}(\Delta) \le 96$，故 $\delta_3(B) > 0$ 对全 10 族均无 BAB 构造性成立。
+     - *坦诚差距*：构造性下界 $10^{-1347}$ 与已知实测上界 $1/3444$ 之间仍有极大数值鸿沟；一般 $f \ne 0$（`I_n`/`I_n^*`）能否打破 $1/3444$ 尚未被完全排除。
+
+### 12.3 项 3：命题 6（去标记化）突破与路线 C（Fourier–Mukai）对照
+
+1. **路线 A 在纯极化子函子 $\mathfrak{F}_{\mathrm{ell}, b}$ 上实现无标记唯一重构（含任意 `rk MW ≤ 28` 与多重椭圆纤维化）**：
+   - 取整数 $b \ge 3$（对 $B = \mathbb{P}^2$ 甚至 $b \ge 2$ 即可），仅输入**纯极化** CY3 对 $(X, A)$（不附加 $(\pi, \sigma)$ 标记），限定极化形如 $A \sim \sigma + b\pi^*(-K_B)$（例如 $b = 3$ 时 $A^3 = 171$ on $\mathbb{P}^2$，且 $D_{1/4} = \sigma + \frac{1}{4}\pi^*\Delta \sim_{\mathbb{Q}} A$！）。
+   - **唯一性证明（3 行）**：因 $D_{1/12} = \sigma + \frac{1}{12}\pi^*\Delta \sim_{\mathbb{Q}} \sigma + \pi^*(-K_B)$ nef（第 11.3 节命题 2），故 $A = D_{1/12} + (b - 1)\pi^*(-K_B)$。若存在另一极小 Weierstrass 纤维化 $(\pi', \sigma')$ 亦满足 $A \sim_{\mathbb{Q}} \sigma' + b\pi'^*(-K_B)$，则其一般纤维 $F'$ 满足 $1 = A\cdot F' \ge (b-1)\bigl((-K_B)\cdot \pi_*(F')\bigr)$；因 $b - 1 \ge 2 > 1$（$\mathbb{P}^2$ 上 $3(b-1)\ge 3 > 1$），强制 $(-K_B)\cdot \pi_*(F') = 0$，即 $\pi$ 将 $F'$ 缩为一点。由刚性引理得 $\pi = \alpha \circ \pi'$（$\alpha : B' \xrightarrow{\sim} B$），故 $\sigma' \sim_{\mathbb{Q}} \sigma$。再由 $N_{\sigma/X} = \omega_B$（$-K_B$ 丰盈）与正合列 $0\to\mathcal{O}_X((m-1)\sigma)\to\mathcal{O}_X(m\sigma)\to\mathcal{O}_B(mK_B)\to 0$ 归纳得 $h^0(X, \mathcal{O}_X(m\sigma)) = 1$（$\forall m \ge 1$），故 **$\sigma' = \sigma$** 严格唯一！
+   - **等变性**：任何极化同构 $\varphi : (X_1, A_1) \xrightarrow{\sim} (X_2, A_2)$ 自动将 $(\pi_1, \sigma_1, \Delta_1)$ 推至 $(\pi_2, \sigma_2, \Delta_2)$，从而 $\varphi^* D_c(X_2, A_2) = D_c(X_1, A_1)$；Mordell–Weil 平移 $T_P$ 改变极化 $A \mapsto T_P^* A$，反而保持规则严格等变。
+   - **诚实边界**：该证明不适用于任意非 $(1, b)$ 型极化（例如 $A = \sigma_0 + \sigma_P + 10 H_B$，因 $h^0(\sigma_0 + \sigma_P)$ 可能 $\ge 2$），也不适用于非椭圆 CY3（如五次三维簇）；此外仍需将单点唯一性推广到任意（含非约化）基概形 $S$ 上的族，并核验一般 $f \ne 0$ 情形 §3.7 准有限性（从 $\Delta = 4f^3 + 27g^2$ 能否至多有限恢复 $(f, g)$）。
+2. **与路线 C（纯 $(X, A)$ 上典范 Fourier–Mukai 核）对照结论**：
+   - 在一般非椭圆 CY3 上，对角厚化核 $\mathcal{O}_{X\times X}/\mathcal{I}_\Delta^{m+1}$ 的 FM 变换退化为 Birkar §5 的射流丛 $P_X^m(A)$；$\mathcal{I}_\Delta/\mathcal{I}_\Delta^2 \cong \Delta_*\Omega_X^1$ 及球扭曲 $\mathrm{ST}_{\mathcal{O}_X}(\mathcal{O}_X(A))$ 均退化为 Birkar §6.30 的评估丛 $M_A$（直接撞车）。真正不对角且非退化的 FM 核在一般 CY3 上高度依赖 Bridgeland 稳定性条件存在性（BMT 猜想对一般五次簇仍开放）。
+   - 在椭圆 CY3 上，相对 Poincaré 核 $\mathcal{P}$ on $X \times_B X$ 的退化轨迹本质仍回归判别式 $\pi^*\Delta$（即路线 A 的导出范畴表述）。
+   - **阶段性决策建议**：维持**路线 A（纯极化子函子 $\mathfrak{F}_{\mathrm{ell}, b}$，$b = 3, c = 1/4$ 或一般 $c > 1/12$）为主线**，路线 C 仅作远期对照储备；下一步需优先补完「族上基概形 $S$ 的相对化 + 一般 $f \ne 0$ 的 §3.7 准有限性」，随后即可视用户确认进入 Lean 4 形式化规划。
 
 
