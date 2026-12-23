@@ -747,3 +747,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.line_orders_zero_one_tangent
 #print axioms BirkarProblem6.StringTheory.flex_line_orders_zero_one_three
 #print axioms BirkarProblem6.StringTheory.nonflex_line_orders_zero_one_two
+
+-- Core.WeierstrassSectionDiscriminantRule  (the section–discriminant rule `kσ + p π^*Δ`)
+#print axioms BirkarProblem6.Core.weierstrassSectionDiscriminantRule
+#print axioms BirkarProblem6.Core.weierstrassSectionDiscriminantRule_assign
+#print axioms BirkarProblem6.Core.weierstrassSectionDiscriminantRule_toSMM
+#print axioms BirkarProblem6.Core.p_mul_weierstrassDiscriminant_mem_maxMinorIdeal
