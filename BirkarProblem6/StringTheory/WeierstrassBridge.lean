@@ -46,13 +46,21 @@ theorem weierstrass_sylvester_height_nonneg {f g : ℤ}
     0 ≤ Real.log (frobeniusNorm ((sylvesterCubic f g).map (Int.castRingHom ℝ))) -
       Real.log 5 / 2 := by
   have hdetR : (((sylvesterCubic f g).map (Int.castRingHom ℝ)).submatrix id id).det ≠ 0 := by
-    rw [Matrix.submatrix_id_id, ← RingHom.map_det, det_sylvesterCubic]
+    rw [Matrix.submatrix_id_id]
+    have hmap : (sylvesterCubic f g).map (Int.castRingHom ℝ) =
+        RingHom.mapMatrix (Int.castRingHom ℝ) (sylvesterCubic f g) := by
+      ext i j; rfl
+    rw [hmap, ← RingHom.map_det, det_sylvesterCubic]
     exact_mod_cast hΔ
   have h := log_submatrix_det_div_le (q := 5) (n := 5) (by decide)
     ((sylvesterCubic f g).map (Int.castRingHom ℝ)) id Function.injective_id hdetR
   have habs : (1 : ℝ) ≤
       |(((sylvesterCubic f g).map (Int.castRingHom ℝ)).submatrix id id).det| := by
-    rw [Matrix.submatrix_id_id, ← RingHom.map_det, det_sylvesterCubic]
+    rw [Matrix.submatrix_id_id]
+    have hmap : (sylvesterCubic f g).map (Int.castRingHom ℝ) =
+        RingHom.mapMatrix (Int.castRingHom ℝ) (sylvesterCubic f g) := by
+      ext i j; rfl
+    rw [hmap, ← RingHom.map_det, det_sylvesterCubic]
     have h1 : (1 : ℤ) ≤ |(weierstrassDiscriminant f g)| := by
       have hpos : 0 < |(weierstrassDiscriminant f g)| := abs_pos.mpr hΔ
       omega
