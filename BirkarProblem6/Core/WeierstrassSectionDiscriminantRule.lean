@@ -117,4 +117,21 @@ theorem p_mul_weierstrassDiscriminant_mem_maxMinorIdeal {R : Type} [CommRing R]
     weierstrassDiscriminant_mem_maxMinorIdeal f g
   exact Ideal.mul_mem_left _ (p : R) hΔ
 
+/-! ## The ampleness threshold in the `(k, p)` parameters -/
+
+/-- `c = p / k > 1 / 12` (the exact ampleness threshold of `D_c`, equivalently
+`36 c - 3 > 0`) is the arithmetic condition `k < 12 p` on the integral
+parameters of the rule. -/
+theorem sectionRule_ample_iff (k p : ℕ) (hk : 0 < k) :
+    (1 : ℚ) / 12 < (p : ℚ) / (k : ℚ) ↔ k < 12 * p := by
+  have hkq : (0 : ℚ) < (k : ℚ) := by exact_mod_cast hk
+  have h1 : (1 : ℚ) / 12 < (p : ℚ) / (k : ℚ) ↔ (1 : ℚ) / 12 * (k : ℚ) < (p : ℚ) :=
+    lt_div_iff₀ hkq
+  have h2 : (1 : ℚ) / 12 * (k : ℚ) < (p : ℚ) ↔ (k : ℚ) < 12 * (p : ℚ) := by
+    constructor <;> intro h <;> linarith
+  have h3 : (k : ℚ) < 12 * (p : ℚ) ↔ k < 12 * p := by
+    rw [show (12 : ℚ) * (p : ℚ) = ((12 * p : ℕ) : ℚ) by push_cast; ring]
+    exact Nat.cast_lt
+  exact h1.trans (h2.trans h3)
+
 end BirkarProblem6.Core
