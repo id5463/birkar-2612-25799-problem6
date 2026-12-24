@@ -876,3 +876,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.idealModule_ker_mul_subschemeι_isLocallyRankOne
 #print axioms BirkarProblem6.Rules.isRelativeEffectiveCartier_ker_mul
 #print axioms BirkarProblem6.Rules.kerMulI_isLocallyRankOne
+
+-- Rules.WeierstrassSectionDiscriminantRuleFull  (k sigma + p pi^* Delta, scheme level)
+#print axioms BirkarProblem6.Rules.weierstrassCoeffStructure
+#print axioms BirkarProblem6.Rules.SecDiscPair
+#print axioms BirkarProblem6.Rules.SecDiscPairIso
+#print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFull
+#print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFull_toNatTrans
