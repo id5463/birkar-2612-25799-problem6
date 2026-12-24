@@ -900,3 +900,5 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFullNoInput
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRuleNoInput_toNatTrans
 #print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFullNoInput_toNatTrans
+
+#print axioms BirkarProblem6.Rules.isEffectiveCartier_ker_mul
