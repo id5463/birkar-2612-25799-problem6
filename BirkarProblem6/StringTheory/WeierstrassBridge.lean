@@ -51,7 +51,8 @@ theorem weierstrass_sylvester_height_nonneg {f g : ℤ}
         RingHom.mapMatrix (Int.castRingHom ℝ) (sylvesterCubic f g) := by
       ext i j; rfl
     rw [hmap, ← RingHom.map_det, det_sylvesterCubic]
-    exact_mod_cast hΔ
+    intro h
+    exact hΔ (by exact_mod_cast h)
   have h := log_submatrix_det_div_le (q := 5) (n := 5) (by decide)
     ((sylvesterCubic f g).map (Int.castRingHom ℝ)) id Function.injective_id hdetR
   have habs : (1 : ℝ) ≤
@@ -64,8 +65,10 @@ theorem weierstrass_sylvester_height_nonneg {f g : ℤ}
     have h1 : (1 : ℤ) ≤ |(weierstrassDiscriminant f g)| := by
       have hpos : 0 < |(weierstrassDiscriminant f g)| := abs_pos.mpr hΔ
       omega
-    rw [← Int.cast_abs]
-    exact_mod_cast h1
+    have h2 : ((1 : ℤ) : ℝ) ≤ ((|(weierstrassDiscriminant f g)| : ℤ) : ℝ) := by
+      exact_mod_cast h1
+    rw [Int.cast_abs] at h2
+    simpa using h2
   have hlog : 0 ≤ Real.log
       |(((sylvesterCubic f g).map (Int.castRingHom ℝ)).submatrix id id).det| :=
     Real.log_nonneg habs
