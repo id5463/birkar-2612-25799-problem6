@@ -769,3 +769,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 -- Rules.WeierstrassInfinitySectionRule  (scheme-level zero-section rule)
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRule
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRule_toNatTrans
+
+-- Rules.WeierstrassSectionDiscriminantRuleScheme  (weighted zero-section rule, `k σ`)
+#print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRule
+#print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRule_toNatTrans
