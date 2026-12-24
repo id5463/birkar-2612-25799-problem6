@@ -16,6 +16,7 @@ import BirkarProblem6.UsageB.AlpogeVerifiedBridges
 import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
 import BirkarProblem6.Rules.CartierZeroRule
 import BirkarProblem6.Rules.CartierDivisorSum
+import BirkarProblem6.Rules.CartierZeroDivisorSum
 import BirkarProblem6.Rules.CartierDivisorRuleInstance
 import BirkarProblem6.Rules.WeierstrassDiscriminantRuleScheme
 import BirkarProblem6.Rules.WeierstrassInfinitySectionCartier

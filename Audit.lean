@@ -871,3 +871,8 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRuleOfStd
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRuleOfStd_toNatTrans
 #print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRuleOfStd_toNatTrans
+
+-- Rules.CartierZeroDivisorSum  (sums of relative effective Cartier divisors)
+#print axioms BirkarProblem6.Rules.idealModule_ker_mul_subschemeι_isLocallyRankOne
+#print axioms BirkarProblem6.Rules.isRelativeEffectiveCartier_ker_mul
+#print axioms BirkarProblem6.Rules.kerMulI_isLocallyRankOne
