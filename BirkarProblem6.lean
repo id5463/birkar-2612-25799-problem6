@@ -91,3 +91,4 @@ import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.I
 import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange
 import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates
 import BirkarProblem6.ExternalCitations
+import BirkarProblem6.Core.WeierstrassPriceExample
