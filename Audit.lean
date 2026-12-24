@@ -850,3 +850,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Core.threshold_q5_consistent
 #print axioms BirkarProblem6.Core.weierstrassVolCoeff_three_quarter
 #print axioms BirkarProblem6.Core.weierstrass_cy3_P2_quarter_volume
+
+-- Rules.WeierstrassInfinitySectionPullback  (chart pullback of the zero-section ideal module)
+#print axioms BirkarProblem6.Rules.infinitySection_isAffineHom
+#print axioms BirkarProblem6.Rules.infinitySection_chart_isPullback
+#print axioms BirkarProblem6.Rules.infinitySection_chart_pullback_idealModule_iso
+#print axioms BirkarProblem6.Rules.infinitySection_isLocallyRankOneAt_of_mem_chartRange
