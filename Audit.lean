@@ -773,3 +773,23 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 -- Rules.WeierstrassSectionDiscriminantRuleScheme  (weighted zero-section rule, `k σ`)
 #print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRule
 #print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRule_toNatTrans
+
+-- StringTheory.WeierstrassDemarking  (de-marking `(1, b)`-polarised Weierstrass CY3)
+#print axioms BirkarProblem6.StringTheory.DemarkingInput
+#print axioms BirkarProblem6.StringTheory.demarking_inter_add_left
+#print axioms BirkarProblem6.StringTheory.demarking_inter_zsmul_left
+#print axioms BirkarProblem6.StringTheory.inter_polarized_eq_one
+#print axioms BirkarProblem6.StringTheory.inter_decomp_eq
+#print axioms BirkarProblem6.StringTheory.demarking_intersection_chain
+#print axioms BirkarProblem6.StringTheory.demarking_curve_contradiction
+#print axioms BirkarProblem6.StringTheory.curve_pullback_is_point
+#print axioms BirkarProblem6.StringTheory.fibre_compat_of_preimage_eq
+#print axioms BirkarProblem6.StringTheory.exists_comp_of_fibre_compat
+#print axioms BirkarProblem6.StringTheory.isSection_comp_of_injective
+#print axioms BirkarProblem6.StringTheory.eq_of_le_of_isSection
+#print axioms BirkarProblem6.StringTheory.A_eq_Dnef_add
+#print axioms BirkarProblem6.StringTheory.exists_preimage_eq_of_fibre
+#print axioms BirkarProblem6.StringTheory.h0_smul_sigma_eq_one
+#print axioms BirkarProblem6.StringTheory.section_unique_of_h0
+#print axioms BirkarProblem6.StringTheory.weierstrass_cy3_demarking
+#print axioms BirkarProblem6.StringTheory.weierstrass_cy3_reconstruct_sigma
