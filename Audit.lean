@@ -793,3 +793,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.section_unique_of_h0
 #print axioms BirkarProblem6.StringTheory.weierstrass_cy3_demarking
 #print axioms BirkarProblem6.StringTheory.weierstrass_cy3_reconstruct_sigma
+
+-- Rules.WeierstrassInfinitySectionChartInput  (chart-level rank-one for the zero section)
+#print axioms BirkarProblem6.Rules.ChartSectionInput
+#print axioms BirkarProblem6.Rules.chartSectionInput_of_std
