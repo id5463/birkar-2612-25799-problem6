@@ -29,7 +29,9 @@ set_option autoImplicit false
 
 namespace BirkarProblem6.Rules
 
-open CategoryTheory Opposite
+open CategoryTheory Limits AlgebraicGeometry Opposite
+open AlgebraicGeometry.Scheme
+open BirkarProblem6.Core
 
 universe u
 
