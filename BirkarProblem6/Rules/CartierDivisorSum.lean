@@ -28,6 +28,7 @@ theorem isSMulRegular_mul {A : Type u} [CommRing A] {a b : A}
     (ha : IsSMulRegular A a) (hb : IsSMulRegular A b) :
     IsSMulRegular A (a * b) := by
   intro x y hxy
+  simp only at hxy
   rw [mul_smul, mul_smul] at hxy
   exact hb (ha hxy)
 
