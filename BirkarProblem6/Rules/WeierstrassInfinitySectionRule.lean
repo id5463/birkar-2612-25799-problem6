@@ -30,6 +30,7 @@ namespace BirkarProblem6.Rules
 open CategoryTheory Limits AlgebraicGeometry Opposite
 open AlgebraicGeometry.Scheme
 open AlgebraicGeometry.Scheme.Hom
+open BirkarProblem6.Core
 open WeierstrassCurve.Projective
 
 universe u
