@@ -860,3 +860,8 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 -- Rules.WeierstrassInfinitySectionRankOne  (zero-section ideal module is locally rank one)
 #print axioms BirkarProblem6.Rules.infinitySection_idealModule_isLocallyRankOne
 #print axioms BirkarProblem6.Rules.infinitySectionCartierInput_of_std
+
+-- Rules.CartierDivisorSum  (sums of principal monic relative effective Cartier divisors)
+#print axioms BirkarProblem6.Rules.isSMulRegular_mul
+#print axioms BirkarProblem6.Rules.monicPolyCartierDivisorObj_mul
+#print axioms BirkarProblem6.Rules.monicPolyCartierDivisorObj_one
