@@ -52,7 +52,8 @@ theorem weierstrass_sylvester_height_nonneg {f g : ℤ}
       ext i j; rfl
     rw [hmap, ← RingHom.map_det, det_sylvesterCubic]
     intro h
-    exact hΔ (by exact_mod_cast h)
+    have h2 : ((weierstrassDiscriminant f g : ℤ) : ℝ) = 0 := h
+    exact hΔ (by exact_mod_cast h2)
   have h := log_submatrix_det_div_le (q := 5) (n := 5) (by decide)
     ((sylvesterCubic f g).map (Int.castRingHom ℝ)) id Function.injective_id hdetR
   have habs : (1 : ℝ) ≤
