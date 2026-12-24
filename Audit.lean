@@ -865,3 +865,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.isSMulRegular_mul
 #print axioms BirkarProblem6.Rules.monicPolyCartierDivisorObj_mul
 #print axioms BirkarProblem6.Rules.monicPolyCartierDivisorObj_one
+
+-- Rules.WeierstrassSectionRuleOfStd  (section rules with InfinitySectionCartierInput discharged)
+#print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRuleOfStd
+#print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRuleOfStd
+#print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRuleOfStd_toNatTrans
+#print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRuleOfStd_toNatTrans
