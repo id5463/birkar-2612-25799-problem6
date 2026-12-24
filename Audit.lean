@@ -856,3 +856,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.infinitySection_chart_isPullback
 #print axioms BirkarProblem6.Rules.infinitySection_chart_pullback_idealModule_iso
 #print axioms BirkarProblem6.Rules.infinitySection_isLocallyRankOneAt_of_mem_chartRange
+
+-- Rules.WeierstrassInfinitySectionRankOne  (zero-section ideal module is locally rank one)
+#print axioms BirkarProblem6.Rules.infinitySection_idealModule_isLocallyRankOne
+#print axioms BirkarProblem6.Rules.infinitySectionCartierInput_of_std
