@@ -69,4 +69,14 @@ theorem kerMulI_isLocallyRankOne {X D₁ D₂ : Scheme.{u}}
     IsLocallyRankOne X (idealModule (kerMulI X i₁ i₂)) :=
   idealModule_ker_mul_subschemeι_isLocallyRankOne i₁ i₂ h₁ h₂
 
+/-- **The sum of two effective Cartier divisors is an effective Cartier divisor** (absolute
+statement, no flatness hypothesis): the closed immersion i₁.ker * i₂.ker is a closed
+immersion whose ideal module is locally free of rank one. -/
+theorem isEffectiveCartier_ker_mul {X D₁ D₂ : Scheme.{u}}
+    (i₁ : D₁ ⟶ X) (i₂ : D₂ ⟶ X) [IsClosedImmersion i₁] [IsClosedImmersion i₂]
+    (h₁ : IsLocallyRankOne X (idealModule i₁)) (h₂ : IsLocallyRankOne X (idealModule i₂)) :
+    IsEffectiveCartier (i₁.ker * i₂.ker).subschemeι where
+  isClosedImmersion := inferInstance
+  isLocallyRankOne := idealModule_ker_mul_subschemeι_isLocallyRankOne i₁ i₂ h₁ h₂
+
 end BirkarProblem6.Rules
