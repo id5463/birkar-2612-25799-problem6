@@ -50,6 +50,6 @@ theorem chartSectionInput_of_std (hstd : Scheme.Hom.SmoothRelativeDivisorIdeal.{
   haveI : IsSeparated (infinitySmoothChart W ≫ structureMap W) := inferInstance
   exact Scheme.Hom.sectionIdeal_isLocallyRankOne hstd
     (infinitySmoothChart W ≫ structureMap W) (infinitySmoothSection W)
-    (infinitySmoothSection_structure)
+    (infinitySmoothSection_structure W)
 
 end BirkarProblem6.Rules
