@@ -17,6 +17,7 @@ import BirkarProblem6.Rules.RuleComparisonAndHigherDiag
 import BirkarProblem6.Rules.CartierZeroRule
 import BirkarProblem6.Rules.CartierDivisorRuleInstance
 import BirkarProblem6.Rules.WeierstrassDiscriminantRuleScheme
+import BirkarProblem6.Rules.WeierstrassInfinitySectionCartier
 import BirkarProblem6.Rules.WeierstrassInfinitySectionChartInput
 import BirkarProblem6.Rules.WeierstrassInfinitySectionDivisor
 import BirkarProblem6.Rules.WeierstrassInfinitySectionRule
