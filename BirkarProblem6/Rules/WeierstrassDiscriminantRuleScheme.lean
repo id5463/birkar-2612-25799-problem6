@@ -60,7 +60,7 @@ theorem weierstrassDiscriminantRuleScheme_assign (S : Scheme.{u})
 /-- Base-change compatibility of the scheme-level discriminant rule, spelled out through
 the rule's own `divPullback` (which is the pullback of the discriminant divisor object):
 the transported divisor is canonically isomorphic to the pulled-back one. -/
-theorem weierstrassDiscriminantRuleScheme_baseChange {S T : Scheme.{u}}
+def weierstrassDiscriminantRuleScheme_baseChange {S T : Scheme.{u}}
     (g : T ⟶ S) (x : (yoneda.obj (Spec (CommRingCat.of ZUniv.{u}))).obj (Opposite.op S)) :
     (weierstrassDiscriminantRuleScheme.{u}).DivIso
       ((weierstrassDiscriminantRuleScheme.{u}).assign T
