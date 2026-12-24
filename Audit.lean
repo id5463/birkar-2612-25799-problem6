@@ -765,3 +765,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySection_isClosedImmersion
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySection_isRelativeEffectiveCartier
 #print axioms BirkarProblem6.Rules.weierstrassInfinitySectionDivisorObj
+
+-- Rules.WeierstrassInfinitySectionRule  (scheme-level zero-section rule)
+#print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRule
+#print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRule_toNatTrans
