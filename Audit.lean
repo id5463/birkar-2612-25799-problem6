@@ -754,3 +754,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Core.weierstrassSectionDiscriminantRule_toSMM
 #print axioms BirkarProblem6.Core.p_mul_weierstrassDiscriminant_mem_maxMinorIdeal
 #print axioms BirkarProblem6.Core.sectionRule_ample_iff
+
+-- Rules.WeierstrassDiscriminantRuleScheme  (scheme-level universal discriminant rule)
+#print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme
+#print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme_toNatTrans
+#print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme_assign
+#print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme_baseChange
