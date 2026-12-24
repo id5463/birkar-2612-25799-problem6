@@ -55,10 +55,10 @@ theorem infinitySection_idealModule_isLocallyRankOne
   have hV : TopologicalSpace.IsOpenCover V := by
     apply top_le_iff.mp
     intro x _
-    by_cases hx : x ∈ Set.range (infinitySmoothChart W)
+    by_cases hx : x ∈ (infinitySmoothOpen W : Set (scheme W))
     · exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨true⟩, by simpa [V] using hx⟩
-    · have hsub := infinitySection_range_subset_smoothOpen W
-      have hx' : x ∉ Set.range (infinitySection W) := fun h => hx (hsub h)
+    · have hx' : x ∉ Set.range (infinitySection W) :=
+        fun h => hx (infinitySection_range_subset_smoothOpen W h)
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨false⟩, by simpa [V, C] using hx'⟩
   refine isLocallyRankOne_of_cover_restrict M V hV ?_
   rintro ⟨b⟩
@@ -90,7 +90,7 @@ theorem infinitySection_idealModule_isLocallyRankOne
 /-- **The assumed input, now a theorem.** `InfinitySectionCartierInput` holds, granted Aglib's
 `SmoothRelativeDivisorIdeal`. -/
 theorem infinitySectionCartierInput_of_std (hstd : Scheme.Hom.SmoothRelativeDivisorIdeal.{u}) :
-    InfinitySectionCartierInput.{u} := fun R _ W =>
+    InfinitySectionCartierInput.{u} := fun _R _ W =>
   infinitySection_idealModule_isLocallyRankOne hstd W
 
 end BirkarProblem6.Rules
