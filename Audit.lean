@@ -888,3 +888,15 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.sylvesterCubic_submatrix_id_det
 #print axioms BirkarProblem6.StringTheory.weierstrass_sylvester_height_nonneg
 #print axioms BirkarProblem6.StringTheory.weierstrass_snf_simultaneous_comparison
+
+-- Rules.WeierstrassUnconditional  (layer 2 with the Aglib input discharged)
+#print axioms BirkarProblem6.Rules.smoothRelativeDivisorIdeal
+#print axioms BirkarProblem6.Rules.infinitySectionCartierInput
+#print axioms BirkarProblem6.Rules.infinitySection_idealModule_isLocallyRankOneNoInput
+#print axioms BirkarProblem6.Rules.infinitySmoothSection_isRelativeEffectiveCartierNoInput
+#print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRuleNoInput
+#print axioms BirkarProblem6.Rules.weierstrassWeightedSectionRuleNoInput
+#print axioms BirkarProblem6.Rules.weierstrassChartSectionRuleNoInput
+#print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFullNoInput
+#print axioms BirkarProblem6.Rules.weierstrassInfinitySectionRuleNoInput_toNatTrans
+#print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFullNoInput_toNatTrans
