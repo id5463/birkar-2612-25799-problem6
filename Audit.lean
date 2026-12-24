@@ -797,3 +797,11 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 -- Rules.WeierstrassInfinitySectionChartInput  (chart-level rank-one for the zero section)
 #print axioms BirkarProblem6.Rules.ChartSectionInput
 #print axioms BirkarProblem6.Rules.chartSectionInput_of_std
+
+-- Rules.WeierstrassInfinitySectionCartier  (chart zero section = relative effective Cartier)
+#print axioms BirkarProblem6.Rules.infinitySmoothSection_isClosedImmersion
+#print axioms BirkarProblem6.Rules.infinitySmoothSection_isRelativeEffectiveCartier
+#print axioms BirkarProblem6.Rules.weierstrassChartSectionDivisorObj
+#print axioms BirkarProblem6.Rules.weierstrassChartSectionDivisorObjUniv
+#print axioms BirkarProblem6.Rules.weierstrassChartSectionRule
+#print axioms BirkarProblem6.Rules.weierstrassChartSectionRule_toNatTrans
