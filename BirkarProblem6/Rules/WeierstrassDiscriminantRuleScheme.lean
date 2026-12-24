@@ -58,13 +58,15 @@ theorem weierstrassDiscriminantRuleScheme_assign (S : Scheme.{u})
       weierstrassDiscriminantDivisorObj.{u}.pullback x := rfl
 
 /-- Base-change compatibility of the scheme-level discriminant rule, spelled out through
-the rule's own `divPullback` (which is the pullback of the discriminant divisor object). -/
+the rule's own `divPullback` (which is the pullback of the discriminant divisor object):
+the transported divisor is canonically isomorphic to the pulled-back one. -/
 theorem weierstrassDiscriminantRuleScheme_baseChange {S T : Scheme.{u}}
     (g : T ⟶ S) (x : (yoneda.obj (Spec (CommRingCat.of ZUniv.{u}))).obj (Opposite.op S)) :
-    (weierstrassDiscriminantRuleScheme.{u}).assign T
-        ((yoneda.obj (Spec (CommRingCat.of ZUniv.{u}))).map g.op x) =
-      (weierstrassDiscriminantRuleScheme.{u}).divPullback g
-        ((weierstrassDiscriminantRuleScheme.{u}).assign S x) :=
+    (weierstrassDiscriminantRuleScheme.{u}).DivIso
+      ((weierstrassDiscriminantRuleScheme.{u}).assign T
+        ((yoneda.obj (Spec (CommRingCat.of ZUniv.{u}))).map g.op x))
+      ((weierstrassDiscriminantRuleScheme.{u}).divPullback g
+        ((weierstrassDiscriminantRuleScheme.{u}).assign S x)) :=
   (weierstrassDiscriminantRuleScheme.{u}).assign_baseChange g x
 
 end BirkarProblem6.Rules
