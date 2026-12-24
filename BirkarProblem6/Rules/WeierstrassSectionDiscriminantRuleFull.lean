@@ -129,7 +129,8 @@ noncomputable def weierstrassSectionDiscriminantRuleFull
   assign_smm S x := ⟨SecDiscPairIso.refl _⟩
   assign_baseChange g x := by
     refine ⟨rfl, rfl, (weierstrassChartSectionDivisorObjUniv hstd).pullbackCompIso g x, ?_⟩
-    rw [Category.assoc]
+    have hfx : (yoneda.obj weierstrassParamScheme.{u}).map g.op x = g ≫ x := rfl
+    rw [hfx, Category.assoc]
     exact weierstrassDiscriminantDivisorObj.{u}.pullbackCompIso g (x ≫ weierstrassCoeffStructure.{u})
 
 /-- The induced natural transformation of the full rule is
