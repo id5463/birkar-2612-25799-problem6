@@ -31,6 +31,7 @@ namespace BirkarProblem6.StringTheory
 
 open scoped BigOperators
 open BirkarProblem6.TensorGeometry
+open BirkarProblem6.UsageB
 
 /-- The `5 × 5` Sylvester presentation of a short Weierstrass cubic with nonzero discriminant
 has a nonzero determinant. -/
@@ -105,5 +106,22 @@ theorem weierstrass_snf_simultaneous_comparison {f g : ℤ}
   int_matrix_snf_simultaneous_comparison (q := 5) (n := 5) (by decide)
     (sylvesterCubic f g) id Function.injective_id
     (sylvesterCubic_submatrix_id_det hΔ)
+
+/-- **Total-multiplicity form of the bridge.** From the same Smith data, the HMTC theorem
+total_mult_le_of_simultaneous_comparison gives the total multiplicity bound
+sum over p in S, j of v_p(d_j) log p <= 5 (log ||Phi||_F - (log 5)/2) for every finite set of
+places S. -/
+theorem weierstrass_total_mult_le {f g : ℤ} (hΔ : weierstrassDiscriminant f g ≠ 0) :
+    ∃ d : Fin 5 → ℕ, (∀ j, 0 < d j) ∧
+      ∀ (S : Finset ℕ),
+        ∑ p ∈ S, ∑ j : Fin 5, ((d j).factorization p : ℝ) * Real.log p ≤
+          5 * (Real.log (frobeniusNorm ((sylvesterCubic f g).map (Int.castRingHom ℝ))) -
+            Real.log 5 / 2) := by
+  obtain ⟨d, hd, _hmax, hsum, _hklt⟩ := weierstrass_snf_simultaneous_comparison hΔ
+  refine ⟨d, hd, fun S => ?_⟩
+  exact total_mult_le_of_simultaneous_comparison (q := 5) (by decide) S
+    (fun p j => ((d j).factorization p : ℝ) * Real.log p)
+    (Real.log (frobeniusNorm ((sylvesterCubic f g).map (Int.castRingHom ℝ))) - Real.log 5 / 2)
+    (fun lam hlam => hsum S hlam)
 
 end BirkarProblem6.StringTheory
