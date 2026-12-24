@@ -883,3 +883,8 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.SecDiscPairIso
 #print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFull
 #print axioms BirkarProblem6.Rules.weierstrassSectionDiscriminantRuleFull_toNatTrans
+
+-- StringTheory.WeierstrassBridge  (Sylvester presentation: SNF, price comparison, klt threshold)
+#print axioms BirkarProblem6.StringTheory.sylvesterCubic_submatrix_id_det
+#print axioms BirkarProblem6.StringTheory.weierstrass_sylvester_height_nonneg
+#print axioms BirkarProblem6.StringTheory.weierstrass_snf_simultaneous_comparison
