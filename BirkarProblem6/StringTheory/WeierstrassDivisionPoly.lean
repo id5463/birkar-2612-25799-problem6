@@ -672,13 +672,12 @@ theorem psiThreeCoeffIdealZ_not_principal :
     intro h0
     have hev := congrArg (fun p : Polynomial ℤ => p.eval 0) h0
     simp at hev
-    omega
   have hg0 : g ≠ 0 := by
     intro h0
-    exact h3ne (by rw [← hq3, h0, zero_mul])
+    exact h3ne (by rw [hq3, h0, zero_mul])
   have hq30 : q3 ≠ 0 := by
     intro h0
-    exact h3ne (by rw [← hq3, h0, mul_zero])
+    exact h3ne (by rw [hq3, h0, mul_zero])
   -- hence `g` is a constant
   have hdeg : g.natDegree = 0 := by
     have h3deg : (3 : Polynomial ℤ).natDegree = 0 := by
