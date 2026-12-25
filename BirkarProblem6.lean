@@ -116,3 +116,4 @@ import BirkarProblem6.StringTheory.WeierstrassNumericalAlignment
 import BirkarProblem6.Ports.Kodaira
 import BirkarProblem6.StringTheory.WeierstrassDemarkingDischarge2
 import BirkarProblem6.StringTheory.WeierstrassQuasiFinite
+import BirkarProblem6.TensorGeometry.ColdPriceWeierstrassBridge
