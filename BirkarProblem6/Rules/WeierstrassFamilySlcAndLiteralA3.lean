@@ -98,6 +98,8 @@ namespace BirkarProblem6.Rules
 
 open CategoryTheory Limits AlgebraicGeometry Opposite
 open AlgebraicGeometry.Scheme
+open AlgebraicGeometry.Scheme.Hom
+open AlgebraicGeometry.Scheme.Modules.Hom
 open BirkarProblem6.Core
 open BirkarProblem6.StringTheory
 open WeierstrassCurve.Projective
@@ -168,7 +170,7 @@ theorem isOpen_compl_image_proj_toSpecZero {σ : Type*} {A : Type u}
 `ℙ^m_R ×_{Spec R} S ⟶ S`: the `IsClosedMap` hypothesis is discharged by properness. -/
 theorem isClosed_nonMinimalProj_over_base {R : Type u} [CommRing R] (m : ℕ)
     {S : Scheme.{u}} (φ : S ⟶ Spec (CommRingCat.of R))
-    {V : Set (Limits.pullback (ProjectiveSpace.toSpec R (ULift.{u} (Fin (m + 1)))) φ)}
+    {V : Set ↥(Limits.pullback (ProjectiveSpace.toSpec R (ULift.{u} (Fin (m + 1)))) φ : Scheme.{u})}
     (hV : IsClosed V) :
     IsClosed ((Limits.pullback.snd (ProjectiveSpace.toSpec R (ULift.{u} (Fin (m + 1)))) φ) '' V) :=
   isClosed_image_of_proper_projection (projSpacePullback_isClosedMap m φ) hV
@@ -177,7 +179,7 @@ theorem isClosed_nonMinimalProj_over_base {R : Type u} [CommRing R] (m : ℕ)
 `ℙ^m_R ×_{Spec R} S ⟶ S`: the complement of the projected closed locus is Zariski-open. -/
 theorem isOpen_minimalProj_over_base {R : Type u} [CommRing R] (m : ℕ)
     {S : Scheme.{u}} (φ : S ⟶ Spec (CommRingCat.of R))
-    {V : Set (Limits.pullback (ProjectiveSpace.toSpec R (ULift.{u} (Fin (m + 1)))) φ)}
+    {V : Set ↥(Limits.pullback (ProjectiveSpace.toSpec R (ULift.{u} (Fin (m + 1)))) φ : Scheme.{u})}
     (hV : IsClosed V) :
     IsOpen ((Limits.pullback.snd (ProjectiveSpace.toSpec R (ULift.{u} (Fin (m + 1)))) φ) '' V)ᶜ :=
   isOpen_minimal_complement_of_proper_projection (projSpacePullback_isClosedMap m φ) hV
@@ -228,7 +230,11 @@ theorem projSpace_toSpec_asIdeal {R : Type u} [CommRing R] {ι : Type u}
     rw [Scheme.Hom.comp_apply]
     have hx : e.inv (e.hom x) = x := by
       have h := congrArg (fun f => f x) e.hom_inv_id
-      simpa only [Scheme.Hom.comp_apply, Scheme.Hom.id_apply] using h
+      rw [Scheme.Hom.comp_apply] at h
+      refine h.trans ?_
+      change ((𝟙 (Proj.basicOpen 𝒜 (MvPolynomial.X i)).toScheme).base) x = x
+      rw [Scheme.Hom.id_base]
+      rfl
     rw [hx]
     rfl
   rw [← hax]
@@ -248,9 +254,10 @@ theorem projSpace_toSpec_asIdeal {R : Type u} [CommRing R] {ι : Type u}
     rw [← hlrs]
     rfl
   ext r
-  rw [Ideal.mem_comap]
+  rw [Ideal.mem_comap, hax]
   change (HomogeneousLocalization.fromZeroRingHom 𝒜 (Submonoid.powers (MvPolynomial.X i))
-      (MvPolynomial.toHomogeneousSubmoduleZero R ι r)) ∈ q.asIdeal ↔ _
+      (MvPolynomial.toHomogeneousSubmoduleZero R ι r)) ∈ q.asIdeal ↔
+    MvPolynomial.C r ∈ x.1.asHomogeneousIdeal
   rw [hq]
   exact ProjectiveSpectrum.Proj.mk_mem_toSpec_base_apply 𝒜 x
     ⟨0, MvPolynomial.toHomogeneousSubmoduleZero R ι r, 1, one_mem _⟩
@@ -273,13 +280,13 @@ def projPointEvalHom {R Ω : Type u} [CommRing R] [Field Ω] {ι : Type u}
 private lemma hcomp_zero {σ R : Type*} [CommRing R] (n : ℕ) :
     MvPolynomial.homogeneousComponent n (0 : MvPolynomial σ R) = 0 := by
   ext γ
-  simp [MvPolynomial.coeff_homogeneousComponent]
+  simp
 
 private lemma hcomp_add {σ R : Type*} [CommRing R] (n : ℕ) (p q : MvPolynomial σ R) :
     MvPolynomial.homogeneousComponent n (p + q) =
       MvPolynomial.homogeneousComponent n p + MvPolynomial.homogeneousComponent n q := by
   ext γ
-  simp only [MvPolynomial.coeff_homogeneousComponent, MvPolynomial.coeff_add]
+  simp only [MvPolynomial.coeff_homogeneousComponent, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
   split_ifs <;> simp
 
 /-- The `d`-th coefficient of `projPointEvalHom ψ a p` equals `eval₂ ψ a` of the degree-`d`
@@ -342,7 +349,7 @@ def projPointOfTuple {R Ω : Type u} [CommRing R] [Field Ω] {ι : Type u}
         · subst hd
           rw [← projPointEvalHom_coeff, hp0, Polynomial.coeff_zero]
         · exact MvPolynomial.eval₂_zero _ _ }
-  isPrime := Ideal.bot_prime.comap (projPointEvalHom ψ a)
+  isPrime := RingHom.ker_isPrime (projPointEvalHom ψ a)
   not_irrelevant_le := by
     intro hle
     have hx_mem : MvPolynomial.X i₀ ∈
@@ -353,7 +360,7 @@ def projPointOfTuple {R Ω : Type u} [CommRing R] [Field Ω] {ι : Type u}
     unfold projPointEvalHom at hc
     change (MvPolynomial.eval₂ (Polynomial.C.comp ψ)
       (fun i => Polynomial.C (a i) * Polynomial.X) (MvPolynomial.X i₀)).coeff 1 = 0 at hc
-    rw [MvPolynomial.eval₂_X, Polynomial.coeff_C_mul_X, if_pos rfl] at hc
+    rw [MvPolynomial.eval₂_X, Polynomial.coeff_C_mul_X, ite_eq_left rfl] at hc
     exact hi₀ hc
 
 /-- A homogeneous polynomial belongs to `projPointOfTuple ψ a i₀ hi₀` if and only if it vanishes
@@ -420,16 +427,16 @@ theorem mvHasseDeriv_coeff {σ R : Type*} [CommRing R] (α γ : σ →₀ ℕ) (
       simp [hiff]
     · have hne : β ≠ γ + α := by
         intro h; apply hle; intro i; rw [h]; dsimp; omega
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       split_ifs
       · obtain ⟨i, hi⟩ : ∃ i, β i < α i := by
           by_contra hall
-          push_neg at hall
+          push Not at hall
           exact hle hall
         have hmem : i ∈ α.support := Finsupp.mem_support_iff.mpr (by omega)
         have hzero : (α.prod fun j k => (Nat.choose (β j) k : R)) = 0 := by
           unfold Finsupp.prod
-          exact Finset.prod_eq_zero hmem (by rw [Nat.choose_eq_zero_of_lt hi, Nat.cast_zero])
+          exact Finset.prod_eq_zero hmem (by dsimp; rw [Nat.choose_eq_zero_of_lt hi, Nat.cast_zero])
         rw [hzero, zero_mul]
       · rfl
   simp_rw [hterm]
@@ -480,6 +487,8 @@ theorem mvHasseDeriv_isHomogeneous {σ R : Type*} [CommRing R]
   rw [mvHasseDeriv_coeff] at hγ
   have hpγ : p.coeff (γ + α) ≠ 0 := right_ne_zero_of_mul hγ
   have hd : Finsupp.weight (1 : σ → ℕ) (γ + α) = d := hp hpγ
+  change Finsupp.weight (fun _ => 1) (γ + α) = d at hd
+  change Finsupp.weight (fun _ => 1) γ = d - α.degree
   rw [← Finsupp.degree_eq_weight_one] at hd ⊢
   rw [map_add] at hd
   omega
@@ -490,11 +499,12 @@ theorem mvHasseDeriv_eq_zero_of_degree_gt {σ R : Type*} [CommRing R]
     (hα : d < α.degree) :
     mvHasseDeriv α p = 0 := by
   ext γ
-  rw [mvHasseDeriv_coeff, MvPolynomial.coeff_zero]
+  rw [mvHasseDeriv_coeff, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   by_cases h : p.coeff (γ + α) = 0
   · rw [h, mul_zero]
   · exfalso
     have hd : Finsupp.weight (1 : σ → ℕ) (γ + α) = d := hp h
+    change Finsupp.weight (fun _ => 1) (γ + α) = d at hd
     rw [← Finsupp.degree_eq_weight_one, map_add] at hd
     omega
 
@@ -504,8 +514,9 @@ theorem mvHasseDeriv_exists_isHomogeneous {σ R : Type*} [CommRing R]
     ∃ e : ℕ, (mvHasseDeriv α p).IsHomogeneous e := by
   by_cases hα : α.degree ≤ d
   · exact ⟨d - α.degree, mvHasseDeriv_isHomogeneous α hp hα⟩
-  · exact ⟨0, by rw [mvHasseDeriv_eq_zero_of_degree_gt α hp (lt_of_not_ge hα)]
-                  exact MvPolynomial.isHomogeneous_zero σ R 0⟩
+  · exact ⟨0, by
+      rw [mvHasseDeriv_eq_zero_of_degree_gt α hp (lt_of_not_ge hα)]
+      exact MvPolynomial.isHomogeneous_zero σ R 0⟩
 
 /-- Explicit action of `mvHasseDeriv α` on a unit monomial `monomial β 1`. -/
 private lemma mvHasseDeriv_eval_monomial_one {σ R : Type*} [CommRing R]
@@ -515,7 +526,7 @@ private lemma mvHasseDeriv_eval_monomial_one {σ R : Type*} [CommRing R]
         ((β - α).prod fun i e => a i ^ e) := by
   classical
   by_cases hle : α ≤ β
-  · have heq : mvHasseDeriv α (MvPolynomial.monomial β 1) =
+  · have heq : mvHasseDeriv α (MvPolynomial.monomial β (1 : R)) =
         MvPolynomial.monomial (β - α) (α.prod fun i k => (Nat.choose (β i) k : R)) := by
       ext γ
       rw [mvHasseDeriv_coeff, MvPolynomial.coeff_monomial, MvPolynomial.coeff_monomial]
@@ -524,20 +535,21 @@ private lemma mvHasseDeriv_eval_monomial_one {σ R : Type*} [CommRing R]
         · rintro rfl; ext i; dsimp; omega
         · rintro rfl; ext i; have := hle i; dsimp; omega
       by_cases h : β = γ + α
-      · rw [if_pos h, if_pos (hiff.mp h), h, mul_one]
-      · rw [if_neg h, if_neg (mt hiff.mpr h), mul_zero]
+      · rw [ite_eq_left h, ite_eq_left (hiff.mp h), h, mul_one]
+      · rw [ite_eq_right h, ite_eq_right (mt hiff.mpr h), mul_zero]
     rw [heq, MvPolynomial.eval_monomial]
   · obtain ⟨i, hi⟩ : ∃ i, β i < α i := by
       by_contra hall
-      push_neg at hall
+      push Not at hall
       exact hle hall
     have hmem : i ∈ α.support := Finsupp.mem_support_iff.mpr (by omega)
     have hzero : (α.prod fun j k => (Nat.choose (β j) k : R)) = 0 := by
       unfold Finsupp.prod
-      exact Finset.prod_eq_zero hmem (by rw [Nat.choose_eq_zero_of_lt hi, Nat.cast_zero])
-    have heq : mvHasseDeriv α (MvPolynomial.monomial β 1) = 0 := by
+      exact Finset.prod_eq_zero hmem (by dsimp; rw [Nat.choose_eq_zero_of_lt hi, Nat.cast_zero])
+    have heq : mvHasseDeriv α (MvPolynomial.monomial β (1 : R)) = 0 := by
       ext γ
-      rw [mvHasseDeriv_coeff, MvPolynomial.coeff_monomial, MvPolynomial.coeff_zero]
+      rw [mvHasseDeriv_coeff, MvPolynomial.coeff_monomial,
+        AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
       split_ifs with h
       · rw [h, hzero, zero_mul]
       · rw [mul_zero]
@@ -568,9 +580,9 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
       rw [h1, MvPolynomial.coeff_C]
       by_cases hα : α = 0
       · subst hα; simp
-      · rw [if_neg (Ne.symm hα)]
+      · rw [ite_eq_right (Ne.symm hα)]
         obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by
-          by_contra hall; push_neg at hall; exact hα (Finsupp.ext hall)
+          by_contra hall; push Not at hall; exact hα (Finsupp.ext hall)
         have hmem : i ∈ α.support := Finsupp.mem_support_iff.mpr hi
         have hzero : (α.prod fun j k => (Nat.choose ((0 : σ →₀ ℕ) j) k : R)) = 0 := by
           unfold Finsupp.prod
@@ -588,14 +600,16 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
       rw [hxj, add_comm (MvPolynomial.C (a j)) (MvPolynomial.X j), add_pow, Finset.sum_mul,
         MvPolynomial.coeff_sum]
       have hterm : ∀ k ∈ Finset.range (b + 1),
-          (MvPolynomial.X j ^ k * MvPolynomial.C (a j) ^ (b - k) * ↑(b.choose k) *
+          (MvPolynomial.X j ^ k * MvPolynomial.C (a j) ^ (b - k) *
+              ((b.choose k : ℕ) : MvPolynomial σ R) *
               mvTaylor a (MvPolynomial.monomial β 1)).coeff α =
             if k = α j then
               (Nat.choose b k : R) * a j ^ (b - k) *
                 (mvTaylor a (MvPolynomial.monomial β 1)).coeff (α - Finsupp.single j k)
             else 0 := by
         intro k _
-        have heq : MvPolynomial.X j ^ k * MvPolynomial.C (a j) ^ (b - k) * ↑(b.choose k) =
+        have heq : MvPolynomial.X j ^ k * MvPolynomial.C (a j) ^ (b - k) *
+              ((b.choose k : ℕ) : MvPolynomial σ R) =
             MvPolynomial.monomial (Finsupp.single j k) ((Nat.choose b k : R) * a j ^ (b - k)) := by
           rw [MvPolynomial.monomial_eq, Finsupp.prod_single_index (by simp),
             map_mul, map_pow, map_natCast]
@@ -610,10 +624,10 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
             · simp [Finsupp.single_eq_of_ne hi]
         by_cases hk : k = α j
         · subst hk
-          rw [if_pos (hle_iff.mpr le_rfl), if_pos rfl]
-        · rw [if_neg hk]
+          rw [ite_eq_left (hle_iff.mpr le_rfl), ite_eq_left rfl]
+        · rw [ite_eq_right hk]
           by_cases hle : k ≤ α j
-          · rw [if_pos (hle_iff.mpr hle), ih (α - Finsupp.single j k)]
+          · rw [ite_eq_left (hle_iff.mpr hle), ih (α - Finsupp.single j k)]
             have hlt : 0 < (α - Finsupp.single j k) j := by
               simp only [Finsupp.tsub_apply, Finsupp.single_eq_same]; omega
             have hmem : j ∈ (α - Finsupp.single j k).support :=
@@ -624,7 +638,7 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
               exact Finset.prod_eq_zero hmem
                 (by rw [hβj, Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero])
             rw [hzero, zero_mul, mul_zero]
-          · rw [if_neg (mt hle_iff.mp hle)]
+          · rw [ite_eq_right (mt hle_iff.mp hle)]
       rw [Finset.sum_congr rfl hterm]
       have hβj : β j = 0 := Finsupp.notMem_support_iff.mp hj
       have hsum_j : (Finsupp.single j b + β) j = b := by simp [hβj]
@@ -632,7 +646,7 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
         intro i hi; simp [Finsupp.single_eq_of_ne hi]
       by_cases hle : α j ≤ b
       · have hmem_r : α j ∈ Finset.range (b + 1) := Finset.mem_range.mpr (by omega)
-        rw [Finset.sum_ite_eq', if_pos hmem_r, ih (α - Finsupp.single j (α j))]
+        rw [Finset.sum_ite_eq', ite_eq_left hmem_r, ih (α - Finsupp.single j (α j))]
         set α' := α - Finsupp.single j (α j)
         have hα'_j : α' j = 0 := by simp [α']
         have hα'_ne : ∀ i, i ≠ j → α' i = α i := by
@@ -701,7 +715,7 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
                   rw [hchoose_prod, hpow_prod]
       · have hnotmem : α j ∉ Finset.range (b + 1) := by
           simp only [Finset.mem_range]; omega
-        rw [Finset.sum_ite_eq', if_neg hnotmem]
+        rw [Finset.sum_ite_eq', ite_eq_right hnotmem]
         have hmem_α : j ∈ α.support := Finsupp.mem_support_iff.mpr (by omega)
         have hzero : (α.prod fun i k => (Nat.choose ((Finsupp.single j b + β) i) k : R)) = 0 := by
           unfold Finsupp.prod
@@ -710,7 +724,7 @@ theorem mvTaylor_coeff {σ R : Type*} [CommRing R] (a : σ → R)
         rw [hzero, zero_mul]
   induction p using MvPolynomial.induction_on' with
   | add p q hp hq =>
-    rw [map_add, MvPolynomial.coeff_add, mvHasseDeriv_add, map_add, hp, hq]
+    rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, mvHasseDeriv_add, map_add, hp, hq]
   | monomial β r =>
     have hmul : MvPolynomial.monomial β r = MvPolynomial.C r * MvPolynomial.monomial β 1 := by
       rw [MvPolynomial.C_mul_monomial, mul_one]
@@ -761,7 +775,7 @@ theorem p1_eq_monomDeg {β : P1Coord.{u} →₀ ℕ} {d : ℕ} (hβ : β.degree 
     rw [huniv, Finset.sum_pair p1S_ne_p1T.{u}]
   ext i
   rcases p1Coord_cases i with rfl | rfl
-  · simp [p1MonomDeg, p1S_ne_p1T.{u}]
+  · simp [p1MonomDeg]
   · simp [p1MonomDeg, p1S_ne_p1T.{u}.symm]; omega
 
 /-- Dehomogenization `F(s, t) ↦ F(X, 1)` of a binary form on `ℙ¹_R`. -/
@@ -801,7 +815,7 @@ theorem dehomogP1_coeff_of_isHomogeneous {R : Type u} [CommRing R]
             (if i = p1S.{u} then (Polynomial.X : Polynomial R) else 1) ^ β i :=
         Finset.prod_subset hsub fun i _ hi => by
           rw [Finsupp.notMem_support_iff.mp hi, pow_zero]
-      rw [hext, Finset.prod_pair p1S_ne_p1T.{u}, if_pos rfl, if_neg p1S_ne_p1T.{u}.symm,
+      rw [hext, Finset.prod_pair p1S_ne_p1T.{u}, ite_eq_left rfl, ite_eq_right p1S_ne_p1T.{u}.symm,
         one_pow, mul_one]
     rw [hprod, Polynomial.coeff_C_mul_X_pow]
   have hsumF : F = ∑ β ∈ F.support, MvPolynomial.monomial β (F.coeff β) := F.as_sum
@@ -824,17 +838,17 @@ theorem dehomogP1_coeff_of_isHomogeneous {R : Type u} [CommRing R]
         have := congrArg (fun f : P1Coord.{u} →₀ ℕ => f p1S.{u}) hb
         simpa [p1MonomDeg, p1S_ne_p1T.{u}] using this.symm
     by_cases h : j = β p1S.{u}
-    · rw [if_pos h, if_pos (hiff.mp h)]
-    · rw [if_neg h, if_neg (mt hiff.mpr h)]
+    · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
+    · rw [ite_eq_right h, ite_eq_right (mt hiff.mpr h)]
   rw [Finset.sum_congr rfl hstep, Finset.sum_ite_eq']
   by_cases hj : j ≤ d
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     split_ifs with hmem
     · rfl
     · by_contra hne
       exact hmem (MvPolynomial.mem_support_iff.mpr (Ne.symm hne))
-  · rw [if_neg hj]
-    rw [if_neg]
+  · rw [ite_eq_right hj]
+    rw [ite_eq_right]
     intro hmem
     have hdeg : (p1MonomDeg.{u} d j).degree = d := by
       rw [Finsupp.degree_eq_weight_one]
@@ -856,11 +870,11 @@ theorem dehomogP1_injective_of_isHomogeneous {R : Type u} [CommRing R] {d : ℕ}
       exact Finset.single_le_sum (fun _ _ => Nat.zero_le _)
         (by
           by_cases h0 : β p1S.{u} = 0
-          · simp [h0]
+          · simp
           · exact Finset.mem_univ _)
     have hc := congrArg (fun q : Polynomial R => q.coeff (β p1S.{u})) heq
     rw [dehomogP1_coeff_of_isHomogeneous hF₁, dehomogP1_coeff_of_isHomogeneous hF₂,
-      if_pos hle, if_pos hle, ← hβ] at hc
+      ite_eq_left hle, ite_eq_left hle, ← hβ] at hc
     exact hc
   · have h1 : F₁.coeff β = 0 := by
       by_contra h
@@ -877,7 +891,7 @@ theorem dehomogP1_homogP1 {R : Type u} [CommRing R] {e : ℕ} {Q : Polynomial R}
   ext j
   rw [dehomogP1_coeff_of_isHomogeneous (homogP1_isHomogeneous e Q)]
   by_cases hj : j ≤ e
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     unfold homogP1
     rw [MvPolynomial.coeff_sum]
     have hterm : ∀ k ∈ Finset.range (e + 1),
@@ -892,11 +906,11 @@ theorem dehomogP1_homogP1 {R : Type u} [CommRing R] {e : ℕ} {Q : Polynomial R}
           simpa [p1MonomDeg, p1S_ne_p1T.{u}] using this
         · rintro rfl; rfl
       by_cases h : k = j
-      · rw [if_pos (hiff.mpr h), if_pos h]
-      · rw [if_neg (mt hiff.mp h), if_neg h]
+      · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
+      · rw [ite_eq_right (mt hiff.mp h), ite_eq_right h]
     rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq',
-      if_pos (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
-  · rw [if_neg hj]
+      ite_eq_left (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
+  · rw [ite_eq_right hj]
     exact (hQ j (lt_of_not_ge hj)).symm
 
 /-- **Characteristic-free univariate multiplicity equivalence**:
@@ -917,7 +931,7 @@ theorem polynomial_sub_C_pow_dvd_iff_hasseDeriv {R : Type*} [CommRing R]
       refine ⟨Polynomial.taylor (-c) q, ?_⟩
       have hback : Polynomial.taylor (-c) (Polynomial.taylor c f) = f := by
         rw [Polynomial.taylor_taylor, neg_add_cancel]
-        exact Polynomial.comp_X f
+        exact Polynomial.comp_X
       rw [← hback, hq, Polynomial.taylor_mul, Polynomial.taylor_pow,
         show Polynomial.taylor (-c) Polynomial.X = Polynomial.X - Polynomial.C c by
           rw [Polynomial.taylor_X, map_neg]; ring]
@@ -939,9 +953,8 @@ theorem mvHasseDeriv_single0_eval_eq_hasseDeriv {k : Type u} [Field k]
   have hcomp : evSt (mvTaylor a F) =
       Polynomial.C (t₀ ^ d) * Polynomial.taylor (s₀ / t₀) (dehomogP1 F) := by
     have hsum : F = ∑ β ∈ F.support, MvPolynomial.monomial β (F.coeff β) := F.as_sum
-    conv_lhs => rw [hsum]
     unfold dehomogP1
-    rw [map_sum, map_sum, MvPolynomial.eval₂_sum, map_sum, Finset.mul_sum]
+    rw [hsum, map_sum, map_sum, MvPolynomial.eval₂_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun β hβ => ?_
     have hdeg : β.degree = d := by
       rw [Finsupp.degree_eq_weight_one]
@@ -960,7 +973,7 @@ theorem mvHasseDeriv_single0_eval_eq_hasseDeriv {k : Type u} [Field k]
     have hS : evSt (mvTaylor a (MvPolynomial.X p1S.{u})) =
         Polynomial.C t₀ * (Polynomial.X + Polynomial.C (s₀ / t₀)) := by
       simp only [mvTaylor, evSt, MvPolynomial.aeval_X, map_add, MvPolynomial.aeval_C,
-        if_pos rfl, a]
+        ite_eq_left rfl, a]
       rw [show Polynomial.C t₀ * (Polynomial.X + Polynomial.C (s₀ / t₀)) =
           Polynomial.C t₀ * Polynomial.X + Polynomial.C (t₀ * (s₀ / t₀)) by
             rw [mul_add, map_mul]]
@@ -971,7 +984,7 @@ theorem mvHasseDeriv_single0_eval_eq_hasseDeriv {k : Type u} [Field k]
     have hC : evSt (mvTaylor a (MvPolynomial.C (F.coeff β))) = Polynomial.C (F.coeff β) := by
       simp [mvTaylor, evSt]
     simp only [map_mul, map_pow, hS, hT, hC, MvPolynomial.eval₂_C, MvPolynomial.eval₂_X,
-      if_pos rfl, if_neg p1S_ne_p1T.{u}.symm, one_pow, mul_one, Polynomial.taylor_mul,
+      ite_eq_left rfl, ite_eq_right p1S_ne_p1T.{u}.symm, one_pow, mul_one, Polynomial.taylor_mul,
       Polynomial.taylor_C, Polynomial.taylor_pow, Polynomial.taylor_X]
     have htd : Polynomial.C (t₀ ^ m) * Polynomial.C (t₀ ^ (d - m)) = Polynomial.C (t₀ ^ d) := by
       rw [← map_mul, ← pow_add, Nat.add_sub_cancel' hmd]
@@ -1013,7 +1026,7 @@ theorem mvHasseDeriv_single0_eval_eq_hasseDeriv {k : Type u} [Field k]
         split_ifs <;> simp
       rw [hα_val]
       by_cases hT0 : α p1T.{u} = 0
-      · rw [if_pos hT0, mul_pow, ← map_pow, ← mul_assoc, ← map_mul, Polynomial.coeff_C_mul_X_pow]
+      · rw [ite_eq_left hT0, mul_pow, ← map_pow, ← mul_assoc, ← map_mul, Polynomial.coeff_C_mul_X_pow]
         have hiff : j = α p1S.{u} ↔ α = Finsupp.single p1S.{u} j := by
           constructor
           · intro hj
@@ -1025,15 +1038,15 @@ theorem mvHasseDeriv_single0_eval_eq_hasseDeriv {k : Type u} [Field k]
             have := congrArg (fun f : P1Coord.{u} →₀ ℕ => f p1S.{u}) h
             simpa using this.symm
         by_cases h : j = α p1S.{u}
-        · rw [if_pos h, if_pos (hiff.mp h), h]; ring
-        · rw [if_neg h, if_neg (mt hiff.mpr h)]
-      · rw [if_neg hT0, mul_zero, Polynomial.coeff_zero]
+        · rw [ite_eq_left h, ite_eq_left (hiff.mp h), h]; ring
+        · rw [ite_eq_right h, ite_eq_right (mt hiff.mpr h)]
+      · rw [ite_eq_right hT0, mul_zero, Polynomial.coeff_zero]
         have hne : α ≠ Finsupp.single p1S.{u} j := by
           intro h
           have := congrArg (fun f : P1Coord.{u} →₀ ℕ => f p1T.{u}) h
           simp [p1S_ne_p1T.{u}.symm] at this
           exact hT0 this
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
     rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
     split_ifs with hmem
     · rfl
@@ -1098,7 +1111,7 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
       (MvPolynomial.isHomogeneous_C_mul_X s₀ p1T.{u})
   have hLfix : mvTaylor a L = L := by
     simp only [L, mvTaylor, map_sub, map_mul, MvPolynomial.aeval_C, MvPolynomial.aeval_X,
-      a, if_pos rfl, if_neg p1S_ne_p1T.{u}.symm]
+      a, ite_eq_right p1S_ne_p1T.{u}.symm]
     change MvPolynomial.C t₀ * (MvPolynomial.C s₀ + MvPolynomial.X p1S.{u}) -
         MvPolynomial.C s₀ * (MvPolynomial.C t₀ + MvPolynomial.X p1T.{u}) = _
     ring
@@ -1123,9 +1136,9 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
             (by rw [hQ]; unfold dehomogP1; simp)
         rw [hF0]; exact dvd_zero _
       · have hdeg_dehom : (dehomogP1 F).natDegree ≤ d := by
-          apply Polynomial.natDegree_le_of_coeff_eq_zero
+          apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
           intro j hj
-          rw [dehomogP1_coeff_of_isHomogeneous hF, if_neg (not_le_of_gt hj)]
+          rw [dehomogP1_coeff_of_isHomogeneous hF, ite_eq_right (not_le_of_gt hj)]
         have hmon : ((Polynomial.X - Polynomial.C c) ^ r).Monic :=
           (Polynomial.monic_X_sub_C c).pow r
         have hdeg_prod : (dehomogP1 F).natDegree = r + Q.natDegree := by
@@ -1160,13 +1173,13 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
             ← mul_assoc, ← map_mul, div_eq_inv_mul]
         rw [hFeq, hLL₁, mul_pow]
         exact ⟨MvPolynomial.C t₀⁻¹ ^ r * H, by ring⟩
-    · push_neg at ht₀
+    · push Not at ht₀
       have hs₀ : s₀ ≠ 0 := hne.resolve_right (not_not.mpr ht₀)
       have hdiv_T : MvPolynomial.X p1T.{u} ^ r ∣ F := by
         have hvan : ∀ β ∈ F.support, r ≤ β p1T.{u} := by
           intro β hβ
           by_contra hlt
-          push_neg at hlt
+          push Not at hlt
           have hdeg : β.degree = d := by
             rw [Finsupp.degree_eq_weight_one]
             exact hF (MvPolynomial.mem_support_iff.mp hβ)
@@ -1195,15 +1208,11 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
                 exact hF (right_ne_zero_of_mul hγ_ne)
               by_cases hT0 : γ p1T.{u} = 0
               · have hγeq : γ = γ₀ := by
-                  have hβeq := p1_eq_monomDeg hdeg
                   have hβsum : β p1S.{u} + j = d := by
-                    have := p1MonomDeg_degree (d := d) (j := β p1S.{u}) (by
-                      rw [← hdeg, Finsupp.degree_eq_sum]
-                      exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
-                    have hbt : (p1MonomDeg.{u} d (β p1S.{u})) p1T.{u} = j := by
-                      rw [← hβeq]
-                    simp [p1MonomDeg, p1S_ne_p1T.{u}.symm] at hbt
-                    omega
+                    rw [← hdeg, Finsupp.degree_eq_sum]
+                    have huniv : (Finset.univ : Finset P1Coord.{u}) = {p1S.{u}, p1T.{u}} := by
+                      ext i; simp [p1Coord_cases i]
+                    rw [huniv, Finset.sum_pair p1S_ne_p1T.{u}]
                   have hγsum : γ p1S.{u} + j = d := by
                     rw [map_add, Finsupp.degree_single] at hγdeg
                     have hgs : γ.degree = γ p1S.{u} := by
@@ -1216,21 +1225,23 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
                   rcases p1Coord_cases i with rfl | rfl
                   · simp [γ₀]; omega
                   · simp [γ₀, hT0, p1S_ne_p1T.{u}.symm]
-                rw [if_pos hγeq, hγeq, mvHasseDeriv_coeff]
+                rw [ite_eq_left hγeq, hγeq, mvHasseDeriv_coeff]
                 have hsum_eq : γ₀ + Finsupp.single p1T.{u} j = β := by
                   ext i
                   rcases p1Coord_cases i with rfl | rfl
-                  · simp [γ₀, p1S_ne_p1T.{u}]
+                  · simp [γ₀]
                   · simp [γ₀, j, p1S_ne_p1T.{u}.symm]
                 rw [hsum_eq, Finsupp.prod_single_index (by simp), Nat.choose_self, Nat.cast_one,
-                  one_mul, Finsupp.prod_single_index (pow_zero _)]
+                  one_mul]
+                dsimp only [γ₀]
+                rw [Finsupp.prod_single_index (pow_zero _)]
                 simp [a]
               · have hne_γ : γ ≠ γ₀ := by
                   intro h
                   have := congrArg (fun f : P1Coord.{u} →₀ ℕ => f p1T.{u}) h
                   simp [γ₀, p1S_ne_p1T.{u}.symm] at this
                   exact hT0 this
-                rw [if_neg hne_γ]
+                rw [ite_eq_right hne_γ]
                 have hmemT : p1T.{u} ∈ γ.support := Finsupp.mem_support_iff.mpr hT0
                 have hzero : (γ.prod fun i e => a i ^ e) = 0 := by
                   unfold Finsupp.prod
@@ -1245,7 +1256,7 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
               have hsum_eq : γ₀ + Finsupp.single p1T.{u} j = β := by
                 ext i
                 rcases p1Coord_cases i with rfl | rfl
-                · simp [γ₀, p1S_ne_p1T.{u}]
+                · simp [γ₀]
                 · simp [γ₀, j, p1S_ne_p1T.{u}.symm]
               rw [hsum_eq, Finsupp.prod_single_index (by simp), Nat.choose_self, Nat.cast_one,
                 one_mul]
@@ -1258,8 +1269,7 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
         conv_lhs => rw [F.as_sum]
         refine Finset.sum_congr rfl fun β hβ => ?_
         rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial, one_mul]
-        congr 1
-        ext i
+        refine congrArg (fun e => MvPolynomial.monomial e (F.coeff β)) (Finsupp.ext fun i => ?_)
         rcases p1Coord_cases i with rfl | rfl
         · simp [p1S_ne_p1T.{u}]
         · have hr := hvan β hβ
@@ -1267,6 +1277,7 @@ theorem homogeneous_dvd_pow_iff_mvHasseDeriv_zero {k : Type u} [Field k]
           omega
       have hLT : L = MvPolynomial.C (-s₀) * MvPolynomial.X p1T.{u} := by
         simp [L, ht₀, map_neg]
+      change L ^ r ∣ F
       rw [hLT, mul_pow]
       obtain ⟨H, rfl⟩ := hdiv_T
       exact ⟨MvPolynomial.C (-s₀)⁻¹ ^ r * H, by
@@ -1413,6 +1424,7 @@ theorem minOpens46_eq_compl {R : Type u} [CommRing R] {m : ℕ}
 for homogeneous binary forms `F, G` of degrees `4 * n` and `6 * n` over any field `k`, a point
 `[s₀ : t₀] ∈ ℙ¹(k)` lies in `nonMinimalProjLocus46 F G` if and only if
 `(t₀ s - s₀ t)^4 ∣ F ∧ (t₀ s - s₀ t)^6 ∣ G`. -/
+open scoped Classical in
 theorem mem_nonMinimalProjLocus46_P1_iff {k : Type u} [Field k] {n : ℕ}
     {F G : MvPolynomial P1Coord.{u} k}
     (hF : F.IsHomogeneous (4 * n)) (hG : G.IsHomogeneous (6 * n))
@@ -1422,15 +1434,16 @@ theorem mem_nonMinimalProjLocus46_P1_iff {k : Type u} [Field k] {n : ℕ}
     have hi₀ : a i₀ ≠ 0 := by
       by_cases ht : t₀ ≠ 0
       · simp [i₀, a, ht, p1S_ne_p1T.{u}.symm]
-      · push_neg at ht; simp [i₀, a, ht, hne.resolve_right (not_not.mpr ht)]
+      · push Not at ht; simp [i₀, a, ht, hne.resolve_right (not_not.mpr ht)]
     projPointOfTuple (RingHom.id k) a i₀ hi₀ ∈ nonMinimalProjLocus46 F G ↔
       (MvPolynomial.C t₀ * MvPolynomial.X p1S.{u} -
         MvPolynomial.C s₀ * MvPolynomial.X p1T.{u}) ^ 4 ∣ F ∧
       (MvPolynomial.C t₀ * MvPolynomial.X p1S.{u} -
         MvPolynomial.C s₀ * MvPolynomial.X p1T.{u}) ^ 6 ∣ G := by
   intro i₀ a hi₀
-  rw [nonMinimalProjLocus46, ProjectiveSpectrum.mem_zeroLocus, nonMinimalProjSet46,
-    Set.union_subset_iff]
+  change nonMinimalProjSet46 F G ⊆
+    (projPointOfTuple (RingHom.id k) a i₀ hi₀).asHomogeneousIdeal ↔ _
+  rw [nonMinimalProjSet46, Set.union_subset_iff]
   have hFiff : ({ p | ∃ α : P1Coord.{u} →₀ ℕ, α.degree < 4 ∧ p = mvHasseDeriv α F } ⊆
       (projPointOfTuple (RingHom.id k) a i₀ hi₀).asHomogeneousIdeal) ↔
       (∀ α : P1Coord.{u} →₀ ℕ, α.degree < 4 → MvPolynomial.eval a (mvHasseDeriv α F) = 0) := by
@@ -1467,7 +1480,10 @@ theorem nonMinimalProjLocus46_comap_subset {R S : Type u} [CommRing R] [CommRing
         nonMinimalProjLocus46 (MvPolynomial.map φ F) (MvPolynomial.map φ G) ⊆
       nonMinimalProjLocus46 F G := by
   rintro _ ⟨b', hb', rfl⟩
-  rw [nonMinimalProjLocus46, ProjectiveSpectrum.mem_zeroLocus] at hb' ⊢
+  change nonMinimalProjSet46 (MvPolynomial.map φ F) (MvPolynomial.map φ G) ⊆
+    b'.asHomogeneousIdeal at hb'
+  change nonMinimalProjSet46 F G ⊆
+    (ProjectiveSpace.map φ (ULift.{u} (Fin (m + 1))) b').asHomogeneousIdeal
   rintro p (⟨α, hα, rfl⟩ | ⟨α, hα, rfl⟩)
   · change MvPolynomial.map φ (mvHasseDeriv α F) ∈ b'.asHomogeneousIdeal
     rw [← mvHasseDeriv_map]
@@ -1520,51 +1536,80 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
     trivial
   obtain ⟨i₀, hi₀⟩ := TopologicalSpace.Opens.mem_iSup.mp hcov
   let A : Type u := MvPolynomial ι R ⧸ b.asHomogeneousIdeal.toIdeal
-  haveI : IsDomain A := Ideal.Quotient.isDomain b.asHomogeneousIdeal.toIdeal
+  have : IsDomain A := @Ideal.Quotient.isDomain _ _ b.asHomogeneousIdeal.toIdeal b.isPrime
+  have : IsDomain (R ⧸ p.asIdeal) := @Ideal.Quotient.isDomain R _ p.asIdeal p.isPrime
+  have : IsDomain (S ⧸ q.asIdeal) :=
+    @Ideal.Quotient.isDomain S _ q.asIdeal (q : PrimeSpectrum S).isPrime
   let E : Type u := FractionRing A
   let K : Type u := FractionRing (R ⧸ p.asIdeal)
   let L : Type u := FractionRing (S ⧸ q.asIdeal)
   let evA : MvPolynomial ι R →+* E :=
     (algebraMap A E).comp (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal)
-  have hker_evA : RingHom.ker (evA.comp MvPolynomial.C) = p.asIdeal := by
-    ext r
-    rw [RingHom.mem_ker, RingHom.comp_apply]
-    change algebraMap A E (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.C r)) = 0 ↔ _
-    rw [map_eq_zero_iff (algebraMap A E) (IsFractionRing.injective A E),
-      Ideal.Quotient.eq_zero_iff_mem, ← Ideal.mem_comap, hb_over]
-  let fRpE : R ⧸ p.asIdeal →+* E :=
-    Ideal.Quotient.lift p.asIdeal (evA.comp MvPolynomial.C) (fun r hr => by rwa [← hker_evA] at hr)
-  have hfRpE_inj : Function.Injective fRpE := by
+  let evAq : R ⧸ p.asIdeal →+* A :=
+    Ideal.Quotient.lift p.asIdeal
+      ((Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal).comp MvPolynomial.C)
+      (fun r hr => by
+        rw [RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem, ← Ideal.mem_comap, hb_over]
+        exact hr)
+  have hevAq_inj : Function.Injective evAq := by
     rw [injective_iff_map_eq_zero]
     intro x hx
     induction x using Quotient.ind with
     | _ r =>
-      change evA (MvPolynomial.C r) = 0 at hx
-      have hr : r ∈ p.asIdeal := by rwa [← hker_evA]
-      exact Ideal.Quotient.eq_zero_iff_mem.mpr hr
-  let fKE : K →+* E := IsFractionRing.lift hfRpE_inj
+      change Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.C r) = 0 at hx
+      rw [Ideal.Quotient.eq_zero_iff_mem, ← Ideal.mem_comap, hb_over] at hx
+      exact Ideal.Quotient.eq_zero_iff_mem.mpr hx
+  let fRpE : R ⧸ p.asIdeal →+* E := (algebraMap A E).comp evAq
+  have hfRpE_u : ∀ y : nonZeroDivisors (R ⧸ p.asIdeal), IsUnit (fRpE y) := fun y => by
+    have hy : evAq y ≠ 0 := fun h0 =>
+      mem_nonZeroDivisors_iff_ne_zero.mp y.2 (hevAq_inj (by rw [h0, map_zero]))
+    exact IsLocalization.map_units E ⟨evAq y, mem_nonZeroDivisors_iff_ne_zero.mpr hy⟩
+  let fKE : K →+* E := IsLocalization.lift hfRpE_u
   let fRpSq : R ⧸ p.asIdeal →+* S ⧸ q.asIdeal :=
     Ideal.Quotient.lift p.asIdeal ((Ideal.Quotient.mk q.asIdeal).comp φ) (fun r hr => by
       rw [RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem]
       exact (Ideal.mem_comap.mp (hp_eq ▸ hr)))
-  let fRpL : R ⧸ p.asIdeal →+* L := (algebraMap (S ⧸ q.asIdeal) L).comp fRpSq
-  have hfRpL_inj : Function.Injective fRpL := by
+  have hfRpSq_inj : Function.Injective fRpSq := by
     rw [injective_iff_map_eq_zero]
     intro x hx
     induction x using Quotient.ind with
     | _ r =>
-      change algebraMap (S ⧸ q.asIdeal) L (Ideal.Quotient.mk q.asIdeal (φ r)) = 0 at hx
-      rw [map_eq_zero_iff _ (IsFractionRing.injective (S ⧸ q.asIdeal) L),
-        Ideal.Quotient.eq_zero_iff_mem] at hx
+      change Ideal.Quotient.mk q.asIdeal (φ r) = 0 at hx
+      rw [Ideal.Quotient.eq_zero_iff_mem] at hx
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (hp_eq.symm ▸ Ideal.mem_comap.mpr hx)
-  let fKL : K →+* L := IsFractionRing.lift hfRpL_inj
+  let fRpL : R ⧸ p.asIdeal →+* L := (algebraMap (S ⧸ q.asIdeal) L).comp fRpSq
+  have hfRpL_u : ∀ y : nonZeroDivisors (R ⧸ p.asIdeal), IsUnit (fRpL y) := fun y => by
+    have hy : fRpSq y ≠ 0 := fun h0 =>
+      mem_nonZeroDivisors_iff_ne_zero.mp y.2 (hfRpSq_inj (by rw [h0, map_zero]))
+    exact IsLocalization.map_units L ⟨fRpSq y, mem_nonZeroDivisors_iff_ne_zero.mpr hy⟩
+  let fKL : K →+* L := IsLocalization.lift hfRpL_u
+  have hfKE_inj : Function.Injective fKE := by
+    rw [injective_iff_map_eq_zero]
+    intro x hx
+    obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors (R ⧸ p.asIdeal)) x
+    have hmul : fKE (algebraMap (R ⧸ p.asIdeal) K s * IsLocalization.mk' K a s) = 0 := by
+      rw [map_mul, hx, mul_zero]
+    rw [IsLocalization.mk'_spec', IsLocalization.lift_eq] at hmul
+    have ha0 : evAq a = 0 := IsFractionRing.injective A E (by rwa [map_zero])
+    have ha : a = 0 := hevAq_inj (by rwa [map_zero])
+    rw [ha, IsLocalization.mk'_zero]
+  have hfKL_inj : Function.Injective fKL := by
+    rw [injective_iff_map_eq_zero]
+    intro x hx
+    obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors (R ⧸ p.asIdeal)) x
+    have hmul : fKL (algebraMap (R ⧸ p.asIdeal) K s * IsLocalization.mk' K a s) = 0 := by
+      rw [map_mul, hx, mul_zero]
+    rw [IsLocalization.mk'_spec', IsLocalization.lift_eq] at hmul
+    have ha0 : fRpSq a = 0 := IsFractionRing.injective (S ⧸ q.asIdeal) L (by rwa [map_zero])
+    have ha : a = 0 := hfRpSq_inj (by rwa [map_zero])
+    rw [ha, IsLocalization.mk'_zero]
   letI : Algebra K E := fKE.toAlgebra
   letI : Algebra K L := fKL.toAlgebra
-  haveI : Nontrivial (TensorProduct K E L) :=
+  have : Nontrivial (TensorProduct K E L) :=
     Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_isDomain K E L
-      fKE.injective fKL.injective
+      hfKE_inj hfKL_inj
   obtain ⟨M, hMmax, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal (TensorProduct K E L)) bot_ne_top
-  haveI : M.IsMaximal := hMmax
+  have : M.IsMaximal := hMmax
   let Ω : Type u := TensorProduct K E L ⧸ M
   letI : Field Ω := Ideal.Quotient.field M
   let ιE : E →+* Ω := (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeLeftRingHom
@@ -1591,20 +1636,14 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
     ext r
     have h1 : fKL (algebraMap (R ⧸ p.asIdeal) K (Ideal.Quotient.mk p.asIdeal r)) =
         algebraMap (S ⧸ q.asIdeal) L (Ideal.Quotient.mk q.asIdeal (φ r)) := by
-      simpa only [fKL, fRpL, fRpSq, IsFractionRing.lift, RingHom.comp_apply,
-        Ideal.Quotient.lift_mk] using
-          IsLocalization.lift_eq
-            (M := nonZeroDivisors (R ⧸ p.asIdeal))
-            (fun y => isUnit_map_of_injective hfRpL_inj y)
-            (Ideal.Quotient.mk p.asIdeal r)
+      simpa only [fKL, fRpL, fRpSq, RingHom.comp_apply, Ideal.Quotient.lift_mk] using
+        IsLocalization.lift_eq (M := nonZeroDivisors (R ⧸ p.asIdeal)) hfRpL_u
+          (Ideal.Quotient.mk p.asIdeal r)
     have h2 : fKE (algebraMap (R ⧸ p.asIdeal) K (Ideal.Quotient.mk p.asIdeal r)) =
         evA (MvPolynomial.C r) := by
-      simpa only [fKE, fRpE, IsFractionRing.lift, RingHom.comp_apply,
-        Ideal.Quotient.lift_mk] using
-          IsLocalization.lift_eq
-            (M := nonZeroDivisors (R ⧸ p.asIdeal))
-            (fun y => isUnit_map_of_injective hfRpE_inj y)
-            (Ideal.Quotient.mk p.asIdeal r)
+      simpa only [fKE, fRpE, evAq, evA, RingHom.comp_apply, Ideal.Quotient.lift_mk] using
+        IsLocalization.lift_eq (M := nonZeroDivisors (R ⧸ p.asIdeal)) hfRpE_u
+          (Ideal.Quotient.mk p.asIdeal r)
     change ιL (algebraMap (S ⧸ q.asIdeal) L (Ideal.Quotient.mk q.asIdeal (φ r))) =
       ιE (evA (MvPolynomial.C r))
     rw [← h1, ← h2, hcomm_K]
@@ -1617,7 +1656,8 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
     exact hi₀ (Ideal.Quotient.eq_zero_iff_mem.mp h2)
   let b' := projPointOfTuple ψS a i₀ ha0
   refine ⟨b', ?_, ?_⟩
-  · rw [nonMinimalProjLocus46, ProjectiveSpectrum.mem_zeroLocus]
+  · change nonMinimalProjSet46 (MvPolynomial.map φ F) (MvPolynomial.map φ G) ⊆
+      b'.asHomogeneousIdeal
     rintro P (⟨α, hα, rfl⟩ | ⟨α, hα, rfl⟩)
     · rw [mvHasseDeriv_map]
       obtain ⟨e, he⟩ := mvHasseDeriv_exists_isHomogeneous α hF
@@ -1729,13 +1769,13 @@ theorem minOpens46_s4_t6_eq_top (R : Type u) [CommRing R] :
   rintro ⟨b, hb, _⟩
   have hS : MvPolynomial.X p1S.{u} ∈ b.asHomogeneousIdeal := by
     have h4 : MvPolynomial.X p1S.{u} ^ 4 ∈ b.asHomogeneousIdeal := by
-      have hm := hb (Or.inl ⟨0, by simp, by simp⟩)
-      simpa only [mvHasseDeriv_zero] using hm
+      have hm := hb (Or.inl ⟨0, by simp, (mvHasseDeriv_zero _).symm⟩)
+      exact hm
     exact b.isPrime.mem_of_pow_mem 4 h4
   have hT : MvPolynomial.X p1T.{u} ∈ b.asHomogeneousIdeal := by
     have h6 : MvPolynomial.X p1T.{u} ^ 6 ∈ b.asHomogeneousIdeal := by
-      have hm := hb (Or.inr ⟨0, by simp, by simp⟩)
-      simpa only [mvHasseDeriv_zero] using hm
+      have hm := hb (Or.inr ⟨0, by simp, (mvHasseDeriv_zero _).symm⟩)
+      exact hm
     exact b.isPrime.mem_of_pow_mem 6 h6
   have hirr : HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule P1Coord.{u} R) ≤
       b.asHomogeneousIdeal := by
@@ -1754,7 +1794,7 @@ abbrev Z16Univ : Type u := Localization.Away (6 : ZUniv.{u})
 
 /-- `Z16Univ` is an integral domain. -/
 theorem Z16Univ_isDomain : IsDomain Z16Univ.{u} := by
-  haveI : IsDomain ZUniv.{u} := (ULift.ringEquiv (R := ℤ)).toMulEquiv.isDomain ℤ
+  have : IsDomain ZUniv.{u} := (ULift.ringEquiv (R := ℤ)).toMulEquiv.isDomain ℤ
   have h6ne : (6 : ZUniv.{u}) ≠ 0 := by
     intro h
     have := congrArg ULift.down h
@@ -1782,17 +1822,17 @@ abbrev weierstrassParamScheme16 : Scheme.{u} :=
 
 /-- `weierstrassParamScheme16` is reduced. -/
 theorem weierstrassParamScheme16_isReduced : IsReduced weierstrassParamScheme16.{u} := by
-  haveI : IsDomain Z16Univ.{u} := Z16Univ_isDomain.{u}
-  haveI : IsDomain weierstrassCoeffRing16.{u} := inferInstance
-  haveI : _root_.IsReduced (CommRingCat.of weierstrassCoeffRing16.{u}) :=
+  have : IsDomain Z16Univ.{u} := Z16Univ_isDomain.{u}
+  have : IsDomain weierstrassCoeffRing16.{u} := inferInstance
+  have : _root_.IsReduced (CommRingCat.of weierstrassCoeffRing16.{u}) :=
     show _root_.IsReduced weierstrassCoeffRing16.{u} from inferInstance
   infer_instance
 
 /-- `weierstrassParamScheme16` is locally Noetherian. -/
 theorem weierstrassParamScheme16_isLocallyNoetherian :
     IsLocallyNoetherian weierstrassParamScheme16.{u} := by
-  haveI : IsNoetherianRing Z16Univ.{u} := Z16Univ_isNoetherianRing.{u}
-  haveI : IsNoetherianRing (CommRingCat.of weierstrassCoeffRing16.{u}) :=
+  have : IsNoetherianRing Z16Univ.{u} := Z16Univ_isNoetherianRing.{u}
+  have : IsNoetherianRing (CommRingCat.of weierstrassCoeffRing16.{u}) :=
     show IsNoetherianRing weierstrassCoeffRing16.{u} from inferInstance
   infer_instance
 
@@ -1809,9 +1849,13 @@ theorem weierstrassSmoothOrNodalOpensOver_eq_zeroLocus_compl (R : Type u) [CommR
       (PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
         Set (MvPolynomial (Fin 2) R)))ᶜ := by
   ext p
-  simp only [weierstrassSmoothOrNodalOpensOver, TopologicalSpace.Opens.coe_sup, Set.mem_union,
-    Set.mem_compl_iff, PrimeSpectrum.mem_basicOpen, PrimeSpectrum.mem_zeroLocus,
-    Set.pair_subset_iff, not_and_or]
+  change (p : PrimeSpectrum (MvPolynomial (Fin 2) R)) ∈
+      PrimeSpectrum.basicOpen (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ⊔
+        PrimeSpectrum.basicOpen (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ↔
+    (p : PrimeSpectrum (MvPolynomial (Fin 2) R)) ∉
+      PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
+        Set (MvPolynomial (Fin 2) R))
+  rw [TopologicalSpace.Opens.mem_sup, PrimeSpectrum.mem_zeroLocus, Set.pair_subset_iff, not_and_or]
   rfl
 
 /-- The open smooth-or-nodal locus `S_{I_0 ∪ I_1} = D(f) ∪ D(g) ⊆ Spec ℤ[f, g]`. -/
@@ -1829,13 +1873,13 @@ abbrev weierstrassSmoothOrNodalScheme16 : Scheme.{u} :=
 /-- `weierstrassSmoothOrNodalScheme16` is reduced. -/
 theorem weierstrassSmoothOrNodalScheme16_isReduced :
     IsReduced weierstrassSmoothOrNodalScheme16.{u} := by
-  haveI : IsReduced weierstrassParamScheme16.{u} := weierstrassParamScheme16_isReduced.{u}
+  have : IsReduced weierstrassParamScheme16.{u} := weierstrassParamScheme16_isReduced.{u}
   infer_instance
 
 /-- `weierstrassSmoothOrNodalScheme16` is locally Noetherian. -/
 theorem weierstrassSmoothOrNodalScheme16_isLocallyNoetherian :
     IsLocallyNoetherian weierstrassSmoothOrNodalScheme16.{u} := by
-  haveI : IsLocallyNoetherian weierstrassParamScheme16.{u} :=
+  have : IsLocallyNoetherian weierstrassParamScheme16.{u} :=
     weierstrassParamScheme16_isLocallyNoetherian.{u}
   infer_instance
 
@@ -1845,9 +1889,10 @@ theorem weierstrassSmoothOpensOver_le_smoothOrNodalOver (R : Type u) [CommRing R
   intro p hp
   change weierstrassDiscriminant (MvPolynomial.X 0 : MvPolynomial (Fin 2) R)
     (MvPolynomial.X 1) ∉ p.asIdeal at hp
+  dsimp only [weierstrassSmoothOrNodalOpensOver]
   rw [TopologicalSpace.Opens.mem_sup]
   by_contra h
-  push_neg at h
+  push Not at h
   have h0 : (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ∈ p.asIdeal := by
     by_contra h0; exact h.1 h0
   have h1 : (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∈ p.asIdeal := by
@@ -1874,12 +1919,13 @@ theorem weierstrassSmoothOpens16_lt_smoothOrNodal16 :
     weierstrassSmoothOpensOver Z16Univ.{u} < weierstrassSmoothOrNodalOpens16.{u} := by
   refine lt_of_le_of_ne weierstrassSmoothParamOpens16_le_smoothOrNodal16 ?_
   intro heq
-  haveI : IsDomain Z16Univ.{u} := Z16Univ_isDomain.{u}
+  have : IsDomain Z16Univ.{u} := Z16Univ_isDomain.{u}
   let ev : weierstrassCoeffRing16.{u} →+* Z16Univ.{u} :=
     MvPolynomial.eval ![-3, 2]
-  let p : PrimeSpectrum weierstrassCoeffRing16.{u} :=
-    ⟨RingHom.ker ev, Ideal.bot_prime.comap ev⟩
+  let p : weierstrassParamScheme16.{u} :=
+    ⟨RingHom.ker ev, RingHom.ker_isPrime ev⟩
   have hmem : p ∈ weierstrassSmoothOrNodalOpens16.{u} := by
+    dsimp only [weierstrassSmoothOrNodalOpens16, weierstrassSmoothOrNodalOpensOver]
     rw [TopologicalSpace.Opens.mem_sup]
     left
     change MvPolynomial.X 0 ∉ RingHom.ker ev
@@ -1891,7 +1937,7 @@ theorem weierstrassSmoothOpens16_lt_smoothOrNodal16 :
   have hnotmem : p ∉ weierstrassSmoothOpensOver Z16Univ.{u} := by
     change ¬ weierstrassDiscriminant (MvPolynomial.X 0 : weierstrassCoeffRing16.{u})
       (MvPolynomial.X 1) ∉ RingHom.ker ev
-    push_neg
+    push Not
     rw [RingHom.mem_ker]
     unfold weierstrassDiscriminant ev
     simp only [map_add, map_mul, map_pow, map_ofNat, MvPolynomial.eval_X,
@@ -1900,45 +1946,34 @@ theorem weierstrassSmoothOpens16_lt_smoothOrNodal16 :
   rw [← heq] at hmem
   exact hnotmem hmem
 
-/-- **Direct bridge connecting Parts 1 and 2**: over `ℤ[1/6][f, g]`, the global `(4, 6)`
-minimality open set `minOpens46` of the explicit degree `(4, 6)` pair `(f s^4 + t^4, g s^6 + t^6)`
-on `ℙ¹` equals `S_{I_0 ∪ I_1} = D(f) ∪ D(g)` identically! -/
-theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
-    weierstrassSmoothOrNodalOpens16.{u} =
+/-- Abstract helper avoiding `AddMonoidAlgebra.commSemiring` vs `CommRing.toCommSemiring`
+diamonds: for any commutative ring `R` with `4 ∈ Rˣ` and any `f, g : R`, the open subset
+`D(f) ⊔ D(g) ⊆ Spec R` equals `minOpens46 (f s^4 + t^4) (g s^6 + t^6)`. -/
+private theorem basicOpen_sup_eq_minOpens46_aux {R : Type u} [CommRing R] (f g : R)
+    (h4unit : IsUnit (4 : R)) :
+    (PrimeSpectrum.basicOpen f ⊔ PrimeSpectrum.basicOpen g : (Spec (CommRingCat.of R)).Opens) =
       minOpens46
-        (MvPolynomial.C (MvPolynomial.X 0 : weierstrassCoeffRing16.{u}) *
-            MvPolynomial.X p1S.{u} ^ 4 + MvPolynomial.X p1T.{u} ^ 4)
-        (MvPolynomial.C (MvPolynomial.X 1 : weierstrassCoeffRing16.{u}) *
-            MvPolynomial.X p1S.{u} ^ 6 + MvPolynomial.X p1T.{u} ^ 6) := by
-  let R := weierstrassCoeffRing16.{u}
+        (MvPolynomial.C f * MvPolynomial.X p1S.{u} ^ 4 + MvPolynomial.X p1T.{u} ^ 4)
+        (MvPolynomial.C g * MvPolynomial.X p1S.{u} ^ 6 + MvPolynomial.X p1T.{u} ^ 6) := by
   let F : MvPolynomial P1Coord.{u} R :=
-    MvPolynomial.C (MvPolynomial.X 0) * MvPolynomial.X p1S.{u} ^ 4 + MvPolynomial.X p1T.{u} ^ 4
+    MvPolynomial.C f * MvPolynomial.X p1S.{u} ^ 4 + MvPolynomial.X p1T.{u} ^ 4
   let G : MvPolynomial P1Coord.{u} R :=
-    MvPolynomial.C (MvPolynomial.X 1) * MvPolynomial.X p1S.{u} ^ 6 + MvPolynomial.X p1T.{u} ^ 6
+    MvPolynomial.C g * MvPolynomial.X p1S.{u} ^ 6 + MvPolynomial.X p1T.{u} ^ 6
   have hFhom : F.IsHomogeneous 4 :=
     ((MvPolynomial.isHomogeneous_X_pow p1S.{u} 4).C_mul _).add
       (MvPolynomial.isHomogeneous_X_pow p1T.{u} 4)
   have hGhom : G.IsHomogeneous 6 :=
     ((MvPolynomial.isHomogeneous_X_pow p1S.{u} 6).C_mul _).add
       (MvPolynomial.isHomogeneous_X_pow p1T.{u} 6)
-  have h4unit : IsUnit (4 : R) := by
-    obtain ⟨u, hu⟩ := isUnit_six_Z16Univ.{u}
-    have h2 : IsUnit (2 : Z16Univ.{u}) :=
-      IsUnit.of_mul_eq_one (3 * ↑(u⁻¹ : Z16Univ.{u}ˣ)) (by
-        have hinv : (u : Z16Univ.{u}) * ↑(u⁻¹ : Z16Univ.{u}ˣ) = 1 := Units.mul_inv u
-        rw [hu] at hinv
-        linear_combination hinv)
-    simpa only [show (2 : Z16Univ.{u}) ^ 2 = 4 by norm_num, map_ofNat] using
-      IsUnit.map (MvPolynomial.C : Z16Univ.{u} →+* R) (h2.pow 2)
   apply TopologicalSpace.Opens.ext
   ext p
-  simp only [TopologicalSpace.Opens.mem_coe, minOpens46, Set.mem_compl_iff]
+  change (p : PrimeSpectrum R) ∈ PrimeSpectrum.basicOpen f ⊔ PrimeSpectrum.basicOpen g ↔
+    p ∉ nonMinimalBaseSet46 F G
   constructor
   · intro hp ⟨b, hb, hbp⟩
     have hb_over : Ideal.comap (MvPolynomial.C : R →+* MvPolynomial P1Coord.{u} R)
         b.asHomogeneousIdeal.toIdeal = p.asIdeal := by
       rw [← projSpace_toSpec_asIdeal b, hbp]
-    -- The `(0, 3)` Hasse derivative of `F` is `4 * t`, forcing `t ∈ b`.
     have hdF3 : mvHasseDeriv (Finsupp.single p1T.{u} 3) F =
         MvPolynomial.C (4 : R) * MvPolynomial.X p1T.{u} := by
       ext γ
@@ -1946,36 +1981,34 @@ theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
       have hsum_coeff : F.coeff (γ + Finsupp.single p1T.{u} 3) =
           if γ = Finsupp.single p1T.{u} 1 then 1 else 0 := by
         dsimp only [F]
-        rw [MvPolynomial.coeff_add, MvPolynomial.coeff_C_mul,
+        rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, MvPolynomial.coeff_C_mul,
           MvPolynomial.coeff_X_pow, MvPolynomial.coeff_X_pow]
         have hne1 : Finsupp.single p1S.{u} 4 ≠ γ + Finsupp.single p1T.{u} 3 := by
           intro h
-          have := congrArg (fun f : P1Coord.{u} →₀ ℕ => f p1T.{u}) h
+          have := congrArg (fun h' : P1Coord.{u} →₀ ℕ => h' p1T.{u}) h
           simp [p1S_ne_p1T.{u}] at this
         have hiff : Finsupp.single p1T.{u} 4 = γ + Finsupp.single p1T.{u} 3 ↔
             Finsupp.single p1T.{u} 1 = γ := by
           constructor
           · intro h; ext i
-            have hi := congrArg (fun f : P1Coord.{u} →₀ ℕ => f i) h
+            have hi := congrArg (fun h' : P1Coord.{u} →₀ ℕ => h' i) h
             rcases p1Coord_cases i with rfl | rfl
             · simpa [p1S_ne_p1T.{u}] using hi
             · simp at hi; simp; omega
           · rintro rfl; ext i
             rcases p1Coord_cases i with rfl | rfl <;> simp [p1S_ne_p1T.{u}]
-        rw [if_neg hne1, mul_zero, zero_add]
+        rw [ite_eq_right hne1, mul_zero, zero_add]
         by_cases h : γ = Finsupp.single p1T.{u} 1
-        · rw [if_pos h, if_pos (hiff.mpr h.symm)]
-        · rw [if_neg h, if_neg (mt hiff.mp (Ne.symm h))]
+        · rw [ite_eq_left h, ite_eq_left (hiff.mpr h.symm)]
+        · rw [ite_eq_right h, ite_eq_right (mt hiff.mp (Ne.symm h))]
       rw [hsum_coeff]
       by_cases h : γ = Finsupp.single p1T.{u} 1
       · subst h
-        rw [if_pos rfl, if_pos rfl, mul_one, mul_one, Finsupp.prod_single_index (by simp)]
+        rw [ite_eq_left rfl, ite_eq_left rfl, mul_one, mul_one, Finsupp.prod_single_index (by simp)]
         simp [show Nat.choose (1 + 3) 3 = 4 by decide]
-      · rw [if_neg h, if_neg (Ne.symm h), mul_zero, mul_zero]
-    have h4t : MvPolynomial.C (4 : R) * MvPolynomial.X p1T.{u} ∈ b.asHomogeneousIdeal := by
-      have hm := hb (Or.inl ⟨Finsupp.single p1T.{u} 3, by rw [Finsupp.degree_single]; decide,
-        hdF3.symm⟩)
-      exact hm
+      · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_zero, mul_zero]
+    have h4t : MvPolynomial.C (4 : R) * MvPolynomial.X p1T.{u} ∈ b.asHomogeneousIdeal :=
+      hb (Or.inl ⟨Finsupp.single p1T.{u} 3, by rw [Finsupp.degree_single]; decide, hdF3.symm⟩)
     have ht_mem : MvPolynomial.X p1T.{u} ∈ b.asHomogeneousIdeal := by
       rcases b.isPrime.mem_or_mem h4t with h4m | htm
       · exfalso
@@ -1991,23 +2024,19 @@ theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
       rcases p1Coord_cases i with rfl | rfl
       · exact hsm
       · exact ht_mem
-    have hF_mem : F ∈ b.asHomogeneousIdeal := by
-      simpa only [mvHasseDeriv_zero] using hb (Or.inl ⟨0, by simp, by simp⟩)
-    have hG_mem : G ∈ b.asHomogeneousIdeal := by
-      simpa only [mvHasseDeriv_zero] using hb (Or.inr ⟨0, by simp, by simp⟩)
-    have hf_mem : MvPolynomial.X 0 ∈ p.asIdeal := by
+    have hF_mem : F ∈ b.asHomogeneousIdeal := hb (Or.inl ⟨0, by simp, (mvHasseDeriv_zero _).symm⟩)
+    have hG_mem : G ∈ b.asHomogeneousIdeal := hb (Or.inr ⟨0, by simp, (mvHasseDeriv_zero _).symm⟩)
+    have hf_mem : f ∈ p.asIdeal := by
       rw [← hb_over, Ideal.mem_comap]
-      have h1 : MvPolynomial.C (MvPolynomial.X 0 : R) * MvPolynomial.X p1S.{u} ^ 4 ∈
-          b.asHomogeneousIdeal.toIdeal := by
+      have h1 : MvPolynomial.C f * MvPolynomial.X p1S.{u} ^ 4 ∈ b.asHomogeneousIdeal.toIdeal := by
         have ht4 := b.asHomogeneousIdeal.toIdeal.pow_mem_of_mem ht_mem 4 (by decide)
         simpa only [F, add_sub_cancel_right] using b.asHomogeneousIdeal.toIdeal.sub_mem hF_mem ht4
       rcases b.isPrime.mem_or_mem h1 with hcm | hsm
       · exact hcm
       · exact False.elim (hs_not (b.isPrime.mem_of_pow_mem 4 hsm))
-    have hg_mem : MvPolynomial.X 1 ∈ p.asIdeal := by
+    have hg_mem : g ∈ p.asIdeal := by
       rw [← hb_over, Ideal.mem_comap]
-      have h1 : MvPolynomial.C (MvPolynomial.X 1 : R) * MvPolynomial.X p1S.{u} ^ 6 ∈
-          b.asHomogeneousIdeal.toIdeal := by
+      have h1 : MvPolynomial.C g * MvPolynomial.X p1S.{u} ^ 6 ∈ b.asHomogeneousIdeal.toIdeal := by
         have ht6 := b.asHomogeneousIdeal.toIdeal.pow_mem_of_mem ht_mem 6 (by decide)
         simpa only [G, add_sub_cancel_right] using b.asHomogeneousIdeal.toIdeal.sub_mem hG_mem ht6
       rcases b.isPrime.mem_or_mem h1 with hcm | hsm
@@ -2021,22 +2050,23 @@ theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
     by_contra hnot
     apply hp
     rw [TopologicalSpace.Opens.mem_sup] at hnot
-    push_neg at hnot
-    have hf_mem : (MvPolynomial.X 0 : R) ∈ p.asIdeal := by by_contra h; exact hnot.1 h
-    have hg_mem : (MvPolynomial.X 1 : R) ∈ p.asIdeal := by by_contra h; exact hnot.2 h
-    letI : IsDomain (R ⧸ p.asIdeal) := Ideal.Quotient.isDomain p.asIdeal
+    push Not at hnot
+    have hf_mem : f ∈ p.asIdeal := by by_contra h; exact hnot.1 h
+    have hg_mem : g ∈ p.asIdeal := by by_contra h; exact hnot.2 h
+    have : IsDomain (R ⧸ p.asIdeal) :=
+      @Ideal.Quotient.isDomain R _ p.asIdeal (p : PrimeSpectrum R).isPrime
     let K := FractionRing (R ⧸ p.asIdeal)
     let ψ : R →+* K := (algebraMap (R ⧸ p.asIdeal) K).comp (Ideal.Quotient.mk p.asIdeal)
     let a : P1Coord.{u} → K := fun i => if i = p1S.{u} then 1 else 0
     have haS : a p1S.{u} ≠ 0 := by simp [a]
     let b := projPointOfTuple ψ a p1S.{u} haS
     refine ⟨b, ?_, ?_⟩
-    · rw [nonMinimalProjLocus46, ProjectiveSpectrum.mem_zeroLocus]
+    · change nonMinimalProjSet46 F G ⊆ b.asHomogeneousIdeal
       rintro P (⟨α, hα, rfl⟩ | ⟨α, hα, rfl⟩)
       · obtain ⟨e, he⟩ := mvHasseDeriv_exists_isHomogeneous α hFhom
         refine (projPointOfTuple_mem_iff_of_isHomogeneous ψ a p1S.{u} haS he).mpr ?_
-        have hf0 : ψ (MvPolynomial.X 0) = 0 := by
-          change algebraMap _ K (Ideal.Quotient.mk p.asIdeal (MvPolynomial.X 0)) = 0
+        have hf0 : ψ f = 0 := by
+          change algebraMap _ K (Ideal.Quotient.mk p.asIdeal f) = 0
           rw [Ideal.Quotient.eq_zero_iff_mem.mpr hf_mem, map_zero]
         have hmapF : MvPolynomial.map ψ F = MvPolynomial.X p1T.{u} ^ 4 := by
           simp [F, hf0]
@@ -2049,8 +2079,8 @@ theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
           hLfix hne_dvd hα
       · obtain ⟨e, he⟩ := mvHasseDeriv_exists_isHomogeneous α hGhom
         refine (projPointOfTuple_mem_iff_of_isHomogeneous ψ a p1S.{u} haS he).mpr ?_
-        have hg0 : ψ (MvPolynomial.X 1) = 0 := by
-          change algebraMap _ K (Ideal.Quotient.mk p.asIdeal (MvPolynomial.X 1)) = 0
+        have hg0 : ψ g = 0 := by
+          change algebraMap _ K (Ideal.Quotient.mk p.asIdeal g) = 0
           rw [Ideal.Quotient.eq_zero_iff_mem.mpr hg_mem, map_zero]
         have hmapG : MvPolynomial.map ψ G = MvPolynomial.X p1T.{u} ^ 6 := by
           simp [G, hg0]
@@ -2068,6 +2098,28 @@ theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
       change algebraMap (R ⧸ p.asIdeal) K (Ideal.Quotient.mk p.asIdeal r) = 0 ↔ _
       rw [map_eq_zero_iff _ (IsFractionRing.injective (R ⧸ p.asIdeal) K),
         Ideal.Quotient.eq_zero_iff_mem]
+
+/-- **Direct bridge connecting Parts 1 and 2**: over `ℤ[1/6][f, g]`, the global `(4, 6)`
+minimality open set `minOpens46` of the explicit degree `(4, 6)` pair `(f s^4 + t^4, g s^6 + t^6)`
+on `ℙ¹` equals `S_{I_0 ∪ I_1} = D(f) ∪ D(g)` identically! -/
+theorem weierstrassSmoothOrNodalOpens16_eq_minOpens46 :
+    weierstrassSmoothOrNodalOpens16.{u} =
+      minOpens46
+        (MvPolynomial.C (MvPolynomial.X 0 : weierstrassCoeffRing16.{u}) *
+            MvPolynomial.X p1S.{u} ^ 4 + MvPolynomial.X p1T.{u} ^ 4)
+        (MvPolynomial.C (MvPolynomial.X 1 : weierstrassCoeffRing16.{u}) *
+            MvPolynomial.X p1S.{u} ^ 6 + MvPolynomial.X p1T.{u} ^ 6) := by
+  have h4unit : IsUnit (4 : weierstrassCoeffRing16.{u}) := by
+    obtain ⟨u, hu⟩ := isUnit_six_Z16Univ.{u}
+    have h2 : IsUnit (2 : Z16Univ.{u}) :=
+      IsUnit.of_mul_eq_one (3 * ↑(u⁻¹ : Z16Univ.{u}ˣ)) (by
+        have hinv : (u : Z16Univ.{u}) * ↑(u⁻¹ : Z16Univ.{u}ˣ) = 1 := Units.mul_inv u
+        rw [hu] at hinv
+        linear_combination hinv)
+    simpa only [show (2 : Z16Univ.{u}) ^ 2 = 4 by norm_num, map_ofNat] using
+      IsUnit.map (MvPolynomial.C : Z16Univ.{u} →+* weierstrassCoeffRing16.{u}) (h2.pow 2)
+  exact basicOpen_sup_eq_minOpens46_aux
+    (MvPolynomial.X 0 : weierstrassCoeffRing16.{u}) (MvPolynomial.X 1) h4unit
 
 /-- **Exact characterization of `S_{I_0 ∪ I_1}`**: a morphism `x : S ⟶ Spec R[f, g]` factors
 through `D(f) ∪ D(g)` if and only if the basic opens of the pulled-back sections `f_S, g_S` cover
@@ -2093,10 +2145,9 @@ theorem factors_through_smoothOrNodal_iff {R : Type u} [CommRing R] {S : Scheme.
         PrimeSpectrum.basicOpen (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) :=
       basicOpen_eq_of_affine (R := CommRingCat.of (MvPolynomial (Fin 2) R)) (MvPolynomial.X 1)
     rw [weierstrassSmoothOrNodalOpensOver, ← h0, ← h1]
-    apply TopologicalSpace.Opens.ext
-    change x ⁻¹' _ = _
-    rw [TopologicalSpace.Opens.coe_sup, Set.preimage_union]
-    change (x ⁻¹ᵁ _ : Set S) ∪ (x ⁻¹ᵁ _ : Set S) = _
+    change x ⁻¹ᵁ (Spec (CommRingCat.of (MvPolynomial (Fin 2) R))).basicOpen _ ⊔
+      x ⁻¹ᵁ (Spec (CommRingCat.of (MvPolynomial (Fin 2) R))).basicOpen _ =
+      S.basicOpen fS ⊔ S.basicOpen gS
     rw [Scheme.preimage_basicOpen_top, Scheme.preimage_basicOpen_top]
     rfl
   rw [← hpre]
@@ -2149,7 +2200,9 @@ theorem literal_a3_on_smooth_min_locus {R : Type u} [CommRing R] {m : ℕ}
   refine ⟨hrange, ?_, hunit⟩
   rintro _ ⟨t, rfl⟩
   have ht := hrange ⟨t, rfl⟩
-  simpa only [Scheme.Hom.comp_apply] using ht.1.2
+  have ht2 : L.totalOpens.ι (x (g t)) ∈ Spec.map (CommRingCat.ofHom ev) ⁻¹ᵁ minOpens46 F G :=
+    ht.1.2
+  simpa only [Scheme.Hom.comp_apply] using ht2
 
 /-- The unconditional full scheme-level Weierstrass rule `k σ + p π^* Δ` restricted to the
 larger open smooth+nodal locus `S_{I_0 ∪ I_1} = D(f) ∪ D(g) ⊆ Spec ℤ[f, g]`. -/
@@ -2194,6 +2247,8 @@ def weierstrassSmoothOrNodal16ToOpens :
       rintro _ ⟨q, rfl⟩
       change weierstrassParamScheme16ToParam.{u} q.val ∈ weierstrassSmoothOrNodalOpens.{u}
       have hq := q.2
+      dsimp only [weierstrassSmoothOrNodalOpens16, weierstrassSmoothOrNodalOpens,
+        weierstrassSmoothOrNodalOpensOver] at hq ⊢
       rw [TopologicalSpace.Opens.mem_sup] at hq ⊢
       rcases hq with h0 | h1
       · left; change MvPolynomial.map _ (MvPolynomial.X 0) ∉ q.val.asIdeal
@@ -2218,25 +2273,33 @@ theorem weierstrass_smooth_I0_no_singular_prime {k : Type u} [Field k]
   rintro ⟨hpx, hpy⟩
   let W := shortWeierstrassCurve f g
   let Q := affineRing W ⧸ p.asIdeal
-  haveI : IsDomain Q := Ideal.Quotient.isDomain p.asIdeal
+  have : IsDomain Q := Ideal.Quotient.isDomain p.asIdeal
   let q : affineRing W →+* Q := Ideal.Quotient.mk p.asIdeal
   let ι : k →+* Q := q.comp (algebraMap k (affineRing W))
-  set x : Q := q (affineX W)
-  set y : Q := q (affineY W)
+  set x : Q := q (WeierstrassCurve.affineX W)
+  set y : Q := q (WeierstrassCurve.affineY W)
+  have ha1 : W.a₁ = 0 := rfl
+  have ha2 : W.a₂ = 0 := rfl
+  have ha3 : W.a₃ = 0 := rfl
+  have ha4 : W.a₄ = f := rfl
+  have ha6 : W.a₆ = g := rfl
   have heq : y ^ 2 = x ^ 3 + ι f * x + ι g := by
-    have h := congrArg q (affine_relation W)
-    simp only [W, shortWeierstrassCurve, map_add, map_sub, map_mul, map_pow, map_zero,
-      zero_mul, add_zero] at h
+    have h := congrArg q (WeierstrassCurve.affine_relation W)
+    rw [ha1, ha2, ha3, ha4, ha6] at h
+    simp only [map_add, map_sub, map_mul, map_pow, map_zero, zero_mul, add_zero] at h
     linear_combination h
   have hx : 3 * x ^ 2 + ι f = 0 := by
     have h := Ideal.Quotient.eq_zero_iff_mem.mpr hpx
-    simp only [affineGradientX, W, shortWeierstrassCurve, map_sub, map_add, map_mul, map_pow,
-      map_zero, map_ofNat, zero_mul, add_zero, zero_sub, neg_eq_zero] at h
+    unfold affineGradientX at h
+    rw [ha1, ha2, ha4] at h
+    simp only [map_sub, map_add, map_mul, map_pow, map_zero, map_ofNat, zero_mul, add_zero,
+      zero_sub, neg_eq_zero] at h
     exact h
   have hy : 2 * y = 0 := by
     have h := Ideal.Quotient.eq_zero_iff_mem.mpr hpy
-    simp only [affineGradientY, W, shortWeierstrassCurve, map_add, map_mul, map_zero, map_ofNat,
-      zero_mul, add_zero] at h
+    unfold affineGradientY at h
+    rw [ha1, ha3] at h
+    simp only [map_add, map_mul, map_zero, map_ofNat, zero_mul, add_zero] at h
     exact h
   have h2Q : (2 : Q) ≠ 0 := by
     intro h0; exact h2 (ι.injective (by simpa only [map_ofNat, map_zero] using h0))
@@ -2347,13 +2410,18 @@ theorem nodal_cubic_factorization {k : Type*} [Field k]
       (Polynomial.X - Polynomial.C x₀) ^ 2 * (Polynomial.X + Polynomial.C (2 * x₀)) ∧
     x₀ ≠ -2 * x₀ := by
   obtain ⟨hf_eq, hg_eq, _, h3x₀⟩ := nodal_relations h2 h3 hfg hΔ
-  intro x₀
+  dsimp only
+  set x₀ := nodalX0 f g
+  have hf' : f = -3 * x₀ ^ 2 := hf_eq
+  have hg' : g = 2 * x₀ ^ 3 := hg_eq
+  have h3x₀' : 3 * x₀ ≠ 0 := h3x₀
+  clear_value x₀
   constructor
-  · rw [hf_eq, hg_eq]
+  · rw [hf', hg']
     simp only [map_mul, map_neg, map_pow, map_ofNat]
     ring
   · intro heq
-    apply h3x₀
+    apply h3x₀'
     linear_combination heq
 
 /-- The point `(x₀, 0)` lies on the `I_1` curve and both partial derivatives vanish there. -/
@@ -2366,16 +2434,22 @@ theorem nodal_point_equation_and_singular {k : Type u} [Field k]
       W.toAffine.polynomialX.evalEval x₀ 0 = 0 ∧
       W.toAffine.polynomialY.evalEval x₀ 0 = 0 := by
   obtain ⟨hf_eq, hg_eq, _, _⟩ := nodal_relations h2 h3 hfg hΔ
-  intro W x₀
+  dsimp only
+  set x₀ := nodalX0 f g
+  have hf' : f = -3 * x₀ ^ 2 := hf_eq
+  have hg' : g = 2 * x₀ ^ 3 := hg_eq
+  clear_value x₀
   refine ⟨?_, ?_, ?_⟩
   · rw [WeierstrassCurve.Affine.equation_iff']
-    simp only [W, shortWeierstrassCurve, hf_eq, hg_eq]
+    change 0 ^ 2 + 0 * x₀ * 0 + 0 * 0 - (x₀ ^ 3 + 0 * x₀ ^ 2 + f * x₀ + g) = 0
+    rw [hf', hg']
     ring
   · rw [WeierstrassCurve.Affine.evalEval_polynomialX]
-    simp only [W, shortWeierstrassCurve, hf_eq]
+    change 0 * 0 - (3 * x₀ ^ 2 + 2 * 0 * x₀ + f) = 0
+    rw [hf']
     ring
   · rw [WeierstrassCurve.Affine.evalEval_polynomialY]
-    simp only [W, shortWeierstrassCurve]
+    change 2 * 0 + 0 * x₀ + 0 = 0
     ring
 
 /-- **Exact shifted equation and nondegenerate quadratic tangent cone of the `I_1` node**:
@@ -2395,25 +2469,31 @@ theorem nodal_shifted_equation_and_tangent_cone {k : Type*} [Field k]
     (∀ α : k, α ^ 2 = 3 * x₀ →
       (∀ u v : k, v ^ 2 - 3 * x₀ * u ^ 2 = (v - α * u) * (v + α * u)) ∧ α ≠ -α) := by
   obtain ⟨hf_eq, hg_eq, hx₀, _⟩ := nodal_relations h2 h3 hfg hΔ
-  intro x₀
+  dsimp only
+  set x₀ := nodalX0 f g
+  have hf' : f = -3 * x₀ ^ 2 := hf_eq
+  have hg' : g = 2 * x₀ ^ 3 := hg_eq
+  have hx₀' : x₀ ≠ 0 := hx₀
+  clear_value x₀
   have h12 : (12 : k) ≠ 0 := by
     have : (12 : k) = 2 * 2 * 3 := by norm_num
     rw [this]; exact mul_ne_zero (mul_ne_zero h2 h2) h3
-  have hdet : Matrix.det (![![-6 * x₀, 0], ![0, 2]] : Matrix (Fin 2) (Fin 2) k) = -12 * x₀ := by
-    rw [Matrix.det_fin_two]; simp; ring
-  refine ⟨fun u v => by rw [hf_eq, hg_eq]; ring,
+  have hdet : Matrix.det (![![-6 * x₀, 0], ![0, 2]] : Matrix (Fin 2) (Fin 2) k) = -12 * x₀ :=
+    (Matrix.det_fin_two (![![-6 * x₀, 0], ![0, 2]] : Matrix (Fin 2) (Fin 2) k)).trans
+      (by simp; ring)
+  refine ⟨fun u v => by rw [hf', hg']; ring,
     hdet,
-    by rw [hdet]; exact mul_ne_zero (neg_ne_zero.mpr h12) hx₀,
+    by rw [hdet]; exact mul_ne_zero (neg_ne_zero.mpr h12) hx₀',
     by ring,
-    mul_ne_zero h12 hx₀,
+    mul_ne_zero h12 hx₀',
     ?_⟩
   intro α hα
-  refine ⟨fun u v => by linear_combination -u ^ 2 * hα, ?_⟩
+  refine ⟨fun u v => by linear_combination u ^ 2 * hα, ?_⟩
   intro heq
   have h2α : 2 * α = 0 := by linear_combination heq
   have hα0 : α = 0 := (mul_eq_zero.mp h2α).resolve_left h2
   rw [hα0, zero_pow two_ne_zero] at hα
-  exact mul_ne_zero h3 hx₀ hα.symm
+  exact mul_ne_zero h3 hx₀' hα.symm
 
 /-- **Unique singular point of the `I_1` nodal fiber (scheme-theoretic, via Aglib `SmoothLoci`)**:
 on `affineChart W`, `affineSingularPoint W x₀ 0 he` is the unique prime where both gradients
@@ -2529,7 +2609,8 @@ nodal `I_1` (exact factorization `(x - x₀)²(x + 2x₀)`, nondegenerate quadra
 singular point disjoint from the zero section `∞`). -/
 theorem smoothOrNodal16_fiber_dichotomy (s : weierstrassSmoothOrNodalScheme16.{u}) :
     let R := weierstrassCoeffRing16.{u}
-    letI : IsDomain (R ⧸ s.val.asIdeal) := Ideal.Quotient.isDomain s.val.asIdeal
+    have : IsDomain (R ⧸ s.val.asIdeal) :=
+      @Ideal.Quotient.isDomain R _ s.val.asIdeal (s.val : PrimeSpectrum R).isPrime
     let κ := FractionRing (R ⧸ s.val.asIdeal)
     let ev : R →+* κ := (algebraMap (R ⧸ s.val.asIdeal) κ).comp (Ideal.Quotient.mk s.val.asIdeal)
     let fs : κ := ev (MvPolynomial.X 0)
@@ -2558,7 +2639,8 @@ theorem smoothOrNodal16_fiber_dichotomy (s : weierstrassSmoothOrNodalScheme16.{u
           (∀ x : Spec (.of κ),
             infinitySection W x ≠ affineChart W (affineSingularPoint W (nodalX0 fs gs) 0 he)))) := by
   let R := weierstrassCoeffRing16.{u}
-  letI : IsDomain (R ⧸ s.val.asIdeal) := Ideal.Quotient.isDomain s.val.asIdeal
+  have : IsDomain (R ⧸ s.val.asIdeal) :=
+    @Ideal.Quotient.isDomain R _ s.val.asIdeal (s.val : PrimeSpectrum R).isPrime
   let κ := FractionRing (R ⧸ s.val.asIdeal)
   let ev : R →+* κ := (algebraMap (R ⧸ s.val.asIdeal) κ).comp (Ideal.Quotient.mk s.val.asIdeal)
   let fs : κ := ev (MvPolynomial.X 0)
@@ -2573,7 +2655,9 @@ theorem smoothOrNodal16_fiber_dichotomy (s : weierstrassSmoothOrNodalScheme16.{u
   have h3 : (3 : κ) ≠ 0 := by
     intro h0; apply h6; rw [show (6 : κ) = 2 * 3 by norm_num, h0, mul_zero]
   have hfg : fs ≠ 0 ∨ gs ≠ 0 := by
-    have hs := s.2
+    have hs : (s.val : PrimeSpectrum R) ∈
+        PrimeSpectrum.basicOpen (MvPolynomial.X 0 : R) ⊔
+          PrimeSpectrum.basicOpen (MvPolynomial.X 1 : R) := s.2
     rw [TopologicalSpace.Opens.mem_sup] at hs
     rcases hs with h0 | h1
     · left
@@ -2640,7 +2724,7 @@ theorem isFiberSLC_smoothOrNodal (τ : WeierstrassFiberType) {t : ℚ}
 strict positivity of `weierstrassVolCoeff d c` for all `d ≥ 1`, and strict positivity of
 `sectionLogDisc t = 1 - t` (smooth if `t = 0`, klt if `t > 0`, hence `slc`). -/
 theorem smooth_locus_ampleness_and_stability {c t : ℚ}
-    (hc : (1 : ℚ) / 12 < c) (ht0 : 0 ≤ t) (ht1 : t < 1) :
+    (hc : (1 : ℚ) / 12 < c) (_ht0 : 0 ≤ t) (ht1 : t < 1) :
     0 < 36 * c - 3 ∧
       (∀ d : ℕ, 1 ≤ d → 0 < weierstrassVolCoeff d c) ∧
       0 < sectionLogDisc t ∧
