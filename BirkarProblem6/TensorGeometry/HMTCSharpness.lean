@@ -129,7 +129,8 @@ theorem hmtc_threshold_extremal_witness {q : ℕ} (hq : 0 < q)
   have heq_one : multB () () + t₀ * ((∑ j : Fin q, P.exp () () j) + b * multB () ()) = 1 := by
     rw [hsum_exp]
     dsimp only [multB, t₀]
-    field_simp [hdenom.ne']
+    have hdenom' : β * b + (q : ℝ) * H₀ ≠ 0 := by linarith
+    field_simp [hdenom']
     ring
   refine ⟨rfl, fun _ => rfl, rfl, rfl, rfl, ht₀_pos, ⟨hH₀, fun _ => le_rfl⟩,
     fun _ _ _ => le_rfl, ?_, heq_one, ?_⟩
@@ -680,7 +681,7 @@ theorem weierstrass_bounded_family_diag_vs_sylvester_slack (M : ℕ) (hM : 1 ≤
   · obtain ⟨t₀_diag, ht₀_diag_eq, _, hdiag_b, _⟩ :=
       uniform_family_codim1_klt_threshold (by decide : 0 < 1) P_diag hU_diag
         (le_refl (0 : ℝ)) (le_refl (0 : ℝ)) zero_lt_one
-        (by linarith [hHΔ_pos] : 0 < 0 * 0 + (1 : ℝ) * HΔ)
+        (by rw [Nat.cast_one]; linarith [hHΔ_pos] : 0 < 0 * 0 + ((1 : ℕ) : ℝ) * HΔ)
         (fun _ _ => 0) (fun _ _ _ => le_rfl)
     have hteq : t₀_diag = 1 / HΔ := by rw [ht₀_diag_eq]; congr 1 <;> ring
     intro x p hp t ht0 ht_lt_t
@@ -711,12 +712,14 @@ theorem weierstrass_sylvester_vs_disc_asymptotic_ratio :
     tendsto_const_nhds.add h2
   have hlow : Tendsto (fun M : ℝ => (5 : ℝ) / (3 + Real.log 31 / Real.log M))
       atTop (𝓝 (5 / 3)) := by
-    simpa using (tendsto_const_nhds (x := (5 : ℝ))).div hden (by norm_num : (3 : ℝ) + 0 ≠ 0)
+    have h := (tendsto_const_nhds (x := (5 : ℝ))).div hden (by norm_num : (3 : ℝ) + 0 ≠ 0)
+    simpa [Pi.div_def] using h
   have hup : Tendsto
       (fun M : ℝ =>
         (5 + ((5 / 2 : ℝ) * Real.log 36) / Real.log M) / (3 + Real.log 31 / Real.log M))
       atTop (𝓝 (5 / 3)) := by
-    simpa using hnum.div hden (by norm_num : (3 : ℝ) + 0 ≠ 0)
+    have h := hnum.div hden (by norm_num : (3 : ℝ) + 0 ≠ 0)
+    simpa [Pi.div_def] using h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow hup ?_ ?_
   · filter_upwards [eventually_ge_atTop (2 : ℝ)] with M hM
     have hM_pos : 0 < M := by linarith

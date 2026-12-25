@@ -331,7 +331,6 @@ theorem nondiagTensor3_tight_height_and_diagLoss {w lam : ℝ} (hw : 0 < w) (hla
       Real.log (1 / 4 : ℝ) at hpf
   rw [hfrob5] at hpf
   have hdiag := (tensor222_hyperdet_diagLoss_tight_comparison nondiagTensor3 hne {5} hw hlam).1
-  dsimp only at hdiag
   simp only [Finset.sum_singleton, Nat.cast_ofNat, hfrob5] at hdiag
   exact ⟨hbf.1, hbf.2.1, hbf.2.2.1, hbf.2.2.2.1, price_arch_nondiagTensor3.2, hpf, hdiag⟩
 
@@ -416,14 +415,15 @@ theorem tangentIIstar_codim1_blind_spot_no_go
     (∀ δ : ℚ, 0 < δ → ∃ m : ℕ, 1 ≤ m ∧ ∃ u : ℚ, 0 < u ∧ u < δ ∧ codimTwoPairLogDisc m u < 0) ∧
     (¬ ∃ δ₃ : ℚ, 0 < δ₃ ∧ ∀ m : ℕ, 1 ≤ m → ∀ u : ℚ,
       0 < u → u < δ₃ → 0 < codimTwoPairLogDisc m u) := by
-  have hdenom : 0 < b * β + (1 : ℝ) * 22 := by
+  have hdenom : 0 < b * β + ((1 : ℕ) : ℝ) * 22 := by
+    rw [Nat.cast_one]
     have := mul_nonneg hb hβ0
     linarith
   obtain ⟨t₀, ht₀_eq, ht₀_pos, hcodim1, hcard⟩ :=
     uniform_family_codim1_klt_threshold (by decide : 0 < 1) tangentIIstarCodim1PriceInput
       tangentIIstarCodim1PriceInput_uniform_height hb hβ0 hβ1 hdenom multB
       (fun m p _ => hB_le m p)
-  rw [one_mul] at ht₀_eq
+  simp only [Nat.cast_one, one_mul] at ht₀_eq
   refine ⟨tangentIIstarCodim1PriceInput_uniform_height,
     ⟨t₀, ht₀_eq, ht₀_pos,
       fun m p t ht0 ht_lt => hcodim1 m p (Finset.mem_univ p) t ht0 ht_lt,
@@ -676,7 +676,7 @@ theorem exists_bounded_weierstrass_weakSimAdelicInput (M : ℕ) :
 def intKroneckerToQ {q₁ n₁ q₂ n₂ : ℕ}
     (A : Matrix (Fin q₁) (Fin n₁) ℤ) (B : Matrix (Fin q₂) (Fin n₂) ℤ) :
     ((Fin q₁ × Fin q₂) × (Fin n₁ × Fin n₂)) → ℚ :=
-  fun ij => ((A ⊗ₖ B) ij.1 ij.2 : ℚ)
+  fun ij => (((A ⊗ₖ B) ij.1 ij.2 : ℤ) : ℚ)
 
 /-- Standard unit-distance planar layout for a Kronecker product matrix `A ⊗ₖ B`. -/
 noncomputable def stdKroneckerLayout (q₁ n₁ q₂ n₂ : ℕ) :
@@ -695,12 +695,14 @@ private theorem frobeniusNormSq_int_pos_of_ne_zero {q n : ℕ}
   ext i j
   have hrow : ∑ j' : Fin n, ((A i j' : ℤ) : ℝ) ^ 2 = 0 :=
     le_antisymm
-      ((Finset.single_le_sum (fun i' _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
+      ((Finset.single_le_sum (f := fun i' => ∑ j' : Fin n, ((A i' j' : ℤ) : ℝ) ^ 2)
+        (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
         (Finset.mem_univ i)).trans_eq hz)
       (Finset.sum_nonneg fun _ _ => sq_nonneg _)
   have hsq : ((A i j : ℤ) : ℝ) ^ 2 = 0 :=
     le_antisymm
-      ((Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ j)).trans_eq hrow)
+      ((Finset.single_le_sum (f := fun j' => ((A i j' : ℤ) : ℝ) ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ j)).trans_eq hrow)
       (sq_nonneg _)
   have hcast : ((A i j : ℤ) : ℝ) = 0 := sq_eq_zero_iff.mp hsq
   exact_mod_cast hcast
@@ -751,7 +753,7 @@ theorem price_arch_int_kronecker_add {q₁ n₁ q₂ n₂ : ℕ}
           frobeniusNormSq (B.map (Int.castRingHom ℝ)) := by
     rw [← kronecker_frobeniusNormSq_mul (A.map (Int.castRingHom ℝ)) (B.map (Int.castRingHom ℝ))]
     simp only [Fintype.sum_prod_type, Matrix.kronecker_apply, Matrix.map_apply, Int.cast_mul,
-      eq_intCast]
+      Int.coe_castRingHom]
   have hAB_pos :
       0 < ∑ ij : (Fin q₁ × Fin q₂) × (Fin n₁ × Fin n₂), (((A ⊗ₖ B) ij.1 ij.2 : ℤ) : ℝ) ^ 2 := by
     rw [hAB_eq]
@@ -760,10 +762,11 @@ theorem price_arch_int_kronecker_add {q₁ n₁ q₂ n₂ : ℕ}
     (fun ij : (Fin q₁ × Fin q₂) × (Fin n₁ × Fin n₂) => (A ⊗ₖ B) ij.1 ij.2) hAB_pos
   have h2 := price_arch_int_eq_half_log (fun ij : Fin q₁ × Fin n₁ => A ij.1 ij.2) hA_pos
   have h3 := price_arch_int_eq_half_log (fun ij : Fin q₂ × Fin n₂ => B ij.1 ij.2) hB_pos
-  change Price.arch (fun ij : (Fin q₁ × Fin q₂) × (Fin n₁ × Fin n₂) => ((A ⊗ₖ B) ij.1 ij.2 : ℚ)) =
-    Price.arch (fun ij : Fin q₁ × Fin n₁ => (A ij.1 ij.2 : ℚ)) +
-    Price.arch (fun ij : Fin q₂ × Fin n₂ => (B ij.1 ij.2 : ℚ))
-  rw [h1, h2, h3, hAB_eq, hA_eq, hB_eq, Real.log_mul hA_frob_pos.ne' hB_frob_pos.ne']
+  have hK : intKroneckerToQ A B =
+      (fun ij : (Fin q₁ × Fin q₂) × (Fin n₁ × Fin n₂) => (((A ⊗ₖ B) ij.1 ij.2 : ℤ) : ℚ)) := rfl
+  have hMA : intMatrixToQ A = (fun ij : Fin q₁ × Fin n₁ => ((A ij.1 ij.2 : ℤ) : ℚ)) := rfl
+  have hMB : intMatrixToQ B = (fun ij : Fin q₂ × Fin n₂ => ((B ij.1 ij.2 : ℤ) : ℚ)) := rfl
+  rw [hK, hMA, hMB, h1, h2, h3, hAB_eq, hA_eq, hB_eq, Real.log_mul hA_frob_pos.ne' hB_frob_pos.ne']
   ring
 
 /-- **Exact `Price.arch` additivity under `OAI`'s tensor product `tmul`** over `ℚ`. -/

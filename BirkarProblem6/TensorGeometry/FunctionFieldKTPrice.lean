@@ -239,7 +239,7 @@ theorem normalizedFactors_count_prod {k : Type*} [Field k] [DecidableEq k] {q : 
 theorem normalizedFactors_count_zero_of_not_mem {k : Type*} [Field k] [DecidableEq k]
     {P p : k[X]} (hnot : p ∉ (UniqueFactorizationMonoid.normalizedFactors P).toFinset) :
     (UniqueFactorizationMonoid.normalizedFactors P).count p = 0 :=
-  Multiset.count_eq_zero_of_notMem (by simpa [Multiset.mem_toFinset] using hnot)
+  Multiset.count_eq_zero_of_notMem (mt Multiset.mem_toFinset.mpr hnot)
 
 /-- Finite-place valuation `ord_p(P / Q) = ord_p(P) - ord_p(Q)` for nonzero `P, Q ∈ k[t]`. -/
 def ordFiniteRat {k : Type*} [Field k] [DecidableEq k] (P Q p : k[X]) : ℤ :=
@@ -815,9 +815,13 @@ theorem explicit_k3_global_kT_product_formula :
     rw [hΔ_deg]
     norm_num
   have hid := (global_weierstrass_kT_degree_identity 2 f g hf hg hΔ_ne).2.2.1
-  refine ⟨⟨(f, g), hΔ_ne, hf, hg⟩, rfl, hord, ?_, ?_⟩
-  · norm_num at hid; linarith
-  · norm_num at hid; exact hid
+  have hid' :
+      ∑ p ∈ (UniqueFactorizationMonoid.normalizedFactors Δ).toFinset,
+        ((UniqueFactorizationMonoid.normalizedFactors Δ).count p : ℤ) * (p.natDegree : ℤ) +
+          ordInfElliptic 2 Δ = 24 :=
+    hid.trans (by norm_num)
+  refine ⟨⟨(f, g), hΔ_ne, hf, hg⟩, rfl, hord, ?_, hid'⟩
+  · linarith
 
 /-- **Explicit sharp `q = 1` `PriceInput`** over the entire `ℙ¹_k` elliptic-surface family
 `EllipticSurfaceFam k n` (`width = 1`, `height = 12 * n`). -/

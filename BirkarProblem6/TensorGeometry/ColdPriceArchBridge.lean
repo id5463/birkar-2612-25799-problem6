@@ -88,7 +88,7 @@ theorem price_arch_int_eq_half_log {X : Type} [Fintype X] (T : X → ℤ)
     rw [finsum_eq_sum_of_fintype]
     refine Finset.sum_congr rfl fun x _ => ?_
     have hq : w ((T x : ℤ) : ℚ) = |(T x : ℝ)| := by
-      simp [Int.norm_eq_abs, Int.cast_abs]
+      simp [Int.norm_eq_abs]
     rw [hq, sq_abs]
   simp_rw [hterm]
   rw [← Finset.sum_mul, Place.sum_weight_inf ℚ, one_mul, Real.log_sqrt hpos.le]
@@ -149,7 +149,7 @@ theorem price_arch_nondiagTensor3 :
 noncomputable def ratFinPlace (p : ℕ) [hp : Fact p.Prime] : FinPlace ℚ where
   asIdeal := Ideal.comap Rat.ringOfIntegersEquiv.toRingHom (Ideal.span {(p : ℤ)})
   isPrime := by
-    haveI : (Ideal.span {(p : ℤ)}).IsPrime := by
+    have : (Ideal.span {(p : ℤ)}).IsPrime := by
       rw [Ideal.span_singleton_prime (Int.natCast_ne_zero.mpr hp.out.ne_zero)]
       exact Int.prime_iff_natAbs_prime.mpr hp.out
     exact Ideal.IsPrime.comap _
