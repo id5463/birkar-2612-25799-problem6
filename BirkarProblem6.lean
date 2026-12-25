@@ -104,4 +104,5 @@ import BirkarProblem6.ExternalCitations
 import BirkarProblem6.Core.WeierstrassPriceExample
 import BirkarProblem6.StringTheory.WeierstrassDivisionPoly
 import BirkarProblem6.Ports.Adjunction
+import BirkarProblem6.Rules.WeierstrassCommonAmbientRule
 import BirkarProblem6.TensorGeometry.GeneralHMTCBridge
