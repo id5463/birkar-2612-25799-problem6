@@ -55,6 +55,7 @@ import BirkarProblem6.StringTheory.WeierstrassHigherDimTangent
 import BirkarProblem6.StringTheory.Cy3SingularLocus
 import BirkarProblem6.StringTheory.Cy3LctSharp
 import BirkarProblem6.StringTheory.Cy3WeightedBlowupLct
+import BirkarProblem6.StringTheory.Cy3CodimTwoCollision
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.UsageB.OpenAISync2026
