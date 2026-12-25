@@ -103,7 +103,7 @@
 | `d = 1` flex / `R₂(L)`（`WeierstrassFlex*`、`PolarizedFlexLevel`、`RelativePicLevelBridge`、`WeierstrassJet*`、`WeierstrassPsiSeparable`、`WeierstrassTangentContact`、`WeierstrassLineContact`） | 14 | 4,671 | 17.6% | **冻结归档**（实为 Birkar §6.31–6.33 特例，不删不加，不再冒充新规则） |
 | `WeierstrassCoefficientDivisor.lean` | 1 | 314 | 1.2% | **冻结归档** |
 
-- **开放 PR 处理建议（待拍板）**：PR #25 已在 `9ed1ff7` 合入；仅剩 PR #18（`agent/flex-universal`）仍为未合并状态，属 `d = 1` 冻结线，建议直接关闭。
+- **旧开放 PR 处理（已执行）**：PR #25 已在 `9ed1ff7` 合入；`d = 1` 冻结线 PR #18（`agent/flex-universal`）已于 2026-12-25 关闭（未合并）。其域层面内容已由 `WeierstrassFlexProjective.lean` 的 `projectiveFlex_isRelativeEffectiveCartier`（`CommRing` 通用的 `flexSheafMap`/`flexTwistingBundle`；任意满足 `3 ≠ 0` 的域 `k`、任意 `f, g`，含 `Δ = 0`）覆盖；非域通用底 `Spec ℤ[1/3][f, g]` 上的相对 Cartier 打包命题仍归入 `d = 1` 冻结档案，仅在该支线重新启用时再考虑重开。
 - **已知归档草稿**：`docs/archive/LogPairsAglibDraft.lean.txt`（未编译旧草稿，仅留档）。
 - **第三方许可边界**：`BirkarProblem6/Vendor/OpenAILocalMultiplier.lean` 与 `BirkarProblem6/Vendor/OAI/**`（共 32 个文件，来源 `openai/math` `25d68c07`）保留 **Apache-2.0** 版权声明，不被 `MITNC-1.0` 重授权；`LogPairs.lean` 与 `AffineLogThresholds.lean` 源于 `facebookresearch/atlas-lean`（Apache-2.0），`Aglib` 与 Mathlib 为 Apache-2.0。
 
@@ -119,9 +119,9 @@
 
 ---
 
-## 7. 待立即讨论的 4 个方向性问题
+## 7. 方向性问题（3 项待讨论，1 项已决）
 
-在动手写下一行 Lean 之前，先把这 4 个问题聊透：
+在动手写下一行 Lean 之前，先把前 3 个问题聊透（第 4 项已于 2026-12-25 拍板）：
 
 1. **要“构造”还是要“证伪/障碍”，还是“双轨并行”？**
    例如在 `d ≥ 2` 上：一边检验弦论/算术张量几何能否给出真正**不撞车 §6、满足 §3.1 零降级**的新规则（如非 jet 的 Fourier–Mukai 核或高阶张量退化除子），一边正面检查 Problem (6) 的某个要求（无标记 / 一致 `t₀` / 可重构性 / divisorial base change）在自然几何族上是否根本不成立。
@@ -129,7 +129,7 @@
    按 Birkar §2.4，允许限制子函子，但**对象本身**如果是 `((X, B), A)` 就不该偷塞 $\sigma$ 或 $\pi$。在弦论 S1（F-theory 7-brane）里，是老老实实研究“带标记纤维化子函子”，还是转向**极化本身唯一决定纤维化 / 无需额外标记**的簇类（例如特定 K3 极化、阿贝尔簇、CY3 或 Fourier–Mukai 核）？
 3. **算术张量几何（与 SIT）到底扮演什么角色？**
    是只作**工具层**（用 `Price/` 与 `thm:A3` 去控弦论/高维除子的高度、重数与阈值），还是**直接从张量几何/谱不变量本身定义新的规范除子**？（如果是后者，需要先精读 `openai/math` Dec 14 `main.tex` 与你提到的 **SIT 原文链接**。）
-4. **要不要直接关闭唯一还开着的 `d = 1` PR #18（`agent/flex-universal`），并保持工具链在 `v4.34.1`？**
+4. **【已决 2026-12-25】关闭 `d = 1` PR #18（`agent/flex-universal`），工具链保持 `v4.34.1`**：PR #18 已于 2026-12-25 关闭（未合并）——域层面 flex 相对 Cartier 结论已由 `WeierstrassFlexProjective.lean` 的 `projectiveFlex_isRelativeEffectiveCartier`（任意 `3 ≠ 0` 域 `k`、任意 `f, g`，含 `Δ = 0`）覆盖；非域通用底 `Spec ℤ[1/3][f, g]` 上的打包命题留在 `d = 1` 冻结档案，仅在该支线复活时重开。
    留在 `v4.34.1` 可以零摩擦直接复用 `openai/math`（`25d68c07`，含 60 个 `Price/` 文件）和 `aglib`；只有在确定要重度依赖 `TauCeti` / `PaperLib` 时，才值得另开分支评估升级 `v4.37.0`。
 
 ---
