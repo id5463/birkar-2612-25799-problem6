@@ -257,7 +257,7 @@ theorem dvr_square_smith_det_mult_and_diagLoss_deriv
     · subst hij; simp
     · have hv : i.val ≠ j.val := fun h => hij (Fin.ext h)
       simp [hij, hv]
-  have hmain := dvr_smith_maxMinorIdeal_and_mult hq hϖ M U V u a (hUV.trans hdiag)
+  have hmain := dvr_smith_maxMinorIdeal_and_mult (p := 0) hq hϖ M U V u a (hUV.trans hdiag)
   have hdet_mult : emultiplicity ϖ M.det = ((∑ j : Fin q, a j : ℕ) : ℕ∞) :=
     hmain.2.1 M.det (maxMinorIdeal_square M)
   refine ⟨hmain.1, hdet_mult, fun w hw => ?_⟩
@@ -347,7 +347,9 @@ theorem dvr_ramification_baseChange_compat
     · simp only [hj, ↓reduceDIte]
       by_cases hij : i.val = j.val
       · simp only [hij, ↓reduceIte, map_mul, map_pow, hram, mul_pow, ← pow_mul,
-          Units.val_mul, Units.coe_map, MonoidHom.coe_coe, Units.val_pow_eq_pow_val]
+          Units.val_mul, Units.coe_map, Units.val_pow_eq_pow_val, RingHom.coe_coe]
+        change φ (u i : R) * (v : S) ^ a i * ϖS ^ (a i * e) =
+          (v : S) ^ a i * ϖS ^ (a i * e) * φ (u i : R)
         ring
       · simp [hij]
     · simp [hj]
@@ -435,7 +437,7 @@ only on `(q, b, β, H₀)` such that for **every** member `x : Family`, **every*
 theorem uniform_family_codim1_klt_threshold {Family Place : Type*} {q : ℕ}
     (hq : 0 < q) (P : PriceInput Family Place q) {H₀ b β : ℝ}
     (hU : UniformFamilyHeightBound P H₀)
-    (hb : 0 ≤ b) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hb : 0 ≤ b) (_hβ0 : 0 ≤ β) (hβ1 : β < 1)
     (hdenom : 0 < b * β + (q : ℝ) * H₀)
     (multB : Family → Place → ℝ)
     (hB_le : ∀ x p, p ∈ P.places x → multB x p ≤ β) :
@@ -512,7 +514,7 @@ theorem exists_bounded_weierstrass_priceInput (M : ℕ) :
         29 + 5 * (x.1.1 : ℝ) ^ 2 + 2 * (x.1.2 : ℝ) ^ 2 := by
     intro x
     unfold frobeniusNormSq
-    simp [Fin.sum_univ_five, sylvesterCubic]
+    simp [Fin.sum_univ_five, sylvesterCubic, Matrix.map_apply]
     ring
   have hfrob_le : ∀ x : Fam,
       frobeniusNormSq ((sylvesterCubic x.1.1 x.1.2).map (Int.castRingHom ℝ)) ≤
@@ -631,17 +633,18 @@ theorem cayleyHyperdet_gl2_cube {R : Type*} [CommRing R]
     (g0 g1 g2 : Matrix (Fin 2) (Fin 2) R) (T : Tensor222 R) :
     cayleyHyperdet (actMode0 g0 (actMode1 g1 (actMode2 g2 T))) =
       (g0.det * g1.det * g2.det) ^ 2 * cayleyHyperdet T := by
-  have hm1 : ∀ U : Tensor222 R, cayleyHyperdet (actMode1 g1 U) = g1.det ^ 2 * cayleyHyperdet U := by
-    intro U
-    rw [← cayleyHyperdet_swap01 (actMode1 g1 U)]
-    have h : swap01 (actMode1 g1 U) = actMode0 g1 (swap01 U) := rfl
+  have hm1 : ∀ (g : Matrix (Fin 2) (Fin 2) R) (U : Tensor222 R),
+      cayleyHyperdet (actMode1 g U) = g.det ^ 2 * cayleyHyperdet U := by
+    intro g U
+    rw [← cayleyHyperdet_swap01 (actMode1 g U)]
+    have h : swap01 (actMode1 g U) = actMode0 g (swap01 U) := rfl
     rw [h, cayleyHyperdet_actMode0, cayleyHyperdet_swap01]
   have hm2 : ∀ U : Tensor222 R, cayleyHyperdet (actMode2 g2 U) = g2.det ^ 2 * cayleyHyperdet U := by
     intro U
     rw [← cayleyHyperdet_swap12 (actMode2 g2 U)]
     have h : swap12 (actMode2 g2 U) = actMode1 g2 (swap12 U) := rfl
-    rw [h, hm1, cayleyHyperdet_swap12]
-  rw [cayleyHyperdet_actMode0, hm1, hm2]
+    rw [h, hm1 g2, cayleyHyperdet_swap12]
+  rw [cayleyHyperdet_actMode0, hm1 g1, hm2]
   ring
 
 /-- Squared Frobenius norm of a real `2 × 2 × 2` tensor. -/
@@ -678,23 +681,27 @@ theorem two_mul_abs_cayleyHyperdet_le_frobSq3_sq (T : Tensor222 ℝ) :
       sq_nonneg (a000 * a101 + a010 * a111), sq_nonneg (a001 * a100 + a011 * a110),
       sq_nonneg (a010 * a100 + a011 * a101), sq_nonneg (a001 * a101 - a010 * a110)]
   have hA_bound : 2 * |A| ≤ s0 := by
-    rw [abs_le]
-    constructor
-    · dsimp [A, s0]; linarith [sq_nonneg (a000 + a011), sq_nonneg (a001 - a010)]
-    · dsimp [A, s0]; linarith [sq_nonneg (a000 - a011), sq_nonneg (a001 + a010)]
+    have h : |2 * A| ≤ s0 := abs_le.mpr
+      ⟨by dsimp [A, s0]; linarith [sq_nonneg (a000 + a011), sq_nonneg (a001 - a010)],
+       by dsimp [A, s0]; linarith [sq_nonneg (a000 - a011), sq_nonneg (a001 + a010)]⟩
+    rwa [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at h
   have hC_bound : 2 * |C| ≤ s1 := by
-    rw [abs_le]
-    constructor
-    · dsimp [C, s1]; linarith [sq_nonneg (a100 + a111), sq_nonneg (a101 - a110)]
-    · dsimp [C, s1]; linarith [sq_nonneg (a100 - a111), sq_nonneg (a101 + a110)]
+    have h : |2 * C| ≤ s1 := abs_le.mpr
+      ⟨by dsimp [C, s1]; linarith [sq_nonneg (a100 + a111), sq_nonneg (a101 - a110)],
+       by dsimp [C, s1]; linarith [sq_nonneg (a100 - a111), sq_nonneg (a101 + a110)]⟩
+    rwa [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at h
   have hAC : 4 * |A * C| ≤ s0 * s1 := by
     rw [abs_mul]
     nlinarith [abs_nonneg A, abs_nonneg C, hA_bound, hC_bound]
   have hdisc : |B ^ 2 - 4 * A * C| ≤ 2 * s0 * s1 := by
     have htri : |B ^ 2 - 4 * A * C| ≤ |B ^ 2| + |4 * A * C| := by
-      simpa [sub_eq_add_neg] using abs_add_le (B ^ 2) (-(4 * A * C))
-    rw [abs_of_nonneg (sq_nonneg B), show 4 * A * C = 4 * (A * C) by ring, abs_mul,
-        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4)] at htri
+      calc |B ^ 2 - 4 * A * C|
+          = |B ^ 2 + (-(4 * A * C))| := by rw [sub_eq_add_neg]
+        _ ≤ |B ^ 2| + |-(4 * A * C)| := abs_add_le _ _
+        _ = |B ^ 2| + |4 * A * C| := by rw [abs_neg]
+    rw [abs_of_nonneg (sq_nonneg B)] at htri
+    have h4 : |4 * A * C| = 4 * |A * C| := by
+      rw [mul_assoc, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4)]
     linarith
   rw [hfrob]
   nlinarith [sq_nonneg (s0 - s1), hdisc]
@@ -776,7 +783,6 @@ theorem nondiagTensor3_beyond_flattenings :
     (5 : ℕ).Prime ∧ (5 : ℕ) ∣ (cayleyHyperdet nondiagTensor3).natAbs := by
   have hdet : cayleyHyperdet nondiagTensor3 = 5 := by
     simp [cayleyHyperdet, nondiagTensor3]
-    norm_num
   have hminor0 : ((flatten0 nondiagTensor3).submatrix id ![0, 3]).det = 1 := by
     rw [Matrix.det_fin_two]; simp [flatten0, nondiagTensor3]
   have hminor1 : ((flatten1 nondiagTensor3).submatrix id ![0, 3]).det = 1 := by
@@ -829,6 +835,7 @@ theorem diagTensor3_triangle_comparison (d0 d1 : ℕ) (hd0 : 0 < d0) (hd1 : 0 < 
     apply le_antisymm
     · rw [maxMinorIdeal, Ideal.span_le]
       rintro _ ⟨f, rfl⟩
+      dsimp only
       rw [Ideal.mem_span_singleton, Matrix.det_fin_two]
       dsimp only [Matrix.submatrix_apply, id_eq]
       generalize f 0 = c0
@@ -1081,7 +1088,7 @@ theorem iiStarSylvester_slice_poly_comparison {k : Type*} [Field k] [DecidableEq
   have hdeg_g : (2 * Polynomial.X ^ (6 * m + 5) : k[X]).natDegree ≤ 6 * m + 5 := by
     have h2 : (2 : k[X]) = Polynomial.C (2 : k) := by rw [← map_ofNat Polynomial.C 2]
     rw [h2]
-    exact (Polynomial.natDegree_C_mul_le (2 : k) _).trans (by simp [Polynomial.natDegree_X_pow])
+    exact (Polynomial.natDegree_C_mul_le (2 : k) _).trans (by simp)
   have hentry : ∀ i j : Fin 5, (Φ i j).natDegree ≤ 6 * m + 5 := by
     intro i j
     have h0 : (0 : k[X]).natDegree ≤ 6 * m + 5 := by simp
@@ -1121,8 +1128,7 @@ theorem iiStar_threshold_vs_weighted_blowup (m : ℕ) :
     (1 : ℚ) / (12 * m + 12) < 1 / (12 * m + 10) ∧
     ((72 * m + 60 : ℚ) / (12 * m + 10 : ℚ) = 6) ∧
     ((72 * m + 60 : ℚ) / (30 * m + 25 : ℚ) = 12 / 5) ∧
-    (let t : ℚ := 1 / (48 * m + 40)
-      0 < t ∧ t < 1 / (30 * m + 30) ∧ 1 - (72 * m + 60 : ℚ) * t < 0) := by
+    (let t : ℚ := 1 / (48 * m + 40); 0 < t ∧ t < 1 / (30 * m + 30) ∧ 1 - (72 * m + 60 : ℚ) * t < 0) := by
   have hm_nn : (0 : ℚ) ≤ m := Nat.cast_nonneg m
   refine ⟨by ring, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact one_div_lt_one_div_of_lt (by linarith) (by linarith)
@@ -1212,7 +1218,9 @@ private lemma emultiplicity_eq_of_associated_left {R : Type*} [CommRing R] {p q 
       calc
         x = p ^ n * c := hc
         _ = p ^ n * (((u ^ n * (u⁻¹) ^ n : Rˣ) : R)) * c := by
-              rw [← mul_pow, Units.mul_inv, one_pow, Units.val_one, mul_one]
+              have h1 : ((u ^ n * (u⁻¹) ^ n : Rˣ) : R) = 1 := by
+                rw [← mul_pow, Units.mul_inv, one_pow, Units.val_one]
+              rw [h1, mul_one]
         _ = (p ^ n * ((u ^ n : Rˣ) : R)) * ((((u⁻¹ : Rˣ) ^ n : Rˣ) : R) * c) := by
               simp only [Units.val_mul]; ring
         _ = q ^ n * ((((u⁻¹ : Rˣ) ^ n : Rˣ) : R) * c) := by rw [hpow]
@@ -1274,7 +1282,7 @@ theorem iiStarTwoVar_irred_factors (m : ℕ) :
     obtain ⟨c, hc⟩ := h.dvd
     have hev := congrArg (MvPolynomial.eval₂Hom (RingHom.id ℚ) ![1, 0]) hc
     simp only [map_mul, MvPolynomial.eval₂Hom_X', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, map_add, map_pow, zero_mul, u, s, t] at hev
+      map_add, map_pow, zero_mul, u, s, t] at hev
     cases m with
     | zero => norm_num at hev
     | succ k => norm_num [zero_pow (Nat.succ_ne_zero k)] at hev
@@ -1351,7 +1359,7 @@ theorem emultiplicity_iiStarTwoVarDisc_exact_and_le_ten (m : ℕ) :
   refine ⟨hle, ?_⟩
   have h10 : ((10 : ℕ) : ℕ∞) = 10 := rfl
   rw [← h10] at hle
-  have := ENat.toNat_le_toNat hle (ENat.coe_ne_top 10)
+  have := ENat.toNat_le_toNat hle (ENat.natCast_ne_top 10)
   simpa using this
 
 /-- **Formal codimension-1 vs codimension-2 separation theorem**:
@@ -1404,7 +1412,9 @@ theorem codim1_lt_one_but_codim2_neg_at_one_twelfth :
       exact_mod_cast ((emultiplicity_iiStarTwoVarDisc_exact_and_le_ten m).2.2.2 p hp).2
     exact ⟨by linarith, by linarith⟩
   · have hwd := rFoldIIstar_weighted_and_discrepancy 2 1 (by decide) (by decide)
-    rw [hwd.2.2.2.1 (1 / 12 : ℚ)]
+    have hdis := hwd.2.2.2.1 (1 / 12 : ℚ)
+    push_cast at hdis
+    rw [hdis]
     norm_num
 
 end BirkarProblem6.TensorGeometry
