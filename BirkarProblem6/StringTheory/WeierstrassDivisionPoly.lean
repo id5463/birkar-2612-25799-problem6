@@ -537,85 +537,123 @@ end ChainLemmas
 
 /-! ### Resultant chains over `MvPolynomial (Fin 2) ℤ` (`ℤ[a, b]`) -/
 
+private lemma eval11_X0 : (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) mvX0 = (1 : ℤ) := by
+  simp
+
+private lemma eval11_X1 : (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) mvX1 = (1 : ℤ) := by
+  simp
+
 private lemma three_ne_zero_R2 : (3 : R2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma five_ne_zero_R2 : (5 : R2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c3_0_ne_zero : ((144 : R2)) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c3_1_ne_zero : ((1296 : R2) * (mvX0) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c3_2_ne_zero : ((144 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_0_ne_zero : ((3600 : R2)) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_1_ne_zero : ((384400 : R2) * (mvX0) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_2_ne_zero : ((400 : R2) * (39556 * (mvX0) ^ 3 + 243675 * (mvX1) ^ 2) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_3_ne_zero : ((3600 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 2 * (4801588 * (mvX0) ^ 3 + 49953375 * (mvX1) ^ 2) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_4_ne_zero : ((6553600 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 4 * (mvX0) ^ 2 * (51011228 * (mvX0) ^ 3 + (-44971875) * (mvX1) ^ 2) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_5_ne_zero : ((256000000 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 6 * (712123792 * (mvX0) ^ 6 + 2481730056 * (mvX0) ^ 3 * (mvX1) ^ 2 + 631405125 * (mvX1) ^ 4) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_6_ne_zero : ((188743680 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 8 * (15087190400 * (mvX0) ^ 9 + 5252010192 * (mvX0) ^ 6 * (mvX1) ^ 2 + (-719543120400) * (mvX0) ^ 3 * (mvX1) ^ 4 + 72765590625 * (mvX1) ^ 6) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_7_ne_zero : ((419430400 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 12 * (mvX0) ^ 2 * (3520405696 * (mvX0) ^ 9 + 85415535504 * (mvX0) ^ 6 * (mvX1) ^ 2 + 367436846484 * (mvX0) ^ 3 * (mvX1) ^ 4 + 464580309375 * (mvX1) ^ 6) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_8_ne_zero : ((1638400 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 18 * (4520632384 * (mvX0) ^ 9 + (-67187764656) * (mvX0) ^ 6 * (mvX1) ^ 2 + (-555872475636) * (mvX0) ^ 3 * (mvX1) ^ 4 + (-887464643625) * (mvX1) ^ 6) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_9_ne_zero : ((58982400 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 26 * (54132464 * (mvX0) ^ 6 + 763742952 * (mvX0) ^ 3 * (mvX1) ^ 2 + (-939116025) * (mvX1) ^ 4) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma c5_10_ne_zero : ((1677721600 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 34 * (mvX0) ^ 2 * (29356 * (mvX0) ^ 3 + 151497 * (mvX1) ^ 2) ^ 2) ≠ 0 := by
   intro h
   have hv := congrArg (resHom (![(1 : ℤ), (1 : ℤ)] : Fin 2 → ℤ)) h
-  norm_num [MvPolynomial.eval₂Hom] at hv
+  simp only [map_zero, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one,
+    eval11_X0, eval11_X1] at hv
+  norm_num at hv
 
 private lemma r3_3 : Polynomial.resultant (p3_3 mvX0 mvX1) (p3_4 mvX0 mvX1) 1 0 =
     ((-20736 : R2) * (4 * (mvX0) ^ 3 + 27 * (mvX1) ^ 2) ^ 2) := by
@@ -934,13 +972,19 @@ theorem resultant_psiFive_eq_five_mul_discr_mv :
 theorem resultant_psiThree_int (a b : ℤ) :
     Polynomial.resultant (psiThree a b) (psiThree a b).derivative 4 3 =
       -20736 * (4 * a ^ 3 + 27 * b ^ 2) ^ 2 := by
+  have hx0 : (resHom (![a, b] : Fin 2 → ℤ)) mvX0 = a := by simp
+  have hx1 : (resHom (![a, b] : Fin 2 → ℤ)) mvX1 = b := by simp
   have hmapf : (psiThree mvX0 mvX1).map (resHom (![a, b] : Fin 2 → ℤ)) = psiThree a b := by
-    simp [psiThree, MvPolynomial.eval₂Hom] <;> ring
+    simp only [psiThree, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul,
+      Polynomial.map_pow, Polynomial.map_C, Polynomial.map_X, Polynomial.map_ofNat,
+      Polynomial.map_one, Polynomial.map_zero, map_add, map_mul, map_sub, map_neg, map_pow,
+      map_ofNat, map_one, map_zero, hx0, hx1] <;> ring
   have hmap := Polynomial.resultant_map_map (f := psiThree mvX0 mvX1)
     (g := (psiThree mvX0 mvX1).derivative) (m := 4) (n := 3)
     (φ := resHom (![a, b] : Fin 2 → ℤ))
   rw [resultant_psiThree_mv, ← Polynomial.derivative_map, hmapf] at hmap
-  rw [hmap] <;> simp [MvPolynomial.eval₂Hom] <;> ring
+  rw [hmap]
+  simp only [map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one, map_zero, hx0, hx1] <;> ring
 
 theorem discr_psiThree_int (a b : ℤ) :
     Polynomial.discr (psiThree a b) = -6912 * (4 * a ^ 3 + 27 * b ^ 2) ^ 2 :=
@@ -952,13 +996,19 @@ theorem discr_psiThree_int (a b : ℤ) :
 theorem resultant_psiFive_int (a b : ℤ) :
     Polynomial.resultant (psiFive a b) (psiFive a b).derivative 12 11 =
       (2 : ℤ) ^ 88 * 5 ^ 12 * (4 * a ^ 3 + 27 * b ^ 2) ^ 22 := by
+  have hx0 : (resHom (![a, b] : Fin 2 → ℤ)) mvX0 = a := by simp
+  have hx1 : (resHom (![a, b] : Fin 2 → ℤ)) mvX1 = b := by simp
   have hmapf : (psiFive mvX0 mvX1).map (resHom (![a, b] : Fin 2 → ℤ)) = psiFive a b := by
-    simp [psiFive, psiFourBody, psiThree, MvPolynomial.eval₂Hom] <;> ring
+    simp only [psiFive, psiFourBody, psiThree, Polynomial.map_add, Polynomial.map_sub,
+      Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C, Polynomial.map_X,
+      Polynomial.map_ofNat, Polynomial.map_one, Polynomial.map_zero, map_add, map_mul,
+      map_sub, map_neg, map_pow, map_ofNat, map_one, map_zero, hx0, hx1] <;> ring
   have hmap := Polynomial.resultant_map_map (f := psiFive mvX0 mvX1)
     (g := (psiFive mvX0 mvX1).derivative) (m := 12) (n := 11)
     (φ := resHom (![a, b] : Fin 2 → ℤ))
   rw [resultant_psiFive_mv, ← Polynomial.derivative_map, hmapf] at hmap
-  rw [hmap] <;> simp [MvPolynomial.eval₂Hom] <;> ring
+  rw [hmap]
+  simp only [map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one, map_zero, hx0, hx1] <;> ring
 
 theorem discr_psiFive_int (a b : ℤ) :
     Polynomial.discr (psiFive a b) = (2 : ℤ) ^ 88 * 5 ^ 11 * (4 * a ^ 3 + 27 * b ^ 2) ^ 22 :=
