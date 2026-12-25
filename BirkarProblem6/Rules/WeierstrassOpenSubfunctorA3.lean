@@ -174,8 +174,8 @@ theorem weierstrassSmoothParamOpens_ne_bot :
   intro h
   have hnil : IsNilpotent weierstrassDiscriminantUniv.{u} :=
     (PrimeSpectrum.basicOpen_eq_bot_iff weierstrassDiscriminantUniv.{u}).mp h
-  haveI : IsDomain ZUniv.{u} := (ULift.ringEquiv (R := ℤ)).toMulEquiv.isDomain ℤ
-  haveI : IsDomain weierstrassCoeffRing.{u} := inferInstance
+  have : IsDomain ZUniv.{u} := (ULift.ringEquiv (R := ℤ)).toMulEquiv.isDomain ℤ
+  have : IsDomain weierstrassCoeffRing.{u} := inferInstance
   exact weierstrassDiscriminantUniv_isSMulRegular.{u}.2.2.1 hnil.eq_zero
 
 /-- `S_{Δ≠0}` is a nonempty scheme. -/
@@ -284,8 +284,8 @@ theorem openSubfunctor_mem_iff {X S : Scheme.{u}} (U : X.Opens) (x : S ⟶ X) :
   constructor
   · rintro ⟨y, rfl⟩
     rintro _ ⟨s, rfl⟩
-    rw [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
-    exact (y s).2
+    rw [Scheme.Hom.comp_apply]
+    exact (Scheme.Opens.range_ι U).subset ⟨y s, rfl⟩
   · intro hrange
     have hrange' : Set.range x ⊆ Set.range U.ι := by
       rwa [Scheme.Opens.range_ι]
@@ -314,9 +314,9 @@ theorem openSubfunctor_isLocallyNoetherian {X : Scheme.{u}} (U : X.Opens) [IsLoc
 /-- `weierstrassParamScheme = Spec ℤ[f, g]` is reduced (since `ℤ[f, g]` is an integral domain). -/
 theorem weierstrassParamScheme_isReduced :
     IsReduced weierstrassParamScheme.{u} := by
-  haveI : IsDomain ZUniv.{u} := (ULift.ringEquiv (R := ℤ)).toMulEquiv.isDomain ℤ
-  haveI : IsDomain weierstrassCoeffRing.{u} := inferInstance
-  haveI : _root_.IsReduced (CommRingCat.of weierstrassCoeffRing.{u}) :=
+  have : IsDomain ZUniv.{u} := (ULift.ringEquiv (R := ℤ)).toMulEquiv.isDomain ℤ
+  have : IsDomain weierstrassCoeffRing.{u} := inferInstance
+  have : _root_.IsReduced (CommRingCat.of weierstrassCoeffRing.{u}) :=
     show _root_.IsReduced weierstrassCoeffRing.{u} from inferInstance
   infer_instance
 
@@ -324,22 +324,22 @@ theorem weierstrassParamScheme_isReduced :
 by Hilbert's basis theorem). -/
 theorem weierstrassParamScheme_isLocallyNoetherian :
     IsLocallyNoetherian weierstrassParamScheme.{u} := by
-  haveI : IsNoetherianRing ZUniv.{u} :=
+  have : IsNoetherianRing ZUniv.{u} :=
     isNoetherianRing_of_ringEquiv ℤ (ULift.ringEquiv (R := ℤ)).symm
-  haveI : IsNoetherianRing (CommRingCat.of weierstrassCoeffRing.{u}) :=
+  have : IsNoetherianRing (CommRingCat.of weierstrassCoeffRing.{u}) :=
     show IsNoetherianRing (MvPolynomial (Fin 2) ZUniv.{u}) from inferInstance
   infer_instance
 
 /-- Every open subscheme `U ⊆ Spec ℤ[f, g]` is reduced. -/
 theorem weierstrassOpenSubscheme_isReduced (U : (weierstrassParamScheme.{u}).Opens) :
     IsReduced U.toScheme := by
-  haveI : IsReduced weierstrassParamScheme.{u} := weierstrassParamScheme_isReduced.{u}
+  have : IsReduced weierstrassParamScheme.{u} := weierstrassParamScheme_isReduced.{u}
   infer_instance
 
 /-- Every open subscheme `U ⊆ Spec ℤ[f, g]` is locally Noetherian. -/
 theorem weierstrassOpenSubscheme_isLocallyNoetherian (U : (weierstrassParamScheme.{u}).Opens) :
     IsLocallyNoetherian U.toScheme := by
-  haveI : IsLocallyNoetherian weierstrassParamScheme.{u} :=
+  have : IsLocallyNoetherian weierstrassParamScheme.{u} :=
     weierstrassParamScheme_isLocallyNoetherian.{u}
   infer_instance
 
@@ -628,6 +628,7 @@ theorem nonMinimalIdeal46_map {R S : Type u} [CommRing R] [CommRing S] [Nontrivi
       nonMinimalIdeal46 (f.map φ) (g.map φ) (φ c) := by
   have hmap : (Polynomial.X - Polynomial.C c).map φ = Polynomial.X - Polynomial.C (φ c) := by
     simp only [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
+  have : Nontrivial R := ⟨⟨0, 1, fun h => zero_ne_one (by rw [← map_zero φ, h, map_one])⟩⟩
   have hdeg : ((Polynomial.X - Polynomial.C c).map φ).natDegree =
       (Polynomial.X - Polynomial.C c).natDegree := by
     rw [hmap, Polynomial.natDegree_X_sub_C, Polynomial.natDegree_X_sub_C]
@@ -770,7 +771,8 @@ theorem CartierZeroDivisorObj_ker_pullback {S T : Scheme.{u}}
     (g : T ⟶ S) (D : CartierZeroDivisorObj S) :
     (zeroInclusion (D.pullback g).φ).ker =
       (zeroInclusion D.φ).ker.comap (Limits.pullback.fst D.p g) := by
-  have h1 : (zeroInclusion (D.pullback g).φ).ker =
+  dsimp only [CartierZeroDivisorObj.pullback]
+  have h1 : (zeroInclusion (pullbackToUnit (Limits.pullback.fst D.p g) D.φ)).ker =
       ((imageIdealData D.φ).comap (Limits.pullback.fst D.p g)).subschemeι.ker := by
     rw [← zeroSchemePullbackIso_inclusion (Limits.pullback.fst D.p g) D.φ,
       Scheme.Hom.ker_comp_of_isIso]
@@ -818,18 +820,19 @@ theorem kerIdeal_eq_iff_iso_refl {X S : Scheme.{u}} {p : X ⟶ S}
     have hker' : (zeroInclusion D₂.φ).ker = (zeroInclusion D₁.φ).ker := hker.symm
     let f : zeroScheme D₁.φ ⟶ zeroScheme D₂.φ :=
       IsClosedImmersion.lift (zeroInclusion D₂.φ) (zeroInclusion D₁.φ) hker'.le
-    haveI : IsIso f :=
+    have hf : IsIso f :=
       IsClosedImmersion.isIso_lift (zeroInclusion D₂.φ) (zeroInclusion D₁.φ) hker'
     refine ⟨{
       eX := Iso.refl X
       hp := Category.id_comp p
-      eD := asIso f
+      eD := @asIso _ _ _ _ f hf
       hi := by
         dsimp only [CartierZeroDivisorOn.toObj]
         rw [asIso_hom, IsClosedImmersion.lift_fac, Category.comp_id]
     }, rfl⟩
   · rintro ⟨α, heX⟩
     have h := CartierZeroDivisorIso_ker_comap α
+    dsimp only [CartierZeroDivisorOn.toObj, CartierZeroDivisorOn.kerIdeal] at h ⊢
     rw [heX, Iso.refl_hom, Scheme.IdealSheafData.comap_id] at h
     exact h.symm
 
@@ -839,10 +842,12 @@ def idealSheafPullbackFunctor : Scheme.{u}ᵒᵖ ⥤ Type u where
   obj S := S.unop.IdealSheafData
   map g := TypeCat.ofHom fun I => I.comap g.unop
   map_id S := by
-    ext I
+    apply ConcreteCategory.hom_ext
+    intro I
     exact I.comap_id
   map_comp f g := by
-    ext I
+    apply ConcreteCategory.hom_ext
+    intro I
     exact I.comap_comp g.unop f.unop
 
 /-- **Strict ideal-sheaf functorial divisor rule** in `Core.FunctorialDivisorRule`
@@ -888,7 +893,9 @@ def comapPseudoRule {Base : Type u} [Category.{v} Base]
   smmObj x D := R.smmObj (τ.app (op _) x) D
   smmObj_of_iso α h := R.smmObj_of_iso α h
   toSMM x D h := R.toSMM (τ.app (op _) x) D h
-  toSMM_congr x α h₁ h₂ := R.toSMM_congr (τ.app (op _) x) α h₁ h₂
+  toSMM_congr := by
+    intro S x D₁ D₂ α h₁ h₂
+    exact R.toSMM_congr (τ.app (op S) x) α h₁ h₂
   toSMM_map g x D h h' := by
     have hnat : τ.app (op _) (F'.map g.op x) = F.map g.op (τ.app (op _) x) :=
       congrArg (fun φ => φ x) (τ.naturality g.op)
@@ -942,13 +949,15 @@ def targetSMMFunctorOfRule {Base : Type u} [Category.{v} Base]
       induction q using Quotient.ind with
       | _ D => exact hsmm_map g.unop x D hq⟩
   map_id S := by
-    ext ⟨⟨x, q⟩, hq⟩
+    apply ConcreteCategory.hom_ext
+    rintro ⟨⟨x, q⟩, hq⟩
     refine Subtype.ext (Prod.ext ?_ ?_)
     · simp
     · induction q using Quotient.ind with
       | _ D => exact Quotient.sound ⟨R.divPullbackId D⟩
   map_comp f g := by
-    ext ⟨⟨x, q⟩, hq⟩
+    apply ConcreteCategory.hom_ext
+    rintro ⟨⟨x, q⟩, hq⟩
     refine Subtype.ext (Prod.ext ?_ ?_)
     · simp
     · induction q using Quotient.ind with
@@ -1017,7 +1026,9 @@ def upgradedPseudoRuleOfRule {Base : Type u} [Category.{v} Base]
   smmObj x D := R.smmObj x.down D
   smmObj_of_iso α h := R.smmObj_of_iso α h
   toSMM x D h := ⟨(x.down, Quotient.mk (R.divSetoid _) D), h⟩
-  toSMM_congr x α h₁ h₂ := Subtype.ext (Prod.ext rfl (Quotient.sound ⟨α⟩))
+  toSMM_congr := by
+    intro S x D₁ D₂ α h₁ h₂
+    exact Subtype.ext (Prod.ext rfl (Quotient.sound ⟨α⟩))
   toSMM_map _ _ _ _ _ := rfl
   assign S x := R.assign S x.down
   assign_smm S x := R.assign_smm S x.down
@@ -1031,7 +1042,10 @@ theorem upgradedPseudoRuleOfRule_toNatTrans_fst {Base : Type u} [Category.{v} Ba
       R.smmObj x D → R.smmObj (F.map g.op x) (R.divPullback g D)) :
     (upgradedPseudoRuleOfRule R hsmm_map).toNatTrans ≫ targetSMMFst R hsmm_map =
       𝟙 (F ⋙ uliftFunctor.{d, w}) := by
-  ext S x
+  apply NatTrans.ext
+  funext S
+  apply ConcreteCategory.hom_ext
+  rintro ⟨x⟩
   rfl
 
 /-- The second projection of `upgradedPseudoRuleOfRule.toNatTrans` assigns the strict divisor
@@ -1056,7 +1070,10 @@ theorem upgradedPseudoRuleOfRule_factors_scalar {Base : Type u} [Category.{v} Ba
       R.smmObj x D → R.smmObj (F.map g.op x) (R.divPullback g D)) :
     (upgradedPseudoRuleOfRule R hsmm_map).toNatTrans ≫ targetSMMToScalar R hsmm_map =
       Functor.whiskerRight R.toNatTrans uliftFunctor.{d, w} := by
-  ext S x
+  apply NatTrans.ext
+  funext S
+  apply ConcreteCategory.hom_ext
+  rintro ⟨x⟩
   rfl
 
 /-- The unconditional full scheme-level Weierstrass rule `k σ + p π^* Δ` restricted to any open
@@ -1207,13 +1224,13 @@ def toTargetFunctor {Base : Type u} [Category.{v} Base]
     F S ⥤ R.TargetObj S where
   obj x := ⟨x, R.assign S x⟩
   map α := ⟨α, ⟨R.assignMapIso α⟩⟩
-  map_id _ := by ext; rfl
-  map_comp _ _ := by ext; rfl
+  map_id _ := TargetHom.ext rfl
+  map_comp _ _ := TargetHom.ext rfl
 
 /-- The setoid identifying isomorphic objects in a groupoid `F S`. -/
 def famSetoid {Base : Type u} [Category.{v} Base]
     {F : Base → Type w} {Div : Base → Type d} [∀ S, Groupoid.{e} (F S)]
-    (R : FamilyDivisorGrpdRule.{u, v, w, d, e, e'} F Div) (S : Base) : Setoid (F S) where
+    (_R : FamilyDivisorGrpdRule.{u, v, w, d, e, e'} F Div) (S : Base) : Setoid (F S) where
   r x y := Nonempty (x ⟶ y)
   iseqv :=
     ⟨fun x => ⟨𝟙 x⟩,
@@ -1254,7 +1271,7 @@ def pseudoRuleToDiscreteGroupoidRule {Base : Type u} [Category.{v} Base]
   divIsoRefl := R.divIsoRefl
   divIsoSymm := R.divIsoSymm
   divIsoTrans := R.divIsoTrans
-  famPullback g := Discrete.functor fun x => Discrete.mk (F.map g.op x.as)
+  famPullback g := Discrete.functor fun x => Discrete.mk (F.map g.op x)
   divPullback := R.divPullback
   divPullbackMapIso := R.divPullbackMapIso
   assign S x := R.assign S x.as
@@ -1316,20 +1333,19 @@ theorem gmScaleRingHom_one {R : Type u} [CommRing R] :
     gmScaleRingHom (1 : Rˣ) = RingHom.id (MvPolynomial (Fin 2) R) := by
   apply MvPolynomial.ringHom_ext
   · intro r
-    simp [gmScaleRingHom, MvPolynomial.eval₂Hom_C]
+    simp [gmScaleRingHom]
   · intro i
-    fin_cases i <;> simp [gmScaleRingHom, gmScaleVec, MvPolynomial.eval₂Hom_X']
+    fin_cases i <;> simp [gmScaleRingHom, gmScaleVec]
 
 /-- Composition law for `gmScaleRingHom`: scaling by `v` then `u` equals scaling by `u * v`. -/
 theorem gmScaleRingHom_comp {R : Type u} [CommRing R] (u v : Rˣ) :
     (gmScaleRingHom u).comp (gmScaleRingHom v) = gmScaleRingHom (u * v) := by
   apply MvPolynomial.ringHom_ext
   · intro r
-    simp [gmScaleRingHom, MvPolynomial.eval₂Hom_C]
+    simp [gmScaleRingHom]
   · intro i
     fin_cases i <;>
-      simp [gmScaleRingHom, gmScaleVec, MvPolynomial.eval₂Hom_X',
-        MvPolynomial.eval₂Hom_C, map_mul, map_pow, Units.val_mul] <;>
+      simp [gmScaleRingHom, gmScaleVec, map_mul, map_pow, Units.val_mul] <;>
       ring
 
 /-- The `𝔾_m`-weighted scaling ring automorphism `R[f, g] ≃+* R[f, g]`. -/
