@@ -33,6 +33,7 @@ import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassBridge
 import BirkarProblem6.StringTheory.WeierstrassDemarking
 import BirkarProblem6.StringTheory.WeierstrassDemarkingCore
+import BirkarProblem6.StringTheory.WeierstrassDemarkingGen
 import BirkarProblem6.StringTheory.WeierstrassFlex
 import BirkarProblem6.StringTheory.WeierstrassFlexProjective
 import BirkarProblem6.StringTheory.WeierstrassCoefficientDivisor
