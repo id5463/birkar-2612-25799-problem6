@@ -1095,6 +1095,39 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.nonempty_pullbackTensor_canonical_twist_iso
 #print axioms BirkarProblem6.Ports.nonempty_pullback_canonical_twist_iso_of_isEffectiveCartier
 
+-- StringTheory.WeierstrassRelativeStructure (relative adjunction, 3 sigma divisor, K=0 on smooth infinity chart)
+#print axioms BirkarProblem6.StringTheory.classOf_eq_zero_of_iso_unit
+#print axioms BirkarProblem6.StringTheory.moduleExteriorPowerZeroAffineIso
+#print axioms BirkarProblem6.StringTheory.section_normal_iso_canonical_of_pullback_omega_unit
+#print axioms BirkarProblem6.StringTheory.sectionAdjunction_classOf_pullback_add_canonical
+#print axioms BirkarProblem6.StringTheory.weierstrassSmoothChartW
+#print axioms BirkarProblem6.StringTheory.weierstrassSmoothChartMap
+#print axioms BirkarProblem6.StringTheory.smoothChart_omegaFreeIsoSpec
+#print axioms BirkarProblem6.StringTheory.smoothChart_omega_iso_unit
+#print axioms BirkarProblem6.StringTheory.smoothChart_relativeCanonical_classOf_eq_zero
+#print axioms BirkarProblem6.StringTheory.infinitySmoothSection_divisorLineBundle
+#print axioms BirkarProblem6.StringTheory.infinitySmoothSection_normalLineBundle
+#print axioms BirkarProblem6.StringTheory.infinitySmoothSection_normal_nonempty_iso_canonical
+#print axioms BirkarProblem6.StringTheory.infinitySmoothSection_normal_iso_unit
+#print axioms BirkarProblem6.StringTheory.infinitySmoothSection_normal_classOf_eq_zero
+#print axioms BirkarProblem6.StringTheory.chartU
+#print axioms BirkarProblem6.StringTheory.chartV
+#print axioms BirkarProblem6.StringTheory.infinitySmoothRing_relation
+#print axioms BirkarProblem6.StringTheory.infinitySmoothEval_ker
+#print axioms BirkarProblem6.StringTheory.shortCurveChartFactor
+#print axioms BirkarProblem6.StringTheory.shortCurve_chartV_mul_factor
+#print axioms BirkarProblem6.StringTheory.shortCurve_jacobian_isUnit
+#print axioms BirkarProblem6.StringTheory.shortCurve_localized_span_V_eq_pow
+#print axioms BirkarProblem6.StringTheory.shortCurve_localized_span_pair_eq
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalEval
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalEval_ker
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalSigma
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalDivU
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalDivV
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalDivU_ker_eq
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalDivV_ker_eq_pow
+#print axioms BirkarProblem6.StringTheory.shortCurveLocalDivV_ker_eq_sigma_ker_pow
+
 -- Rules.WeierstrassCommonAmbientRule (section 8.3: common-ambient k sigma + m pi^* Delta & corrected pullback)
 #print axioms BirkarProblem6.Rules.subschemeIsoOfEq
 #print axioms BirkarProblem6.Rules.isRelativeEffectiveCartier_of_ideal_eq
