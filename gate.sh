@@ -65,10 +65,13 @@ PY
 echo "==> Running #print axioms audit (Audit.lean)"
 OUTPUT="$(lake env lean Audit.lean 2>&1)"
 echo "$OUTPUT"
-python3 - "$OUTPUT" <<'PY'
+audit_out_file="$(mktemp)"
+trap 'rm -f "$audit_out_file"' EXIT
+printf '%s\n' "$OUTPUT" > "$audit_out_file"
+python3 - "$audit_out_file" <<'PY'
 import pathlib, re, sys
 
-text = sys.argv[1]
+text = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 bad = []
 count = 0
