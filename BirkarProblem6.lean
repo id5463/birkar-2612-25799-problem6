@@ -108,3 +108,4 @@ import BirkarProblem6.Rules.WeierstrassCommonAmbientRule
 import BirkarProblem6.Rules.WeierstrassOpenSubfunctorA3
 import BirkarProblem6.StringTheory.WeierstrassDemarkingGen
 import BirkarProblem6.Ports.Intersection
+import BirkarProblem6.StringTheory.WeierstrassReconstructibility
