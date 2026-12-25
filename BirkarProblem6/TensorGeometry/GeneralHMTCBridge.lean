@@ -262,7 +262,7 @@ theorem dvr_square_smith_det_mult_and_diagLoss_deriv
     hmain.2.1 M.det (maxMinorIdeal_square M)
   refine ⟨hmain.1, hdet_mult, fun w hw => ?_⟩
   have hcast : ((emultiplicity ϖ M.det).toNat : ℝ) = ∑ j : Fin q, (a j : ℝ) := by
-    rw [hdet_mult, ENat.toNat_coe, Nat.cast_sum]
+    rw [hdet_mult, ENat.toNat_natCast, Nat.cast_sum]
   rw [hcast]
   exact (hmain.2.2 w hw).1
 
@@ -511,9 +511,8 @@ theorem exists_bounded_weierstrass_priceInput (M : ℕ) :
       frobeniusNormSq ((sylvesterCubic x.1.1 x.1.2).map (Int.castRingHom ℝ)) =
         29 + 5 * (x.1.1 : ℝ) ^ 2 + 2 * (x.1.2 : ℝ) ^ 2 := by
     intro x
-    unfold frobeniusNormSq
-    simp only [Fin.sum_univ_five, Matrix.map_apply, sylvesterCubic]
-    simp
+    change ∑ i : Fin 5, ∑ j : Fin 5, ((sylvesterCubic x.1.1 x.1.2 i j : ℤ) : ℝ) ^ 2 = _
+    simp [Fin.sum_univ_five, sylvesterCubic]
     ring
   have hfrob_le : ∀ x : Fam,
       frobeniusNormSq ((sylvesterCubic x.1.1 x.1.2).map (Int.castRingHom ℝ)) ≤
@@ -834,7 +833,7 @@ theorem diagTensor3_triangle_comparison (d0 d1 : ℕ) (hd0 : 0 < d0) (hd1 : 0 < 
     apply le_antisymm
     · rw [maxMinorIdeal, Ideal.span_le]
       rintro _ ⟨f, rfl⟩
-      change _ ∈ Ideal.span _
+      change ((flatten0 (diagTensor3 d0 d1)).submatrix id f).det ∈ Ideal.span ({((d0 * d1 : ℕ) : ℤ)} : Set ℤ)
       rw [Ideal.mem_span_singleton, Matrix.det_fin_two]
       dsimp only [Matrix.submatrix_apply, id_eq]
       generalize f 0 = c0
