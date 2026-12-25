@@ -87,7 +87,7 @@ identities) of the paper draft, which were previously only prose + `sympy` check
 noncomputable section
 
 set_option autoImplicit false
-set_option maxHeartbeats 400000
+set_option maxHeartbeats 80000
 
 namespace BirkarProblem6.StringTheory
 
