@@ -87,7 +87,7 @@ identities) of the paper draft, which were previously only prose + `sympy` check
 noncomputable section
 
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
+set_option maxHeartbeats 400000
 
 namespace BirkarProblem6.StringTheory
 
@@ -1075,10 +1075,6 @@ theorem psiThreeCoeffIdeal_eq {R : Type*} [CommRing R] (a b : R) :
     convert Ideal.mul_mem_left _ (4 * b) h3 using 1 <;> ring
   have hneg : -(a ^ 2) ∈ Ideal.span ({(3 : R), a ^ 2} : Set R) := Ideal.neg_mem _ ha2
   have h3' : (3 : R) ∈ Ideal.span ({(3 : R), 6 * a, 12 * b, -(a ^ 2)} : Set R) :=
-    Ideal.subset_span (by simp)
-  have h6a' : (6 * a : R) ∈ Ideal.span ({(3 : R), 6 * a, 12 * b, -(a ^ 2)} : Set R) :=
-    Ideal.subset_span (by simp)
-  have h12b' : (12 * b : R) ∈ Ideal.span ({(3 : R), 6 * a, 12 * b, -(a ^ 2)} : Set R) :=
     Ideal.subset_span (by simp)
   have hneg' : -(a ^ 2) ∈ Ideal.span ({(3 : R), 6 * a, 12 * b, -(a ^ 2)} : Set R) :=
     Ideal.subset_span (by simp)
