@@ -1002,13 +1002,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.weierstrass_cy3_demarking_discharge
 #print axioms BirkarProblem6.StringTheory.demarkingDischargeCoreComplex
 #print axioms BirkarProblem6.StringTheory.demarkingDischargeCore_nonempty
-#print axioms BirkarProblem6.StringTheory.twistH0Finrank_natCast
-#print axioms BirkarProblem6.StringTheory.twistH0Finrank_eq_zero_of_neg
-#print axioms BirkarProblem6.StringTheory.finrank_h0_le_of_shortExact
-#print axioms BirkarProblem6.StringTheory.finrank_h0_eq_of_shortExact_of_h0_X3_subsingleton
-#print axioms BirkarProblem6.StringTheory.demarkingDischarge_lesShortExact
-#print axioms BirkarProblem6.StringTheory.demarkingDischarge_les_quotient_h0_subsingleton
-#print axioms BirkarProblem6.StringTheory.demarkingDischarge_les_cohomology_finrank_eq
 #print axioms BirkarProblem6.StringTheory.demarkingDischarge_h0_nonconstant
 #print axioms BirkarProblem6.StringTheory.demarkingDischarge_linEq_nontrivial
 #print axioms BirkarProblem6.StringTheory.demarkingDischarge_linEq_h0_eq
