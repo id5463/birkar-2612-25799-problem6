@@ -407,6 +407,27 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.cy3_s13_t11_analytic_pair_bound
 #print axioms BirkarProblem6.StringTheory.localThreshold_ΔIIstarI2_le_67_div_132
 #print axioms BirkarProblem6.StringTheory.localThreshold_ΔIIstarI2Base_le_1_div_11
+-- StringTheory.Cy3CodimTwoCollision
+#print axioms BirkarProblem6.StringTheory.originIdeal
+#print axioms BirkarProblem6.StringTheory.originIdeal_height
+#print axioms BirkarProblem6.StringTheory.tangentIIstarG_not_pow_six_dvd
+#print axioms BirkarProblem6.StringTheory.codimOne_height_one_minimal46
+#print axioms BirkarProblem6.StringTheory.codimTwo_origin_minimality_fails
+#print axioms BirkarProblem6.StringTheory.weightedOrd_tangentIIstarG
+#print axioms BirkarProblem6.StringTheory.codimTwo_origin_weightedOrd
+#print axioms BirkarProblem6.StringTheory.rFoldIIstar_coordinate_hyperplane_minimal
+#print axioms BirkarProblem6.StringTheory.rFoldIIstar_origin_nonMinimal
+#print axioms BirkarProblem6.StringTheory.codimTwoPairLogDisc
+#print axioms BirkarProblem6.StringTheory.codimTwoPairLogDisc_eq
+#print axioms BirkarProblem6.StringTheory.codimTwo_weightedBlowup_weights_and_orders
+#print axioms BirkarProblem6.StringTheory.codimTwoPairLogDisc_klt_lc_iff
+#print axioms BirkarProblem6.StringTheory.cy3_codimTwo_collision_analytic_pair_bound
+#print axioms BirkarProblem6.StringTheory.codimTwo_base_localThreshold_le_one_div_eleven
+#print axioms BirkarProblem6.StringTheory.codimTwo_pair_klt_control
+#print axioms BirkarProblem6.StringTheory.codimTwo_pair_lc_control
+#print axioms BirkarProblem6.StringTheory.weierstrass_codimTwo_klt_control
+#print axioms BirkarProblem6.StringTheory.weierstrass_codimTwo_delta3_threshold
+#print axioms BirkarProblem6.StringTheory.weierstrass_codimTwo_bounded_degree_klt_control
 
 -- UsageB.OpenAISync2026
 #print axioms BirkarProblem6.UsageB.OpenAISync2026.ellipticCY_volume_recursion
