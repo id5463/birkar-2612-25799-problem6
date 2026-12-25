@@ -1474,3 +1474,35 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.emultiplicity_iiStarTwoVarDisc_exact_and_le_ten
 #print axioms BirkarProblem6.TensorGeometry.codim1_cannot_imply_codim2_lct
 #print axioms BirkarProblem6.TensorGeometry.codim1_lt_one_but_codim2_neg_at_one_twelfth
+
+-- Ports.Kodaira (algebraic Kodaira vanishing / Serre duality on projective space)
+#print axioms BirkarProblem6.Ports.moduleTensorLeftIso
+#print axioms BirkarProblem6.Ports.kodairaCanonicalPower
+#print axioms BirkarProblem6.Ports.canonicalResidueTwistIso
+#print axioms BirkarProblem6.Ports.kodairaCanonicalPower_iso_twist
+#print axioms BirkarProblem6.Ports.canonicalTwistTensorIso
+#print axioms BirkarProblem6.Ports.projectiveSpace_twist_higher_vanishing
+#print axioms BirkarProblem6.Ports.projectiveSpace_twist_h0_vanishing_of_neg
+#print axioms BirkarProblem6.Ports.kodaira_vanishing_projectiveSpace_omega_twist
+#print axioms BirkarProblem6.Ports.subsingleton_H0_canonicalTensorPower_of_pos
+#print axioms BirkarProblem6.Ports.subsingleton_H_canonicalTensorPower_of_ne_endpoints
+#print axioms BirkarProblem6.Ports.projectiveCohomologyDim_twisting_natCast
+#print axioms BirkarProblem6.Ports.projectiveCohomologyDim_twisting_zero_of_neg
+#print axioms BirkarProblem6.Ports.projectiveCohomologyDim_top_canonical
+#print axioms BirkarProblem6.Ports.canonicalHomSerreLinearEquiv
+#print axioms BirkarProblem6.Ports.projectiveCanonicalSerreDuality
+#print axioms BirkarProblem6.Ports.projectiveCanonicalSerreDuality_apply
+#print axioms BirkarProblem6.Ports.projectiveCanonicalSerrePairing
+#print axioms BirkarProblem6.Ports.projectiveCanonicalSerrePairing_apply
+#print axioms BirkarProblem6.Ports.projectiveCanonicalSerrePairing_isPerfPair
+#print axioms BirkarProblem6.Ports.twistingLineBundle_isAmple_of_pos
+#print axioms BirkarProblem6.Ports.kodaira_vanishing_projectiveSpace_ample
+#print axioms BirkarProblem6.Ports.p2H0ω
+#print axioms BirkarProblem6.Ports.p2H0ω_zero
+#print axioms BirkarProblem6.Ports.p2H0ω_succ
+#print axioms BirkarProblem6.Ports.p2_h0_twist
+#print axioms BirkarProblem6.Ports.weierstrass_fano_h0omega_vanish
+#print axioms BirkarProblem6.Ports.weierstrass_fano_h0omega_subsingleton
+#print axioms BirkarProblem6.Ports.demarkingCoreKodairaFano
+#print axioms BirkarProblem6.Ports.demarkingCoreKodairaFano_h0ω_eq
+#print axioms BirkarProblem6.Ports.weierstrass_cy3_demarking_kodaira_fano
