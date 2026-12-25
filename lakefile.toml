@@ -1,6 +1,8 @@
 name = "BirkarProblem6"
 version = "0.1.0"
 defaultTargets = ["BirkarProblem6"]
+enableArtifactCache = true
+restoreAllArtifacts = true
 
 [leanOptions]
 autoImplicit = false
