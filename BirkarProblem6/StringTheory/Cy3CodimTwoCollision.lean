@@ -492,8 +492,7 @@ theorem codimTwo_origin_minimality_fails (m : ℕ) (hm : 1 ≤ m) :
   · subst hm1
     have hrhs : (X 1 ^ 11 + X 1 ^ (10 + 1) : MvPolynomial (Fin 2) ℚ).coeff
         (Finsupp.single 1 11) = 2 := by
-      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, coeff_X_pow]
-      norm_num
+      norm_num [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow]
     exact (by norm_num : (0 : ℚ) ≠ 2) (hlhs.symm.trans (hcoeff.trans hrhs))
   · have hne10 : (10 + m : ℕ) ≠ 11 := by omega
     have hne' : Finsupp.single (1 : Fin 2) (10 + m) ≠ Finsupp.single (1 : Fin 2) 11 := by
@@ -504,8 +503,7 @@ theorem codimTwo_origin_minimality_fails (m : ℕ) (hm : 1 ≤ m) :
       exact hne10 hv
     have hrhs : (X 1 ^ 11 + X 1 ^ (10 + m) : MvPolynomial (Fin 2) ℚ).coeff
         (Finsupp.single 1 11) = 1 := by
-      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, coeff_X_pow]
-      simp [hne']
+      simp [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, hne']
     exact (by norm_num : (0 : ℚ) ≠ 1) (hlhs.symm.trans (hcoeff.trans hrhs))
 
 /-- Exact `(c, d)`-weighted vanishing order of `g_m = s⁵ t⁵ (s + tᵐ)` for `m ≥ 1`:
@@ -629,7 +627,7 @@ private theorem rFoldIIstar_origin_hasLeadTerm (r m : ℕ) (hr : 2 ≤ r) (hm : 
   have hinit_ne : (∏ i ∈ Finset.univ.erase last, (X i : MvPolynomial (Fin r) ℚ)) ≠ 0 := by
     simpa only [pow_one] using hprod_ne (Finset.univ.erase last) 1
   have hlast_hom : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ))
-      (X last ^ m) m := by
+      (X last ^ m : MvPolynomial (Fin r) ℚ) m := by
     have hX : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ)) (X last : MvPolynomial (Fin r) ℚ) 1 :=
       isWeightedHomogeneous_X ℚ _ last
     have hp := hX.pow m
@@ -642,7 +640,7 @@ private theorem rFoldIIstar_origin_hasLeadTerm (r m : ℕ) (hr : 2 ≤ r) (hm : 
       ((∏ i ∈ Finset.univ.erase last, (X i : MvPolynomial (Fin r) ℚ)) + X last ^ m)
       (r - 1) := by
     by_cases hm' : m = r - 1
-    · have hB : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ)) (X last ^ m) (r - 1) := by
+    · have hB : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ)) (X last ^ m : MvPolynomial (Fin r) ℚ) (r - 1) := by
         rw [← hm']
         exact hlast_hom
       have hsum : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ))
