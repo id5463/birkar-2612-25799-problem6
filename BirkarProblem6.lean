@@ -105,3 +105,4 @@ import BirkarProblem6.Core.WeierstrassPriceExample
 import BirkarProblem6.StringTheory.WeierstrassDivisionPoly
 import BirkarProblem6.Ports.Adjunction
 import BirkarProblem6.Rules.WeierstrassCommonAmbientRule
+import BirkarProblem6.Rules.WeierstrassOpenSubfunctorA3
