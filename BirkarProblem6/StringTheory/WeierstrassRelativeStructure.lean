@@ -898,53 +898,48 @@ noncomputable def shortCurveLocalDivV (f g : R) :=
 the section `σ` (`div(u) = σ` on `D(h)`). -/
 theorem shortCurveLocalDivU_ker_eq (f g : R) :
     (shortCurveLocalDivU f g).ker = (shortCurveLocalSigma f g).ker := by
+  let T := Localization.Away (shortCurveChartFactor f g)
+  let U₀ : (Spec (CommRingCat.of T)).affineOpens :=
+    ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of T))⟩
+  let gΓ := (Scheme.ΓSpecIso (CommRingCat.of T)).hom.hom
+  let Iu := principalIdealComm (CommRingCat.of T)
+    (algebraMap (infinitySmoothRing (shortCurve f g)) T (chartU (shortCurve f g)))
+  have h1 : (((shortCurveLocalDivU f g).ker.ideal U₀).map gΓ) = Iu := by
+    exact BirkarProblem6.Rules.specQuotient_ker_ideal_top_map _ _
+  have h2 : (((shortCurveLocalSigma f g).ker.ideal U₀).map gΓ) = Iu := by
+    exact specMap_ker_ideal_top_map
+      (A := CommRingCat.of T) (B := CommRingCat.of R)
+      (shortCurveLocalEval f g) _ (shortCurveLocalEval_ker f g)
+      (shortCurveLocalEval_surjective f g)
   apply idealSheafData_eq_of_top_map
-  calc _ = Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
-        (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))} :
-        Set (Localization.Away (shortCurveChartFactor f g))) := by
-      exact BirkarProblem6.Rules.specQuotient_ker_ideal_top_map _ _
-    _ = _ := by
-      exact (specMap_ker_ideal_top_map
-        (A := CommRingCat.of (Localization.Away (shortCurveChartFactor f g)))
-        (B := CommRingCat.of R)
-        (shortCurveLocalEval f g) _ (shortCurveLocalEval_ker f g)
-        (shortCurveLocalEval_surjective f g)).symm
+  exact h1.trans h2.symm
 
 /-- **`div(z) = 3 · div(u)`** on `D(h)`: the kernel ideal sheaf of `Z(v)` is the cube of the
 kernel ideal sheaf of `Z(u)` in `Scheme.IdealSheafData`. -/
 theorem shortCurveLocalDivV_ker_eq_pow (f g : R) :
     (shortCurveLocalDivV f g).ker = ((shortCurveLocalDivU f g).ker) ^ 3 := by
-  apply idealSheafData_eq_of_top_map
-  let U₀ : (Spec (CommRingCat.of (Localization.Away (shortCurveChartFactor f g)))).affineOpens :=
-    ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of (Localization.Away (shortCurveChartFactor f g))))⟩
-  let gΓ := (Scheme.ΓSpecIso
-    (CommRingCat.of (Localization.Away (shortCurveChartFactor f g)))).hom.hom
-  let Ku : Ideal (CommRingCat.of (Localization.Away (shortCurveChartFactor f g))) :=
-    (shortCurveLocalDivU f g).ker.ideal U₀
-  have hku : (Ku.map gΓ) =
-      Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
-        (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))} :
-        Set (Localization.Away (shortCurveChartFactor f g))) := by
+  let T := Localization.Away (shortCurveChartFactor f g)
+  let U₀ : (Spec (CommRingCat.of T)).affineOpens :=
+    ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of T))⟩
+  let gΓ := (Scheme.ΓSpecIso (CommRingCat.of T)).hom.hom
+  let Iu := principalIdealComm (CommRingCat.of T)
+    (algebraMap (infinitySmoothRing (shortCurve f g)) T (chartU (shortCurve f g)))
+  let Iv := principalIdealComm (CommRingCat.of T)
+    (algebraMap (infinitySmoothRing (shortCurve f g)) T (chartV (shortCurve f g)))
+  let Ku := (shortCurveLocalDivU f g).ker.ideal U₀
+  have hku : Ku.map gΓ = Iu := by
     exact BirkarProblem6.Rules.specQuotient_ker_ideal_top_map _ _
-  have e1 : (((shortCurveLocalDivU f g).ker ^ 3).ideal U₀).map gΓ =
-      (Ku ^ 3).map gΓ := rfl
+  have hIv : (((shortCurveLocalDivV f g).ker.ideal U₀).map gΓ) = Iv := by
+    exact BirkarProblem6.Rules.specQuotient_ker_ideal_top_map _ _
+  have hspan : Iv = Iu ^ 3 := by
+    exact shortCurve_localized_span_V_eq_pow f g
+  have e1 : (((shortCurveLocalDivU f g).ker ^ 3).ideal U₀).map gΓ = (Ku ^ 3).map gΓ := rfl
   have e2 : (Ku ^ 3).map gΓ = (Ku.map gΓ) ^ 3 := by
     simp only [Ideal.map_pow]
-  have e3 : (Ku.map gΓ) ^ 3 =
-      (Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
-        (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))} :
-        Set (Localization.Away (shortCurveChartFactor f g)))) ^ 3 :=
-    congrArg (fun J : Ideal (CommRingCat.of (Localization.Away (shortCurveChartFactor f g))) =>
-      J ^ 3) hku
-  calc _ = Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
-        (Localization.Away (shortCurveChartFactor f g)) (chartV (shortCurve f g))} :
-        Set (Localization.Away (shortCurveChartFactor f g))) := by
-      exact BirkarProblem6.Rules.specQuotient_ker_ideal_top_map _ _
-    _ = (Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
-        (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))} :
-        Set (Localization.Away (shortCurveChartFactor f g)))) ^ 3 :=
-      shortCurve_localized_span_V_eq_pow f g
-    _ = _ := (e1.trans (e2.trans e3)).symm
+  have e3 : (Ku.map gΓ) ^ 3 = Iu ^ 3 :=
+    congrArg (fun J : Ideal (Localization.Away (shortCurveChartFactor f g)) => J ^ 3) hku
+  apply idealSheafData_eq_of_top_map
+  exact hIv.trans (hspan.trans (e3.symm.trans (e2.symm.trans e1.symm)))
 
 /-- **`div(z) = 3 · σ`** on `D(h)`: the Cartier ideal sheaf of the line `z` (`v = Z/Y`) equals
 the cube of the ideal sheaf of the section `σ` in `Scheme.IdealSheafData`. -/
