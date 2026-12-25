@@ -428,6 +428,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.weierstrass_codimTwo_klt_control
 #print axioms BirkarProblem6.StringTheory.weierstrass_codimTwo_delta3_threshold
 #print axioms BirkarProblem6.StringTheory.weierstrass_codimTwo_bounded_degree_klt_control
+#print axioms BirkarProblem6.StringTheory.CodimTwoLctLowerInput
+#print axioms BirkarProblem6.StringTheory.codimTwo_klt_control_of_lctInput
+#print axioms BirkarProblem6.StringTheory.codimTwo_no_uniform_lct_lower_bound
 
 -- UsageB.OpenAISync2026
 #print axioms BirkarProblem6.UsageB.OpenAISync2026.ellipticCY_volume_recursion

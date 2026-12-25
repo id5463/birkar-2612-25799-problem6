@@ -137,10 +137,11 @@ namespace BirkarProblem6.StringTheory
 sheaves on `ProjectiveSpace k ι = ℙ^n_k`: from the long exact sequence of actual Zariski sheaf
 cohomology `CategoryTheory.Sheaf.H` (Aglib's `moduleCohomologyMapOfHom_exact`, which applies to the
 native additive-sheaf LES with structural `k`-action), `im(H⁰f) = ker(H⁰g)` (exactness at the middle
-term), so `h⁰(S.X₂) = finrank(range(H⁰g)) + finrank(ker(H⁰g))` (rank–nullity) and both `range(H⁰g)`
-and `ker(H⁰g) = range(H⁰f)` are bounded by the `h⁰` of the third and first terms via `Submodule.finrank_le`
-using coherent cohomology finiteness `projectiveCohomology_finite`. No higher-degree vanishing is needed
-for this inequality (it is the dimension form of `0 → ker g → H⁰X₂ → H⁰X₃`). -/
+term), so `h⁰(S.X₂) = finrank(range(H⁰g)) + finrank(ker(H⁰g))` (rank–nullity); `range(H⁰g)` is bounded by
+`h⁰(S.X₃)` via `Submodule.finrank_le` and `ker(H⁰g) = range(H⁰f)` is bounded by `h⁰(S.X₁)` via
+`LinearMap.finrank_range_le`, using coherent cohomology finiteness `projectiveCohomology_finite`.
+No higher-degree vanishing is needed for this inequality (it is the dimension form of
+`0 → ker g → H⁰X₂ → H⁰X₃`). -/
 theorem projectiveCohomologyDim_h0_le_of_shortExact (k : Type u) [Field k] (ι : Type u)
     (n : ℕ) (e : ι ≃ Fin (n + 1))
     (S : ShortComplex (ProjectiveSpace k ι).Modules) (hS : S.ShortExact)
@@ -151,14 +152,14 @@ theorem projectiveCohomologyDim_h0_le_of_shortExact (k : Type u) [Field k] (ι :
       projectiveCohomologyDim k ι S.X₁ 0 + projectiveCohomologyDim k ι S.X₃ 0 := by
   let X := ProjectiveSpace k ι
   let α := projectiveConstants k ι
-  letI := moduleCohomologyModuleOfHom X α S.X₁ 0
-  letI := moduleCohomologyModuleOfHom X α S.X₂ 0
-  letI := moduleCohomologyModuleOfHom X α S.X₃ 0
-  haveI hfin₁ : Module.Finite k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₁) 0) :=
+  let := moduleCohomologyModuleOfHom X α S.X₁ 0
+  let := moduleCohomologyModuleOfHom X α S.X₂ 0
+  let := moduleCohomologyModuleOfHom X α S.X₃ 0
+  have hfin₁ : Module.Finite k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₁) 0) :=
     projectiveCohomology_finite k ι n e S.X₁ h₁ 0
-  haveI hfin₂ : Module.Finite k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₂) 0) :=
+  have hfin₂ : Module.Finite k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₂) 0) :=
     projectiveCohomology_finite k ι n e S.X₂ h₂ 0
-  haveI hfin₃ : Module.Finite k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₃) 0) :=
+  have hfin₃ : Module.Finite k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₃) 0) :=
     projectiveCohomology_finite k ι n e S.X₃ h₃ 0
   let f' := moduleCohomologyMapOfHom X α S.f 0
   let g' := moduleCohomologyMapOfHom X α S.g 0
@@ -168,7 +169,7 @@ theorem projectiveCohomologyDim_h0_le_of_shortExact (k : Type u) [Field k] (ι :
   rw [hker] at hrn
   have hle1 : Module.finrank k (LinearMap.range f') ≤
       Module.finrank k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₁) 0) :=
-    Submodule.finrank_le _
+    LinearMap.finrank_range_le f'
   have hle3 : Module.finrank k (LinearMap.range g') ≤
       Module.finrank k (CategoryTheory.Sheaf.H.{u + 1} (moduleAddSheaf X S.X₃) 0) :=
     Submodule.finrank_le _
@@ -198,7 +199,7 @@ theorem p2_h0_twist_hyperplane_le (k : Type) [Field k] [Infinite k] (d : ℤ) :
       (twistingSheaf k (Fin 3) 0) :=
     AlgebraicGeometry.Scheme.Modules.coherent_of_finiteLocallyFree (twistingSheaf k (Fin 3) 0)
   obtain ⟨μ, hμG, -⟩ := (hasHyperplaneSections_of_infinite k (Fin 3)) _ _ hG hQ
-  haveI : Mono (μ.app (twistingSheaf k (Fin 3) d)) := hμG
+  let : Mono (μ.app (twistingSheaf k (Fin 3) d)) := hμG
   let T := hyperplaneSequence μ (twistingSheaf k (Fin 3) d)
   have hT : T.ShortExact := hyperplaneSequence_shortExact μ (twistingSheaf k (Fin 3) d)
   have hT₁ : affineLocallyFiniteType (ProjectiveSpace k (Fin 3)) T.X₁ :=
@@ -528,16 +529,35 @@ end Core2Derivations
 
 /-! ## 5. Fully concrete model with all 22 `Prop` fields proved and unconditional de-marking -/
 
-/-- The concrete `DemarkingCore2` over `ℙ²_k` obtained from our Euler-characteristic
-`blowupSectionFibreIntersectionFacts` via `DemarkingCore2.ofSectionFibreIntersectionFacts`, with
+/-- The concrete `DemarkingCore2` over `ℙ²_k` whose numerical data come from our
+Euler-characteristic `blowupSectionFibreIntersectionFacts` package, with explicit class values
 `b = 2`, `A = (5,-4)`, `sigCls = (3,-4)`, `kB = (1,0)`, `kB' = (2,-2)`, `Dnef = (4,-4)`, `degC = 1`,
 `IsCurveB = dcIsCurveB k`. **All 9 remaining `Prop` fields of `DemarkingCore2` are proved here**
-(`hb` by `le_rfl`, `hA, hA', hDnef_def` by integer arithmetic `decide`, the five intersection facts
-from `blowupSectionFibreIntersectionFacts`, and `hIsCurveB` by `Iff.rfl`). -/
-def demarkingCore2BlowupModel (k : Type) [Field k] : DemarkingCore2 k (ℤ × ℤ) :=
-  DemarkingCore2.ofSectionFibreIntersectionFacts
-    (blowupSectionFibreIntersectionFacts k) (5, -4) (3, -4) 2 (dcIsCurveB k)
-    le_rfl (by decide) (by decide) (by decide) (fun _ => Iff.rfl)
+(`hb` by `le_rfl`, `hA, hA', hDnef_def` by literal integer arithmetic `decide`, and the five
+intersection facts `hsigF, hkBF', hnef, hproj, hdeg` directly from `blowupSectionFibreIntersectionFacts`,
+matching the identical class values by definitional equality). Equivalently it is the output of
+`DemarkingCore2.ofSectionFibreIntersectionFacts` on `blowupSectionFibreIntersectionFacts k`. -/
+def demarkingCore2BlowupModel (k : Type) [Field k] : DemarkingCore2 k (ℤ × ℤ) where
+  I := Ports.blModelI
+  A := (5, -4)
+  sigCls := (3, -4)
+  sigCls' := (1, 0)
+  kB := (1, 0)
+  kB' := (2, -2)
+  Dnef := (4, -4)
+  b := 2
+  fibreClass := fun _ => Ports.blowupFibre
+  degC := fun _ => 1
+  IsCurveB := dcIsCurveB k
+  hb := le_rfl
+  hA := by decide
+  hA' := by decide
+  hDnef_def := by decide
+  hsigF := (blowupSectionFibreIntersectionFacts k).hsigF
+  hkBF' := (blowupSectionFibreIntersectionFacts k).hkBF'
+  hnef := (blowupSectionFibreIntersectionFacts k).hnef
+  hproj := (blowupSectionFibreIntersectionFacts k).hproj
+  hdeg := (blowupSectionFibreIntersectionFacts k).hdeg
 
 /-- **Complete `DemarkingCore` with all 22 `Prop` fields discharged on the concrete model:** the
 `DemarkingCore` associated to `demarkingCore2BlowupModel k`, with cohomological `h0 = p2CohH0 k`
