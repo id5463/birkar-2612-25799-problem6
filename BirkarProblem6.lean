@@ -29,6 +29,7 @@ import BirkarProblem6.Rules.WeierstrassSectionDiscriminantRuleFull
 import BirkarProblem6.Rules.WeierstrassSectionDiscriminantRuleScheme
 import BirkarProblem6.Rules.WeierstrassSectionRuleOfStd
 import BirkarProblem6.Rules.WeierstrassUnconditional
+import BirkarProblem6.Rules.WeierstrassCommonAmbientRule
 import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassBridge
 import BirkarProblem6.StringTheory.WeierstrassDemarking
