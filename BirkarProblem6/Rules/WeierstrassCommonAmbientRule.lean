@@ -146,7 +146,11 @@ theorem isRelativeEffectiveCartier_ker {X S D : Scheme.{u}} (q : X ⟶ S)
   IsRelativeEffectiveCartier.of_iso (asIso i.toImage).symm (Iso.refl X) (Iso.refl S)
     (by
       change i.ker.subschemeι ≫ 𝟙 X = inv i.toImage ≫ i
-      rw [Category.comp_id, ← i.toImage_imageι, IsIso.inv_hom_id_assoc])
+      rw [Category.comp_id]
+      have h : inv i.toImage ≫ (i.toImage ≫ i.ker.subschemeι) = inv i.toImage ≫ i :=
+        congrArg (fun g => inv i.toImage ≫ g) i.toImage_imageι
+      rw [← Category.assoc, IsIso.inv_hom_id, Category.id_comp] at h
+      exact h)
     (by simp) hi
 
 /-- Any effective Cartier divisor has a quasi-coherent ideal module (via `lineBundle_isQuasicoherent`). -/
@@ -236,8 +240,8 @@ theorem isRelativeEffectiveCartier_comap_of_flat {X S T : Scheme.{u}}
   isLocallyRankOne :=
     Scheme.IdealSheafData.isLocallyRankOne_comap_of_flat I f hI.isLocallyRankOne
   flat := by
-    haveI : Flat (I.subschemeι ≫ q) := hI.flat
-    haveI : Flat (Scheme.IdealSheafData.subschemeMap (I.comap f) I f (I.le_map_comap f)) :=
+    have : Flat (I.subschemeι ≫ q) := hI.flat
+    have : Flat (Scheme.IdealSheafData.subschemeMap (I.comap f) I f (I.le_map_comap f)) :=
       MorphismProperty.of_isPullback
         (Scheme.IdealSheafData.isPullback_subschemeMap_comap I f).flip
         (inferInstance : Flat f)
@@ -289,7 +293,7 @@ theorem specQuotient_ker_ideal_top_map (A : CommRingCat.{u}) (I : Ideal A) :
     ((Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))).ker.ideal
       ⟨⊤, isAffineOpen_top (Spec A)⟩).map (Scheme.ΓSpecIso A).hom.hom = I := by
   let q : A ⟶ CommRingCat.of (A ⧸ I) := CommRingCat.ofHom (Ideal.Quotient.mk I)
-  haveI : IsClosedImmersion (Spec.map q) :=
+  have : IsClosedImmersion (Spec.map q) :=
     IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
   have htop : (Spec.map q).ker.ideal ⟨⊤, isAffineOpen_top (Spec A)⟩ =
       RingHom.ker (Spec.map q).appTop.hom :=
@@ -304,7 +308,7 @@ theorem specQuotient_ker_ideal_top_map (A : CommRingCat.{u}) (I : Ideal A) :
         (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ I))).hom ((Spec.map q).appTop a) = 0 := by
       constructor
       · intro ha; simp [ha]
-      · intro ha; apply hinj; simpa using ha
+      · intro ha; apply hinj; exact ha.trans (map_zero _).symm
     rw [h0]
     have hnat := congrArg (fun k : Γ(Spec A, ⊤) ⟶ CommRingCat.of (A ⧸ I) => k a)
       (Scheme.ΓSpecIso_naturality q)
@@ -326,9 +330,10 @@ instance weierstrassCoeffStructure_flat : Flat weierstrassCoeffStructure.{u} := 
 /-- The ideal sheaf of the universal discriminant hypersurface `Z(4 f³ + 27 g²)` inside
 `weierstrassParamScheme = Spec ℤ[f, g]`. -/
 def weierstrassDiscIdealUniv : weierstrassParamScheme.{u}.IdealSheafData :=
-  (Spec.map (CommRingCat.ofHom
-    (Ideal.Quotient.mk (Ideal.span ({weierstrassDiscriminantUniv.{u}} :
-      Set weierstrassCoeffRing.{u}))))).ker
+  let A : CommRingCat.{u} := CommRingCat.of weierstrassCoeffRing.{u}
+  let I : Ideal A := Ideal.span ({weierstrassDiscriminantUniv.{u}} : Set A)
+  let q : A ⟶ CommRingCat.of (A ⧸ I) := CommRingCat.ofHom (Ideal.Quotient.mk I)
+  (Spec.map q).ker
 
 /-- The closed immersion `Z(Δ_univ) ↪ weierstrassParamScheme`. -/
 def weierstrassDiscInclusionUniv :
@@ -343,22 +348,24 @@ theorem weierstrassDiscIdealUniv_ideal_top_map :
       (Scheme.ΓSpecIso (CommRingCat.of weierstrassCoeffRing.{u})).hom.hom =
     Ideal.span ({weierstrassDiscriminantUniv.{u}} : Set weierstrassCoeffRing.{u}) :=
   specQuotient_ker_ideal_top_map (CommRingCat.of weierstrassCoeffRing.{u})
-    (Ideal.span ({weierstrassDiscriminantUniv.{u}} : Set weierstrassCoeffRing.{u}))
+    (Ideal.span ({weierstrassDiscriminantUniv.{u}} :
+      Set (CommRingCat.of weierstrassCoeffRing.{u})))
 
 /-- `Z(Δ_univ) ↪ Spec ℤ[f, g]` is a relative effective Cartier divisor over `Spec ℤ`. -/
 theorem weierstrassDiscInclusionUniv_isRelativeEffectiveCartier :
     IsRelativeEffectiveCartier weierstrassDiscInclusionUniv.{u}
       weierstrassCoeffStructure.{u} := by
-  have hrel := isRelativeEffectiveCartier_principalQuotient
-    (CommRingCat.ofHom (MvPolynomial.C : ZUniv.{u} →+* weierstrassCoeffRing.{u}))
-    weierstrassDiscriminantUniv.{u}
-    weierstrassDiscriminantUniv_isSMulRegular.{u}.2.2.2
-    weierstrassDiscriminantUniv_quotient_flat.{u}
-  haveI : IsClosedImmersion
-      (Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.mk (Ideal.span ({weierstrassDiscriminantUniv.{u}} :
-          Set weierstrassCoeffRing.{u}))))) := hrel.isClosedImmersion
-  exact isRelativeEffectiveCartier_ker weierstrassCoeffStructure.{u} _ hrel
+  let A : CommRingCat.{u} := CommRingCat.of weierstrassCoeffRing.{u}
+  let ρ : CommRingCat.of ZUniv.{u} ⟶ A := CommRingCat.ofHom MvPolynomial.C
+  let I : Ideal A := Ideal.span ({weierstrassDiscriminantUniv.{u}} : Set A)
+  let q : A ⟶ CommRingCat.of (A ⧸ I) := CommRingCat.ofHom (Ideal.Quotient.mk I)
+  have hrel : IsRelativeEffectiveCartier (Spec.map q) (Spec.map ρ) :=
+    isRelativeEffectiveCartier_principalQuotient ρ
+      weierstrassDiscriminantUniv.{u}
+      weierstrassDiscriminantUniv_isSMulRegular.{u}.2.2.2
+      weierstrassDiscriminantUniv_quotient_flat.{u}
+  have : IsClosedImmersion (Spec.map q) := hrel.isClosedImmersion
+  exact isRelativeEffectiveCartier_ker (Spec.map ρ) (Spec.map q) hrel
 
 /-- The cartesian pullback square for `weierstrassDiscIdealUniv.comap x` along any coefficient
 morphism `x : S ⟶ weierstrassParamScheme`. -/
@@ -494,7 +501,7 @@ theorem weierstrassUnivSection_ker_isRelativeEffectiveCartier_over_param :
     IsRelativeEffectiveCartier
       (infinitySection weierstrassUniversalCurve.{u}).ker.subschemeι
       (structureMap weierstrassUniversalCurve.{u}) := by
-  haveI : IsClosedImmersion (infinitySection weierstrassUniversalCurve.{u}) :=
+  have : IsClosedImmersion (infinitySection weierstrassUniversalCurve.{u}) :=
     weierstrassInfinitySection_isClosedImmersion weierstrassUniversalCurve.{u}
   exact isRelativeEffectiveCartier_ker _ _
     weierstrassUnivSection_isRelativeEffectiveCartier_over_param
@@ -539,7 +546,7 @@ theorem weierstrassUnivComb_isRelativeEffectiveCartier (k m : ℕ) :
     IsRelativeEffectiveCartier
       (weierstrassUnivCombIdeal.{u} k m).subschemeι
       (structureMap weierstrassUniversalCurve.{u} ≫ weierstrassCoeffStructure.{u}) := by
-  haveI : IsClosedImmersion (infinitySection weierstrassUniversalCurve.{u}) :=
+  have : IsClosedImmersion (infinitySection weierstrassUniversalCurve.{u}) :=
     weierstrassInfinitySection_isClosedImmersion weierstrassUniversalCurve.{u}
   exact isRelativeEffectiveCartier_of_ideal_eq _
     (by rw [Scheme.IdealSheafData.ker_subschemeι])
@@ -712,12 +719,12 @@ def pullback {S T : Scheme.{u}} (g : T ⟶ S) (D : CommonAmbientSecDisc S) :
 /-- Pseudofunctorial identity coherence. -/
 def pullbackIdIso {S : Scheme.{u}} (D : CommonAmbientSecDisc S) :
     CommonAmbientSecDiscIso (D.pullback (𝟙 S)) D := by
-  haveI : IsIso (Limits.pullback.fst D.π (𝟙 S)) :=
+  have hfst_iso : IsIso (Limits.pullback.fst D.π (𝟙 S)) :=
     (IsPullback.of_hasPullback D.π (𝟙 S)).isIso_fst_of_isIso
   exact
     { hk := rfl
       hm := rfl
-      eX := asIso (Limits.pullback.fst D.π (𝟙 S))
+      eX := @asIso _ _ _ _ (Limits.pullback.fst D.π (𝟙 S)) hfst_iso
       hπ := by
         simpa [pullback] using Limits.pullback.condition (f := D.π) (g := 𝟙 S)
       hIσ := rfl
@@ -737,14 +744,14 @@ def pullbackCompIso {S T U : Scheme.{u}} (f : U ⟶ T) (g : T ⟶ S)
         (pullbackLeftPullbackSndIso D.π g f).inv =
       D.Iσ.comap (Limits.pullback.fst D.π (f ≫ g))
     rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
-      pullbackLeftPullbackSndIso_inv_fst]
+      Category.assoc, pullbackLeftPullbackSndIso_inv_fst]
   hIΔBase := (Scheme.IdealSheafData.comap_comp D.IΔBase f g).symm
 
 /-- Pullback preserves canonical isomorphisms. -/
 def pullbackMapIso {S T : Scheme.{u}} (g : T ⟶ S) {D₁ D₂ : CommonAmbientSecDisc S}
     (α : CommonAmbientSecDiscIso D₁ D₂) :
     CommonAmbientSecDiscIso (D₁.pullback g) (D₂.pullback g) := by
-  let eX : (D₁.pullback g).X ≅ (D₂.pullback g).X :=
+  let eX : Limits.pullback D₁.π g ≅ Limits.pullback D₂.π g :=
     { hom := Limits.pullback.map D₁.π g D₂.π g α.eX.hom (𝟙 T) (𝟙 S)
         (by rw [Category.comp_id, α.hπ]) (by simp)
       inv := Limits.pullback.map D₂.π g D₁.π g α.eX.inv (𝟙 T) (𝟙 S)
@@ -790,12 +797,12 @@ theorem toIsRelativeEffectiveCartier {S T : Scheme.{u}}
     (D : CommonAmbientSecDisc S) (q : S ⟶ T) [Flat q]
     (hΔ : IsRelativeEffectiveCartier D.IΔBase.subschemeι q) :
     IsRelativeEffectiveCartier D.Icomb.subschemeι (D.π ≫ q) := by
-  haveI : Flat D.π := D.flatπ
+  have : Flat D.π := D.flatπ
   have hσ_over_T : IsRelativeEffectiveCartier D.Iσ.subschemeι (D.π ≫ q) :=
     { isClosedImmersion := D.hσ.isClosedImmersion
       isLocallyRankOne := D.hσ.isLocallyRankOne
       flat := by
-        haveI : Flat (D.Iσ.subschemeι ≫ D.π) := D.hσ.flat
+        have : Flat (D.Iσ.subschemeι ≫ D.π) := D.hσ.flat
         rw [← Category.assoc]
         exact inferInstance }
   have hπΔ_over_T : IsRelativeEffectiveCartier (D.IΔBase.comap D.π).subschemeι (D.π ≫ q) :=
@@ -904,12 +911,12 @@ def weierstrassSmoothInclusion :
 (the empty divisor). -/
 theorem weierstrassDiscIdealUniv_comap_smoothInclusion :
     weierstrassDiscIdealUniv.{u}.comap weierstrassSmoothInclusion.{u} = ⊤ := by
-  apply Scheme.IdealSheafData.ext_of_isAffine
   let R : CommRingCat.{u} := CommRingCat.of weierstrassSmoothParamRing.{u}
   have hmap := ideal_comap_top_map_ΓSpecIso
     weierstrassDiscIdealUniv.{u}
     (CommRingCat.ofHom (algebraMap weierstrassCoeffRing.{u} weierstrassSmoothParamRing.{u}))
-  rw [weierstrassDiscIdealUniv_ideal_top_map, Ideal.map_span, Set.image_singleton] at hmap
+  rw [weierstrassDiscIdealUniv_ideal_top_map, Ideal.map_span, Set.image_singleton,
+    CommRingCat.hom_ofHom] at hmap
   have hunit : IsUnit (algebraMap weierstrassCoeffRing.{u} weierstrassSmoothParamRing.{u}
       weierstrassDiscriminantUniv.{u}) :=
     IsLocalization.Away.algebraMap_isUnit weierstrassDiscriminantUniv.{u}
@@ -920,7 +927,7 @@ theorem weierstrassDiscIdealUniv_comap_smoothInclusion :
   have hcomap := congrArg (Ideal.comap (Scheme.ΓSpecIso R).hom.hom) hmap
   rw [Ideal.comap_map_of_bijective (Scheme.ΓSpecIso R).hom.hom
     (Scheme.ΓSpecIso R).commRingCatIsoToRingEquiv.bijective, Ideal.comap_top] at hcomap
-  exact hcomap
+  exact Scheme.IdealSheafData.ext_of_isAffine hcomap
 
 /-- The single combined ideal sheaf `k σ + m π^* Δ` on the smooth universal Weierstrass family
 `X_{Δ≠0} = X_univ ×_{S_W} D(Δ)`. -/
@@ -949,7 +956,7 @@ theorem weierstrassSmoothComb_isRelativeEffectiveCartier (k m : ℕ) :
     (isRelativeEffectiveCartier_of_ideal_eq _
       weierstrassDiscIdealUniv_comap_smoothInclusion.symm
       (isRelativeEffectiveCartier_top _))
-  simpa only [Category.comp_id] using h
+  simpa only [CommonAmbientSecDisc.pullback, Category.comp_id] using h
 
 /-- The single combined `k σ + m π^* Δ` divisor over the smooth locus `D(Δ)` as a
 `CartierZeroDivisorObj`. -/
@@ -1055,7 +1062,8 @@ theorem weierstrassTotal7Brane_ideal_eq_comap {R : Type u} [CommRing R] (f g : R
   let B : CommRingCat.{u} := CommRingCat.of (BirkarProblem6.StringTheory.weierstrassRing f g)
   let ψ : A ⟶ B := CommRingCat.ofHom (BirkarProblem6.StringTheory.weierstrassAlgMap f g)
   let ΔR : R := BirkarProblem6.StringTheory.weierstrassDiscriminant f g
-  dsimp only [BirkarProblem6.StringTheory.weierstrassProj]
+  dsimp only [BirkarProblem6.StringTheory.weierstrassScheme,
+    BirkarProblem6.StringTheory.weierstrassProj]
   simp only [BirkarProblem6.StringTheory.principalQuotMk]
   apply Scheme.IdealSheafData.ext_of_isAffine
   have hL := ideal_comap_top_map_ΓSpecIso
@@ -1083,11 +1091,53 @@ theorem weierstrassTotal7Brane_comap_baseChange {R S : Type u} [CommRing R] [Com
         (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g))) =
     (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint (φ f) (φ g))).comap
       (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g)) := by
-  rw [← weierstrassTotal7Brane_ideal_eq_comap f g,
-    ← Scheme.IdealSheafData.comap_comp,
-    ← (BirkarProblem6.StringTheory.weierstrassScheme_isPullback φ f g).w,
-    Scheme.IdealSheafData.comap_comp,
-    ← Scheme.IdealSheafData.comap_comp,
-    weierstrassCoeffPoint_comp]
+  have hw :
+      Spec.map (CommRingCat.ofHom
+        (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)) ≫
+          BirkarProblem6.StringTheory.weierstrassProj f g =
+        BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
+          Spec.map (CommRingCat.ofHom φ) :=
+    (BirkarProblem6.StringTheory.weierstrassScheme_isPullback φ f g).w
+  calc
+    (Spec.map (CommRingCat.ofHom
+      (BirkarProblem6.StringTheory.principalQuotMk
+        (BirkarProblem6.StringTheory.weierstrassAlgMap f g
+          (BirkarProblem6.StringTheory.weierstrassDiscriminant f g))))).ker.comap
+      (Spec.map (CommRingCat.ofHom
+        (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)))
+        = ((weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g)).comap
+            (BirkarProblem6.StringTheory.weierstrassProj f g)).comap
+            (Spec.map (CommRingCat.ofHom
+              (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g))) := by
+              rw [← weierstrassTotal7Brane_ideal_eq_comap f g]
+    _ = (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g)).comap
+          (Spec.map (CommRingCat.ofHom
+            (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)) ≫
+            BirkarProblem6.StringTheory.weierstrassProj f g) :=
+          (Scheme.IdealSheafData.comap_comp
+            (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g))
+            (Spec.map (CommRingCat.ofHom
+              (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)))
+            (BirkarProblem6.StringTheory.weierstrassProj f g)).symm
+    _ = (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g)).comap
+          (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
+            Spec.map (CommRingCat.ofHom φ)) := by
+          rw [hw]
+    _ = weierstrassDiscIdealUniv.{u}.comap
+          ((BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
+            Spec.map (CommRingCat.ofHom φ)) ≫ weierstrassCoeffPoint f g) :=
+          (Scheme.IdealSheafData.comap_comp weierstrassDiscIdealUniv.{u}
+            (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
+              Spec.map (CommRingCat.ofHom φ))
+            (weierstrassCoeffPoint f g)).symm
+    _ = weierstrassDiscIdealUniv.{u}.comap
+          (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
+            weierstrassCoeffPoint (φ f) (φ g)) := by
+          rw [Category.assoc, weierstrassCoeffPoint_comp]
+    _ = (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint (φ f) (φ g))).comap
+          (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g)) :=
+          Scheme.IdealSheafData.comap_comp weierstrassDiscIdealUniv.{u}
+            (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g))
+            (weierstrassCoeffPoint (φ f) (φ g))
 
 end BirkarProblem6.Rules
