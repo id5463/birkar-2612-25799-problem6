@@ -503,7 +503,13 @@ theorem codimTwo_origin_minimality_fails (m : ℕ) (hm : 1 ≤ m) :
       exact hne10 hv
     have hrhs : (X 1 ^ 11 + X 1 ^ (10 + m) : MvPolynomial (Fin 2) ℚ).coeff
         (Finsupp.single 1 11) = 1 := by
-      simp [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, hne']
+      have hc1 : (X 1 ^ 11 : MvPolynomial (Fin 2) ℚ).coeff (Finsupp.single 1 11) = 1 := by
+        rw [coeff_X_pow]
+        exact ite_eq_left rfl
+      have hc2 : (X 1 ^ (10 + m) : MvPolynomial (Fin 2) ℚ).coeff (Finsupp.single 1 11) = 0 := by
+        rw [coeff_X_pow]
+        exact ite_eq_right hne'
+      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hc1, hc2] <;> ring
     exact (by norm_num : (0 : ℚ) ≠ 1) (hlhs.symm.trans (hcoeff.trans hrhs))
 
 /-- Exact `(c, d)`-weighted vanishing order of `g_m = s⁵ t⁵ (s + tᵐ)` for `m ≥ 1`:
