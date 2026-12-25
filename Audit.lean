@@ -1656,3 +1656,31 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.coldPrice_weierstrass_sylvester_productFormula
 #print axioms BirkarProblem6.TensorGeometry.coldPrice_order3_tensor_productFormula
 #print axioms BirkarProblem6.TensorGeometry.coldPrice_nondiagTensor3_productFormula
+
+-- TensorGeometry.ColdPriceResidueBridge (vendored Price.Residue + Price.Scale + Price.Tangent)
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.ProductFormulaAt.exists_reduction
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_exists_reduction_general
+#print axioms BirkarProblem6.TensorGeometry.ratIntToZMod_surjective
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_reduction_mod_p
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_sylvester_reduction_mod_p
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_nondiagTensor3_reduction_mod_five
+
+-- TensorGeometry.Codim2WeightedPrice (§6.5 item 4: rFoldIIstarSylvester, 72m+60, 5/2 slack, ColdPrice)
+#print axioms BirkarProblem6.TensorGeometry.det_rFoldIIstarSylvester
+#print axioms BirkarProblem6.TensorGeometry.maxMinorIdeal_rFoldIIstarSylvester
+#print axioms BirkarProblem6.TensorGeometry.rFoldIIstarSylvester_two_eq_map
+#print axioms BirkarProblem6.TensorGeometry.rFoldIIstarG_and_disc_weightedHomogeneous
+#print axioms BirkarProblem6.TensorGeometry.rFoldIIstarSylvester_entry_weighted_le
+#print axioms BirkarProblem6.TensorGeometry.codim2_weighted_diagLoss_and_sylvester_consistency
+#print axioms BirkarProblem6.TensorGeometry.rFoldIIstar_codim1_minimal_vs_codimr_nonMinimal
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_rFoldIIstar_specialization_productFormula
+
+-- StringTheory.WeierstrassScalarDiscFamily (§8.8 Δ₀ = h⁶ I₀* counterexample family & Kummer stabilizer)
+#print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_family_disc
+#print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_family_disc_scaled
+#print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_j_invariant
+#print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_scaling_preserves_u_cube
+#print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_infinite_family_complex
+#print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_rat_j0
+#print axioms BirkarProblem6.StringTheory.kummer_sixth_root_trivial
+#print axioms BirkarProblem6.StringTheory.kummer_sixth_root_trivial_inv
