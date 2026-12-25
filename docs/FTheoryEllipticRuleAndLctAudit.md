@@ -146,7 +146,7 @@
 1. **C（已完成）**：同步 `saasom` 核查、2026 文献核查、$\mathbb{P}^2$ 初检与 6 命题蓝图至本文件（提交 `bae4e4c`）。
 2. **A（已完成）**：完成 `f = 0` 退化族与 Newton 边穷举、以及全局 $\mathbb{P}^2_{\mathbb{C}}$ 模型 $g = s^{11}u^7 + t^{13}u^5 + s^{18} + t^{18}$ 的全空间核验（见第 10.1 节）。
 3. **B（已完成）**：精读 `arXiv:2611.37923v1` §3 与 `arXiv:2511.16562v5` §5，摘录可借鉴引理（见第 10.2 节）。
-4. **待确认旧 PR**：PR #18（`agent/flex-universal`，`d = 1` 冻结线）是否关闭。
+4. **旧 PR 处理（已关闭，2026-12-25）**：PR #18（`agent/flex-universal`，`d = 1` 冻结线）已于 2026-12-25 关闭（未合并）——域层面 flex 结论已由 `WeierstrassFlexProjective.lean` 的 `projectiveFlex_isRelativeEffectiveCartier`（任意 `3 ≠ 0` 域、含 `Δ = 0`）覆盖；非域通用底 `Spec ℤ[1/3][f, g]` 上的打包命题留在 `d = 1` 冻结档案（该支线复活时再考虑重开）。
 
 ---
 
