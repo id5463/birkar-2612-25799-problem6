@@ -934,8 +934,8 @@ theorem shortCurveLocalDivV_ker_eq_pow (f g : R) :
   have hspan : Iv = Iu ^ 3 := by
     exact shortCurve_localized_span_V_eq_pow f g
   have e1 : (((shortCurveLocalDivU f g).ker ^ 3).ideal U₀).map gΓ = (Ku ^ 3).map gΓ := rfl
-  have e2 : (Ku ^ 3).map gΓ = (Ku.map gΓ) ^ 3 := by
-    simp only [Ideal.map_pow]
+  have e2 : (Ku ^ 3).map gΓ = (Ku.map gΓ) ^ 3 :=
+    map_pow (Ideal.mapHom gΓ) Ku 3
   have e3 : (Ku.map gΓ) ^ 3 = Iu ^ 3 :=
     congrArg (fun J : Ideal (Localization.Away (shortCurveChartFactor f g)) => J ^ 3) hku
   apply idealSheafData_eq_of_top_map
