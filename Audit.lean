@@ -907,3 +907,10 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 
 #print axioms BirkarProblem6.Rules.isSMulRegular_pow
 #print axioms BirkarProblem6.Rules.monicPolyCartierDivisorObj_pow
+
+-- Rules.CartierZeroDivisorSum (flatness of the sum and unconditional relative sum)
+#print axioms BirkarProblem6.Rules.flat_ker_mul_subschemeι_comp
+#print axioms BirkarProblem6.Rules.isRelativeEffectiveCartier_ker_mul'
+#print axioms BirkarProblem6.Rules.CartierSumFlat.flat_quotient_smul
+#print axioms BirkarProblem6.Rules.CartierSumFlat.flat_subschemeι_comp_of_forall_exists
+#print axioms BirkarProblem6.Rules.CartierSumFlat.ker_ideal_exists_span_singleton_le
