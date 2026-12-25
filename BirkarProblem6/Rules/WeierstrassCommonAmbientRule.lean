@@ -757,7 +757,6 @@ def pullbackMapIso {S T : Scheme.{u}} (g : T ⟶ S) {D₁ D₂ : CommonAmbientSe
       inv := Limits.pullback.map D₂.π g D₁.π g α.eX.inv (𝟙 T) (𝟙 S)
         (by rw [Category.comp_id, ← α.hπ, Iso.inv_hom_id_assoc]) (by simp)
       hom_inv_id := by
-        dsimp only [pullback]
         apply Limits.pullback.hom_ext
         · rw [Category.assoc, Limits.pullback.lift_fst, Limits.pullback.lift_fst_assoc,
             Category.assoc, α.eX.hom_inv_id, Category.comp_id, Category.id_comp]
@@ -765,7 +764,6 @@ def pullbackMapIso {S T : Scheme.{u}} (g : T ⟶ S) {D₁ D₂ : CommonAmbientSe
             Limits.pullback.lift_snd]
           simp only [Category.comp_id, Category.id_comp]
       inv_hom_id := by
-        dsimp only [pullback]
         apply Limits.pullback.hom_ext
         · rw [Category.assoc, Limits.pullback.lift_fst, Limits.pullback.lift_fst_assoc,
             Category.assoc, α.eX.inv_hom_id, Category.comp_id, Category.id_comp]
@@ -956,7 +954,7 @@ theorem weierstrassSmoothComb_isRelativeEffectiveCartier (k m : ℕ) :
     (isRelativeEffectiveCartier_of_ideal_eq _
       weierstrassDiscIdealUniv_comap_smoothInclusion.symm
       (isRelativeEffectiveCartier_top _))
-  simpa only [CommonAmbientSecDisc.pullback, Category.comp_id] using h
+  simpa only [CommonAmbientSecDisc.pullback, weierstrassUnivCommonAmbient, Category.comp_id] using h
 
 /-- The single combined `k σ + m π^* Δ` divisor over the smooth locus `D(Δ)` as a
 `CartierZeroDivisorObj`. -/
@@ -1091,53 +1089,39 @@ theorem weierstrassTotal7Brane_comap_baseChange {R S : Type u} [CommRing R] [Com
         (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g))) =
     (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint (φ f) (φ g))).comap
       (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g)) := by
-  have hw :
-      Spec.map (CommRingCat.ofHom
-        (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)) ≫
-          BirkarProblem6.StringTheory.weierstrassProj f g =
-        BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
-          Spec.map (CommRingCat.ofHom φ) :=
-    (BirkarProblem6.StringTheory.weierstrassScheme_isPullback φ f g).w
-  calc
+  let I₀ : weierstrassParamScheme.{u}.IdealSheafData := weierstrassDiscIdealUniv.{u}
+  let xR : Spec (CommRingCat.of R) ⟶ weierstrassParamScheme.{u} := weierstrassCoeffPoint f g
+  let xS : Spec (CommRingCat.of S) ⟶ weierstrassParamScheme.{u} :=
+    weierstrassCoeffPoint (φ f) (φ g)
+  let pR : Spec (CommRingCat.of (BirkarProblem6.StringTheory.weierstrassRing f g)) ⟶
+      Spec (CommRingCat.of R) := BirkarProblem6.StringTheory.weierstrassProj f g
+  let pS : Spec (CommRingCat.of (BirkarProblem6.StringTheory.weierstrassRing (φ f) (φ g))) ⟶
+      Spec (CommRingCat.of S) := BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g)
+  let b : Spec (CommRingCat.of (BirkarProblem6.StringTheory.weierstrassRing (φ f) (φ g))) ⟶
+      Spec (CommRingCat.of (BirkarProblem6.StringTheory.weierstrassRing f g)) :=
+    Spec.map (CommRingCat.ofHom (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g))
+  let K : (Spec (CommRingCat.of (BirkarProblem6.StringTheory.weierstrassRing f g))).IdealSheafData :=
     (Spec.map (CommRingCat.ofHom
       (BirkarProblem6.StringTheory.principalQuotMk
         (BirkarProblem6.StringTheory.weierstrassAlgMap f g
-          (BirkarProblem6.StringTheory.weierstrassDiscriminant f g))))).ker.comap
-      (Spec.map (CommRingCat.ofHom
-        (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)))
-        = ((weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g)).comap
-            (BirkarProblem6.StringTheory.weierstrassProj f g)).comap
-            (Spec.map (CommRingCat.ofHom
-              (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g))) := by
-              rw [← weierstrassTotal7Brane_ideal_eq_comap f g]
-    _ = (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g)).comap
-          (Spec.map (CommRingCat.ofHom
-            (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)) ≫
-            BirkarProblem6.StringTheory.weierstrassProj f g) :=
-          (Scheme.IdealSheafData.comap_comp
-            (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g))
-            (Spec.map (CommRingCat.ofHom
-              (BirkarProblem6.StringTheory.weierstrassBaseChangeRingHom φ f g)))
-            (BirkarProblem6.StringTheory.weierstrassProj f g)).symm
-    _ = (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint f g)).comap
-          (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
-            Spec.map (CommRingCat.ofHom φ)) := by
-          rw [hw]
-    _ = weierstrassDiscIdealUniv.{u}.comap
-          ((BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
-            Spec.map (CommRingCat.ofHom φ)) ≫ weierstrassCoeffPoint f g) :=
-          (Scheme.IdealSheafData.comap_comp weierstrassDiscIdealUniv.{u}
-            (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
-              Spec.map (CommRingCat.ofHom φ))
-            (weierstrassCoeffPoint f g)).symm
-    _ = weierstrassDiscIdealUniv.{u}.comap
-          (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g) ≫
-            weierstrassCoeffPoint (φ f) (φ g)) := by
-          rw [Category.assoc, weierstrassCoeffPoint_comp]
-    _ = (weierstrassDiscIdealUniv.{u}.comap (weierstrassCoeffPoint (φ f) (φ g))).comap
-          (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g)) :=
-          Scheme.IdealSheafData.comap_comp weierstrassDiscIdealUniv.{u}
-            (BirkarProblem6.StringTheory.weierstrassProj (φ f) (φ g))
-            (weierstrassCoeffPoint (φ f) (φ g))
+          (BirkarProblem6.StringTheory.weierstrassDiscriminant f g))))).ker
+  have hw : b ≫ pR = pS ≫ Spec.map (CommRingCat.ofHom φ) :=
+    (BirkarProblem6.StringTheory.weierstrassScheme_isPullback φ f g).w
+  have hker : K = (I₀.comap xR).comap pR :=
+    (weierstrassTotal7Brane_ideal_eq_comap f g).symm
+  change K.comap b = (I₀.comap xS).comap pS
+  calc
+    K.comap b
+        = ((I₀.comap xR).comap pR).comap b := congrArg (fun I => I.comap b) hker
+    _ = (I₀.comap xR).comap (b ≫ pR) := (Scheme.IdealSheafData.comap_comp (I₀.comap xR) b pR).symm
+    _ = (I₀.comap xR).comap (pS ≫ Spec.map (CommRingCat.ofHom φ)) :=
+          congrArg (fun k => (I₀.comap xR).comap k) hw
+    _ = I₀.comap ((pS ≫ Spec.map (CommRingCat.ofHom φ)) ≫ xR) :=
+          (Scheme.IdealSheafData.comap_comp I₀ (pS ≫ Spec.map (CommRingCat.ofHom φ)) xR).symm
+    _ = I₀.comap (pS ≫ xS) := by
+          have hc : (pS ≫ Spec.map (CommRingCat.ofHom φ)) ≫ xR = pS ≫ xS := by
+            rw [Category.assoc, weierstrassCoeffPoint_comp]
+          exact congrArg (fun k => I₀.comap k) hc
+    _ = (I₀.comap xS).comap pS := Scheme.IdealSheafData.comap_comp I₀ pS xS
 
 end BirkarProblem6.Rules
