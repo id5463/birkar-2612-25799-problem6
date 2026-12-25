@@ -828,7 +828,7 @@ theorem kerIdeal_eq_iff_iso_refl {X S : Scheme.{u}} {p : X ⟶ S}
       eD := @asIso _ _ _ _ f hf
       hi := by
         dsimp only [CartierZeroDivisorOn.toObj]
-        rw [asIso_hom, IsClosedImmersion.lift_fac, Category.comp_id]
+        rw [asIso_hom, IsClosedImmersion.lift_fac, Iso.refl_hom, Category.comp_id]
     }, rfl⟩
   · rintro ⟨α, heX⟩
     have h := CartierZeroDivisorIso_ker_comap α
