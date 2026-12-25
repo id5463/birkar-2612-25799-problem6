@@ -1062,3 +1062,11 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.demarkingDischarge_linEq_h0_eq
 #print axioms BirkarProblem6.StringTheory.demarkingDischarge_I_symm
 #print axioms BirkarProblem6.StringTheory.demarkingDischarge_sig_self
+
+-- Ports.Adjunction (canonical adjunction for smooth effective Cartier divisors)
+#print axioms BirkarProblem6.Ports.canonicalModule_isLocallyRankOne
+#print axioms BirkarProblem6.Ports.cartierTensorSection_mono_of_isLocallyRankOne
+#print axioms BirkarProblem6.Ports.nonempty_pullback_dualIdeal_tensor_canonical_iso
+#print axioms BirkarProblem6.Ports.nonempty_pullback_canonical_twist_iso
+#print axioms BirkarProblem6.Ports.nonempty_pullbackTensor_canonical_twist_iso
+#print axioms BirkarProblem6.Ports.nonempty_pullback_canonical_twist_iso_of_isEffectiveCartier

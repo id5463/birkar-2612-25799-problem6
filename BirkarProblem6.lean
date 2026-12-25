@@ -103,3 +103,4 @@ import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.S
 import BirkarProblem6.ExternalCitations
 import BirkarProblem6.Core.WeierstrassPriceExample
 import BirkarProblem6.StringTheory.WeierstrassDivisionPoly
+import BirkarProblem6.Ports.Adjunction
