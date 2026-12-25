@@ -49,6 +49,7 @@ open scoped BigOperators
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.Transcendence.Tensor
 open OAI.NumberTheory.Transcendence.Arith
+open BirkarProblem6.StringTheory
 
 /-! ## 1. Direct `WithBot ℝ` Softmax Alignment (`OAI.soft` = `softR`) -/
 
@@ -61,15 +62,23 @@ theorem oai_soft_coe_eq_softR {ι : Type*} [Fintype ι] [Nonempty ι]
   have hsum_pos : 0 < ∑ i : ι, Real.exp (a i / w) :=
     Finset.sum_pos (fun i _ => Real.exp_pos _) Finset.univ_nonempty
   have hsum_ne : (∑ i : ι, Real.exp (a i / w)) ≠ 0 := ne_of_gt hsum_pos
-  have hterm : ∀ i : ι, expBot (scaleBot w⁻¹ (a i : WithBot ℝ)) = Real.exp (a i / w) := by
+  have hterm : ∀ i : ι,
+      expBot (scaleBot w⁻¹ (a i : WithBot ℝ)) = Real.exp (a i / w) := by
     intro i
     change Real.exp (w⁻¹ * a i) = Real.exp (a i / w)
     rw [div_eq_inv_mul]
-  unfold soft softR
-  rw [if_neg hw0]
-  simp only [hterm]
-  unfold logBot
-  rw [if_neg hsum_ne]
+  have hsoft : soft w (fun i => (a i : WithBot ℝ)) =
+      scaleBot w (logBot (∑ i : ι, expBot (scaleBot w⁻¹ (a i : WithBot ℝ)))) := by
+    simp only [soft, hw0, ↓reduceIte]
+  rw [hsoft]
+  have hsum_eq : (∑ i : ι, expBot (scaleBot w⁻¹ (a i : WithBot ℝ))) =
+      ∑ i : ι, Real.exp (a i / w) :=
+    Finset.sum_congr rfl fun i _ => hterm i
+  rw [hsum_eq]
+  change scaleBot w (if (∑ i : ι, Real.exp (a i / w)) = 0 then ⊥
+      else (Real.log (∑ i : ι, Real.exp (a i / w)) : WithBot ℝ)) =
+    ((w * Real.log (∑ i : ι, Real.exp (a i / w)) : ℝ) : WithBot ℝ)
+  simp only [hsum_ne, ↓reduceIte]
   rfl
 
 /-- Exact alignment between `OAI.soft` and `BirkarProblem6.TensorGeometry.diagLoss`. -/
@@ -77,7 +86,7 @@ theorem oai_soft_neg_eq_diagLoss {m : ℕ} (hm : 0 < m) {w : ℝ} (hw : 0 < w)
     (a : Fin m → ℝ) (lam : ℝ) :
     soft w (fun j : Fin m => ((-lam * a j : ℝ) : WithBot ℝ)) =
       ((w * Real.log m - diagLoss w a lam : ℝ) : WithBot ℝ) := by
-  haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   rw [oai_soft_coe_eq_softR hw]
   congr 1
   unfold diagLoss softR
@@ -129,7 +138,7 @@ def matrixLayout (p₀ p₁ : Plane) (q n : ℕ) : Layout Plane (Fin q × Fin n)
   (Layout.atom p₀ (Fin q)).prod (Layout.atom p₁ (Fin n))
 
 /-- Standard unit-distance planar layout for a `q × n` matrix at `(0, 0)` and `(1, 0)`. -/
-def stdMatrixLayout (q n : ℕ) : Layout Plane (Fin q × Fin n) :=
+noncomputable def stdMatrixLayout (q n : ℕ) : Layout Plane (Fin q × Fin n) :=
   matrixLayout eqTriA eqTriB q n
 
 /-- Planar layout placing a `2 × 2 × 2` order-3 tensor at sites `p₀, p₁, p₂ ∈ Plane`. -/
@@ -137,7 +146,7 @@ def tensor222Layout (p₀ p₁ p₂ : Plane) : Layout Plane (Fin 2 × Fin 2 × F
   (Layout.atom p₀ (Fin 2)).prod ((Layout.atom p₁ (Fin 2)).prod (Layout.atom p₂ (Fin 2)))
 
 /-- Unit equilateral triangle layout for a `2 × 2 × 2` order-3 tensor. -/
-def equilateralTensorLayout : Layout Plane (Fin 2 × Fin 2 × Fin 2) :=
+noncomputable def equilateralTensorLayout : Layout Plane (Fin 2 × Fin 2 × Fin 2) :=
   tensor222Layout eqTriA eqTriB eqTriC
 
 /-- Flatten a `q × n` integer matrix into a rational array indexed by `Fin q × Fin n`. -/
