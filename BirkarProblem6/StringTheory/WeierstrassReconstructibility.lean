@@ -32,6 +32,9 @@ polarisation `A` on which reconstructibility provably fails.
   `pullPol` and `pullDiv` are defined explicitly (no equivariance postulated:
   `h_idPol` and `h_equiv` are proved by computation) and
   `BirkarProblem6.Core.reconstruction_criterion` is applied in both directions.
+  The underlying pair index type `Pair` is taken to be the monomorphic type `Bool`
+  (modelling a two-element index set of underlying pairs, avoiding universe
+  polymorphism of `PUnit` in `HomPair` positions).
 * **The `f = 0` slice.** `weierstrassDiscriminant 0 g = 27 * g ^ 2` over every
   `CommRing`. Over a domain (`[CommRing R] [IsDomain R]`) with `27 ≠ 0`, equality of
   discriminants is equivalent to `g₁ = g₂ ∨ g₁ = -g₂`, and away from `g = 0` and
@@ -48,17 +51,18 @@ polarisation `A` on which reconstructibility provably fails.
   a fibration-based rule compute `D_c(X, A)` independently of `A`, so two different
   classes `A ≠ A'` receive the same output divisor. We model this by
   `weierstrassDecoupledDR P A = (1, 3)` (the fixed fibration's `D_{1/4}` class) on
-  free input classes `A : ℤ × ℤ`, with the identity morphism groupoid (`HomPair`
-  `= PUnit`) so that equivariance `h_equiv` and `h_idPol` hold definitionally; only
-  injectivity fails. We also exhibit the decoupled class `numDecoupledA = (2, 10)`
-  modelling the fibre-pairing/base-coefficient data `(A·F, base coefficient)` of a
-  multi-section combination such as `A = σ₀ + σ_P + 10 H_B`: since `σ₀·F = σ_P·F = 1`
-  and `H_B·F = 0`, such an `A` meets the fibre in `2` rather than `1`. In our 2D
-  projection this is recorded as first coordinate `2` and base coefficient `10`.
-  We prove `numDecoupledA` is never `numSigma + b • numKB`, and for **every** actual
-  `DemarkingCore` package any class `A` with `C.I A (C.fibreClass b') ≠ 1` differs
-  from `C.A` (and from `C.sigCls' + C.b • C.kB'`). We do **not** formalize the
-  geometric linear-system inequality `h⁰(σ₀ + σ_P) ≥ 2` (a prose remark only).
+  free input classes `A : ℤ × ℤ`, with `HomPair = Bool` and identity pullbacks on
+  `Pol` and `Div` (`idPair = Bool.false`) so that equivariance `h_equiv` and
+  `h_idPol` hold definitionally; only injectivity fails. We also exhibit the
+  decoupled class `numDecoupledA = (2, 10)` modelling the fibre-pairing/base-coefficient
+  data `(A·F, base coefficient)` of a multi-section combination such as
+  `A = σ₀ + σ_P + 10 H_B`: since `σ₀·F = σ_P·F = 1` and `H_B·F = 0`, such an `A`
+  meets the fibre in `2` rather than `1`. In our 2D projection this is recorded as
+  first coordinate `2` and base coefficient `10`. We prove `numDecoupledA` is never
+  `numSigma + b • numKB`, and for **every** actual `DemarkingCore` package any class
+  `A` with `C.I A (C.fibreClass b') ≠ 1` differs from `C.A` (and from
+  `C.sigCls' + C.b • C.kB'`). We do **not** formalize the geometric linear-system
+  inequality `h⁰(σ₀ + σ_P) ≥ 2` (a prose remark only).
 -/
 
 set_option autoImplicit false
@@ -115,11 +119,9 @@ def weierstrassNumI (s : ℤ) : (ℤ × ℤ) →+ (ℤ × ℤ) →+ ℤ where
 theorem numPolClass_eq (b : ℤ) : numPolClass b = (1, b) := by
   refine Prod.ext ?_ ?_
   · show (1 : ℤ) + b • (0 : ℤ) = 1
-    rw [zsmul_eq_mul]
-    ring
+    simp [Int.zsmul_eq_mul]
   · show (0 : ℤ) + b • (1 : ℤ) = b
-    rw [zsmul_eq_mul]
-    ring
+    simp [Int.zsmul_eq_mul]
 
 /-- Intersection with `σ` recovers `b` up to `σ² = s`: `A_b · σ = s + b`
 (equivalently `b = A_b · σ - σ²`). -/
@@ -144,22 +146,22 @@ def weierstrassPullBoundPol (α : {k : ℤ // 1 ≤ k}) (b : {b : ℤ // 2 ≤ b
 
 /-- Numerical output class `D_R P b` of the bound Weierstrass rule: `(1, b)` is the
 class `σ + b π^*(-K_B) = [D_{b/12}]` in `ℤ σ ⊕ ℤ π^*(-K_B)`. -/
-def weierstrassBoundPolDR (_P : PUnit) (b : {b : ℤ // 2 ≤ b}) : ℤ × ℤ := (1, b.1)
+def weierstrassBoundPolDR (_P : Bool) (b : {b : ℤ // 2 ≤ b}) : ℤ × ℤ := (1, b.1)
 
 /-- Exact instantiation of `BirkarProblem6.Core.reconstruction_criterion` on the
 `(1, b)`-bound Weierstrass numerical data with `b ≥ 2` (the `hb` bound of
 `DemarkingInput`). The pullback maps, identity morphism, and equivariance are all
 concrete and proved, not assumed. -/
 theorem weierstrassBound_reconstruction_iff :
-    (∀ {P' P : PUnit} (α : {k : ℤ // 1 ≤ k}) (A' A : {b : ℤ // 2 ≤ b}),
+    (∀ {P' P : Bool} (α : {k : ℤ // 1 ≤ k}) (A' A : {b : ℤ // 2 ≤ b}),
         weierstrassPullNum α (weierstrassBoundPolDR P A) = weierstrassBoundPolDR P' A' →
           weierstrassPullBoundPol α A = A') ↔
-    (∀ (P : PUnit) (A A' : {b : ℤ // 2 ≤ b}),
+    (∀ (P : Bool) (A A' : {b : ℤ // 2 ≤ b}),
         weierstrassBoundPolDR P A = weierstrassBoundPolDR P A' → A = A') :=
   BirkarProblem6.Core.reconstruction_criterion
-    (Pol := fun _ : PUnit => {b : ℤ // 2 ≤ b})
-    (Div := fun _ : PUnit => ℤ × ℤ)
-    (HomPair := fun _ _ : PUnit => {k : ℤ // 1 ≤ k})
+    (Pol := fun _ : Bool => {b : ℤ // 2 ≤ b})
+    (Div := fun _ : Bool => ℤ × ℤ)
+    (HomPair := fun _ _ : Bool => {k : ℤ // 1 ≤ k})
     (fun _ => (⟨(1 : ℤ), le_refl (1 : ℤ)⟩ : {k : ℤ // 1 ≤ k}))
     (fun {_ _} α b => weierstrassPullBoundPol α b)
     (fun {_ _} α D => weierstrassPullNum α D)
@@ -178,7 +180,7 @@ every morphism whose pulled-back output divisor class `D_R` matches recovers the
 polarisation parameter (`pullPol α A = A'`). Proved via the `.mpr` direction of our
 instantiation of `Core.reconstruction_criterion`. -/
 theorem weierstrassBound_reconstructs :
-    ∀ {P' P : PUnit} (α : {k : ℤ // 1 ≤ k}) (A' A : {b : ℤ // 2 ≤ b}),
+    ∀ {P' P : Bool} (α : {k : ℤ // 1 ≤ k}) (A' A : {b : ℤ // 2 ≤ b}),
       weierstrassPullNum α (weierstrassBoundPolDR P A) = weierstrassBoundPolDR P' A' →
         weierstrassPullBoundPol α A = A' := by
   apply weierstrassBound_reconstruction_iff.mpr
@@ -188,7 +190,7 @@ theorem weierstrassBound_reconstructs :
 
 /-- Intersection-theoretic recovery of the parameter `b` from the output class
 `weierstrassBoundPolDR P b`: `b = A_b · σ - σ²` in the numerical model. -/
-theorem weierstrassBound_b_eq_inter (s : ℤ) (P : PUnit) (b : {b : ℤ // 2 ≤ b}) :
+theorem weierstrassBound_b_eq_inter (s : ℤ) (P : Bool) (b : {b : ℤ // 2 ≤ b}) :
     b.1 = weierstrassNumI s (weierstrassBoundPolDR P b) numSigma - s := by
   have hD : weierstrassBoundPolDR P b = numPolClass b.1 := (numPolClass_eq b.1).symm
   rw [hD, numPolClass_inter_sigma]
@@ -308,7 +310,7 @@ pair `(X, A)` whose input polarisation `A` is **decoupled** from the fibration
 `(π, σ)` and ignored by the rule: for every input class `A` the rule outputs the
 fixed fibration's own class `(1, 3)` (`[D_{1/4}] = σ + 3 π^*(-K_B)`). This models
 Birkar's `D_c(X, A) = D_c(X, A')` phenomenon for a free external polarisation `A`. -/
-def weierstrassDecoupledDR (_P : PUnit) (_A : ℤ × ℤ) : ℤ × ℤ := (1, 3)
+def weierstrassDecoupledDR (_P : Bool) (_A : ℤ × ℤ) : ℤ × ℤ := (1, 3)
 
 /-- The decoupled class `numDecoupledA = (2, 10)` is never of the bound section form
 `σ + b • kB` for any integer `b` (relative to `numSigma` and `numKB` on the fibre
@@ -351,20 +353,20 @@ theorem weierstrassDecoupled_ne_demarkingCore_A
     exact hIF ((congrArg (fun D : N => C.I D (C.fibreClass b')) hEq).trans hCore)
   exact ⟨hne, fun h => hne (h.trans C.hA'.symm)⟩
 
-/-- `reconstruction_criterion` instantiated on the decoupled rule over the identity
-groupoid (`HomPair = PUnit`, identity pullbacks) on a fixed underlying pair: both
-`h_idPol` and equivariance `h_equiv` hold definitionally, so the equivalence cleanly
-isolates injectivity on `Pol P` as the sole reason reconstructibility fails. -/
+/-- `reconstruction_criterion` instantiated on the decoupled rule with `HomPair = Bool`
+and identity pullbacks on `Pol` and `Div` (`idPair = Bool.false`) on `Pair = Bool`:
+both `h_idPol` and equivariance `h_equiv` hold definitionally, so the equivalence
+cleanly isolates injectivity on `Pol P` as the sole reason reconstructibility fails. -/
 theorem weierstrassDecoupled_reconstruction_iff :
-    (∀ {P' P : PUnit} (α : PUnit) (A' A : ℤ × ℤ),
+    (∀ {P' P : Bool} (α : Bool) (A' A : ℤ × ℤ),
         weierstrassDecoupledDR P A = weierstrassDecoupledDR P' A' → A = A') ↔
-    (∀ (P : PUnit) (A A' : ℤ × ℤ),
+    (∀ (P : Bool) (A A' : ℤ × ℤ),
         weierstrassDecoupledDR P A = weierstrassDecoupledDR P A' → A = A') :=
   BirkarProblem6.Core.reconstruction_criterion
-    (Pol := fun _ : PUnit => ℤ × ℤ)
-    (Div := fun _ : PUnit => ℤ × ℤ)
-    (HomPair := fun _ _ : PUnit => PUnit)
-    (fun _ => PUnit.unit)
+    (Pol := fun _ : Bool => ℤ × ℤ)
+    (Div := fun _ : Bool => ℤ × ℤ)
+    (HomPair := fun _ _ : Bool => Bool)
+    (fun _ => Bool.false)
     (fun {_ _} _ A => A)
     (fun {_ _} _ D => D)
     (by
@@ -380,31 +382,31 @@ distinct polarisation classes `A₁ = numPolClass 3` (the `(1, 3)` class) and
 `A₂ = numDecoupledA` (the decoupled `(2, 10)` class) on the same pair with identical
 rule output `D_R P A₁ = D_R P A₂`. Consequently the right-hand injectivity side of
 `Core.reconstruction_criterion` is false, and via our instantiation of the
-criterion (and directly by the identity morphism `α = id`) the left-hand
-morphism/polarisation reflection side — reconstructibility — also fails. -/
+criterion (and directly by the identity-action morphism `α = Bool.false`) the
+left-hand morphism/polarisation reflection side — reconstructibility — also fails. -/
 theorem weierstrassDecoupled_reconstruction_fails :
     (numPolClass 3 ≠ numDecoupledA) ∧
-    (weierstrassDecoupledDR PUnit.unit (numPolClass 3) =
-      weierstrassDecoupledDR PUnit.unit numDecoupledA) ∧
-    (¬ (∀ (P : PUnit) (A A' : ℤ × ℤ),
+    (weierstrassDecoupledDR Bool.false (numPolClass 3) =
+      weierstrassDecoupledDR Bool.false numDecoupledA) ∧
+    (¬ (∀ (P : Bool) (A A' : ℤ × ℤ),
           weierstrassDecoupledDR P A = weierstrassDecoupledDR P A' → A = A')) ∧
-    (¬ (∀ {P' P : PUnit} (α : PUnit) (A' A : ℤ × ℤ),
+    (¬ (∀ {P' P : Bool} (α : Bool) (A' A : ℤ × ℤ),
           weierstrassDecoupledDR P A = weierstrassDecoupledDR P' A' → A = A')) := by
   have hne : numPolClass 3 ≠ numDecoupledA := by
     rw [numPolClass_eq]
     decide
-  have heq : weierstrassDecoupledDR PUnit.unit (numPolClass 3) =
-      weierstrassDecoupledDR PUnit.unit numDecoupledA := rfl
-  have hRHS : ¬ (∀ (P : PUnit) (A A' : ℤ × ℤ),
+  have heq : weierstrassDecoupledDR Bool.false (numPolClass 3) =
+      weierstrassDecoupledDR Bool.false numDecoupledA := rfl
+  have hRHS : ¬ (∀ (P : Bool) (A A' : ℤ × ℤ),
       weierstrassDecoupledDR P A = weierstrassDecoupledDR P A' → A = A') := by
     intro h
-    exact hne (h PUnit.unit (numPolClass 3) numDecoupledA heq)
-  have hLHS : ¬ (∀ {P' P : PUnit} (α : PUnit) (A' A : ℤ × ℤ),
+    exact hne (h Bool.false (numPolClass 3) numDecoupledA heq)
+  have hLHS : ¬ (∀ {P' P : Bool} (α : Bool) (A' A : ℤ × ℤ),
       weierstrassDecoupledDR P A = weierstrassDecoupledDR P' A' → A = A') := by
     intro hL
     apply hRHS
     intro P A A' h
-    exact @hL P P PUnit.unit A A h
+    exact @hL P P Bool.false A' A h
   exact ⟨hne, heq, hRHS, hLHS⟩
 
 end BirkarProblem6.StringTheory

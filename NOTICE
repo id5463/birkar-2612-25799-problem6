@@ -150,3 +150,31 @@ at http://www.apache.org/licenses/LICENSE-2.0). They are not relicensed under
 MITNC-1.0: these ported files retain the Apache-2.0 license, while the
 repository's MITNC-1.0 license applies only to original project contributions
 of this repository.
+
+Additional third-party notice: PaperLib NeronSeveri and OpenAI math IntersectionTheory port (Apache License 2.0)
+----------------------------------------------------------------------------------
+The module below contains material ported and adapted from `google-deepmind/formal-papers`
+and `openai/math` and retains its upstream Apache License 2.0 license for the ported
+portions (and is released under Apache-2.0 as a whole, per its file header):
+
+  Local file:          BirkarProblem6/Ports/Intersection.lean
+  Upstream 1 repo:     https://github.com/google-deepmind/formal-papers
+  Upstream 1 commit:   da9b15ab8c9721efc19d9b9763e6ece65ddc7db7
+  Upstream 1 path:     PaperLib/AlgebraicGeometry/ProjectiveBundle/NeronSeveri.lean
+  Upstream 2 repo:     https://github.com/openai/math
+  Upstream 2 commit:   25d68c071b4859f800ddbe07a3d51f37830104d2
+  Upstream 2 paths:    lean/OAI/AlgebraicGeometry/FunctionFieldBSD/IntersectionTheory/Defs.lean
+                       lean/OAI/AlgebraicGeometry/FunctionFieldBSD/IntersectionTheory/Basic.lean
+
+  Upstream license: Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+  and at http://www.apache.org/licenses/LICENSE-2.0).
+  Copyright (c) 2026 Google DeepMind. All rights reserved.
+  Copyright (c) 2026 OpenAI. All rights reserved.
+
+Deviations from upstream are documented in the module docstring: `TauCeti.leftRadical`
+and `TauCeti.LeftNumericalQuotient` are replaced by self-contained `leftRadical` and
+`LeftNumericalQuotient`; `LineBundle.inter`/`degree` Euler-characteristic formulas are
+ported with surface additivity packaged as an explicit structure field, proved for
+Euler-characteristic surface models, and bridged to Aglib's curve line-bundle degree.
+These files and portions are licensed under Apache-2.0 and are not relicensed under
+MITNC-1.0. Full Apache-2.0 text is provided in LICENSES/Apache-2.0.txt.
