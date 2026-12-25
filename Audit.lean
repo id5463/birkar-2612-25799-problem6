@@ -1642,3 +1642,17 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_fixed_f_eq_iff
 #print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_fixed_f_fibre_properties
 #print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_fNeZero_not_injective
+
+-- TensorGeometry.ColdPriceWeierstrassBridge (vendored 242-file openai/math ColdPrice.exists_pf closure)
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.localProductFormula
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf
+#print axioms BirkarProblem6.TensorGeometry.oai_soft_coe_eq_softR
+#print axioms BirkarProblem6.TensorGeometry.oai_soft_neg_eq_diagLoss
+#print axioms BirkarProblem6.TensorGeometry.oaiPlanePt_eq_planePt
+#print axioms BirkarProblem6.TensorGeometry.eqTri_semiperimeter
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_exists_pf_rat
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_exists_pf_alg
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_integral_matrix_productFormula
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_weierstrass_sylvester_productFormula
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_order3_tensor_productFormula
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_nondiagTensor3_productFormula
