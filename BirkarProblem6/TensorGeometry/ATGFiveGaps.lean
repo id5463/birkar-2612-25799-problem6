@@ -862,8 +862,12 @@ theorem coldPrice_sylvesterCubic_kronecker_productFormula (f₁ g₁ f₂ g₂ :
   obtain ⟨H, hH⟩ := ColdPrice.exists_pf ℚ
   have hne : intKroneckerToQ (sylvesterCubic f₁ g₁) (sylvesterCubic f₂ g₂) ≠ 0 := by
     intro h0
-    have h00 := congrFun h0 ((0, 0), (0, 0))
-    simp [intKroneckerToQ, Matrix.kroneckerMap_apply, sylvesterCubic] at h00
+    have h00 : (((sylvesterCubic f₁ g₁ ⊗ₖ sylvesterCubic f₂ g₂)
+        ((0 : Fin 5), (0 : Fin 5)) ((0 : Fin 5), (0 : Fin 5)) : ℤ) : ℚ) = 0 :=
+      congrFun h0 ((0, 0), (0, 0))
+    have h00' : (((sylvesterCubic f₁ g₁ 0 0 * sylvesterCubic f₂ g₂ 0 0 : ℤ) : ℚ)) = 0 := by
+      rwa [Matrix.kronecker_apply] at h00
+    simp [sylvesterCubic] at h00'
   have hint : ∀ ij : (Fin 5 × Fin 5) × (Fin 5 × Fin 5),
       IsIntegral ℤ (intKroneckerToQ (sylvesterCubic f₁ g₁) (sylvesterCubic f₂ g₂) ij) :=
     fun ij => by
