@@ -144,9 +144,9 @@ theorem homogeneousSubmodule_moduleFinite_p2 (k : Type*) [Field k] (n : ℕ) :
   have hEq : MvPolynomial.restrictSupport k {d : Fin 3 →₀ ℕ | d.degree = n} =
       MvPolynomial.homogeneousSubmodule (Fin 3) k n := by
     rw [MvPolynomial.restrictSupport, MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
-  haveI hfin : Finite (↥{d : Fin 3 →₀ ℕ | d.degree = n}) :=
+  have hfin : Finite (↥{d : Fin 3 →₀ ℕ | d.degree = n}) :=
     (Finsupp.finite_of_degree_eq n).to_subtype
-  have hb : Basis (↥{d : Fin 3 →₀ ℕ | d.degree = n}) k
+  have hb : Module.Basis (↥{d : Fin 3 →₀ ℕ | d.degree = n}) k
       (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k n)) := by
     rw [← hEq]
     exact MvPolynomial.basisRestrictSupport k {d : Fin 3 →₀ ℕ | d.degree = n}
@@ -160,7 +160,7 @@ theorem finrank_homogeneousSubmodule_p2 (k : Type*) [Field k] (n : ℕ) :
   have hEq : MvPolynomial.restrictSupport k {d : Fin 3 →₀ ℕ | d.degree = n} =
       MvPolynomial.homogeneousSubmodule (Fin 3) k n := by
     rw [MvPolynomial.restrictSupport, MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
-  have hb : Basis (↥{d : Fin 3 →₀ ℕ | d.degree = n}) k
+  have hb : Module.Basis (↥{d : Fin 3 →₀ ℕ | d.degree = n}) k
       (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k n)) := by
     rw [← hEq]
     exact MvPolynomial.basisRestrictSupport k {d : Fin 3 →₀ ℕ | d.degree = n}
@@ -194,10 +194,10 @@ theorem weierstrass_param_finrank_281 (k : Type*) [Field k] :
     Module.finrank k
       ((↥(MvPolynomial.homogeneousSubmodule (Fin 3) k 12)) ×
         (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k 18))) = 281 := by
-  haveI h1 := homogeneousSubmodule_moduleFinite_p2 k 12
-  haveI h2 := homogeneousSubmodule_moduleFinite_p2 k 18
+  have h1 := homogeneousSubmodule_moduleFinite_p2 k 12
+  have h2 := homogeneousSubmodule_moduleFinite_p2 k 18
   obtain ⟨h12, h18, -⟩ := weierstrass_p2_h0_values k
-  rw [Module.finrank_prod, h12, h18] <;> norm_num
+  rw [Module.finrank_prod, h12, h18]
 
 /-- **Dimension comparison `281 < 703` at the `Module.finrank` level**: the parameter space of
 degree-`(12, 18)` pairs has strictly smaller `finrank` than the degree-`36` target space.
@@ -208,7 +208,8 @@ theorem weierstrass_param_finrank_lt_target (k : Type*) [Field k] :
           (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k 18))) <
       Module.finrank k (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k 36)) := by
   obtain ⟨-, -, h36⟩ := weierstrass_p2_h0_values k
-  rw [weierstrass_param_finrank_281 k, h36] <;> norm_num
+  rw [weierstrass_param_finrank_281 k, h36]
+  norm_num
 
 /-- **Linear-algebraic consequence of `281 < 703`:** no `k`-linear map from the 281-dimensional
 parameter space `V` to the 703-dimensional target can be surjective. (Surjectivity of a *linear*
@@ -219,9 +220,9 @@ theorem weierstrass_linearMap_not_surjective (k : Type*) [Field k]
             (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k 18))) →ₗ[k]
       (↥(MvPolynomial.homogeneousSubmodule (Fin 3) k 36))) :
     ¬ Function.Surjective L := by
-  haveI h1 := homogeneousSubmodule_moduleFinite_p2 k 12
-  haveI h2 := homogeneousSubmodule_moduleFinite_p2 k 18
-  haveI h3 := homogeneousSubmodule_moduleFinite_p2 k 36
+  have h1 := homogeneousSubmodule_moduleFinite_p2 k 12
+  have h2 := homogeneousSubmodule_moduleFinite_p2 k 18
+  have h3 := homogeneousSubmodule_moduleFinite_p2 k 36
   intro hsurj
   have hle := LinearMap.finrank_le_finrank_of_surjective (f := L) hsurj
   obtain ⟨-, -, h36⟩ := weierstrass_p2_h0_values k
