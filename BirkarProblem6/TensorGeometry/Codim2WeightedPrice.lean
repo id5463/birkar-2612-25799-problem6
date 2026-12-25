@@ -83,7 +83,10 @@ theorem maxMinorIdeal_rFoldIIstarSylvester (r m : ℕ) (hr : 2 ≤ r) :
 theorem rFoldIIstarSylvester_two_eq_map (m : ℕ) :
     rFoldIIstarSylvester 2 m (by decide) =
       (iiStarSylvester m).map (MvPolynomial.map (Int.castRingHom ℚ)) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
+  change rFoldIIstarSylvester 2 m (by decide) i j =
+    MvPolynomial.map (Int.castRingHom ℚ) (iiStarSylvester m i j)
   have hg := rFoldIIstarG_two_eq_map_iiStarTwoVarG m
   fin_cases i <;> fin_cases j <;>
     simp [rFoldIIstarSylvester, iiStarSylvester, sylvesterCubic, hg]
@@ -133,9 +136,9 @@ theorem rFoldIIstarG_and_disc_weightedHomogeneous (r m : ℕ) (hr : 2 ≤ r) (hm
   have hprod5 : IsWeightedHomogeneous w
       (∏ i : Fin r, (X i : MvPolynomial (Fin r) ℚ) ^ 5) (30 * m + 30) := by
     have h := hprod_hom Finset.univ (fun i => (X i : MvPolynomial (Fin r) ℚ) ^ 5)
-      (fun i => w i * 5) (fun i _ => (isWeightedHomogeneous_X ℚ w i).pow 5)
-    have hdeg : ∑ i : Fin r, w i * 5 = 30 * m + 30 := by
-      rw [← Finset.sum_mul, rFoldIIstarBaseWeight_sum_all r m hr hm]
+      (fun i => 5 • w i) (fun i _ => (isWeightedHomogeneous_X ℚ w i).pow 5)
+    have hdeg : ∑ i : Fin r, 5 • w i = 30 * m + 30 := by
+      simp only [smul_eq_mul, ← Finset.mul_sum, rFoldIIstarBaseWeight_sum_all r m hr hm]
       ring
     rwa [hdeg] at h
   have hprod_erase : IsWeightedHomogeneous w

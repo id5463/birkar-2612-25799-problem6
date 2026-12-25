@@ -83,6 +83,8 @@ theorem coldPrice_sylvester_reduction_mod_p (p : ℕ) [Fact p.Prime] (f g : ℤ)
 /-- Direct mod-`5` `ColdPrice` reduction bound on `nondiagTensor3` (placed on the unit
 equilateral triangle): `cayleyHyperdet = 5 ≡ 0 (mod 5)` while all three `2 × 4` flattenings
 have `maxMinorIdeal = ⊤` over `ℤ`. -/
+private local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 theorem coldPrice_nondiagTensor3_reduction_mod_five :
     cayleyHyperdet nondiagTensor3 = 5 ∧
     ((cayleyHyperdet nondiagTensor3 : ℤ) : ZMod 5) = 0 ∧
@@ -91,7 +93,6 @@ theorem coldPrice_nondiagTensor3_reduction_mod_five :
           (fun ijk => (nondiagTensor3 ijk.1 ijk.2.1 ijk.2.2 : ZMod 5)) ≤
         H.val equilateralTensorLayout
           (fun ijk => (nondiagTensor3 ijk.1 ijk.2.1 ijk.2.2 : ℚ)) := by
-  have : Fact (Nat.Prime 5) := ⟨by decide⟩
   obtain ⟨H, J, hJ⟩ := coldPrice_reduction_mod_p 5
   refine ⟨nondiagTensor3_beyond_flattenings.1, ?_, H, J,
     hJ equilateralTensorLayout (fun ijk => nondiagTensor3 ijk.1 ijk.2.1 ijk.2.2)⟩
