@@ -138,7 +138,7 @@ theorem rFoldIIstarG_and_disc_weightedHomogeneous (r m : ℕ) (hr : 2 ≤ r) (hm
     have h := hprod_hom Finset.univ (fun i => (X i : MvPolynomial (Fin r) ℚ) ^ 5)
       (fun i => 5 • w i) (fun i _ => (isWeightedHomogeneous_X ℚ w i).pow 5)
     have hdeg : ∑ i : Fin r, 5 • w i = 30 * m + 30 := by
-      simp only [smul_eq_mul, ← Finset.mul_sum, rFoldIIstarBaseWeight_sum_all r m hr hm]
+      simp only [smul_eq_mul, ← Finset.mul_sum, w, rFoldIIstarBaseWeight_sum_all r m hr hm]
       ring
     rwa [hdeg] at h
   have hprod_erase : IsWeightedHomogeneous w
