@@ -120,3 +120,4 @@ import BirkarProblem6.TensorGeometry.ColdPriceWeierstrassBridge
 import BirkarProblem6.TensorGeometry.ColdPriceResidueBridge
 import BirkarProblem6.TensorGeometry.Codim2WeightedPrice
 import BirkarProblem6.StringTheory.WeierstrassScalarDiscFamily
+import BirkarProblem6.TensorGeometry.ColdPriceArchBridge

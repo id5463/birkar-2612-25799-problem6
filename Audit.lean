@@ -1684,3 +1684,25 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.scalarDisc_i0star_rat_j0
 #print axioms BirkarProblem6.StringTheory.kummer_sixth_root_trivial
 #print axioms BirkarProblem6.StringTheory.kummer_sixth_root_trivial_inv
+
+-- TensorGeometry.ColdPriceArchBridge (60/60 ERH/Price, Price.arch Frobenius, s={3,5}, Limit, Tangent, Height, Width, View)
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Model.cold_limit
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.heightObstruction
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Cell.width_eq_angular
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.cost_map_add_le
+#print axioms BirkarProblem6.TensorGeometry.price_arch_int_eq_half_log
+#print axioms BirkarProblem6.TensorGeometry.sylvesterCubic_frobenius_sq
+#print axioms BirkarProblem6.TensorGeometry.price_arch_sylvesterCubic
+#print axioms BirkarProblem6.TensorGeometry.price_arch_y2_eq_x3_plus_5
+#print axioms BirkarProblem6.TensorGeometry.price_arch_nondiagTensor3
+#print axioms BirkarProblem6.TensorGeometry.ratFinPlace_ne_of_ne
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_y2_x3_plus_5_at_three_five
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_rFoldIIstar_arch_productFormula
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_numberField_sylvester_query
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_numberField_i0star_family_query
+#print axioms BirkarProblem6.TensorGeometry.weierstrass_coldPrice_ultrafilter_limit
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.exists_residue
+#print axioms BirkarProblem6.TensorGeometry.weierstrass_sylvester_exists_residue
+#print axioms BirkarProblem6.TensorGeometry.price_height_obstruction_reexport
+#print axioms BirkarProblem6.TensorGeometry.price_cell_width_bounds
+#print axioms BirkarProblem6.TensorGeometry.coldPrice_view_subadditive_and_fold
