@@ -95,6 +95,83 @@ the A1(b) klt/slc step on the explicit `II* + II*` collision model (`f = 0`,
   of General Type*, Cambridge Tracts 231) and boundary-differential / slc adjunction theory
   not formalized in this repository. Proved here is the **codimension-2 local control** and
   its exact `δ₃` threshold for A1(b).
+
+## Relation to `openai/math` BSD formalization and ATG / SimAdelic preprint inputs
+
+Explored `openai/math` at commit `25d68c071b4859f800ddbe07a3d51f37830104d2` (`main`), license
+**Apache-2.0** (`LICENSE` in that repository). Toolchain note: at that commit the Lake project in
+`lean/` has `lean/lean-toolchain` = `leanprover/lean4:v4.34.1` and Mathlib
+`d13f23b723b8a846827a245b89c10fc7d3f11612` (`v4.34.1`) — the same Lean/Mathlib as this repository
+(correcting a `v4.36.0` assumption; that version applies to other projects/pins). We still **cite
+rather than import** `openai/math`, because it is not a Lake dependency of this repository (its
+dependency stack is separate from Aglib here) and, more fundamentally, its BSD results do not
+supply a local `(4, 6)` minimality or log-discrepancy input for our model.
+
+Verified declarations in `openai/math` (cited with attribution, not imported):
+
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/Statement.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.MainStatement` and `Lower`: BSD rank identity for `E : WeierstrassCurve ℚ`
+  with `E.IsElliptic` (order of vanishing of `L` at `s = 1` equals `pointRank E`).
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/RADCOM.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.RADCOM.main` and `OAI.NumberTheory.BSD.RADCOM.lower`: proofs of those
+  rank statements via `RADCOM` assembly.
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/WeakBSD.lean), Apache-2.0 —
+  `WeierstrassCurve.Affine.Rat.weakBSD`: weak BSD over ℚ, existence of meromorphic continuation `L`
+  with `meromorphicOrderAt L 1 = Module.finrank ℤ E.Point` (leading coefficient undetermined).
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/Assembly.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.Assembly.of_bounds (upper : EllipticRank.Upper) (lower : Lower)`:
+  explicit-hypothesis assembly pattern for external rank bounds. Our Section 4 adopts the same
+  explicit-hypothesis pattern (`CodimTwoLctLowerInput`) for any external `lct` lower-bound input.
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/Good.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.goodPrimes` and `goodPrimes_cofinite`: cofinite good primes via
+  non-divisibility of `4 a³ + 27 b²` at large primes (codim-1 / good-reduction information only).
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/AG/Curve/Defs.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.AG.Smooth` with field `isUnit : IsUnit (6 * (4 a³ + 27 b²))`: the model is
+  required to have **unit discriminant on the coefficient ring `A`** (smooth/good reduction on all
+  of `Spec A`), excluding discriminant divisors and codim-2 collision centres by construction.
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/AG/Curve/Model.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.AG.Curve.Model` and `Model.plot_around`: off the smooth locus a family point
+  falls back to the origin section `m.o`, not to a minimal Weierstrass `(4, 6)` model transform.
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/AnalyticInput.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.AnalyticInput` (prime `frobTrace` quadratic-sum and ramp-sum analytic inputs).
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/Chebotarev.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.Chebotarev` (Frobenius window density class).
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/AuxCurve.lean), Apache-2.0 —
+  `OAI.NumberTheory.BSD.auxCurve` (fixed smooth curve `y² = x³ - x`, `a = -1, b = 0`).
+- Cited from openai/math (lean/OAI/NumberTheory/BSD/AG/Jet/Basic.lean), Apache-2.0 —
+  `Vanishes` on formal power series `R⟦X⟧` along points of smooth curve families (contact order of
+  sections in Néron–Tate height pairing machinery, not base Weierstrass `(4, 6)` minimality).
+
+Plain non-applicability statement for the codim-`2` local computation:
+BSD's curve models live over rings where `Δ` is a unit (`Smooth`) or fields with `disc ≠ 0`
+(`IsElliptic`), i.e. smooth elliptic curves, whereas our `f = 0, g = s⁵t⁵(s+tᵐ)` is a degenerating
+Weierstrass section over `ℚ[s, t]` with discriminant vanishing along codim-`1` divisors and a
+codim-`2` collision at `(0, 0)`. BSD ranks, canonical heights of rational points, and L-functions
+do not compute or bound log discrepancies of base weighted blow-ups or local lcts of `π^*Δ`.
+
+External preprint premises G and A (cited as conditional hypotheses only, never proved here):
+- **ATG** (`preprints/Arithmetic-tensor-geometry-December-11-2026`, Apache-2.0 in `openai/math`):
+  Theorem 5.8 (`modular:thm:flat`, existence of a modular spectral `d`-flat for every `d`)
+  and **Corollary 5.9** (`modular:cor:hilbert`, Invariant Hilbert-space functionals:
+  isometry-invariant modular spectral functional on rational tensors in real Hilbert spaces,
+  jointly convex on nonzero tensors, positively homogeneous of degree 1, binary wire value equal
+  to Hilbert length). Per `openai/math` `lean/docs/382.md` ("The Comparator statements do not cover
+  the papers' general tensor bounds, adelic comparison of Hodge filtrations..."), these tensor
+  bounds are not formalized in `openai/math` Lean.
+- **SimAdelic** (`preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026`,
+  Apache-2.0 in `openai/math`): **Theorem 1.3** (`thm:A3`, Simultaneous adelic comparison:
+  `P_λ(T) ≤ H(T)` on the entire support and `∑_p 𝔼_{λ,p}[H(T) - P_λ(T)] ≤ λ h_∞(T)` for nonzero
+  integral placed tensors `T`). Per `openai/math` `lean/docs/385.md` ("the formalization does not
+  cover the main results of the other three papers"), Theorem 1.3 is not formalized in `openai/math` Lean.
+- The Dec 19 BSD preprint's restriction-family sketch cites ATG Theorem 5.8 and SimAdelic Theorem 1.3
+  and notes that the canonical height makes `E(ℚ)` modulo torsion a Euclidean lattice — a statement
+  about Mordell–Weil groups of smooth elliptic curves over ℚ, again not about codim-2 blow-up lcts.
+- **Logical limitation (proved below)**: even granting G and A unconditionally, no external
+  tensor/height comparison premise can produce a single `δ₃ > 0` uniform in `m` giving klt at the
+  codim-`2` centre, because the true log discrepancy `1 - (72m+60)u` vanishes at `u = 1/(72m+60) → 0`.
+  External height/comparison inputs can only feed the separate *conditional global height bridge*;
+  for local klt at the codim-`2` centre they must come with a bounded-degree bound (e.g. `m ≤ 8`)
+  or an explicit compatible `δ₃` (`CodimTwoLctLowerInput`).
 -/
 
 namespace BirkarProblem6.StringTheory
@@ -997,6 +1074,56 @@ theorem weierstrass_codimTwo_bounded_degree_klt_control (m : ℕ) (hm8 : m ≤ 8
     rw [div_le_div_iff₀ (by norm_num : (0 : ℚ) < 636) hpos]
     linarith
   exact (codimTwo_pair_klt_control m (δ₃ := (1 / 636 : ℚ)) hc ht htmin hδ).1
+
+/-! ## 4. Explicit external-premise interface for A1(b) local control -/
+
+/- Following the explicit-hypothesis assembly pattern of OpenAI's BSD `Assembly.of_bounds`
+(external `Upper`/`Lower` bounds passed as hypotheses, never assumed without proof), we model any
+external height/comparison bridge (e.g. one building on ATG G = Corollary 5.9 and SimAdelic A =
+Theorem 1.3 in the conditional branch of A1(b)) solely by the local `lct` lower-bound conclusion it
+must deliver at this codim-`2` centre. No external result from `openai/math` is imported or assumed. -/
+
+-- Cited from openai/math (lean/OAI/NumberTheory/BSD/Assembly.lean), Apache-2.0
+/-- Explicit local `lct` lower-bound input at the codim-`2` centre for parameter `m`: a positive
+lower bound `δ₃` that is compatible with the exact upper bound `1/(72m+60)` imposed by `E_w`.
+Callers must supply a value of this structure explicitly as a hypothesis (e.g. discharged by a
+bounded-degree argument, never assumed unconditionally from ATG/SimAdelic/BSD). -/
+structure CodimTwoLctLowerInput (m : ℕ) (δ₃ : ℚ) : Prop where
+  pos : 0 < δ₃
+  ceiling : δ₃ ≤ 1 / (72 * m + 60 : ℚ)
+
+-- Cited from openai/math (lean/OAI/NumberTheory/BSD/Assembly.lean), Apache-2.0
+/-- **A1(b) codim-`2` klt control from an explicit `lct` lower-bound input**: given an explicit
+`CodimTwoLctLowerInput m δ₃` (the local `lct` lower-bound conclusion that any external global
+height/comparison branch would have to establish) and `c > 0`, every `0 < t < min(1, δ₃/c)` keeps
+log discrepancy at the codim-`2` centre `E_w` strictly positive (klt at `E_w`). -/
+theorem codimTwo_klt_control_of_lctInput {m : ℕ} {δ₃ : ℚ}
+    (hinput : CodimTwoLctLowerInput m δ₃) {c : ℚ} (hc : 0 < c) :
+    ∀ t : ℚ, 0 < t → t < min 1 (δ₃ / c) →
+      0 < codimTwoPairLogDisc m (t * c) := by
+  intro t ht htmin
+  exact (codimTwo_pair_klt_control m hc ht htmin hinput.ceiling).1
+
+-- Cited from openai/math (lean/OAI/NumberTheory/BSD/Good.lean), Apache-2.0
+/-- **No `m`-uniform positive `δ₃` exists on the unbounded collision family** at the codim-`2`
+centre: there is no single `δ₃ > 0` such that for all `m ≥ 1` every `u` with `0 < u < δ₃` has
+positive log discrepancy at `E_w`. Consequently codim-1 / good-prime data (such as OpenAI's
+cofinite `goodPrimes`) or unconditional global tensor/height premises cannot by themselves supply
+an `m`-uniform local klt threshold here; a bounded-degree / bounded-height restriction on `m`
+(or a per-model `CodimTwoLctLowerInput`) is essential. -/
+theorem codimTwo_no_uniform_lct_lower_bound :
+    ¬ ∃ δ₃ : ℚ, 0 < δ₃ ∧ ∀ (m : ℕ), 1 ≤ m → ∀ u : ℚ,
+      0 < u → u < δ₃ → 0 < codimTwoPairLogDisc m u := by
+  rintro ⟨δ₃, hδpos, hall⟩
+  obtain ⟨m, hm1, hm_small⟩ := tangentIIstar_no_uniform_lct_bound δ₃ hδpos
+  have hpos_u : (0 : ℚ) < 1 / (72 * m + 60 : ℚ) := by positivity
+  have hcon := hall m hm1 (1 / (72 * m + 60 : ℚ)) hpos_u hm_small
+  rw [codimTwoPairLogDisc_eq] at hcon
+  have hne : (72 * m + 60 : ℚ) ≠ 0 := by positivity
+  have hval : (1 : ℚ) - (72 * m + 60 : ℚ) * (1 / (72 * m + 60 : ℚ)) = 0 := by
+    field_simp <;> ring
+  rw [hval] at hcon
+  linarith
 
 end
 
