@@ -13,7 +13,7 @@ Section 8.7 (`subsec:open-a3-subfunctor`, lines 2145–2162) of the paper:
 
 ## What is proved unconditionally
 1. **Open discriminant-nonvanishing subscheme `S_{Δ≠0} = D(Δ) ⊆ Spec ℤ[f, g]` & literal A3 closure:**
-   - `weierstrassSmoothParamOpens` / `weierstrassSmoothParamScheme` is an open subscheme of
+   - `weierstrassSmoothParamOpens` / `weierstrassSmoothParamSchemeA3` is an open subscheme of
      `weierstrassParamScheme = Spec ℤ[f, g]`, isomorphic to `Spec ℤ[f, g][1/Δ]`
      (`weierstrassSmoothParamIsoSpecAway`), nonempty (`weierstrassSmoothParamScheme_nonempty`),
      with closed complement `zeroLocus {Δ}` (`weierstrassDiscriminantZeroLocus_isClosed`).
@@ -25,9 +25,9 @@ Section 8.7 (`subsec:open-a3-subfunctor`, lines 2145–2162) of the paper:
    - General open-subfunctor stability (`openSubfunctor_mem_iff`, `openSubfunctor_baseChange_closed`,
      `openSubfunctor_isReduced`, `openSubfunctor_isLocallyNoetherian`), plus unconditional
      `IsReduced` and `IsLocallyNoetherian` instances for `weierstrassParamScheme`,
-     `weierstrassSmoothParamScheme`, and every open subscheme `U ⊆ weierstrassParamScheme`.
+     `weierstrassSmoothParamSchemeA3`, and every open subscheme `U ⊆ weierstrassParamScheme`.
    - The discriminant ideal sheaf `weierstrassDiscriminantIdealSheaf` pulls back to `⊤` on
-     `weierstrassSmoothParamScheme` (`weierstrassDiscriminantIdealSheaf_comap_smooth`).
+     `weierstrassSmoothParamSchemeA3` (`weierstrassDiscriminantIdealSheaf_comap_smooth`).
 2. **Zariski closedness of `(4, 6)` non-minimality loci (characteristic-free):**
    - For any commutative ring `R`, polynomials `f, g : Polynomial R`, and monic `h : Polynomial R`,
      `h ^ m ∣ f ∧ h ^ n ∣ g` is equivalent to the vanishing of the finitely many remainder
@@ -118,12 +118,12 @@ def weierstrassSmoothParamOpens : (weierstrassParamScheme.{u}).Opens :=
   PrimeSpectrum.basicOpen (R := weierstrassCoeffRing.{u}) weierstrassDiscriminantUniv.{u}
 
 /-- The open subscheme `S_{Δ≠0} = D(Δ) ⊆ Spec ℤ[f, g]`. -/
-abbrev weierstrassSmoothParamScheme : Scheme.{u} :=
+abbrev weierstrassSmoothParamSchemeA3 : Scheme.{u} :=
   (weierstrassSmoothParamOpens.{u}).toScheme
 
 /-- The canonical open immersion `ι : S_{Δ≠0} ↪ Spec ℤ[f, g]`. -/
 abbrev weierstrassSmoothParamι :
-    weierstrassSmoothParamScheme.{u} ⟶ weierstrassParamScheme.{u} :=
+    weierstrassSmoothParamSchemeA3.{u} ⟶ weierstrassParamScheme.{u} :=
   (weierstrassSmoothParamOpens.{u}).ι
 
 /-- `weierstrassSmoothParamι` is an open immersion. -/
@@ -151,7 +151,7 @@ theorem weierstrassDiscriminantZeroLocus_isClosed :
 
 /-- The canonical isomorphism `S_{Δ≠0} ≅ Spec ℤ[f, g][1/Δ]`. -/
 def weierstrassSmoothParamIsoSpecAway :
-    weierstrassSmoothParamScheme.{u} ≅
+    weierstrassSmoothParamSchemeA3.{u} ≅
       Spec (CommRingCat.of (Localization.Away weierstrassDiscriminantUniv.{u})) :=
   basicOpenIsoSpecAway (R := CommRingCat.of weierstrassCoeffRing.{u})
     weierstrassDiscriminantUniv.{u}
@@ -180,7 +180,7 @@ theorem weierstrassSmoothParamOpens_ne_bot :
 
 /-- `S_{Δ≠0}` is a nonempty scheme. -/
 theorem weierstrassSmoothParamScheme_nonempty :
-    Nonempty weierstrassSmoothParamScheme.{u} := by
+    Nonempty weierstrassSmoothParamSchemeA3.{u} := by
   rw [Scheme.Opens.nonempty_iff]
   by_contra h
   rw [Set.not_nonempty_iff_eq_empty] at h
@@ -231,7 +231,7 @@ theorem weierstrassDiscriminant_isUnit_on_smoothParam :
 /-- For any scheme `S` and any `S`-point `x : S ⟶ S_{Δ≠0}`, the pulled-back discriminant
 `Δ(f_S, g_S) ∈ Γ(S, ⊤)` is a unit. -/
 theorem isUnit_pulledBackDiscriminant_of_smooth {S : Scheme.{u}}
-    (x : S ⟶ weierstrassSmoothParamScheme.{u}) :
+    (x : S ⟶ weierstrassSmoothParamSchemeA3.{u}) :
     IsUnit (pulledBackDiscriminant (x ≫ weierstrassSmoothParamι.{u})) := by
   rw [pulledBackDiscriminant_comp]
   exact IsUnit.map x.appTop.hom weierstrassDiscriminant_isUnit_on_smoothParam.{u}
@@ -241,7 +241,7 @@ through `weierstrassSmoothParamι : S_{Δ≠0} ↪ Spec ℤ[f, g]` if and only i
 discriminant `Δ(f_S, g_S) ∈ Γ(S, ⊤)` is a unit. -/
 theorem factors_through_weierstrassSmoothParam_iff {S : Scheme.{u}}
     (x : S ⟶ weierstrassParamScheme.{u}) :
-    (∃ y : S ⟶ weierstrassSmoothParamScheme.{u}, y ≫ weierstrassSmoothParamι.{u} = x) ↔
+    (∃ y : S ⟶ weierstrassSmoothParamSchemeA3.{u}, y ≫ weierstrassSmoothParamι.{u} = x) ↔
       IsUnit (pulledBackDiscriminant x) := by
   constructor
   · rintro ⟨y, rfl⟩
@@ -345,12 +345,12 @@ theorem weierstrassOpenSubscheme_isLocallyNoetherian (U : (weierstrassParamSchem
 
 /-- `S_{Δ≠0}` is reduced. -/
 theorem weierstrassSmoothParamScheme_isReduced :
-    IsReduced weierstrassSmoothParamScheme.{u} :=
+    IsReduced weierstrassSmoothParamSchemeA3.{u} :=
   weierstrassOpenSubscheme_isReduced weierstrassSmoothParamOpens.{u}
 
 /-- `S_{Δ≠0}` is locally Noetherian. -/
 theorem weierstrassSmoothParamScheme_isLocallyNoetherian :
-    IsLocallyNoetherian weierstrassSmoothParamScheme.{u} :=
+    IsLocallyNoetherian weierstrassSmoothParamSchemeA3.{u} :=
   weierstrassOpenSubscheme_isLocallyNoetherian weierstrassSmoothParamOpens.{u}
 
 /-- Explicit open-locus interface modeling `S_klt ∩ S_min ∩ S_{Δ≠0} ⊆ Spec ℤ[f, g]`.
