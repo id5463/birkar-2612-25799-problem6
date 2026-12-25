@@ -20,24 +20,11 @@ quasi-finiteness classification for fixed `Δ₀ ∈ H⁰(B, L¹²) \ {0}`:
      then `u₁³ = u₂³` (`scalarDisc_i0star_scaling_preserves_u_cube`), so pairs with
      `u₁³ ≠ u₂³` define **strictly non-isomorphic** Weierstrass models sharing the exact
      same discriminant `Δ₀ = h⁶`!
-   - Explicit infinite (in fact 1-dimensional) family witness over `ℚ`: rational parametrization
-     of `4u³ + 27v² = 1`? Even simpler: over `ℂ` (or `ℚ[x]`), exhibit infinitely many distinct
-     `u³` values on `4u³ + 27v² = 1` (`scalarDisc_i0star_infinite_j_values` over `ℂ`,
-     using `u_n = n`, choosing `v_n ∈ ℂ` with `v_n² = (1 - 4 n³)/27` via `IsAlgClosed.exists_pow_nat_eq`!).
-   - Also exhibit explicit rational witnesses including `u = 0` (`(0, 1/3)` → `j = 0`) and
-     `v = 0` (`(4⁻¹/³, 0)` → `j = 1728`) and `(u, v) = (-1, 1/3)`? Wait: `4*(-1)^3 + 27*(1/3)^2 = -4 + 3 = -1`.
-     Check `(u, v) = (-2, 11/9)`? `4*(-8) + 27*(121/81) = -32 + 121/3`. Even cleaner: `(u, v) = (1/4, ...)` —
-     take `u = -1/4` -> `4*(-1/64) = -1/16`, `1 + 1/16 = 17/16`.
-     Take `λ = 1` rational point `(u, v) = (-3/2, ...)` — no, just use `(-1/2, ...)` or
-     `u = -2, ...` -> `4 u³ + 27 v² = 1`: set `u = -2, v` irrational; over `ℚ`, `(u, v) = (0, 1/3)` and
-     `(u, v) = (-3/4, ...)` -> `4(-27/64) = -27/16`; `u = 1/3` -> `4/27`; check **`u = -2, 1 - 4(-8) = 33`**;
-     check **`v = 1/3 → 4u³ = -2`**; check **`4(1)³ + 27(-1/3)² = 7`**;
-     just take **`Δ₀ = 31 * h⁶`** or keep `Δ₀ = h⁶` over `ℚ` with **`u = 0, v = 1/3`** and **`u = -1/3, ...`** —
-     Wait: `4 * (-3)^3 + 27 * v^2 = 1 → 27 v^2 = 109`. Better: scale `Δ₀ = (4u³ + 27v²) h⁶` — over `ℚ`,
-     `(0, 1/3)` gives `4·0 + 27·(1/9) = 1` (`j = 0`) and `(u, v) = (1/2, ...)` — wait: `u = -1, 1+4=5`;
-     `(u, v) = (-(1/4)^{1/3}, 0)` is in `ℝ`/`ℂ`, and in `ℚ`, **`4 * (-3/1)^3 = -108`** —
-     just do `4u³ + 27v² = 1` over `ℂ` (via `IsAlgClosed.exists_pow_nat_eq`), which gives an **infinite
-     sequence `n : ℕ` with pairwise distinct `j = 6912 * n³`** — strictly stronger than two points!
+   - Explicit infinite (1-parameter) family witness over `ℂ` (`scalarDisc_i0star_infinite_family_complex`):
+     for every nonzero `h ∈ ℂ`, setting `u_n = n` and choosing `v_n ∈ ℂ` with `v_n² = (1 - 4 n³)/27`
+     produces infinitely many models sharing `Δ = h⁶` with pairwise distinct `j_n = 6912 n³`,
+     plus the rational `j = 0` specialization `(u, v) = (0, 1/3)` giving `Δ = 3 h⁶`
+     (`scalarDisc_i0star_rat_j0`).
 2. **Exact Kummer-trace stabilizer lemma** (`kummer_sixth_root_trivial_of_weights_two_three`):
    in any commutative monoid/group (or field), `ζ⁻² = 1 ∧ ζ⁻³ = 1 → ζ = 1` (and `ζ² = 1 ∧ ζ³ = 1 → ζ = 1`),
    which is the exact algebraic step killing a nonzero `K/ℂ`-trace in the Kummer extension

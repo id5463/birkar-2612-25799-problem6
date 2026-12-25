@@ -213,10 +213,11 @@ and attribution headers appear at the top of both files. The Apache-2.0 upstream
 portions are not relicensed under MITNC-1.0; MITNC-1.0 applies only to original
 project contributions of this repository.
 
-Additionally, the complete 245-file transitive pure-Mathlib closure of
-`OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Global` and `Price.Residue`
-(`ColdPrice.exists_pf`, `Price.localProductFormula`, `Price.Scale`, `Price.Tangent`) is vendored verbatim
-(import paths rewritten to `BirkarProblem6.Vendor.OAI.*` only) under
+Additionally, the complete 265-file transitive pure-Mathlib closure of
+`OAI.NumberTheory.ExtendedRiemannHypothesis.Price.*` (all 60/60 modules, including
+`Price.Global`, `Price.Residue`, `Price.Scale`, `Price.Tangent`, `Price.Geometry.*`,
+and `Price.View.*`, along with their `Angular/` and `Pressure/PL/` dependencies) is
+vendored verbatim (import paths rewritten to `BirkarProblem6.Vendor.OAI.*` only) under
 `BirkarProblem6/Vendor/OAI/NumberTheory/` from `openai/math` commit
 `25d68c071b4859f800ddbe07a3d51f37830104d2` (Apache License 2.0, Copyright (c)
 2026 OpenAI). All upstream Apache-2.0 files retain their original license and
