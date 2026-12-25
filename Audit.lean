@@ -1402,6 +1402,33 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.p2Base_hdeg_of_curve
 #print axioms BirkarProblem6.Ports.p2Base_sharp_line
 
+-- StringTheory.WeierstrassReconstructibility (sec 8.8)
+#print axioms BirkarProblem6.StringTheory.numSigma
+#print axioms BirkarProblem6.StringTheory.numKB
+#print axioms BirkarProblem6.StringTheory.numPolClass
+#print axioms BirkarProblem6.StringTheory.weierstrassNumI
+#print axioms BirkarProblem6.StringTheory.weierstrassNumI_apply
+#print axioms BirkarProblem6.StringTheory.numPolClass_eq
+#print axioms BirkarProblem6.StringTheory.numPolClass_inter_sigma
+#print axioms BirkarProblem6.StringTheory.weierstrassPullNum
+#print axioms BirkarProblem6.StringTheory.weierstrassPullBoundPol
+#print axioms BirkarProblem6.StringTheory.weierstrassBoundPolDR
+#print axioms BirkarProblem6.StringTheory.weierstrassBound_reconstruction_iff
+#print axioms BirkarProblem6.StringTheory.weierstrassBound_reconstructs
+#print axioms BirkarProblem6.StringTheory.weierstrassBound_b_eq_inter
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_eq_iff
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_fiber_ncard
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_poly_eq_iff
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_mvPoly_eq_iff
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_ZMod3_counterexample
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_zero_ZMod8_counterexample
+#print axioms BirkarProblem6.StringTheory.numDecoupledA
+#print axioms BirkarProblem6.StringTheory.weierstrassDecoupledDR
+#print axioms BirkarProblem6.StringTheory.numDecoupledA_not_bound
+#print axioms BirkarProblem6.StringTheory.weierstrassDecoupled_ne_demarkingCore_A
+#print axioms BirkarProblem6.StringTheory.weierstrassDecoupled_reconstruction_iff
+#print axioms BirkarProblem6.StringTheory.weierstrassDecoupled_reconstruction_fails
+
 -- TensorGeometry.GeneralHMTCBridge (§8.5 general DVR bridge, PriceInput, order-3 tensors, codim-1 vs codim-2 separation)
 #print axioms BirkarProblem6.TensorGeometry.diagGL
 #print axioms BirkarProblem6.TensorGeometry.mapGL
