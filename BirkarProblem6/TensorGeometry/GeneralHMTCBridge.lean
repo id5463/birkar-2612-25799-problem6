@@ -262,9 +262,7 @@ theorem dvr_square_smith_det_mult_and_diagLoss_deriv
     hmain.2.1 M.det (maxMinorIdeal_square M)
   refine ⟨hmain.1, hdet_mult, fun w hw => ?_⟩
   have hcast : ((emultiplicity ϖ M.det).toNat : ℝ) = ∑ j : Fin q, (a j : ℝ) := by
-    rw [hdet_mult]
-    push_cast
-    rfl
+    rw [hdet_mult, ENat.toNat_coe, Nat.cast_sum]
   rw [hcast]
   exact (hmain.2.2 w hw).1
 
@@ -347,9 +345,9 @@ theorem dvr_ramification_baseChange_compat
     · simp only [hj, ↓reduceDIte]
       by_cases hij : i.val = j.val
       · simp only [hij, ↓reduceIte, map_mul, map_pow, hram, mul_pow, ← pow_mul,
-          Units.val_mul, Units.coe_map, Units.val_pow_eq_pow_val, RingHom.coe_coe]
-        change φ (u i : R) * (v : S) ^ a i * ϖS ^ (a i * e) =
-          (v : S) ^ a i * ϖS ^ (a i * e) * φ (u i : R)
+          Units.val_mul, Units.coe_map, Units.val_pow_eq_pow_val]
+        change φ (u i : R) * ((v : S) ^ a i * ϖS ^ (e * a i)) =
+          φ (u i : R) * (v : S) ^ a i * ϖS ^ (e * a i)
         ring
       · simp [hij]
     · simp [hj]
@@ -514,7 +512,8 @@ theorem exists_bounded_weierstrass_priceInput (M : ℕ) :
         29 + 5 * (x.1.1 : ℝ) ^ 2 + 2 * (x.1.2 : ℝ) ^ 2 := by
     intro x
     unfold frobeniusNormSq
-    simp [Fin.sum_univ_five, sylvesterCubic, Matrix.map_apply]
+    simp only [Fin.sum_univ_five, Matrix.map_apply, sylvesterCubic]
+    simp
     ring
   have hfrob_le : ∀ x : Fam,
       frobeniusNormSq ((sylvesterCubic x.1.1 x.1.2).map (Int.castRingHom ℝ)) ≤
@@ -835,7 +834,7 @@ theorem diagTensor3_triangle_comparison (d0 d1 : ℕ) (hd0 : 0 < d0) (hd1 : 0 < 
     apply le_antisymm
     · rw [maxMinorIdeal, Ideal.span_le]
       rintro _ ⟨f, rfl⟩
-      dsimp only
+      change _ ∈ Ideal.span _
       rw [Ideal.mem_span_singleton, Matrix.det_fin_two]
       dsimp only [Matrix.submatrix_apply, id_eq]
       generalize f 0 = c0
@@ -1219,7 +1218,7 @@ private lemma emultiplicity_eq_of_associated_left {R : Type*} [CommRing R] {p q 
         x = p ^ n * c := hc
         _ = p ^ n * (((u ^ n * (u⁻¹) ^ n : Rˣ) : R)) * c := by
               have h1 : ((u ^ n * (u⁻¹) ^ n : Rˣ) : R) = 1 := by
-                rw [← mul_pow, Units.mul_inv, one_pow, Units.val_one]
+                rw [← mul_pow, mul_inv_cancel, one_pow, Units.val_one]
               rw [h1, mul_one]
         _ = (p ^ n * ((u ^ n : Rˣ) : R)) * ((((u⁻¹ : Rˣ) ^ n : Rˣ) : R) * c) := by
               simp only [Units.val_mul]; ring
@@ -1413,7 +1412,7 @@ theorem codim1_lt_one_but_codim2_neg_at_one_twelfth :
     exact ⟨by linarith, by linarith⟩
   · have hwd := rFoldIIstar_weighted_and_discrepancy 2 1 (by decide) (by decide)
     have hdis := hwd.2.2.2.1 (1 / 12 : ℚ)
-    push_cast at hdis
+    push_cast at hdis ⊢
     rw [hdis]
     norm_num
 
