@@ -1555,6 +1555,31 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.demarkingCoreKodairaFano_h0ω_eq
 #print axioms BirkarProblem6.Ports.weierstrass_cy3_demarking_kodaira_fano
 
+-- StringTheory.WeierstrassDemarkingDischarge2 (cohomological h0, Euler intersection, DemarkingCore2)
+#print axioms BirkarProblem6.StringTheory.projectiveCohomologyDim_h0_le_of_shortExact
+#print axioms BirkarProblem6.StringTheory.p2_h0_twist_hyperplane_le
+#print axioms BirkarProblem6.StringTheory.p2CohH0
+#print axioms BirkarProblem6.StringTheory.p2CohH0_eq
+#print axioms BirkarProblem6.StringTheory.p2CohH0_zero
+#print axioms BirkarProblem6.StringTheory.p2CohH0_smul_sigmaD
+#print axioms BirkarProblem6.StringTheory.p2CohH0_pos
+#print axioms BirkarProblem6.StringTheory.p2CohH0_hLES
+#print axioms BirkarProblem6.StringTheory.p2CohH0_eq_one_twist_zero
+#print axioms BirkarProblem6.StringTheory.p2CohH0_hlinSys_unique
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge2_himage_point
+#print axioms BirkarProblem6.StringTheory.blowupSectionFibreIntersectionFacts
+#print axioms BirkarProblem6.StringTheory.DemarkingCore2
+#print axioms BirkarProblem6.StringTheory.DemarkingCore2.toDemarkingCore
+#print axioms BirkarProblem6.StringTheory.DemarkingCore2.ofSectionFibreIntersectionFacts
+#print axioms BirkarProblem6.StringTheory.weierstrass_cy3_demarking_core2
+#print axioms BirkarProblem6.StringTheory.demarkingCore2BlowupModel
+#print axioms BirkarProblem6.StringTheory.demarkingCore2Full
+#print axioms BirkarProblem6.StringTheory.demarkingCore2Full_h0_eq
+#print axioms BirkarProblem6.StringTheory.demarkingCore2Full_h0ω_eq
+#print axioms BirkarProblem6.StringTheory.demarkingCore2Full_I_eq
+#print axioms BirkarProblem6.StringTheory.weierstrass_cy3_demarking_discharge2
+
+
 -- StringTheory.WeierstrassQuasiFinite (sec 3.3 quasi-finiteness / Torelli dimension counts)
 #print axioms BirkarProblem6.StringTheory.p2H0Choose
 #print axioms BirkarProblem6.StringTheory.monomialDegreeEquivSym
