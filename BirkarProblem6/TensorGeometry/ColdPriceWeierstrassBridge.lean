@@ -57,34 +57,36 @@ open BirkarProblem6.StringTheory
 `openai/math`'s `WithBot ℝ` log-sum-exp `soft` coincides with `softR`. -/
 theorem oai_soft_coe_eq_softR {ι : Type*} [Fintype ι] [Nonempty ι]
     {w : ℝ} (hw : 0 < w) (a : ι → ℝ) :
-    soft w (fun i => (a i : WithBot ℝ)) = (softR w a : WithBot ℝ) := by
+    OAI.NumberTheory.ExtendedRiemannHypothesis.soft w (fun i => (a i : WithBot ℝ)) =
+      (softR w a : WithBot ℝ) := by
   have hw0 : w ≠ 0 := ne_of_gt hw
   have hsum_pos : 0 < ∑ i : ι, Real.exp (a i / w) :=
     Finset.sum_pos (fun i _ => Real.exp_pos _) Finset.univ_nonempty
   have hsum_ne : (∑ i : ι, Real.exp (a i / w)) ≠ 0 := ne_of_gt hsum_pos
   have hterm : ∀ i : ι,
-      expBot (scaleBot w⁻¹ (a i : WithBot ℝ)) = Real.exp (a i / w) := by
+      OAI.NumberTheory.ExtendedRiemannHypothesis.expBot
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot w⁻¹ (a i : WithBot ℝ)) =
+      Real.exp (a i / w) := by
     intro i
     change Real.exp (w⁻¹ * a i) = Real.exp (a i / w)
     rw [div_eq_inv_mul]
-  have hsoft : soft w (fun i => (a i : WithBot ℝ)) =
-      scaleBot w (logBot (∑ i : ι, expBot (scaleBot w⁻¹ (a i : WithBot ℝ)))) := by
-    simp only [soft, hw0, ↓reduceIte]
-  rw [hsoft]
-  have hsum_eq : (∑ i : ι, expBot (scaleBot w⁻¹ (a i : WithBot ℝ))) =
+  have hsum_eq :
+      (∑ i : ι,
+        OAI.NumberTheory.ExtendedRiemannHypothesis.expBot
+          (OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot w⁻¹ (a i : WithBot ℝ))) =
       ∑ i : ι, Real.exp (a i / w) :=
     Finset.sum_congr rfl fun i _ => hterm i
-  rw [hsum_eq]
-  change scaleBot w (if (∑ i : ι, Real.exp (a i / w)) = 0 then ⊥
-      else (Real.log (∑ i : ι, Real.exp (a i / w)) : WithBot ℝ)) =
-    ((w * Real.log (∑ i : ι, Real.exp (a i / w)) : ℝ) : WithBot ℝ)
+  unfold OAI.NumberTheory.ExtendedRiemannHypothesis.soft softR
+  simp only [hw0, ↓reduceIte, hsum_eq]
+  unfold OAI.NumberTheory.ExtendedRiemannHypothesis.logBot
   simp only [hsum_ne, ↓reduceIte]
   rfl
 
 /-- Exact alignment between `OAI.soft` and `BirkarProblem6.TensorGeometry.diagLoss`. -/
 theorem oai_soft_neg_eq_diagLoss {m : ℕ} (hm : 0 < m) {w : ℝ} (hw : 0 < w)
     (a : Fin m → ℝ) (lam : ℝ) :
-    soft w (fun j : Fin m => ((-lam * a j : ℝ) : WithBot ℝ)) =
+    OAI.NumberTheory.ExtendedRiemannHypothesis.soft w
+        (fun j : Fin m => ((-lam * a j : ℝ) : WithBot ℝ)) =
       ((w * Real.log m - diagLoss w a lam : ℝ) : WithBot ℝ) := by
   have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   rw [oai_soft_coe_eq_softR hw]
