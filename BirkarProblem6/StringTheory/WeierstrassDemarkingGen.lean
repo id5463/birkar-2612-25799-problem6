@@ -571,7 +571,7 @@ def demarkingGenModel (dimB : ℕ) (m₀ b : ℤ)
   hsec := isSection_prod_fst 0
   hsec' := isSection_prod_fst 0
   h0_zero := rfl
-  hLES := by intro _; change (1 : ℕ) ≤ 1 + 0; omega
+  hLES := by intro _; omega
   h0ω_vanish := by intro _; rfl
   h0_pos := by intro _; exact Nat.le_refl 1
   hlinSys_unique := by intro _ _ _ hVU; exact hVU
@@ -926,11 +926,7 @@ theorem non_1b_polarization_counterexample :
       (if 1 ≤ (m • ((1 : ℕ), (0 : ℕ))).1 ∧ 1 ≤ (m • ((1 : ℕ), (0 : ℕ))).2
         then 2 else 1) + 0 := by
     intro m
-    have h1 : (m • ((1 : ℕ), (0 : ℕ))).2 = 0 := by
-      show m • (0 : ℕ) = 0; rw [nsmul_eq_mul, mul_zero]
-    have h2 : ((m + 1) • ((1 : ℕ), (0 : ℕ))).2 = 0 := by
-      show (m + 1) • (0 : ℕ) = 0; rw [nsmul_eq_mul, mul_zero]
-    simp [h1, h2]
+    simp
   have h0_pos : ∀ D : ℕ × ℕ, 1 ≤ (if 1 ≤ D.1 ∧ 1 ≤ D.2 then 2 else 1) := by
     intro D; split_ifs <;> omega
   have hsupp_smul : ∀ m : ℕ, 1 ≤ m →
@@ -938,11 +934,7 @@ theorem non_1b_polarization_counterexample :
         secSupp genSigma0 genSigma1 ((1 : ℕ), (0 : ℕ)) := by
     intro m hm
     have hm0 : m ≠ 0 := by omega
-    have h1 : (m • ((1 : ℕ), (0 : ℕ))).1 = m := by
-      show m • (1 : ℕ) = m; rw [nsmul_eq_mul, mul_one]
-    have h2 : (m • ((1 : ℕ), (0 : ℕ))).2 = 0 := by
-      show m • (0 : ℕ) = 0; rw [nsmul_eq_mul, mul_zero]
-    simp [secSupp, h1, h2, hm0]
+    simp [secSupp, hm0]
   have hsecond : genSigma1 ≠ genSigma0 → ∃ m : ℕ, 1 ≤ m ∧ ∃ E : ℕ × ℕ,
       E.1 + E.2 = (m • ((1 : ℕ), (0 : ℕ))).1 + (m • ((1 : ℕ), (0 : ℕ))).2 ∧
       genSigma1 ⊆ secSupp genSigma0 genSigma1 E := by
@@ -1103,12 +1095,13 @@ theorem torsionLinEq_unique_below_r {r m : ℕ} (hmr : m < r) {E : ℕ × ℕ}
     (h : torsionLinEq r E (m • ((1 : ℕ), (0 : ℕ)))) :
     E = m • ((1 : ℕ), (0 : ℕ)) := by
   have h1 : (m • ((1 : ℕ), (0 : ℕ))).1 = m := by
-    show m • (1 : ℕ) = m; rw [nsmul_eq_mul, mul_one]
+    show m • (1 : ℕ) = m; rw [nsmul_eq_mul, mul_one, Nat.cast_id]
   have h2 : (m • ((1 : ℕ), (0 : ℕ))).2 = 0 := by
     show m • (0 : ℕ) = 0; rw [nsmul_eq_mul, mul_zero]
   have hsum := h.1
   have hmod := h.2
-  rw [h1, h2] at hsum hmod
+  rw [h1, h2] at hsum
+  rw [h2] at hmod
   have hE2_lt : E.2 < r := by omega
   rw [Nat.mod_eq_of_lt hE2_lt, Nat.zero_mod] at hmod
   apply Prod.ext
@@ -1158,7 +1151,7 @@ theorem torsion_hsecond_strictly_weaker (r : ℕ) (hr : 3 ≤ r) :
     rw [Nat.mod_eq_of_lt (by omega : 2 < r), Nat.zero_mod] at hmod
     omega
   have hrmul : r • ((1 : ℕ), (0 : ℕ)) = (r, 0) :=
-    Prod.ext (by show r • (1 : ℕ) = r; rw [nsmul_eq_mul, mul_one])
+    Prod.ext (by show r • (1 : ℕ) = r; rw [nsmul_eq_mul, mul_one, Nat.cast_id])
       (by show r • (0 : ℕ) = 0; rw [nsmul_eq_mul, mul_zero])
   have hexist : genSigma1 ≠ genSigma0 → ∃ m : ℕ, 1 ≤ m ∧ ∃ E : ℕ × ℕ,
       torsionLinEq r E (m • ((1 : ℕ), (0 : ℕ))) ∧
