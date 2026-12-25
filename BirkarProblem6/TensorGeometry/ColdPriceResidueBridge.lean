@@ -38,7 +38,7 @@ theorem coldPrice_exists_reduction_general {K F : Type} [Field K] [NumberField K
       ∀ {X : Type} [Finite X] (L : Layout Plane X) (T : X → 𝓞 K),
         J.val L (ρ ∘ T) ≤ H.val L (fun x => (T x : K)) := by
   obtain ⟨H, hH⟩ := ColdPrice.exists_pf K
-  obtain ⟨J, hJ⟩ := (hH (RingHom.id K)).exists_reduction ρ hρ
+  obtain ⟨J, hJ⟩ := ColdPrice.ProductFormulaAt.exists_reduction (hH (RingHom.id K)) ρ hρ
   exact ⟨H, J, hJ⟩
 
 /-- The canonical surjective reduction map `𝓞 ℚ →+* ZMod p` for any prime `p`. -/
@@ -74,9 +74,9 @@ Sylvester matrix `sylvesterCubic f g` (`f, g ∈ ℤ`) at every prime `p`. -/
 theorem coldPrice_sylvester_reduction_mod_p (p : ℕ) [Fact p.Prime] (f g : ℤ) :
     ∃ (H : ColdPrice ℚ) (J : ColdPrice (ZMod p)),
       J.val (stdMatrixLayout 5 5)
-          (fun ij => (sylvesterCubic f g ij.1 ij.2 : ZMod p)) ≤
+          (fun ij => ((sylvesterCubic f g ij.1 ij.2 : ℤ) : ZMod p)) ≤
         H.val (stdMatrixLayout 5 5)
-          (fun ij => (sylvesterCubic f g ij.1 ij.2 : ℚ)) := by
+          (fun ij => ((sylvesterCubic f g ij.1 ij.2 : ℤ) : ℚ)) := by
   obtain ⟨H, J, hJ⟩ := coldPrice_reduction_mod_p p
   exact ⟨H, J, hJ (stdMatrixLayout 5 5) (fun ij => sylvesterCubic f g ij.1 ij.2)⟩
 
@@ -85,13 +85,13 @@ equilateral triangle): `cayleyHyperdet = 5 ≡ 0 (mod 5)` while all three `2 × 
 have `maxMinorIdeal = ⊤` over `ℤ`. -/
 theorem coldPrice_nondiagTensor3_reduction_mod_five :
     cayleyHyperdet nondiagTensor3 = 5 ∧
-    (cayleyHyperdet nondiagTensor3 : ZMod 5) = 0 ∧
+    ((cayleyHyperdet nondiagTensor3 : ℤ) : ZMod 5) = 0 ∧
     ∃ (H : ColdPrice ℚ) (J : ColdPrice (ZMod 5)),
       J.val equilateralTensorLayout
           (fun ijk => (nondiagTensor3 ijk.1 ijk.2.1 ijk.2.2 : ZMod 5)) ≤
         H.val equilateralTensorLayout
           (fun ijk => (nondiagTensor3 ijk.1 ijk.2.1 ijk.2.2 : ℚ)) := by
-  haveI : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
   obtain ⟨H, J, hJ⟩ := coldPrice_reduction_mod_p 5
   refine ⟨nondiagTensor3_beyond_flattenings.1, ?_, H, J,
     hJ equilateralTensorLayout (fun ijk => nondiagTensor3 ijk.1 ijk.2.1 ijk.2.2)⟩

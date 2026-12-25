@@ -54,6 +54,7 @@ namespace BirkarProblem6.TensorGeometry
 open scoped BigOperators
 open MvPolynomial
 open BirkarProblem6.StringTheory
+open BirkarProblem6.Rules
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.Transcendence.Arith
 
@@ -119,22 +120,28 @@ theorem rFoldIIstarG_and_disc_weightedHomogeneous (r m : ℕ) (hr : 2 ≤ r) (hm
     IsWeightedHomogeneous w (weierstrassDiscriminant 0 (rFoldIIstarG r m hr)) (72 * m + 60) := by
   intro w
   let last : Fin r := ⟨r - 1, by omega⟩
+  have hprod_hom : ∀ (s : Finset (Fin r)) (p : Fin r → MvPolynomial (Fin r) ℚ) (deg : Fin r → ℕ),
+      (∀ i ∈ s, IsWeightedHomogeneous w (p i) (deg i)) →
+      IsWeightedHomogeneous w (∏ i ∈ s, p i) (∑ i ∈ s, deg i) := by
+    intro s p deg hp
+    induction s using Finset.cons_induction with
+    | empty =>
+      simpa using isWeightedHomogeneous_one ℚ w
+    | cons a t ha ih =>
+      rw [Finset.prod_cons, Finset.sum_cons]
+      exact (hp a (Finset.mem_cons_self a t)).mul (ih (fun i hi => hp i (Finset.mem_cons_of_mem hi)))
   have hprod5 : IsWeightedHomogeneous w
       (∏ i : Fin r, (X i : MvPolynomial (Fin r) ℚ) ^ 5) (30 * m + 30) := by
-    have h := IsWeightedHomogeneous.prod (s := (Finset.univ : Finset (Fin r)))
-      (f := fun i => (X i : MvPolynomial (Fin r) ℚ) ^ 5)
-      (w := w) (d := fun i => 5 * w i)
-      (fun i _ => by simpa [mul_comm] using (isWeightedHomogeneous_X ℚ w i).pow 5)
-    have hdeg : ∑ i : Fin r, 5 * w i = 30 * m + 30 := by
-      rw [← Finset.mul_sum, rFoldIIstarBaseWeight_sum_all r m hr hm]
+    have h := hprod_hom Finset.univ (fun i => (X i : MvPolynomial (Fin r) ℚ) ^ 5)
+      (fun i => w i * 5) (fun i _ => (isWeightedHomogeneous_X ℚ w i).pow 5)
+    have hdeg : ∑ i : Fin r, w i * 5 = 30 * m + 30 := by
+      rw [← Finset.sum_mul, rFoldIIstarBaseWeight_sum_all r m hr hm]
       ring
     rwa [hdeg] at h
   have hprod_erase : IsWeightedHomogeneous w
       (∏ i ∈ Finset.univ.erase last, (X i : MvPolynomial (Fin r) ℚ)) (6 * m) := by
-    have h := IsWeightedHomogeneous.prod (s := Finset.univ.erase last)
-      (f := fun i => (X i : MvPolynomial (Fin r) ℚ))
-      (w := w) (d := w)
-      (fun i _ => isWeightedHomogeneous_X ℚ w i)
+    have h := hprod_hom (Finset.univ.erase last) (fun i => (X i : MvPolynomial (Fin r) ℚ))
+      w (fun i _ => isWeightedHomogeneous_X ℚ w i)
     have hlast_ne : last.val ≠ 0 := by dsimp [last]; omega
     have hlast_w : w last = 6 := by simp [w, rFoldIIstarBaseWeight, hlast_ne]
     have hdeg : ∑ i ∈ Finset.univ.erase last, w i = 6 * m := by
@@ -154,10 +161,12 @@ theorem rFoldIIstarG_and_disc_weightedHomogeneous (r m : ℕ) (hr : 2 ≤ r) (hm
       (weierstrassDiscriminant 0 (rFoldIIstarG r m hr)) (72 * m + 60) := by
     rw [weierstrassDiscriminant_zero_f]
     have hc : IsWeightedHomogeneous w (27 : MvPolynomial (Fin r) ℚ) 0 := by
-      simpa using isWeightedHomogeneous_C w (27 : ℚ)
+      rw [← map_ofNat (MvPolynomial.C : ℚ →+* MvPolynomial (Fin r) ℚ) 27]
+      exact isWeightedHomogeneous_C w (27 : ℚ)
     have h := hc.mul (hg.pow 2)
     have hdeg : 0 + (36 * m + 30) * 2 = 72 * m + 60 := by ring
-    simpa [hdeg, mul_comm] using h
+    convert h using 1
+    ring
   exact ⟨hg, hdisc⟩
 
 /-- Every nonzero entry of the `5 × 5` Sylvester matrix `Φ_{r,m}` is weighted homogeneous
@@ -175,7 +184,7 @@ theorem rFoldIIstarSylvester_entry_weighted_le (r m : ℕ) (hr : 2 ≤ r) (hm : 
   have h1 : ∃ d ≤ 36 * m + 30, IsWeightedHomogeneous w (1 : MvPolynomial (Fin r) ℚ) d :=
     ⟨0, Nat.zero_le _, isWeightedHomogeneous_one ℚ w⟩
   have h3 : ∃ d ≤ 36 * m + 30, IsWeightedHomogeneous w (3 : MvPolynomial (Fin r) ℚ) d :=
-    ⟨0, Nat.zero_le _, by simpa using isWeightedHomogeneous_C w (3 : ℚ)⟩
+    ⟨0, Nat.zero_le _, by rw [← map_ofNat (MvPolynomial.C : ℚ →+* MvPolynomial (Fin r) ℚ) 3]; exact isWeightedHomogeneous_C w (3 : ℚ)⟩
   have hg' : ∃ d ≤ 36 * m + 30, IsWeightedHomogeneous w (rFoldIIstarG r m hr) d :=
     ⟨36 * m + 30, le_rfl, hg⟩
   fin_cases i <;> fin_cases j <;> simp only [rFoldIIstarSylvester, sylvesterCubic] <;>

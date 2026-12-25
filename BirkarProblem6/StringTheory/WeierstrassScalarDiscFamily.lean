@@ -103,9 +103,7 @@ theorem scalarDisc_i0star_scaling_preserves_u_cube {k : Type*} [Field k]
   rw [hscale, scalarDisc_i0star_family_disc h u₁ v₁ huv₁,
     scalarDisc_i0star_family_disc h u₂ v₂ huv₂] at hΔ
   have h6 : h ^ 6 ≠ 0 := pow_ne_zero 6 hh
-  have hlam12 : lam ^ 12 = 1 := by
-    have := mul_right_cancel₀ h6 (by simpa [one_mul] using hΔ.symm)
-    exact this
+  have hlam12 : lam ^ 12 = 1 := mul_right_cancel₀ h6 (by rw [one_mul]; exact hΔ.symm)
   have h2 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh
   have hu : u₁ = lam ^ 4 * u₂ := mul_right_cancel₀ h2 (by simpa [mul_assoc] using hf)
   rw [hu, mul_pow, show (lam ^ 4) ^ 3 = lam ^ 12 by ring, hlam12, one_mul]
@@ -146,10 +144,11 @@ theorem scalarDisc_i0star_infinite_family_complex (h : ℂ) (hh : h ≠ 0) :
     · exact absurd hnat (ne_of_gt (Nat.pow_lt_pow_left hgt (by decide : 3 ≠ 0)))
   exact hmn heq
 
-/-- **Rational `I₀*` basepoint** (`j = 0`): `(u, v) = (0, 1/3)` gives `Δ = h⁶` over `ℚ`. -/
+/-- **Rational `I₀*` basepoint** (`j = 0`): `(u, v) = (0, 1/3)` gives `Δ = 3 h⁶` over `ℚ`
+(`4·0³ + 27·(1/3)² = 3`). -/
 theorem scalarDisc_i0star_rat_j0 (h : ℚ) :
-    weierstrassDiscriminant (0 * h ^ 2) ((1 / 3 : ℚ) * h ^ 3) = h ^ 6 :=
-  scalarDisc_i0star_family_disc h 0 (1 / 3) (by norm_num)
+    weierstrassDiscriminant (0 * h ^ 2) ((1 / 3 : ℚ) * h ^ 3) = 3 * h ^ 6 :=
+  scalarDisc_i0star_family_disc_scaled 3 h 0 (1 / 3) (by norm_num)
 
 /-- **Kummer-trace stabilizer lemma (positive form)**: in any group, `ζ² = 1 ∧ ζ³ = 1 → ζ = 1`.
 Used in the §8.8 proof that the Kummer Galois action `ρ(u, v) = (ζ⁻² u, ζ⁻³ v)` on
