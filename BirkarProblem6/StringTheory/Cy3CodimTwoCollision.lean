@@ -193,9 +193,7 @@ private theorem originIdeal_isMaximal : originIdeal.IsMaximal := by
           · exfalso
             apply hm0
             ext j
-            fin_cases j
-            · simpa using h0
-            · simpa using h1
+            fin_cases j <;> simp_all
           · exact Or.inr h1
         · exact Or.inl h0
       rw [Ideal.mem_span_pair]
@@ -246,18 +244,19 @@ theorem originIdeal_height :
   have hP1one : (1 : ℕ∞) ≤ P1.height :=
     Ideal.one_le_height_span_singleton_of_mem_nonZeroDivisors hX0_nz
   have hlt : P1 < originIdeal := by
-    refine lt_iff_le_not_le.mpr ⟨?_, ?_⟩
+    refine lt_of_le_of_ne ?_ ?_
     · apply Ideal.span_mono
       intro z hz
       simp only [Set.mem_singleton_iff] at hz
       subst hz
       simp
-    · intro hle
+    · intro heq
       have hX1origin : (X 1 : MvPolynomial (Fin 2) ℚ) ∈ originIdeal :=
         Ideal.subset_span (by simp)
-      have hX1P1 : (X 1 : MvPolynomial (Fin 2) ℚ) ∈ Ideal.span {X 0} := hle hX1origin
+      rw [← heq] at hX1origin
+      have hX1span : (X 1 : MvPolynomial (Fin 2) ℚ) ∈ Ideal.span {X 0} := hX1origin
       have hdvd : (X 0 : MvPolynomial (Fin 2) ℚ) ∣ X 1 :=
-        Ideal.mem_span_singleton.mp hX1P1
+        Ideal.mem_span_singleton.mp hX1span
       obtain ⟨c, hc⟩ := hdvd
       have he := congrArg (eval (![0, 1] : Fin 2 → ℚ)) hc
       have hfalse : False := by simpa using he
@@ -406,23 +405,14 @@ theorem codimOne_height_one_minimal46 (m : ℕ) (hm : 1 ≤ m)
     ¬ ((0 : MvPolynomial (Fin 2) ℚ) ∈ P ^ 4 ∧ tangentIIstarG m ∈ P ^ 6) := by
   haveI hPinst : P.IsPrime := hP
   have hPne_bot : P ≠ ⊥ := Ideal.ne_bot_of_height_eq_one hPht
-  obtain ⟨a, haP, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hPne_bot
-  have hnu_a : ¬ IsUnit a := by
-    intro hu
-    exact hP.ne_top (Ideal.eq_top_of_isUnit_mem P haP hu)
-  obtain ⟨x, hx_irr, hx_dvd⟩ := WfDvdMonoid.exists_irreducible_factor hnu_a ha0
-  have hx_prime : Prime x := UniqueFactorizationMonoid.irreducible_iff_prime.mp hx_irr
-  have hxP : x ∈ P := by
-    obtain ⟨c, hc⟩ := hx_dvd
-    rw [hc] at haP
-    exact Ideal.mul_mem_right c P haP
+  obtain ⟨x, hxP, hx_prime⟩ := Ideal.IsPrime.exists_mem_prime_of_ne_bot hP hPne_bot
   have hPeq : P = Ideal.span {x} :=
     Ideal.eq_span_singleton_of_height_eq_one hPht hxP hx_prime
   intro hcon
   have hg6 := hcon.2
   rw [hPeq, Ideal.span_singleton_pow] at hg6
   have hdvd6 : x ^ 6 ∣ tangentIIstarG m := Ideal.mem_span_singleton.mp hg6
-  exact tangentIIstarG_not_pow_six_dvd m hm hx_irr.not_isUnit hdvd6
+  exact tangentIIstarG_not_pow_six_dvd m hm hx_prime.irreducible.not_isUnit hdvd6
 
 /-- **Failure of `(4, 6)` minimality at the codimension-`2` centre `(0, 0)`** in ideal-power
 form, with exact `(s, t)`-adic filtration order `11`: `0 ∈ 𝔪⁴` and `g_m ∈ 𝔪⁶` hold
@@ -502,7 +492,7 @@ theorem codimTwo_origin_minimality_fails (m : ℕ) (hm : 1 ≤ m) :
   · subst hm1
     have hrhs : (X 1 ^ 11 + X 1 ^ (10 + 1) : MvPolynomial (Fin 2) ℚ).coeff
         (Finsupp.single 1 11) = 2 := by
-      rw [coeff_add, coeff_X_pow, coeff_X_pow]
+      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, coeff_X_pow]
       norm_num
     exact (by norm_num : (0 : ℚ) ≠ 2) (hlhs.symm.trans (hcoeff.trans hrhs))
   · have hne10 : (10 + m : ℕ) ≠ 11 := by omega
@@ -514,7 +504,7 @@ theorem codimTwo_origin_minimality_fails (m : ℕ) (hm : 1 ≤ m) :
       exact hne10 hv
     have hrhs : (X 1 ^ 11 + X 1 ^ (10 + m) : MvPolynomial (Fin 2) ℚ).coeff
         (Finsupp.single 1 11) = 1 := by
-      rw [coeff_add, coeff_X_pow, coeff_X_pow]
+      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, coeff_X_pow]
       simp [hne']
     exact (by norm_num : (0 : ℚ) ≠ 1) (hlhs.symm.trans (hcoeff.trans hrhs))
 
@@ -621,7 +611,7 @@ private theorem rFoldIIstar_origin_hasLeadTerm (r m : ℕ) (hr : 2 ≤ r) (hm : 
       rw [Finset.prod_cons]
       exact mul_ne_zero (pow_ne_zero e (X_ne_zero a)) ih
   have hsum_all : ∑ i : Fin r, 5 * (1 : ℕ) = 5 * r := by
-    simp only [mul_one, Finset.sum_const, Finset.card_univ, Finset.card_fin, smul_eq_mul]
+    simp only [mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
     ring
   have hlead_prod : HasLeadTerm (fun _ : Fin r => (1 : ℕ))
       (∏ i : Fin r, (X i : MvPolynomial (Fin r) ℚ) ^ 5) (5 * r) := by
@@ -633,14 +623,20 @@ private theorem rFoldIIstar_origin_hasLeadTerm (r m : ℕ) (hr : 2 ≤ r) (hm : 
   have hinit_hom : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ))
       (∏ i ∈ Finset.univ.erase last, (X i : MvPolynomial (Fin r) ℚ)) (r - 1) := by
     have hp := hprod_wt (Finset.univ.erase last) 1
-    simp only [pow_one, mul_one, one_mul, Finset.sum_const, smul_eq_mul, Nat.mul_one] at hp
+    simp only [pow_one, mul_one, Finset.sum_const, smul_eq_mul] at hp
     rw [hcard_erase] at hp
     exact hp
   have hinit_ne : (∏ i ∈ Finset.univ.erase last, (X i : MvPolynomial (Fin r) ℚ)) ≠ 0 := by
     simpa only [pow_one] using hprod_ne (Finset.univ.erase last) 1
   have hlast_hom : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ))
       (X last ^ m) m := by
-    simpa using (isWeightedHomogeneous_X ℚ (fun _ : Fin r => (1 : ℕ)) last).pow m
+    have hX : IsWeightedHomogeneous (fun _ : Fin r => (1 : ℕ)) (X last : MvPolynomial (Fin r) ℚ) 1 :=
+      isWeightedHomogeneous_X ℚ _ last
+    have hp := hX.pow m
+    have hd : m • (1 : ℕ) = m := by
+      rw [nsmul_eq_mul] <;> simp
+    rw [hd] at hp
+    exact hp
   have hm0 : m ≠ 0 := by omega
   have hfac_lead : HasLeadTerm (fun _ : Fin r => (1 : ℕ))
       ((∏ i ∈ Finset.univ.erase last, (X i : MvPolynomial (Fin r) ℚ)) + X last ^ m)
@@ -743,26 +739,35 @@ theorem codimTwo_weightedBlowup_weights_and_orders (m : ℕ) (hm : 1 ≤ m) :
       ((72 * m + 60 : ℕ) : ℕ∞) ∧
     ((∑ i : Fin 4, tangentIIstarWeight m i : ℕ) : ℚ) - (6 * (6 * m + 5) : ℚ) = 1 ∧
     ((∑ i : Fin 4, tangentIIstarWeight m i : ℕ) : ℚ) - (6 * (6 * m + 5) : ℚ) - 1 = 0 := by
+  have hP_eq : weierstrassTotalEq (0 : MvPolynomial (Fin 2) ℚ) (tangentIIstarG m) =
+      (X 1 ^ 2 - X 0 ^ 3 - (X 2 ^ 5 * X 3 ^ 5 * (X 2 + X 3 ^ m)) : MvPolynomial (Fin 4) ℚ) := by
+    simp [weierstrassTotalEq, tangentIIstarG, baseLift]
   have hPne : weierstrassTotalEq (0 : MvPolynomial (Fin 2) ℚ) (tangentIIstarG m) ≠ 0 := by
     intro hz
-    let pt : Fin 4 → ℚ := Fin.cons 0 (Fin.cons 1 (![0, 0] : Fin 2 → ℚ))
-    have hval : eval pt (weierstrassTotalEq (0 : MvPolynomial (Fin 2) ℚ) (tangentIIstarG m)) =
+    rw [hP_eq] at hz
+    have hval : eval (![0, 1, 0, 0] : Fin 4 → ℚ)
+        (X 1 ^ 2 - X 0 ^ 3 - (X 2 ^ 5 * X 3 ^ 5 * (X 2 + X 3 ^ m)) : MvPolynomial (Fin 4) ℚ) =
         (1 : ℚ) := by
-      norm_num [pt, weierstrassTotalEq, tangentIIstarG, eval_baseLift]
-    have he := congrArg (eval pt) hz
+      norm_num
+    have he := congrArg (eval (![0, 1, 0, 0] : Fin 4 → ℚ)) hz
     have h10 : (1 : ℚ) = 0 :=
-      hval.symm.trans (he.trans (map_zero (eval pt)))
+      hval.symm.trans (he.trans (map_zero (eval (![0, 1, 0, 0] : Fin 4 → ℚ))))
     exact one_ne_zero h10
+  have hΔ_eq : baseLift (weierstrassDiscriminant (0 : MvPolynomial (Fin 2) ℚ)
+      (tangentIIstarG m)) =
+      (C (27 : ℚ) * (X 2 ^ 5 * X 3 ^ 5 * (X 2 + X 3 ^ m)) ^ 2 : MvPolynomial (Fin 4) ℚ) := by
+    simp [weierstrassDiscriminant, tangentIIstarG, baseLift, map_ofNat]
   have hΔne : baseLift (weierstrassDiscriminant (0 : MvPolynomial (Fin 2) ℚ)
       (tangentIIstarG m)) ≠ 0 := by
     intro hz
-    let pt : Fin 4 → ℚ := Fin.cons 0 (Fin.cons 0 (![1, 1] : Fin 2 → ℚ))
-    have hval : eval pt (baseLift (weierstrassDiscriminant (0 : MvPolynomial (Fin 2) ℚ)
-        (tangentIIstarG m))) = (108 : ℚ) := by
-      norm_num [pt, weierstrassDiscriminant, tangentIIstarG, eval_baseLift]
-    have he := congrArg (eval pt) hz
+    rw [hΔ_eq] at hz
+    have hval : eval (![0, 0, 1, 1] : Fin 4 → ℚ)
+        (C (27 : ℚ) * (X 2 ^ 5 * X 3 ^ 5 * (X 2 + X 3 ^ m)) ^ 2 : MvPolynomial (Fin 4) ℚ) =
+        (108 : ℚ) := by
+      norm_num
+    have he := congrArg (eval (![0, 0, 1, 1] : Fin 4 → ℚ)) hz
     have h108 : (108 : ℚ) = 0 :=
-      hval.symm.trans (he.trans (map_zero (eval pt)))
+      hval.symm.trans (he.trans (map_zero (eval (![0, 0, 1, 1] : Fin 4 → ℚ))))
     exact (by norm_num : (108 : ℚ) ≠ 0) h108
   have h := tangentIIstar_weighted_and_discrepancy m
   dsimp only at h
@@ -842,9 +847,7 @@ theorem cy3_codimTwo_collision_analytic_pair_bound (m : ℕ) (hm : 1 ≤ m) (t :
     exact ENat.natCast_ne_top _ h1
   have hwpos : ∀ i : Fin 4, 0 < tangentIIstarWeight m i := by
     intro i
-    fin_cases i <;>
-      simp only [tangentIIstarWeight, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] <;> omega
+    fin_cases i <;> norm_num [tangentIIstarWeight] <;> omega
   have h := weighted_pair_integrableNear_bound (by decide : 0 < 4) (tangentIIstarWeight m)
     hwpos hPℂ hΔℂ ht hint
   rw [weightedOrd_map_rat_complex, weightedOrd_map_rat_complex, hPord, hΔord,
@@ -970,7 +973,7 @@ theorem weierstrass_codimTwo_delta3_threshold (m : ℕ) {δ₃ : ℚ}
   rw [codimTwoPairLogDisc_eq] at hcon
   have hne : (72 * m + 60 : ℚ) ≠ 0 := by positivity
   have hval : (1 : ℚ) - (72 * m + 60 : ℚ) * (1 / (72 * m + 60 : ℚ)) = 0 := by
-    field_simp
+    field_simp <;> ring
   rw [hval] at hcon
   linarith
 
