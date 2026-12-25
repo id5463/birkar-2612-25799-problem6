@@ -117,3 +117,6 @@ import BirkarProblem6.Ports.Kodaira
 import BirkarProblem6.StringTheory.WeierstrassDemarkingDischarge2
 import BirkarProblem6.StringTheory.WeierstrassQuasiFinite
 import BirkarProblem6.TensorGeometry.ColdPriceWeierstrassBridge
+import BirkarProblem6.TensorGeometry.ColdPriceResidueBridge
+import BirkarProblem6.TensorGeometry.Codim2WeightedPrice
+import BirkarProblem6.StringTheory.WeierstrassScalarDiscFamily
