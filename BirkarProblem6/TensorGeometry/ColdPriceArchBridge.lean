@@ -62,7 +62,7 @@ They do **not** prove the modular spectral functional on invariant Hilbert space
 
 namespace BirkarProblem6.TensorGeometry
 
-open scoped BigOperators
+open scoped BigOperators Classical
 open NumberField Filter Topology
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.Transcendence.Tensor
@@ -88,9 +88,7 @@ theorem price_arch_int_eq_half_log {X : Type} [Fintype X] (T : X → ℤ)
     rw [finsum_eq_sum_of_fintype]
     refine Finset.sum_congr rfl fun x _ => ?_
     have hq : w ((T x : ℤ) : ℚ) = |(T x : ℝ)| := by
-      have h1 : w (((T x : ℤ) : ℚ) : ℚ) = |(((T x : ℤ) : ℚ) : ℝ)| := by
-        simpa [Real.norm_eq_abs] using (InfinitePlace.map_ratCast w (T x : ℚ))
-      simpa using h1
+      simp [Int.norm_eq_abs, Int.cast_abs]
     rw [hq, sq_abs]
   simp_rw [hterm]
   rw [← Finset.sum_mul, Place.sum_weight_inf ℚ, one_mul, Real.log_sqrt hpos.le]
@@ -150,16 +148,17 @@ theorem price_arch_nondiagTensor3 :
 /-- Explicit finite place of `ℚ` (`HeightOneSpectrum (𝓞 ℚ)`) associated to a rational prime `p`. -/
 noncomputable def ratFinPlace (p : ℕ) [hp : Fact p.Prime] : FinPlace ℚ where
   asIdeal := Ideal.comap Rat.ringOfIntegersEquiv.toRingHom (Ideal.span {(p : ℤ)})
-  isPrime := Ideal.IsPrime.comap _
-    (by
+  isPrime := by
+    haveI : (Ideal.span {(p : ℤ)}).IsPrime := by
       rw [Ideal.span_singleton_prime (Int.natCast_ne_zero.mpr hp.out.ne_zero)]
-      exact Int.prime_iff_natAbs_prime.mpr hp.out)
+      exact Int.prime_iff_natAbs_prime.mpr hp.out
+    exact Ideal.IsPrime.comap _
   ne_bot := by
     intro hbot
     have hmem : (p : 𝓞 ℚ) ∈
         Ideal.comap Rat.ringOfIntegersEquiv.toRingHom (Ideal.span {(p : ℤ)}) := by
       rw [Ideal.mem_comap]
-      simp [Ideal.mem_span_singleton]
+      simp
     rw [hbot, Ideal.mem_bot] at hmem
     have hp0 : (p : ℚ) = 0 := by exact_mod_cast congrArg (fun x : 𝓞 ℚ => (x : ℚ)) hmem
     exact hp.out.ne_zero (by exact_mod_cast hp0)
@@ -170,7 +169,7 @@ theorem ratFinPlace_ne_of_ne {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime]
   intro heq
   have hmem_p : (p : 𝓞 ℚ) ∈ (ratFinPlace p).asIdeal := by
     change Rat.ringOfIntegersEquiv (p : 𝓞 ℚ) ∈ Ideal.span {(p : ℤ)}
-    simp [Ideal.mem_span_singleton]
+    simp
   have hmem_q : (p : 𝓞 ℚ) ∈ (ratFinPlace q).asIdeal := heq ▸ hmem_p
   change Rat.ringOfIntegersEquiv (p : 𝓞 ℚ) ∈ Ideal.span {(q : ℤ)} at hmem_q
   rw [show Rat.ringOfIntegersEquiv (p : 𝓞 ℚ) = (p : ℤ) by simp, Ideal.mem_span_singleton] at hmem_q
@@ -265,7 +264,7 @@ theorem coldPrice_numberField_sylvester_query
     simp [okMatrixToK, sylvesterCubic] at h00
   have hint : ∀ ij : Fin 5 × Fin 5, IsIntegral ℤ (okMatrixToK (sylvesterCubic f g) ij) :=
     fun ij => (sylvesterCubic f g ij.1 ij.2).2
-  exact ⟨H, fun {t} ht => (hH i).query (stdMatrixLayout 5 5) hne hint hv ht⟩
+  exact ⟨H, fun {t} ht => ColdPrice.ProductFormulaAt.query (hH i) (stdMatrixLayout 5 5) hne hint hv ht⟩
 
 /-- **Algebraic `I₀*` family over any number field `K`**: for any `h, u, v : 𝓞 K` with
 `4 u³ + 27 v² = 1`, the model `(f, g) = (u h², v h³)` shares exact discriminant `Δ = h⁶`
@@ -298,16 +297,20 @@ theorem weierstrass_coldPrice_ultrafilter_limit
     ∃ Q : ColdPrice A, Price.Converges u φ (fun i => (P i).toFlexPrice) Q.toFlexPrice :=
   m.cold_limit P
 
-/-- **Tangent degeneracy bound on Weierstrass Sylvester matrices** (direct specialization of
-`Price.Residue.tangent_le` and `Price.Residue.tendsto` for any residue datum `D`). -/
-theorem weierstrass_residue_tangent_le_price
+/-- **Residue cold price on Weierstrass Sylvester matrices** (direct specialization of public
+`Price.exists_residue` from `Price/Tangent.lean`, constructed internally via tangent collapse
+limits `D.tangent_le` and `D.val_of_lift`). -/
+theorem weierstrass_sylvester_exists_residue
     {R K F : Type} [CommRing R] [Field K] [Field F]
-    (D : Price.Residue R K F) (f g : R) :
-    let T : (Fin 5 × Fin 5) → R := fun ij => sylvesterCubic f g ij.1 ij.2
-    D.tangent (stdMatrixLayout 5 5) T ≤ D.p.val (stdMatrixLayout 5 5) (D.i ∘ T) ∧
-    Tendsto (D.rate (stdMatrixLayout 5 5) T) (𝓝[>] 0) (𝓝 (D.tangent (stdMatrixLayout 5 5) T)) := by
-  intro T
-  exact ⟨D.tangent_le (stdMatrixLayout 5 5) T, D.tendsto (stdMatrixLayout 5 5) T⟩
+    {v : AbsoluteValue K ℝ} (p : PlanePrice v)
+    (i : R →+* K) (j : R →+* F) (hj : Function.Surjective j)
+    (hi : ∀ r, v (i r) ≤ 1) (hv : ∀ r, v (i r) < 1 ↔ j r = 0)
+    (f g : R) :
+    ∃ J : ColdPrice F,
+      J.val (stdMatrixLayout 5 5) (fun ij => j (sylvesterCubic f g ij.1 ij.2)) ≤
+        p.val (stdMatrixLayout 5 5) (fun ij => i (sylvesterCubic f g ij.1 ij.2)) := by
+  obtain ⟨J, hJ⟩ := p.exists_residue i j hj hi hv
+  exact ⟨J, hJ (stdMatrixLayout 5 5) (fun ij => sylvesterCubic f g ij.1 ij.2)⟩
 
 /-- Direct re-export of the upstream Schanuel/transcendence engine theorem
 `OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.heightObstruction`. -/
@@ -326,12 +329,12 @@ theorem price_cell_width_bounds (K : Cell) :
 /-- Subadditivity of `ColdPrice.cost` in planar site placements (`Price.View.Convex`) and
 `soft`-maximum folding bound (`Price.View.Sum`). -/
 theorem coldPrice_view_subadditive_and_fold
-    {S K X J : Type} [Field K] [Finite X] [Fintype J]
-    (p : ColdPrice K) (V : View S X) {s : Finset S} (hs : s.Nonempty) (hV : V.supp ⊆ s)
-    (T : X → K) (f g : S → Plane) (Ts : J → X → K) :
+    {K X J : Type} [Field K] [Finite X] [Fintype J]
+    (p : ColdPrice K) (V : View Plane X) {s : Finset Plane} (hs : s.Nonempty) (hV : V.supp ⊆ s)
+    (T : X → K) (f g : Plane → Plane) (Ts : J → X → K) :
     p.cost (V.map (f + g)) T ≤ p.cost (V.map f) T + p.cost (V.map g) T ∧
     p.toPrice.cost V (∑ j, Ts j) ≤
-      OAI.NumberTheory.ExtendedRiemannHypothesis.soft (p.toPrice.width s)
+      OAI.NumberTheory.ExtendedRiemannHypothesis.soft (Flat.width s)
         (fun j => p.toPrice.cost V (Ts j)) :=
   ⟨p.cost_map_add_le V T f g, p.toPrice.cost_sum_le_soft hs hV Ts⟩
 

@@ -1701,7 +1701,8 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.coldPrice_numberField_sylvester_query
 #print axioms BirkarProblem6.TensorGeometry.coldPrice_numberField_i0star_family_query
 #print axioms BirkarProblem6.TensorGeometry.weierstrass_coldPrice_ultrafilter_limit
-#print axioms BirkarProblem6.TensorGeometry.weierstrass_residue_tangent_le_price
+#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.exists_residue
+#print axioms BirkarProblem6.TensorGeometry.weierstrass_sylvester_exists_residue
 #print axioms BirkarProblem6.TensorGeometry.price_height_obstruction_reexport
 #print axioms BirkarProblem6.TensorGeometry.price_cell_width_bounds
 #print axioms BirkarProblem6.TensorGeometry.coldPrice_view_subadditive_and_fold
