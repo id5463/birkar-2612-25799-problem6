@@ -863,7 +863,7 @@ theorem coldPrice_sylvesterCubic_kronecker_productFormula (f₁ g₁ f₂ g₂ :
   have hne : intKroneckerToQ (sylvesterCubic f₁ g₁) (sylvesterCubic f₂ g₂) ≠ 0 := by
     intro h0
     have h00 := congrFun h0 ((0, 0), (0, 0))
-    simp [intKroneckerToQ, Matrix.kronecker_apply, sylvesterCubic] at h00
+    simp [intKroneckerToQ, Matrix.kroneckerMap_apply, sylvesterCubic] at h00
   have hint : ∀ ij : (Fin 5 × Fin 5) × (Fin 5 × Fin 5),
       IsIntegral ℤ (intKroneckerToQ (sylvesterCubic f₁ g₁) (sylvesterCubic f₂ g₂) ij) :=
     fun ij => by
