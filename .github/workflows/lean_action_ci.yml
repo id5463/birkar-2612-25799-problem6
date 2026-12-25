@@ -9,10 +9,65 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Build Lean project
+
+      - name: Configure native Lake cache directory
+        shell: bash
+        run: |
+          echo "LAKE_CACHE_DIR=${RUNNER_TEMP}/lake-native-cache" >> "$GITHUB_ENV"
+
+      - name: Cache native Aglib artifacts across branches
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/lake-native-cache
+          key: lake-native-aglib-1943d6ee-4f65be4e-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lake-native-aglib-1943d6ee-4f65be4e-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Setup Lean and Mathlib cache
         uses: leanprover/lean-action@v1
+        with:
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+
+      - name: Import official Aglib native release cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          AGLIB_REV="4f65be4eafa8964bd1f7a83682e99aa8165bd418"
+          # Aglib 1943d6ee is 3 CI-only commits behind 4f65be4e (byte-identical .lean and lakefile.toml).
+          SEED_REV="1943d6eee4976a2d3a01b55e76d6d5890130ee63"
+          SEED_URL="https://github.com/kangxyz/aglib/releases/download/lean-native-${SEED_REV}/lake-native-cache-Linux-X64-d5edba4e4b8faad9-41959953274-1.tar"
+          ACTUAL_REV="$(python3 -c 'import json; pkgs=json.load(open("lake-manifest.json"))["packages"]; print(next((p["rev"] for p in pkgs if p["name"]=="Aglib"), ""))')"
+          if [ "$ACTUAL_REV" != "$AGLIB_REV" ]; then
+            echo "Aglib revision changed ($ACTUAL_REV != $AGLIB_REV); skipping pinned seed archive."
+            exit 0
+          fi
+          MARKER="${LAKE_CACHE_DIR}/.aglib-${SEED_REV}-imported"
+          if [ -f "$MARKER" ]; then
+            echo "Aglib native cache already restored from Actions cache."
+            exit 0
+          fi
+          mkdir -p "$LAKE_CACHE_DIR" "${RUNNER_TEMP}/aglib-stage"
+          echo "Downloading Aglib native cache from ${SEED_URL}..."
+          curl -fsSL "$SEED_URL" | tar -xf - -C "${RUNNER_TEMP}/aglib-stage"
+          # Ensure Lake has materialized the Aglib package metadata before unstaging.
+          lake cache unstage "${RUNNER_TEMP}/aglib-stage" Aglib
+          rm -rf "${RUNNER_TEMP}/aglib-stage"
+          touch "$MARKER"
+          echo "Imported Aglib native cache into ${LAKE_CACHE_DIR}."
+
+      - name: Build Lean project
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build --rehash
+
       - name: Run gate verification
         run: bash gate.sh
