@@ -241,15 +241,15 @@ theorem isSMulRegular_res_of_isAffineOpen {X : Scheme.{u}} {U V : X.Opens}
     (ha : IsSMulRegular Γ(X, U) a) :
     IsSMulRegular Γ(X, V) (X.presheaf.map (homOfLE hVU).op a) := by
   have hVU' : V ≤ (𝟙 X : X ⟶ X) ⁻¹ᵁ U := hVU
-  have hflat : RingHom.Flat (X.presheaf.map (homOfLE hVU).op).hom := by
-    have h0 := (𝟙 X : X ⟶ X).flat_appLE hU hV hVU'
-    have heq : ((𝟙 X : X ⟶ X).appLE U V hVU').hom =
-        (X.presheaf.map (homOfLE hVU).op).hom := by
-      simp [Scheme.Hom.appLE]
-    rwa [heq] at h0
+  have hm : ((𝟙 X : X ⟶ X).appLE U V hVU') = X.presheaf.map (homOfLE hVU).op := by
+    simp only [Scheme.Hom.appLE, Scheme.Hom.id_app, Category.id_comp]
+  have h0 := (𝟙 X : X ⟶ X).flat_appLE hU hV hVU'
+  rw [hm] at h0
   letI := (X.presheaf.map (homOfLE hVU).op).hom.toAlgebra
-  haveI hmod : Module.Flat Γ(X, U) Γ(X, V) := hflat
-  simpa only [RingHom.algebraMap_toAlgebra] using ha.of_flat (S := Γ(X, V))
+  haveI hmod : Module.Flat Γ(X, U) Γ(X, V) := h0
+  have hreg := ha.of_flat (S := Γ(X, V))
+  rw [RingHom.algebraMap_toAlgebra] at hreg
+  exact hreg
 
 /-- A principal equation of an ideal sheaf restricts to any smaller affine open.
 Ported from TauCeti (Apache-2.0), file `TauCeti/AlgebraicGeometry/IdealSheaf/Affine.lean`,
