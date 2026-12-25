@@ -66,7 +66,7 @@ echo "==> Running #print axioms audit (Audit.lean)"
 OUTPUT="$(lake env lean Audit.lean 2>&1)"
 echo "$OUTPUT"
 python3 - "$OUTPUT" <<'PY'
-import re, sys
+import pathlib, re, sys
 
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
@@ -74,7 +74,7 @@ bad = []
 count = 0
 
 # Handle both single-line and multi-line Lean #print axioms output
-for m in re.finditer(r"^'([^']+)' depends on axioms: \[([^\]]*)\]", text, re.M):
+for m in re.finditer(r"^'(.+)' depends on axioms: \[([^\]]*)\]", text, re.M):
     name = m.group(1)
     axioms = {tok.strip() for tok in m.group(2).split(",") if tok.strip()}
     extra = axioms - allowed
@@ -82,8 +82,29 @@ for m in re.finditer(r"^'([^']+)' depends on axioms: \[([^\]]*)\]", text, re.M):
     if extra:
         bad.append(f"{name}: non-standard axioms {sorted(extra)}")
 
-zero_count = len(re.findall(r"^'[^']+' does not depend on any axioms$", text, re.M))
+zero_count = len(re.findall(r"^'(.+)' does not depend on any axioms$", text, re.M))
 total = count + zero_count
+
+# Cross-check: total must equal the number of '#print axioms' directives in Audit.lean
+# (comments stripped), so an unparsed line can never hide a declaration.
+audit_src = pathlib.Path('Audit.lean').read_text(encoding='utf-8')
+directives = 0
+in_block = 0
+for raw in audit_src.splitlines():
+    s = raw.strip()
+    if in_block:
+        if '-/' in s:
+            in_block = 0
+        continue
+    if s.startswith('--'):
+        continue
+    if s.startswith('/-'):
+        in_block = 1
+        continue
+    if s.startswith('#print axioms'):
+        directives += 1
+if total != directives:
+    bad.append(f"Audit.lean declares {directives} #print axioms directives but only {total} axiom lines were parsed (names containing an apostrophe are a known parser trap)")
 
 if "sorryAx" in text:
     bad.append("Found sorryAx in Audit.lean output!")
