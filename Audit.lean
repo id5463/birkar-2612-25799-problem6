@@ -1317,3 +1317,30 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.torsion_hsecond_fails_below_r
 #print axioms BirkarProblem6.StringTheory.torsion_hsecond_strictly_weaker
 #print axioms BirkarProblem6.StringTheory.torsion_hsecond_r3
+
+-- StringTheory.WeierstrassQuasiFinite (sec 3.3 quasi-finiteness / Torelli dimension counts)
+#print axioms BirkarProblem6.StringTheory.p2H0Choose
+#print axioms BirkarProblem6.StringTheory.monomialDegreeEquivSym
+#print axioms BirkarProblem6.StringTheory.homogeneousSubmodule_moduleFinite_p2
+#print axioms BirkarProblem6.StringTheory.finrank_homogeneousSubmodule_p2
+#print axioms BirkarProblem6.StringTheory.weierstrass_p2_h0_values
+#print axioms BirkarProblem6.StringTheory.weierstrass_param_finrank_281
+#print axioms BirkarProblem6.StringTheory.weierstrass_param_finrank_lt_target
+#print axioms BirkarProblem6.StringTheory.weierstrass_linearMap_not_surjective
+#print axioms BirkarProblem6.StringTheory.weierstrass_linearMap_exists_not_injective
+#print axioms BirkarProblem6.StringTheory.injective_fibres_quasifinite
+#print axioms BirkarProblem6.StringTheory.natTrans_app_fibres_quasifinite
+#print axioms BirkarProblem6.StringTheory.functorialRule_assign_fibres_quasifinite
+#print axioms BirkarProblem6.StringTheory.functorialRulePoly_toNatTrans_fibres_quasifinite
+#print axioms BirkarProblem6.StringTheory.reconstruction_criterion_quasifinite
+#print axioms BirkarProblem6.StringTheory.reconstruction_criterion_fibres_ncard_le_one
+#print axioms BirkarProblem6.StringTheory.b_eq_inter_sigma_sub
+#print axioms BirkarProblem6.StringTheory.secPolBound_fibres_quasifinite
+#print axioms BirkarProblem6.StringTheory.demarkingCore_b_eq_inter_sigma_sub
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_isHomogeneous_of_eq
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_isHomogeneous_36
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_totalDegree_le_36
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_isWeightedHomogeneous_of_eq
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_fixed_f_eq_iff
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_fixed_f_fibre_properties
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_fNeZero_not_injective
