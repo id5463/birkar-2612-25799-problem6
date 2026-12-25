@@ -29,11 +29,11 @@ import BirkarProblem6.Rules.WeierstrassSectionDiscriminantRuleFull
 import BirkarProblem6.Rules.WeierstrassSectionDiscriminantRuleScheme
 import BirkarProblem6.Rules.WeierstrassSectionRuleOfStd
 import BirkarProblem6.Rules.WeierstrassUnconditional
-import BirkarProblem6.Rules.WeierstrassCommonAmbientRule
 import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassBridge
 import BirkarProblem6.StringTheory.WeierstrassDemarking
 import BirkarProblem6.StringTheory.WeierstrassDemarkingCore
+import BirkarProblem6.StringTheory.WeierstrassDemarkingDischarge
 import BirkarProblem6.StringTheory.WeierstrassFlex
 import BirkarProblem6.StringTheory.WeierstrassFlexProjective
 import BirkarProblem6.StringTheory.WeierstrassCoefficientDivisor
@@ -102,3 +102,6 @@ import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.K
 import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates
 import BirkarProblem6.ExternalCitations
 import BirkarProblem6.Core.WeierstrassPriceExample
+import BirkarProblem6.StringTheory.WeierstrassDivisionPoly
+import BirkarProblem6.Ports.Adjunction
+import BirkarProblem6.Rules.WeierstrassCommonAmbientRule
