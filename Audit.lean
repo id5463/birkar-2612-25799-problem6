@@ -973,3 +973,37 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.CartierSumFlat.flat_quotient_smul
 #print axioms BirkarProblem6.Rules.CartierSumFlat.flat_subschemeι_comp_of_forall_exists
 #print axioms BirkarProblem6.Rules.CartierSumFlat.ker_ideal_exists_span_singleton_le
+
+-- StringTheory.WeierstrassDemarkingDischarge
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hb
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hA
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hA'
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hDnef_def
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hsigF
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hkBF'
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hnef
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hproj
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hdeg
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hF_curve
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hcurve_antisym
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_himage_point
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hsec
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hsec'
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_h0_zero
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hLES
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_h0ω_vanish
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_h0_pos
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hlinSys_unique
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hsupp_smul
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hsupp_sigmaD
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_hsecond
+#print axioms BirkarProblem6.StringTheory.demarkingDischargeCore
+#print axioms BirkarProblem6.StringTheory.demarkingDischargeInput
+#print axioms BirkarProblem6.StringTheory.weierstrass_cy3_demarking_discharge
+#print axioms BirkarProblem6.StringTheory.demarkingDischargeCoreComplex
+#print axioms BirkarProblem6.StringTheory.demarkingDischargeCore_nonempty
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_h0_nonconstant
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_linEq_nontrivial
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_linEq_h0_eq
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_I_symm
+#print axioms BirkarProblem6.StringTheory.demarkingDischarge_sig_self
