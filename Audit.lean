@@ -1070,3 +1070,30 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.nonempty_pullback_canonical_twist_iso
 #print axioms BirkarProblem6.Ports.nonempty_pullbackTensor_canonical_twist_iso
 #print axioms BirkarProblem6.Ports.nonempty_pullback_canonical_twist_iso_of_isEffectiveCartier
+
+-- StringTheory.WeierstrassNumericalAlignment (§8.6 numerical and target data alignment)
+#print axioms BirkarProblem6.StringTheory.weierstrass_divisor_scale_ratio
+#print axioms BirkarProblem6.StringTheory.sectionRule_ample_iff_inv_grid
+#print axioms BirkarProblem6.StringTheory.sectionRule_ample_iff_self_inv
+#print axioms BirkarProblem6.StringTheory.weierstrassVolCoeff_inv_pos_of_lt_twelve
+#print axioms BirkarProblem6.StringTheory.weierstrassVolCoeff_two_inv_iff_lt_twenty_four
+#print axioms BirkarProblem6.StringTheory.weierstrass_coefficients_mem_phiSet_inv
+#print axioms BirkarProblem6.StringTheory.weierstrassVolPoly
+#print axioms BirkarProblem6.StringTheory.weierstrassVolPoly_spec
+#print axioms BirkarProblem6.StringTheory.weierstrassTargetNumericalData
+#print axioms BirkarProblem6.StringTheory.weierstrassTargetNumericalData_fields
+#print axioms BirkarProblem6.StringTheory.weierstrass_cokernelTarget_alignment
+#print axioms BirkarProblem6.StringTheory.weierstrass_discriminant_and_sylvester_alignment
+#print axioms BirkarProblem6.StringTheory.kodairaLctPoly
+#print axioms BirkarProblem6.StringTheory.kodairaLctPoly_eval
+#print axioms BirkarProblem6.StringTheory.kodaira_I0_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_In_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_II_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_III_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_IV_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_I0_star_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_In_star_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_IV_star_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_III_star_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.kodaira_II_star_lct_and_grid
+#print axioms BirkarProblem6.StringTheory.weierstrass_ten_delPezzo_target_spec
