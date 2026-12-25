@@ -117,9 +117,7 @@ noncomputable section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
+set_option linter.style.haveILetI false
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open AlgebraicGeometry.Scheme
@@ -247,6 +245,9 @@ theorem section_normal_iso_canonical_of_pullback_omega_unit
       SheafOfModules.unit B.ringCatSheaf) :
     Nonempty ((Scheme.Modules.pullback i).obj (dualSheaf P (idealModule i)) ≅
       moduleExteriorPower B (relativeDifferentialSheaf q) d) := by
+  haveI : SmoothOfRelativeDimension d (i ≫ p) := by
+    rw [hcomp]
+    infer_instance
   obtain ⟨eAdj⟩ := BirkarProblem6.Ports.nonempty_pullbackTensor_canonical_twist_iso i p d hI
   exact ⟨(tensorSheafLeftUnit B ((Scheme.Modules.pullback i).obj
       (dualSheaf P (idealModule i)))).symm ≪≫
@@ -317,7 +318,8 @@ noncomputable def smoothChart_omegaFreeIsoSpec (W : WeierstrassCurve R) :
   let b : Module.Basis (ULift.{u} (Fin 1)) (CommRingCat.of (infinitySmoothRing W))
       (CommRingCat.KaehlerDifferential f) := by
     change Module.Basis (ULift.{u} (Fin 1)) (CommRingCat.of (infinitySmoothRing W))
-      Ω[(CommRingCat.of (infinitySmoothRing W))⁄(CommRingCat.of R)]
+      (_root_.KaehlerDifferential (CommRingCat.of R)
+        (CommRingCat.of (infinitySmoothRing W)))
     exact (_root_.KaehlerDifferential.standardSmoothBasis (CommRingCat.of R)
       (CommRingCat.of (infinitySmoothRing W)) 1).reindex Equiv.ulift.symm
   exact (Scheme.Modules.tildeBasisIso _ b).symm ≪≫ (relativeDifferentialAffineIso f).symm
@@ -390,9 +392,8 @@ private theorem weierstrassSmoothChartMap_smooth (W : WeierstrassCurve R) :
   infinitySmoothChart_smoothOne W
 
 private theorem infinitySmoothSection_comp_map (W : WeierstrassCurve R) :
-    infinitySmoothSection W ≫ weierstrassSmoothChartMap W = 𝟙 (Spec (CommRingCat.of R)) := by
-  show infinitySmoothSection W ≫ (infinitySmoothChart W ≫ structureMap W) = _
-  rw [← Category.assoc, infinitySmoothSection_structure]
+    infinitySmoothSection W ≫ weierstrassSmoothChartMap W = 𝟙 (Spec (CommRingCat.of R)) :=
+  infinitySmoothSection_structure W
 
 private theorem isLocallyNoetherian_smoothChart [IsNoetherianRing R]
     (W : WeierstrassCurve R) : IsLocallyNoetherian (weierstrassSmoothChartW W) := by
@@ -444,7 +445,7 @@ theorem infinitySmoothSection_normal_nonempty_iso_canonical [IsNoetherianRing R]
     (weierstrassSmoothChartMap W) (𝟙 (Spec (CommRingCat.of R))) 0 hcomp
     (infinitySmoothSection_hI W) eω
 
-private theorem omegaBaseId_iso_unit (R : Type u) [CommRing R] :
+private def omegaBaseId_iso_unit (R : Type u) [CommRing R] :
     moduleExteriorPower (Spec (CommRingCat.of R))
         (relativeDifferentialSheaf (𝟙 (Spec (CommRingCat.of R)))) 0 ≅
       SheafOfModules.unit (Spec (CommRingCat.of R)).ringCatSheaf := by
@@ -488,11 +489,11 @@ def chartV (W : WeierstrassCurve R) : infinitySmoothRing W :=
 
 /-- The cubic relation in `infinitySmoothRing W` for a general Weierstrass curve `W`. -/
 theorem infinitySmoothRing_relation (W : WeierstrassCurve R) :
-    chartU W ^ 3 + algebraMap R _ W.a₂ * chartU W ^ 2 * chartV W +
-        algebraMap R _ W.a₄ * chartU W * chartV W ^ 2 +
-        algebraMap R _ W.a₆ * chartV W ^ 3 -
-        algebraMap R _ W.a₁ * chartU W * chartV W -
-        algebraMap R _ W.a₃ * chartV W ^ 2 - chartV W = 0 := by
+    chartU W ^ 3 + algebraMap R (infinitySmoothRing W) W.a₂ * chartU W ^ 2 * chartV W +
+        algebraMap R (infinitySmoothRing W) W.a₄ * chartU W * chartV W ^ 2 +
+        algebraMap R (infinitySmoothRing W) W.a₆ * chartV W ^ 3 -
+        algebraMap R (infinitySmoothRing W) W.a₁ * chartU W * chartV W -
+        algebraMap R (infinitySmoothRing W) W.a₃ * chartV W ^ 2 - chartV W = 0 := by
   have h := congrArg (algebraMap (infinityEquationRing W) (infinitySmoothRing W))
     (infinityEquation_relation W)
   simp only [map_add, map_sub, map_mul, map_pow, map_zero,
@@ -559,7 +560,9 @@ private theorem mem_span_X01_iff (p : MvPolynomial (Fin 2) R) :
   · intro hp
     exact RingHom.mem_ker.mp (hJle hp)
   · intro hp
-    simpa [hp] using hsub p
+    have h := hsub p
+    rw [hp] at h
+    simpa using h
 
 /-- Kernel of evaluation at `(u, v) = (0, 0)` in `infinityEquationRing W` is `(u, v)`. -/
 private theorem infinityEquationEval_ker (W : WeierstrassCurve R) :
@@ -569,6 +572,7 @@ private theorem infinityEquationEval_ker (W : WeierstrassCurve R) :
     Ideal.span (Set.range (fun _ : Unit => infinityEquation W))
   have he : (infinityEquationEval W).comp (Ideal.Quotient.mk I) =
       MvPolynomial.eval (fun _ : Fin 2 => 0) := by
+    dsimp only [I]
     apply MvPolynomial.ringHom_ext
     · intro r
       simp only [RingHom.comp_apply, MvPolynomial.eval_C]
@@ -588,12 +592,12 @@ private theorem infinityEquationEval_ker (W : WeierstrassCurve R) :
         Ideal.span ({MvPolynomial.X 0, MvPolynomial.X 1} : Set (MvPolynomial (Fin 2) R)) :=
       Ideal.subset_span (by simp)
     have hfact : infinityEquation W =
-        MvPolynomial.X 0 * (MvPolynomial.X 0 ^ 2 +
+        (MvPolynomial.X 0 ^ 2 +
             MvPolynomial.C W.a₂ * MvPolynomial.X 0 * MvPolynomial.X 1 +
             MvPolynomial.C W.a₄ * MvPolynomial.X 1 ^ 2 -
-            MvPolynomial.C W.a₁ * MvPolynomial.X 1) +
-          MvPolynomial.X 1 * (MvPolynomial.C W.a₆ * MvPolynomial.X 1 ^ 2 -
-            MvPolynomial.C W.a₃ * MvPolynomial.X 1 - 1) := by
+            MvPolynomial.C W.a₁ * MvPolynomial.X 1) * MvPolynomial.X 0 +
+          (MvPolynomial.C W.a₆ * MvPolynomial.X 1 ^ 2 -
+            MvPolynomial.C W.a₃ * MvPolynomial.X 1 - 1) * MvPolynomial.X 1 := by
       simp only [infinityEquation]
       ring
     rw [hfact]
@@ -667,10 +671,10 @@ theorem infinitySmoothEval_ker (W : WeierstrassCurve R) :
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl
-    · rw [RingHom.mem_ker]
-      exact infinitySmoothEval_chartU W
-    · rw [RingHom.mem_ker]
-      exact infinitySmoothEval_chartV W
+    · have h0 : infinitySmoothEval W (chartU W) = 0 := infinitySmoothEval_chartU W
+      exact (RingHom.mem_ker).mpr h0
+    · have h0 : infinitySmoothEval W (chartV W) = 0 := infinitySmoothEval_chartV W
+      exact (RingHom.mem_ker).mpr h0
 
 /-- The factor `h = 1 - f u v - g v²` in `infinitySmoothRing (shortCurve f g)`. -/
 def shortCurveChartFactor (f g : R) :
@@ -757,11 +761,26 @@ theorem shortCurve_localized_span_pair_eq (f g : R) :
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl
     · exact Ideal.mem_span_singleton_self _
-    · apply (ideal_mul_unit_mem_iff _ hunitT).mp
-      rw [hmap, Ideal.mem_span_singleton]
-      exact ⟨(algebraMap (infinitySmoothRing (shortCurve f g))
-        (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))) ^ 2,
-        by ring⟩
+    · have hu3 : (algebraMap (infinitySmoothRing (shortCurve f g))
+          (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))) ^ 3 ∈
+          Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
+            (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))} :
+            Set (Localization.Away (shortCurveChartFactor f g))) := by
+        refine (Ideal.mem_span_singleton).mpr ⟨?_, ?_⟩
+        · exact (algebraMap (infinitySmoothRing (shortCurve f g))
+            (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))) ^ 2
+        · ring
+      have hmul : (algebraMap (infinitySmoothRing (shortCurve f g))
+          (Localization.Away (shortCurveChartFactor f g)) (chartV (shortCurve f g))) *
+          (algebraMap (infinitySmoothRing (shortCurve f g))
+            (Localization.Away (shortCurveChartFactor f g))
+            (shortCurveChartFactor f g)) ∈
+          Ideal.span ({algebraMap (infinitySmoothRing (shortCurve f g))
+            (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))} :
+            Set (Localization.Away (shortCurveChartFactor f g))) := by
+        rw [hmap]
+        exact hu3
+      exact (ideal_mul_unit_mem_iff _ hunitT).mp hmul
   · rw [Ideal.span_le]
     intro x hx
     rw [Set.mem_singleton_iff] at hx
@@ -840,8 +859,11 @@ theorem shortCurveLocalEval_ker (f g : R) :
     intro x hx
     rw [Set.mem_singleton_iff] at hx
     subst hx
-    rw [RingHom.mem_ker, shortCurveLocalEval_algebraMap_S]
-    exact infinitySmoothEval_chartU (shortCurve f g)
+    have h0 : shortCurveLocalEval f g (algebraMap (infinitySmoothRing (shortCurve f g))
+        (Localization.Away (shortCurveChartFactor f g)) (chartU (shortCurve f g))) = 0 := by
+      rw [shortCurveLocalEval_algebraMap_S]
+      exact infinitySmoothEval_chartU (shortCurve f g)
+    exact (RingHom.mem_ker).mpr h0
 
 /-- The section `σ` as a morphism on the affine chart open `Spec (Localization.Away h)`. -/
 noncomputable def shortCurveLocalSigma (f g : R) :=
