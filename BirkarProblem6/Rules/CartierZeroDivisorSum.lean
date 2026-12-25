@@ -53,7 +53,8 @@ theorem idealModule_ker_mul_subschemeι_isLocallyRankOne {X D₁ D₂ : Scheme.{
   exact isLocallyRankOne_of_iso X e (tensorSheaf_locallyRankOne X _ _ h₁ h₂)
 
 /-- **The sum of two relative effective Cartier divisors** is relative effective Cartier, once
-it is flat over the base. -/
+it is flat over the base. (When both summands are themselves relative effective Cartier over
+`p`, flatness of the sum is automatic; see `isRelativeEffectiveCartier_ker_mul'`.) -/
 theorem isRelativeEffectiveCartier_ker_mul {X S D₁ D₂ : Scheme.{u}} (p : X ⟶ S)
     (i₁ : D₁ ⟶ X) (i₂ : D₂ ⟶ X) [IsClosedImmersion i₁] [IsClosedImmersion i₂]
     (h₁ : IsLocallyRankOne X (idealModule i₁)) (h₂ : IsLocallyRankOne X (idealModule i₂))
@@ -298,7 +299,12 @@ formalized in TauCeti's `IsRelativeEffectiveCartier.flat_mul_subschemeι_comp`
 kernel-sheaf API: `D₂`'s flatness is transported to `i₂.ker.subschemeι`, and locally on affine
 opens `i₁.ker.ideal U = (a)` and `i₂.ker.ideal U = J`, `A/(a)` and `A/J` are flat over `Γ(S, W)`,
 so `A/(aJ)` is flat over `Γ(S, W)` via the exact sequence `0 → A/J → A/(aJ) → A/(a) → 0`
-(`CartierSumFlat.flat_quotient_smul`). -/
+(`CartierSumFlat.flat_quotient_smul`).
+
+Note on `_k₂`: the last argument (`_k₂`, local rank one of `idealModule i₂`) is kept
+positionally in the signature for compatibility with existing callers, but is not
+mathematically needed for this flatness conclusion — the exact-sequence argument
+uses only flatness of `A ⧸ i₂.ker.ideal U` and the regular generator `a` of `i₁.ker.ideal U`. -/
 theorem flat_ker_mul_subschemeι_comp {X S D₁ D₂ : Scheme.{u}} (p : X ⟶ S)
     (i₁ : D₁ ⟶ X) (i₂ : D₂ ⟶ X) [IsClosedImmersion i₁] [IsClosedImmersion i₂]
     (h₁ : Flat (i₁ ≫ p)) (h₂ : Flat (i₂ ≫ p))

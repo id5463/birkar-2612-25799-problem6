@@ -21,15 +21,34 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   - Introduction Problems (5) and (6)
 
 ## 2. OpenAI `openai/math` repository
-- Inspected commit: `d8a83e95f2784780115951f4e26343f0de305676` (2026-12-15)
-- Lean toolchain: `leanprover/lean4:v4.34.1`
-- Mathlib commit: `d13f23b723b8a846827a245b89c10fc7d3f11612` (`v4.34.1`)
+- Inspected commits: `d8a83e95f2784780115951f4e26343f0de305676` (2026-12-15) and
+  `main` commit `25d68c071b4859f800ddbe07a3d51f37830104d2` (2026-12-20 UTC)
+- Lean toolchain (`lean/lean-toolchain`): `leanprover/lean4:v4.34.1` at both commits
+  (Lean `v4.36.0` belongs to `facebookresearch/atlas-lean` and `AxiomMath/MMP`,
+  not to `openai/math`)
+- Mathlib commit (`lean/lake-manifest.json`): `d13f23b723b8a846827a245b89c10fc7d3f11612`
+  (`v4.34.1`, identical to this repository)
 
-### Verified cataloged declarations in `lean/formalization.yaml`:
+### Unconditional theorem inside Comparator-checked closures (not itself a `formalization.yaml` entry):
 - `OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf`
-  (`lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean`) —
+  (`lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean:20`) —
   establishes `ColdPrice.ProductFormula` over any algebraic extension of `ℚ`,
   abstracted as an explicit hypothesis structure by `BirkarProblem6.UsageB.ColdPriceSamplePF`.
+  `ColdPrice.exists_pf` is **not itself** a named `formalization.yaml` entry; it is an
+  unconditional `public theorem` inside the Comparator-checked dependency closure
+  (`permitted_axioms = ["propext", "Quot.sound", "Classical.choice"]`) of the catalogued
+  `OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis`
+  (`ComparatorChallenges/ExtendedRiemannHypothesis.json`) and is likewise used in the
+  proof of `BealConjecture.beal_conjecture` (`Beal/Gauss/ConstantTensors.lean`;
+  `ComparatorChallenges/Beal.json`, same `permitted_axioms`). Its full 242-module
+  transitive `OAI` import closure was statically verified to have zero
+  `sorry`/`admit`/`axiom`/`native_decide`/`implemented_by`/`extern` tokens (comments
+  and strings stripped) and to import only `OAI` and `Mathlib` modules.
+
+### Verified cataloged declarations in `lean/formalization.yaml`:
+- `OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis`
+  (`lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean`,
+   `ComparatorChallenges/ExtendedRiemannHypothesis.json`)
 - `OAI.NumberTheory.ABC.abc`
   (`lean/OAI/NumberTheory/ABC/Main.lean`, `ComparatorChallenges/ClassicalABC.json`)
 - `OAI.NumberTheory.ABC.Effective.explicit_abc_bound`
@@ -91,7 +110,7 @@ def oaiColdPricePF : CitationRecord where
   repoOrPaper := "github.com/openai/math"
   commitOrDate := "d8a83e95f2784780115951f4e26343f0de305676"
   declaration := "OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf"
-  status := "present in lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean (0 sorry matches in Price/ via gh search)"
+  status := "unconditional theorem in Price/Global.lean (not itself in formalization.yaml); inside Comparator-checked closure of riemannHypothesis and used by Beal (standard axioms only)"
 
 def oaiDec14Simultaneous : CitationRecord where
   label := "OAI-Dec14-Simultaneous"

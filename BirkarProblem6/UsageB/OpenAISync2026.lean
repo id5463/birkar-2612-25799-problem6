@@ -31,6 +31,12 @@ inspected on 2026-12-21 (see `docs/OpenAISync2026.md` for full PDF-vs-Lean audit
    (Lean `v4.36.0`, Apache 2.0): audited and compared in `docs/OpenAISync2026.md`
    (no `lct` / `LogCanonicalThreshold` module present upstream).
 
+Toolchain attribution note: Lean `v4.36.0` in items 2–3 belongs only to
+`facebookresearch/atlas-lean` and `AxiomMath/MMP`. `openai/math` itself (item 1,
+`lean/lean-toolchain` on `main` at both `25d68c07...` and `d8a83e95...`) is
+`leanprover/lean4:v4.34.1` with Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`,
+identical to this repository.
+
 ## Contents
 
 * **§1. Exact `d`-dimensional elliptic CY `D_c` intersection table**:

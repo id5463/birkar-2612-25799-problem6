@@ -24,6 +24,12 @@ This repository uses or adapts material from:
   marked ported numerical and algebraic arguments recorded in source comments.
   https://github.com/openai/math
 
+* AxiomMath/MMP (Apache License 2.0), for the canonical adjunction and algebraic
+  Kodaira vanishing / Serre duality material ported and adapted (mathematical
+  content, not verbatim code) in BirkarProblem6/Ports/Adjunction.lean and
+  BirkarProblem6/Ports/Kodaira.lean; see the dedicated third-party notice below.
+  https://github.com/AxiomMath/MMP
+
 * atlas-lean (Apache License 2.0), copyright Meta Platforms, Inc. and affiliates,
   including the trimmed LogPairs and AffineLogThresholds ports whose source and
   deviations are documented in BirkarProblem6/Vendor and README.md (detailed
@@ -178,3 +184,31 @@ ported with surface additivity packaged as an explicit structure field, proved f
 Euler-characteristic surface models, and bridged to Aglib's curve line-bundle degree.
 These files and portions are licensed under Apache-2.0 and are not relicensed under
 MITNC-1.0. Full Apache-2.0 text is provided in LICENSES/Apache-2.0.txt.
+
+Additional third-party notice: AxiomMath/MMP adjunction and Kodaira/Serre-duality ports (Apache License 2.0)
+----------------------------------------------------------------------------------
+The modules below adapt mathematical content from `AxiomMath/MMP` and retain the
+upstream Apache License 2.0 license for the adapted upstream portions:
+
+  Local files:         BirkarProblem6/Ports/Adjunction.lean
+                       BirkarProblem6/Ports/Kodaira.lean
+  Upstream repository: https://github.com/AxiomMath/MMP
+  Upstream commit:     53e5ba1a99cff54a19cae10b910942ef991710e2 (main, Lean v4.36.0)
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+
+  Upstream source path -> local adapted path:
+    MMP/AlgebraicGeometry/Divisor/Canonical/SmoothAdjunction.lean
+      -> BirkarProblem6/Ports/Adjunction.lean
+    MMP/AlgebraicGeometry/Vanishing/KodairaSerreDual.lean and
+    MMP/AlgebraicGeometry/Cohomology/Duality/SmoothSerreDuality.lean
+      -> BirkarProblem6/Ports/Kodaira.lean
+
+Both ports adapt the mathematical statements and proof ideas (not verbatim code)
+to Mathlib `v4.34.1` and Aglib `4f65be4eafa8964bd1f7a83682e99aa8165bd418` using
+Aglib's canonical, purity, cohomology, and Serre-duality APIs in place of upstream
+`AxiomMath/Stacks` and Hodge-theoretic machinery. Exact correspondences, weakened or
+changed hypotheses, and proof deviations are documented in each module's docstring,
+and attribution headers appear at the top of both files. The Apache-2.0 upstream
+portions are not relicensed under MITNC-1.0; MITNC-1.0 applies only to original
+project contributions of this repository.

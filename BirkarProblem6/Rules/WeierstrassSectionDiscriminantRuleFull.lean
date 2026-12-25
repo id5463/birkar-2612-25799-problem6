@@ -19,8 +19,11 @@ section–discriminant rule `D_c = σ + c π^* Δ = (1/k)(k σ + p π^* Δ)`, `c
 
 The divisor object is the pair `(k, p, σ_S, Δ_S)` of integer weights and the two actual
 relative effective Cartier divisor objects over `S`.  The actual divisor *sum* of two such
-objects on a common ambient scheme is Aglib's `i₁.ker * i₂.ker` construction, proved in
-`Rules.CartierZeroDivisorSum.isRelativeEffectiveCartier_ker_mul` (conditional on flatness).
+objects on a common ambient scheme is Aglib's `i₁.ker * i₂.ker` construction, which is
+unconditionally a relative effective Cartier divisor over `p` by
+`Rules.CartierZeroDivisorSum.isRelativeEffectiveCartier_ker_mul'` (flatness of the sum is
+proved from flatness of the summands; `isRelativeEffectiveCartier_ker_mul` is the variant
+that takes flatness of the sum as an explicit hypothesis).
 -/
 
 noncomputable section
