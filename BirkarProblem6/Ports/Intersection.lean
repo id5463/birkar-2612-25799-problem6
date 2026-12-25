@@ -93,6 +93,8 @@ Ported/adapted under Apache-2.0 from:
 -/
 
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -134,13 +136,14 @@ def leftNumericalQuotientMk (b : L →ₗ[R] M →ₗ[R] P) : L →ₗ[R] LeftNu
     leftNumericalQuotientMk b x = Submodule.Quotient.mk x := rfl
 
 theorem leftNumericalQuotientMk_surjective (b : L →ₗ[R] M →ₗ[R] P) :
-    Function.Surjective (leftNumericalQuotientMk b) := fun q =>
-  Submodule.Quotient.induction_on (C := fun q => ∃ a : L, leftNumericalQuotientMk b a = q) q (fun x => ⟨x, rfl⟩)
+    Function.Surjective (leftNumericalQuotientMk b) := by
+  change Function.Surjective (leftRadical b).mkQ
+  exact (leftRadical b).mkQ_surjective
 
 @[simp] theorem leftNumericalQuotientMk_eq_zero_iff (b : L →ₗ[R] M →ₗ[R] P) (x : L) :
     leftNumericalQuotientMk b x = 0 ↔ x ∈ leftRadical b := by
-  show (Submodule.Quotient.mk x : LeftNumericalQuotient b) = 0 ↔ x ∈ leftRadical b
-  exact Submodule.Quotient.mk_eq_zero
+  change (leftRadical b).mkQ x = 0 ↔ x ∈ leftRadical b
+  rw [← LinearMap.mem_ker, Submodule.ker_mkQ]
 
 theorem ker_leftNumericalQuotientMk (b : L →ₗ[R] M →ₗ[R] P) :
     LinearMap.ker (leftNumericalQuotientMk b) = leftRadical b := by
@@ -957,10 +960,12 @@ def lineInterHom (D : LineEulerInterData G) : Additive G →+ Additive G →+ �
       map_zero' := lineInter_one D.euler L.toMul
       map_add' := fun K₁ K₂ => D.inter_mul_right L.toMul K₁.toMul K₂.toMul }
   map_zero' := by
-    ext K
+    apply AddMonoidHom.ext
+    intro K
     exact lineOne_inter D.euler K.toMul
   map_add' L₁ L₂ := by
-    ext K
+    apply AddMonoidHom.ext
+    intro K
     exact lineInter_mul_left D L₁.toMul L₂.toMul K.toMul
 
 @[simp] lemma lineInterHom_apply (D : LineEulerInterData G) (L K : G) :
@@ -1028,11 +1033,11 @@ lemma picEulerDegree_sub (D : CurvePicEulerData P) (L K : P) :
 
 lemma picEulerDegree_nsmul (D : CurvePicEulerData P) (n : ℕ) (L : P) :
     picEulerDegree D.euler (n • L) = n * picEulerDegree D.euler L := by
-  simpa only [nsmul_eq_mul] using map_nsmul (picDegreeHom D) n L
+  simpa [nsmul_eq_mul] using map_nsmul (picDegreeHom D) n L
 
 lemma picEulerDegree_zsmul (D : CurvePicEulerData P) (n : ℤ) (L : P) :
     picEulerDegree D.euler (n • L) = n * picEulerDegree D.euler L := by
-  simpa only [smul_eq_mul, zsmul_eq_mul] using map_zsmul (picDegreeHom D) n L
+  simpa [smul_eq_mul, zsmul_eq_mul] using map_zsmul (picDegreeHom D) n L
 
 /-- Surface (dimension ≤ 2) Euler characteristic data with right additivity of `inter`
 (OAI `Pic.inter_add` / `LineBundle.inter_mul`). -/
@@ -1079,12 +1084,12 @@ lemma picInter_sub_right (D : PicEulerSurface P) (L K J : P) :
 /-- Ported `inter_pow` (additive form): `L·(n • K) = n * (L·K)`. -/
 lemma picInter_nsmul_right (D : PicEulerSurface P) (L K : P) (n : ℕ) :
     picInter D.euler L (n • K) = n * picInter D.euler L K := by
-  simpa only [nsmul_eq_mul] using map_nsmul (picInterHom D L) n K
+  simpa [nsmul_eq_mul] using map_nsmul (picInterHom D L) n K
 
 /-- Ported `inter_zpow` (additive form): `L·(n • K) = n * (L·K)` for `n : ℤ`. -/
 lemma picInter_zsmul_right (D : PicEulerSurface P) (L K : P) (n : ℤ) :
     picInter D.euler L (n • K) = n * picInter D.euler L K := by
-  simpa only [smul_eq_mul, zsmul_eq_mul] using map_zsmul (picInterHom D L) n K
+  simpa [smul_eq_mul, zsmul_eq_mul] using map_zsmul (picInterHom D L) n K
 
 lemma picInter_neg_left (D : PicEulerSurface P) (L K : P) :
     picInter D.euler (-L) K = -picInter D.euler L K := by
@@ -1346,14 +1351,19 @@ theorem aglibLineDegreeEuler_tensor {k : Type u} [Field k] (X : FScheme k)
     (hX : AlgebraicGeometry.Scheme.OverField.Curve.Properties X) (L M : LineBundle X.left) :
     aglibLineDegreeEuler X (tensorLineBundle X.left L M) =
       aglibLineDegreeEuler X L + aglibLineDegreeEuler X M := by
-  simp only [aglibLineDegreeEuler_eq_curveDegree, classOf_tensor]
+  rw [aglibLineDegreeEuler_eq_curveDegree X hX (tensorLineBundle X.left L M),
+    aglibLineDegreeEuler_eq_curveDegree X hX L,
+    aglibLineDegreeEuler_eq_curveDegree X hX M,
+    classOf_tensor]
   exact map_add (aglibCurvePicDegree X hX) _ _
 
 /-- Degree negates under dual line bundle (`L⁻¹` in the multiplicative `Line` group). -/
 theorem aglibLineDegreeEuler_dual {k : Type u} [Field k] (X : FScheme k)
     (hX : AlgebraicGeometry.Scheme.OverField.Curve.Properties X) (L : LineBundle X.left) :
     aglibLineDegreeEuler X (dualLineBundle X.left L) = -aglibLineDegreeEuler X L := by
-  simp only [aglibLineDegreeEuler_eq_curveDegree, classOf_dual]
+  rw [aglibLineDegreeEuler_eq_curveDegree X hX (dualLineBundle X.left L),
+    aglibLineDegreeEuler_eq_curveDegree X hX L,
+    classOf_dual]
   exact map_neg (aglibCurvePicDegree X hX) _
 
 /-- Picard-class equality implies equality of Euler-characteristic line-bundle degrees. -/
@@ -1390,8 +1400,8 @@ lemma addMonoidHom2_add_left_apply {N : Type*} [AddCommGroup N] (I : N →+ N �
 /-- Evaluation of `map_zsmul` in the first argument of a nested `AddMonoidHom` pairing. -/
 lemma addMonoidHom2_zsmul_left_apply {N : Type*} [AddCommGroup N] (I : N →+ N →+ ℤ)
     (b : ℤ) (X F : N) : I (b • X) F = b * I X F := by
-  have h := congrArg (fun g : N →+ ℤ => g F) (map_zsmul I b X)
-  simpa only [smul_eq_mul, zsmul_eq_mul] using h
+  have h : I (b • X) F = b • I X F := congrArg (fun g : N →+ ℤ => g F) (map_zsmul I b X)
+  simpa [smul_eq_mul, zsmul_eq_mul] using h
 
 namespace ProjectionFibration
 
@@ -1411,7 +1421,7 @@ theorem inter_pull_eq_degC (P : ProjectionFibration N_X N_B) (D : N_B) (C : N_X)
 
 /-- Section / fibre degree pairing: if `push ξ = p0` and `J D p0 = degBase D`, then
 `(π^* D) · ξ = degBase D` (`inter (π^* L) F = deg(L)` style fibre–pullback formula). -/
-theorem inter_pull_section_eq {P : ProjectionFibration N_X N_B} {ξ p0 : N_X}
+theorem inter_pull_section_eq {P : ProjectionFibration N_X N_B} {ξ : N_X} {p0 : N_B}
     (hξ : P.push ξ = p0) {degBase : N_B → ℤ} {D : N_B}
     (hD : P.J D p0 = degBase D) : P.I (P.pull D) ξ = degBase D := by
   calc P.I (P.pull D) ξ = P.J D (P.push ξ) := P.proj D ξ
@@ -1523,7 +1533,7 @@ theorem blModel_Dnef_inter_fibre_val (b' : ℤ) :
   norm_num [blowupFibre]
 
 /-- `A = sigCls' + b • kB'` pairs to `1` with the fibre on our concrete model for every `b : ℤ`. -/
-theorem blModel_polarized_inter_fibre (b : ℤ) :
+theorem blModel_polarized_inter_fibre (b b' : ℤ) :
     blSectionFibreIntersectionModel.I
       (blSectionFibreIntersectionModel.sigCls' + b • blSectionFibreIntersectionModel.kB')
       (blSectionFibreIntersectionModel.fibreClass b') = 1 :=
@@ -1659,7 +1669,12 @@ def p2xP1InterHom : (ℤ × ℤ) →+ (ℤ × ℤ) →+ ℤ where
       map_zero' := by simp
       map_add' := by intros a b; simp only [Prod.fst_add, Prod.snd_add] <;> ring }
   map_zero' := by ext v; simp
-  map_add' a b := by ext v; simp only [Prod.fst_add, Prod.snd_add] <;> ring
+  map_add' a b := by
+    apply AddMonoidHom.ext
+    intro v
+    change (a.1 + b.1) * v.1 + (a.2 + b.2) * v.2 =
+      (a.1 * v.1 + a.2 * v.2) + (b.1 * v.1 + b.2 * v.2)
+    ring
 
 def p2xP1Pull : ℤ →+ (ℤ × ℤ) where
   toFun d := (d, 0)
