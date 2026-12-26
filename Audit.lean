@@ -1898,7 +1898,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.P1xP1.p1x1GlueSpec_hcocycle
 #print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Glue
 #print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Base
-#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Mem
 #print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabUnit
 #print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabUnit_coe
 

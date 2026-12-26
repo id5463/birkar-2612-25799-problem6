@@ -23,10 +23,9 @@ coordinate `r` pulls back to the chart-`p` coordinate `r`, or to its inverse (`p
 
 ## Main results
 
-1. **The scheme `ℙ¹ × ℙ¹` (`p1x1GlueSpec`, `p1x1GlueSpec_hcocycle`, `p1x1Glue`, `p1x1Base`,
-   `p1x1Mem`)**: the four-chart family satisfies the triple-overlap cocycle identity, hence
-   assembles into a Mathlib `Scheme.GlueData` and a genuine scheme `p1x1Base k`, together with
-   the chart-membership criterion `p1x1Mem`.
+1. **The scheme `ℙ¹ × ℙ¹` (`p1x1GlueSpec`, `p1x1GlueSpec_hcocycle`, `p1x1Glue`,
+   `p1x1Base`)**: the four-chart family satisfies the triple-overlap cocycle identity, hence
+   assembles into a Mathlib `Scheme.GlueData` and a genuine scheme `p1x1Base k`.
 2. **The ratio and inverse laws of the chart transitions (`p1x1Phi_elem`, `p1x1Phi_invSelf`)**:
    `φ_{pq}(e_{qs}) = (e_{pq})⁻¹ · e_{ps}` and `φ_{pq}((e_{qp})⁻¹) = e_{pq}`.
 3. **The bundles `𝒪(a, b)` (`p1x1OabUnit`, `p1x1OabUnit_coe`)**: the chart transition unit of
@@ -42,6 +41,16 @@ coordinate `r` pulls back to the chart-`p` coordinate `r`, or to its inverse (`p
   sheaf-category isomorphism.
 * The bundles are described by their transition units; global sections are *not* constructed as
   a sheaf `H⁰` in this module.
+* The chart-membership criterion for the glued scheme is available generically as
+  `AffineGlueSpec.mem_opensRange_ι_iff`; it is not instantiated at `p1x1Base` here, because
+  synthesising `IsOpenImmersion` for the chart immersions of the *concrete* glued scheme
+  `p1x1Glue k` requires unfolding the concrete gluing datum and exceeds the elaborator
+  recursion depth.
+* The `𝒪(a, b)` transition units are defined for the pairs `(p, q)` per overlap; the Čech
+  cocycle identity for the transition *units* themselves is not stated (the cocycle proved here
+  is the ring-level one needed to glue the charts).
+* The alignment of compatible `𝒪(a, b)` chart families with the bihomogeneous linear-system
+  model `IsBihomogeneous` is **not** proved here (see `docs/FutureWork.md`).
 -/
 
 noncomputable section
@@ -520,15 +529,6 @@ abbrev p1x1Glue (k : Type) [CommRing k] : Scheme.GlueData.{0} :=
 
 /-- **The scheme `ℙ¹ × ℙ¹` over `k`**, glued from the four affine charts of `p1x1Glue`. -/
 abbrev p1x1Base (k : Type) [CommRing k] : Scheme.{0} := (p1x1Glue k).glued
-
-/-- Membership of a point of chart `q` in chart `p` of `ℙ¹ × ℙ¹`: exactly non-vanishing of the
-overlap generator `e q p`. -/
-theorem p1x1Mem (k : Type) [CommRing k] (p q : Fin 2 → Fin 2)
-    (y : PrimeSpectrum (MvPolynomial (Fin 2) k)) :
-    ((p1x1GlueSpec k).toGlueData (p1x1GlueSpec_hcocycle k)).ι q y ∈
-        (((p1x1GlueSpec k).toGlueData (p1x1GlueSpec_hcocycle k)).ι p).opensRange ↔
-      p1x1Elem k q p ∉ y.asIdeal :=
-  (p1x1GlueSpec k).mem_opensRange_ι_iff (p1x1GlueSpec_hcocycle k) p q y
 
 /-! ## 3. The line bundles `𝒪(a, b)`: chart transition units -/
 
