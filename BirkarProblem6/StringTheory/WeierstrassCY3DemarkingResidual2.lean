@@ -318,7 +318,7 @@ theorem weierstrass_hsupp_sigmaD (k : Type) [Field k]
     weierstrassSigmaSupp k hf hg weierstrassSigmaD =
       Set.range (weierstrassSigmaP2 k 3 hf hg).base := by
   simp only [weierstrassSigmaSupp, weierstrassSigmaD,
-    if_neg (show (1 : ℕ) ≠ 0 by decide)]
+    ite_eq_right (show (1 : ℕ) ≠ 0 by decide)]
 
 /-- `hsupp_smul`: for `1 ≤ r`, `supp (r • σd) = supp σd` (positive multiples of the reduced
 Cartier divisor `σ` have the same support `σ`). -/
@@ -331,7 +331,7 @@ theorem weierstrass_hsupp_smul (k : Type) [Field k]
   intro r hr
   have hr0 : r ≠ 0 := by omega
   simp only [weierstrassSigmaSupp, weierstrassSigmaD, weierstrassSigma_nsmul,
-    if_neg hr0, if_neg (show (1 : ℕ) ≠ 0 by decide)]
+    ite_eq_right hr0, ite_eq_right (show (1 : ℕ) ≠ 0 by decide)]
 
 /-! ## 2. Numerical lattice `N` and pairing `I` -/
 
@@ -562,7 +562,7 @@ theorem weierstrass_hsecond_self (k : Type) [Field k]
         Set.range (weierstrassSigmaP2 k 3 hf hg).base →
       ∃ E : ℕ, weierstrassLinearlyEquivalent E (r • weierstrassSigmaD) ∧
         Set.range (weierstrassSigmaP2 k 3 hf hg).base ⊆
-          weierstrassSigmaSupp k hf hg (r • weierstrassSigmaD) := by
+          weierstrassSigmaSupp k hf hg E := by
   intro r _ hne
   exact (hne rfl).elim
 
@@ -573,9 +573,10 @@ given by the `Spec` of the quotient by `Ideal.span {u_T ^ n}` (`n`-th power of t
 equation `u = secU`). For `n = 1` this recovers `div(u) = σ` locally. -/
 def secLocalDivUPow (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i : Fin 3)
     (n : ℕ) :=
-  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
-    (Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i) ^ n} :
-      Set (secLocalRing k f g i))))))
+  let I : Ideal (secLocalRing k f g i) :=
+    Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i) ^ n} :
+      Set (secLocalRing k f g i))
+  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
 
 private theorem res2_idealSheafData_eq_of_top_map {A : CommRingCat.{0}}
     {I J : (Spec A).IdealSheafData}
@@ -712,7 +713,7 @@ structure WeierstrassCY3DemarkingResidual2 (k : Type) [Field k]
   /-- Second member of `|mσ|` containing `σ'` when `σ' ≠ σ`. -/
   hsecond : ∀ r : ℕ, 1 ≤ r → σ' ≠ Set.range (weierstrassSigmaP2 k 3 hf hg).base →
     ∃ E : ℕ, weierstrassLinearlyEquivalent E (r • weierstrassSigmaD) ∧
-      σ' ⊆ weierstrassSigmaSupp k hf hg (r • weierstrassSigmaD)
+      σ' ⊆ weierstrassSigmaSupp k hf hg E
 
 /-- Assemble `DemarkingCore` on the genuine scheme threefold `weierstrassCY3 k hf hg` over
 `B = ProjectiveSpace k (Fin 3)`, supplying all 11 discharged `Prop` fields from the proved
