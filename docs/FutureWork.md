@@ -1,8 +1,13 @@
 # Future work and honest boundaries (snapshot after PR #78)
 
-## Deferred options (not started)
-**A. Extend `ScalarDiscConverse` to the other 10 smooth del Pezzo surfaces.**
-P1xP1 needs the bihomogeneous UFD; Bl_r P2 via the injective pullback H0(L^k) -> H0(P2, O(3k)). Estimate: days.
+## Deferred options
+(Option B partially advanced on the scheme model; see below.)
+**A. Extend `ScalarDiscConverse` to the other 10 smooth del Pezzo surfaces. DONE at the polynomial / linear-system model level (PR by `agent/scalardisc-delpezzo`).**
+All 9 remaining smooth del Pezzo families (`P1xP1` and `Bl_r P2` for `r = 1..8`) are covered in `BirkarProblem6/StringTheory/ScalarDiscConverseDelPezzo.lean` (namespace `BirkarProblem6.StringTheory`), using the exact fibre sets `4f^3 + 27g^2 = Delta_0` and sixth-power boundary `Delta_0 != C lam * h^6` of `ScalarDiscConverse.lean` (no black-box Lang-Neron, standard axioms only):
+- `P1xP1` (bidegree `(a,b)`, including `L = -K = O(2,2)` with `K_B^2 = 8`): modelled by bihomogeneous polynomials `IsBihomogeneous d1 d2 F` in `MvPolynomial (Fin 2 ⊕ Fin 2) k` (weighted homogeneity for the two coordinate weights). Proves weighted divisor homogeneity `isWeightedHomogeneous_of_dvd` (UFD min-max component argument), sixth-root bihomogeneity `isBihomogeneous_of_eq_C_mul_pow_six`, finiteness over algebraically closed char-0 fields (`scalarDisc_p1xP1_fiber_finite`, `..._anticanonical_fiber_finite`) and exact `<->` boundary over C with pairwise non-isomorphic `I0*` families (`scalarDisc_p1xP1_boundary_iff_complex`, `..._anticanonical_boundary_iff_complex`, `..._cy3_boundary_iff_complex`).
+- `Bl_r P2` for `r = 1..8` (`L = -K_B`, `L^2 = 9 - r`): linear-system model `BlSection` / `blSectionSubmodule` (degree-`3l` plane forms vanishing to order `>= l` at `r` centres `pts : Fin r -> Fin 3 -> k`), with the injective pullback `H0(B, L^l) -> H0(P2, O(3l))` formalized as the injective `k`-linear inclusion `blPullbackLinearMap` into `homogeneousSubmodule (Fin 3) k (3l)` (`blPullbackLinearMap_injective`). Multiplicity of sixth roots is proved via `MvPowerSeries` initial forms (`vanishesAtPoint_of_pow_six`), giving `BlSection_of_eq_C_mul_pow_six` and hence finiteness over algebraically closed char-0 fields and exact `<->` boundary over C (`scalarDisc_bl_fiber_finite`, `scalarDisc_bl_boundary_iff_complex`, `scalarDisc_bl_cy3_boundary_iff_complex`, `scalarDisc_bl_delPezzo_boundary_iff_complex`).
+
+Still open (scheme-level only, not claimed): realizing `P1xP1` and `Bl_r P2` as schemes, their line bundles as sheaves, identifying `IsBihomogeneous` / `BlSection` with `CategoryTheory.Sheaf.H`, and general `C(B)` Lang-Neron for arbitrary function fields.
 
 **B. Real NS(X_{f,g}) intersection pairing and `hsecond`. (Partially advanced on the scheme model.)**
 `BirkarProblem6/StringTheory/WeierstrassCY3DemarkingResidual2.lean` makes progress on the genuine scheme threefold `X_{f,g} = weierstrassCY3 k hf hg` without changing `WeierstrassCY3DemarkingResidual`:
