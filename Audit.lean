@@ -989,6 +989,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSummand_some_subsingleton
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0_zero_summand
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0_equiv_product
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0Collapse
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0EquivZero
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSummand_none_finrank
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0_eq_one

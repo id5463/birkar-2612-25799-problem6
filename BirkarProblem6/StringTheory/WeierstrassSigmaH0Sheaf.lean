@@ -163,6 +163,39 @@ def weierstrassPushSheafH0_equiv_product (k : Type) [Field k] (D : ℕ) :
   moduleCohomologyBiproductLinearEquiv (ProjectiveSpace k (Fin 3))
     (projectiveConstants k (Fin 3)) 0 (weierstrassPushSummand k D)
 
+/-- **The `L^{-j}` factors drop out of the product**: the product
+`H⁰(ℙ²_k, M_{none}) × ∀ j : ↥(Finset.Icc 2 D), H⁰(ℙ²_k, M_{some j})` of the summand cohomology
+groups collapses onto the structure summand `H⁰(ℙ²_k, M_{none})`, because every `some j` factor
+(`j ≥ 2`) is a subsingleton module. -/
+def weierstrassPushSheafH0Collapse (k : Type) [Field k] (D : ℕ) :
+    letI : ∀ o : Option ↥(Finset.Icc 2 D), Module k
+        (Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+          (weierstrassPushSummand k D o)) 0) :=
+      fun o => moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
+        (projectiveConstants k (Fin 3)) (weierstrassPushSummand k D o) 0
+    (Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+        (weierstrassPushSummand k D none)) 0 ×
+      ∀ j : ↥(Finset.Icc 2 D), Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+        (weierstrassPushSummand k D (some j))) 0) ≃ₗ[k]
+    Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3)) (weierstrassPushSummand k D none)) 0 := by
+  letI : ∀ o : Option ↥(Finset.Icc 2 D), Module k
+      (Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+        (weierstrassPushSummand k D o)) 0) :=
+    fun o => moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
+      (projectiveConstants k (Fin 3)) (weierstrassPushSummand k D o) 0
+  haveI hsub : Subsingleton (∀ j : ↥(Finset.Icc 2 D),
+      Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+        (weierstrassPushSummand k D (some j))) 0) :=
+    ⟨fun f g => funext fun j =>
+      (weierstrassPushSummand_some_subsingleton k D j).elim (f j) (g j)⟩
+  exact
+    { toFun := Prod.fst
+      invFun := fun x => (x, 0)
+      map_add' := fun p q => rfl
+      map_smul' := fun r p => rfl
+      left_inv := fun p => Prod.ext rfl (Subsingleton.elim (0 : _) p.2)
+      right_inv := fun x => rfl }
+
 /-- **`H⁰` of the pushforward sheaf is `H⁰` of its structure summand `𝒪_B`.**
 Compose the biproduct splitting of `H⁰` with `LinearEquiv.piOptionEquivProd` (separating the
 `none` factor from the `some j` factors) and collapse the product onto the structure summand,
@@ -186,20 +219,14 @@ def weierstrassPushSheafH0EquivZero (k : Type) [Field k] (D : ℕ) :
         (weierstrassPushSummand k D o)) 0) :=
     fun o => moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
       (projectiveConstants k (Fin 3)) (weierstrassPushSummand k D o) 0
-  haveI hsub : Subsingleton (∀ j : ↥(Finset.Icc 2 D),
-      Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
-        (weierstrassPushSummand k D (some j))) 0) :=
-    ⟨fun f g => funext fun j =>
-      (weierstrassPushSummand_some_subsingleton k D j).elim (f j) (g j)⟩
-  refine (weierstrassPushSheafH0_equiv_product k D).trans ?_
-  refine (LinearEquiv.piOptionEquivProd (R := k)).trans ?_
-  exact
-    { toFun := Prod.fst
-      invFun := fun x => (x, 0)
-      map_add' := fun p q => rfl
-      map_smul' := fun r p => rfl
-      left_inv := fun p => Prod.ext rfl (Subsingleton.elim (0 : _) p.2)
-      right_inv := fun x => rfl }
+  exact (weierstrassPushSheafH0_equiv_product k D).trans
+    ((LinearEquiv.piOptionEquivProd (R := k)).trans
+      (weierstrassPushSheafH0Collapse k D) :
+      (∀ o : Option ↥(Finset.Icc 2 D),
+          Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+            (weierstrassPushSummand k D o)) 0) ≃ₗ[k]
+        Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+          (weierstrassPushSummand k D none)) 0)
 
 /-! ## 4. `h⁰ = 1`, additivity over summands, and the bridge to the Čech model -/
 
