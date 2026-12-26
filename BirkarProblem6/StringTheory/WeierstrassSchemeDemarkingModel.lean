@@ -509,7 +509,8 @@ theorem AffineGlueSpec.quotient_φ_algebraMap (S : AffineGlueSpec)
           (Ideal.Quotient.mk (I q) r)) =
       quotientAwayHom (I p) (S.e p q) (S.φ p q (algebraMap (S.R q) _ r)) := by
   dsimp only [AffineGlueSpec.quotient]
-  rw [IsLocalization.Away.lift_eq, Ideal.Quotient.lift_mk, RingHom.comp_apply]
+  rw [IsLocalization.Away.lift_eq, Ideal.Quotient.lift_mk]
+  rfl
 
 private theorem quotientTripleHom_unit (S : AffineGlueSpec)
     (I : ∀ p : S.J, Ideal (S.R p))
@@ -564,11 +565,17 @@ theorem AffineGlueSpec.quotient_tripleTrans_comm (S : AffineGlueSpec)
           (P := Localization.Away (S.e i j * S.e i k)) (S.e i j) (S.e i k)) := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (S.e i j))
     ext x
-    simp only [RingHom.comp_apply, quotientAwayHom_algebraMap,
+    rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply,
+      IsLocalization.Away.awayToAwayRight_eq,
+      show quotientAwayHom (I i) (S.e i j) (algebraMap (S.R i) (Localization.Away (S.e i j)) x) =
+          algebraMap ((S.quotient I hI).R i) (Localization.Away ((S.quotient I hI).e i j))
+            (Ideal.Quotient.mk (I i) x) from
+        quotientAwayHom_algebraMap (I i) (S.e i j) x,
       IsLocalization.Away.awayToAwayRight_eq]
-    dsimp only [quotientTripleHom]
-    exact (IsLocalization.Away.lift_eq (S := Localization.Away (S.e i j * S.e i k))
-      (S.e i j * S.e i k) (quotientTripleHom_unit S I hI i j k) x).symm
+    dsimp only [quotientTripleHom, Localization.awayLift]
+    rw [IsLocalization.Away.lift_eq (S := Localization.Away (S.e i j * S.e i k))
+      (S.e i j * S.e i k) (quotientTripleHom_unit S I hI i j k) x]
+    rfl
   change (S.quotient I hI).tripleTrans i j k
       (quotientTripleHom S I hI j k i
         (algebraMap (S.R j) (Localization.Away (S.e j k * S.e j i)) r)) =
@@ -638,7 +645,6 @@ theorem AffineGlueSpec.quotient_hcocycle (S : AffineGlueSpec)
     exact (IsLocalization.Away.lift_eq (S := Localization.Away (S.e i j * S.e i k))
       (S.e i j * S.e i k) (quotientTripleHom_unit S I hI i j k) r₀).symm
   rw [h0, h1, h2, h3, hcocycle i j k r₀]
-  exact h0.symm
 
 /-- Canonical morphism from the quotient glued scheme to the ambient glued scheme. -/
 def AffineGlueSpec.quotientIncl (S : AffineGlueSpec)
@@ -715,7 +721,8 @@ theorem AffineGlueSpec.ι_quotientIncl (S : AffineGlueSpec)
       S.quotientIncl hcocycle I hI =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I p))) ≫ (S.toGlueData hcocycle).ι p := by
   dsimp only [AffineGlueSpec.quotientIncl]
-  exact Multicoequalizer.π_desc _ _ _ _ p
+  exact Multicoequalizer.π_desc
+    ((S.quotient I hI).toGlueData (S.quotient_hcocycle hcocycle I hI)).diagram _ _ _ p
 
 theorem AffineGlueSpec.quotientIncl_preimage_opensRange (S : AffineGlueSpec)
     (hcocycle : ∀ i j k : S.J, ∀ r : S.R i,
@@ -728,7 +735,7 @@ theorem AffineGlueSpec.quotientIncl_preimage_opensRange (S : AffineGlueSpec)
         (S.φ p q (algebraMap (S.R q) (Localization.Away (S.e q p)) r)) = 0)
     (p : S.J) :
     S.quotientIncl hcocycle I hI ⁻¹ᵁ ((S.toGlueData hcocycle).ι p).opensRange =
-      ((S.quotient I hI).toGlueData (S.quotient_hcocycle hcocycle I hI)).ι p |>.opensRange := by
+      (((S.quotient I hI).toGlueData (S.quotient_hcocycle hcocycle I hI)).ι p).opensRange := by
   let DP := S.toGlueData hcocycle
   let DQ := (S.quotient I hI).toGlueData (S.quotient_hcocycle hcocycle I hI)
   let ι := S.quotientIncl hcocycle I hI
@@ -962,7 +969,7 @@ theorem baseTrans_dehomP2_homogeneous (k : Type) [CommRing k] (i j : Fin 3)
   exact baseChartToOverlap_dehomP2_homogeneous k i j hF
 
 /-- The standard 3-chart affine gluing specification of `ℙ²_k`. -/
-def p2GlueSpec (k : Type) [CommRing k] : AffineGlueSpec where
+abbrev p2GlueSpec (k : Type) [CommRing k] : AffineGlueSpec where
   J := Fin 3
   R _ := MvPolynomial (Fin 2) k
   e i j := baseElem k i j
@@ -2006,7 +2013,7 @@ private theorem bundleGlueSpec_hunit_e (k : Type) [CommRing k] (m : ℕ)
       (bundleElem k p q * bundleElem k p r) hdvd
 
 /-- The 9-chart affine gluing specification of `P = ℙ_{ℙ²_k}(𝒪 ⊕ 𝒪(2m) ⊕ 𝒪(3m))`. -/
-def bundleGlueSpec (k : Type) [CommRing k] (m : ℕ) : AffineGlueSpec where
+abbrev bundleGlueSpec (k : Type) [CommRing k] (m : ℕ) : AffineGlueSpec where
   J := Fin 3 × Fin 3
   R _ := MvPolynomial (Fin 4) k
   e p q := bundleElem k p q
@@ -2375,8 +2382,8 @@ theorem bundleGlueSpec_hcocycle (k : Type) [CommRing k] (m : ℕ)
       rw [hcomp_base p q r p.1,
         show bElemS k m p p.1 = 1 by dsimp only [bElemS]; simp, map_one, mul_one]
     have htl_fV : t p q r (t q r p (rR r p q (fVS k m r p))) =
-        rL p q r (bUS k m p r) ^ weightExp m p.2 *
-          alg p q r (bElemS k m p r.1) ^ weightExp m r.2 *
+        rL p q r (bUS k m p r) ^ weightExp m r.2 *
+          alg p q r (bElemS k m p r.1) ^ weightExp m p.2 *
           alg p q r (fElemS k m p r.2) := by
       rw [ht_fV q r p]
       simp only [map_mul, map_pow]
@@ -2387,7 +2394,7 @@ theorem bundleGlueSpec_hcocycle (k : Type) [CommRing k] (m : ℕ)
         rw [show t p q r (rL q r p (fVS k m q p)) = rR p q r ((bundleGlueSpec k m).φ p q (fVS k m q p)) from
               RingHom.congr_fun ((bundleGlueSpec k m).tripleTrans_comp_left p q r) (fVS k m q p),
           bundleGlueSpec_φ_fV k m p q]
-        simp only [map_mul, map_pow, rR, IsLocalization.Away.awayToAwayRight_eq]
+        simp only [map_mul, map_pow, rR, alg, IsLocalization.Away.awayToAwayRight_eq]
       rw [ht_bU p q r, htr_b p q r r.1, htr_f p q r r.2, h4]
       have hu1 : (rR p q r (bUS k m p q) * alg p q r (bElemS k m p q.1)) ^ weightExp m q.2 = 1 := by
         rw [hbu_r p q r, one_pow]
@@ -2400,8 +2407,8 @@ theorem bundleGlueSpec_hcocycle (k : Type) [CommRing k] (m : ℕ)
               (rR p q r (bUS k m p q) * alg p q r (bElemS k m p q.1)) ^ weightExp m p.2 *
               (rR p q r (bUS k m p q) * alg p q r (bElemS k m p q.1)) ^ weightExp m r.2 *
               (rR p q r (fVS k m p q) * alg p q r (fElemS k m p q.2)) *
-              (rL p q r (bUS k m p r) ^ weightExp m p.2 *
-                alg p q r (bElemS k m p r.1) ^ weightExp m r.2 *
+              (rL p q r (bUS k m p r) ^ weightExp m r.2 *
+                alg p q r (bElemS k m p r.1) ^ weightExp m p.2 *
                 alg p q r (fElemS k m p r.2)) := by
                 simp only [mul_pow]; ring
         _ = _ := by rw [hu1, hu2, hu3, hf1]; ring
@@ -2431,8 +2438,7 @@ theorem bundleGlueSpec_hcocycle (k : Type) [CommRing k] (m : ℕ)
         dsimp only [t, alg]
         rw [(bundleGlueSpec k m).tripleTrans_algebraMap a b c',
           bundleGlueSpec_φ_C k m a b c]
-        dsimp only [rR]
-        rw [IsLocalization.Away.awayToAwayRight_eq]
+        simp only [IsLocalization.Away.awayToAwayRight_eq]
       simp only [RingHom.comp_apply, hC]
     · intro l; simpa only [RingHom.comp_apply] using hbase_fin l
     · intro l; simpa only [RingHom.comp_apply] using hfiber_fin l
@@ -2504,8 +2510,7 @@ def bundleProj (k : Type) [CommRing k] (m : ℕ) :
         Spec.map (CommRingCat.ofHom _) ≫ Spec.map (CommRingCat.ofHom _)
       rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
       congr 2
-      ext r
-      exact (baseToBundleOverlap_algebraMap k p q r).symm
+      exact RingHom.ext fun r => (baseToBundleOverlap_algebraMap k p q r).symm
     have hr :
         Spec.map (CommRingCat.ofHom (bundleTrans k m p q)) ≫
           Spec.map (CommRingCat.ofHom (algebraMap (MvPolynomial (Fin 4) k)
@@ -2522,7 +2527,9 @@ def bundleProj (k : Type) [CommRing k] (m : ℕ) :
         ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
       congr 2
       apply MvPolynomial.ringHom_ext
-      · intro c; simp [RingHom.comp_apply]
+      · intro c
+        simp only [RingHom.comp_apply, bundleTrans_algebraMap, baseTrans_algebraMap,
+          baseIncl_C, bundleChartToOverlap_C, baseChartToOverlap_C, baseToBundleOverlap_algebraMap]
       · intro r
         simp only [RingHom.comp_apply, bundleTrans_algebraMap, baseTrans_algebraMap]
         have hL := bundleChartToOverlap_baseIncl_dehomP2_X k m p q (p2OtherIdx q.1 r).1
@@ -2623,8 +2630,17 @@ instance (k : Type) [CommRing k] (d : ℤ) : AddCommGroup (CechTwistGlobal k d) 
     simp only [map_neg, s.compat i j, mul_neg]⟩
   sub s t := ⟨fun i => s.sec i - t.sec i, fun i j => by
     simp only [sub_eq_add_neg, map_add, map_neg, s.compat i j, t.compat i j, mul_add, mul_neg]⟩
-  nsmul := nsmulRec
-  zsmul := zsmulRec
+  nsmul n s := ⟨fun i => n • s.sec i, fun i j => by
+    simp only [nsmul_eq_mul, map_mul, map_natCast, s.compat i j]; ring⟩
+  zsmul z s := ⟨fun i => z • s.sec i, fun i j => by
+    simp only [zsmul_eq_mul, map_mul, map_intCast, s.compat i j]; ring⟩
+  nsmul_zero _ := CechTwistGlobal.ext fun _ => zero_nsmul _
+  nsmul_succ _ _ := CechTwistGlobal.ext fun _ => succ_nsmul _ _
+  zsmul_zero' _ := CechTwistGlobal.ext fun _ => zero_zsmul _
+  zsmul_succ' _ _ := CechTwistGlobal.ext fun _ => by
+    simp only [zsmul_eq_mul]; push_cast; ring
+  zsmul_neg' _ _ := CechTwistGlobal.ext fun _ => by
+    simp only [zsmul_eq_mul]; push_cast; ring
   add_assoc _ _ _ := CechTwistGlobal.ext fun _ => add_assoc _ _ _
   zero_add _ := CechTwistGlobal.ext fun _ => zero_add _
   add_zero _ := CechTwistGlobal.ext fun _ => add_zero _
@@ -2711,7 +2727,7 @@ def bundleZ2Trans (k : Type) [CommRing k] (m : ℕ) (i j : Fin 3) :
             (baseIncl k (baseElem k i l)) := by
         intro l
         by_cases hl : l = j
-        · subst hl; rw [dehomP2_X_self, map_one, map_one]; exact (bU2_mul_bE2 k i j).symm
+        · rw [hl, dehomP2_X_self, map_one, map_one]; exact (bU2_mul_bE2 k i j).symm
         · have hl' : (p2OtherIdx j ((p2OtherIdx j).symm ⟨l, hl⟩)).1 = l :=
             congrArg Subtype.val ((p2OtherIdx j).apply_symm_apply ⟨l, hl⟩)
           rw [← hl', dehomP2_X_other, baseIncl_X]
@@ -2918,8 +2934,27 @@ instance (k : Type) [CommRing k] (m : ℕ) (d : ℤ) : AddCommGroup (BundleO1Twi
        rw [h₁, h₂, map_sub, map_sub, map_sub]; ring,
      fun i j => by
        simp only [sub_eq_add_neg, map_add, map_neg, s.compat i j, t.compat i j, mul_add, mul_neg]⟩
-  nsmul := nsmulRec
-  zsmul := zsmulRec
+  nsmul n s :=
+    ⟨fun i => n • s.form i,
+     fun i => by
+       obtain ⟨a, b, c, h⟩ := s.isLinear i
+       refine ⟨n • a, n • b, n • c, ?_⟩
+       simp only [h, nsmul_eq_mul, map_mul, map_natCast]; ring,
+     fun i j => by simp only [nsmul_eq_mul, map_mul, map_natCast, s.compat i j]; ring⟩
+  zsmul z s :=
+    ⟨fun i => z • s.form i,
+     fun i => by
+       obtain ⟨a, b, c, h⟩ := s.isLinear i
+       refine ⟨z • a, z • b, z • c, ?_⟩
+       simp only [h, zsmul_eq_mul, map_mul, map_intCast]; ring,
+     fun i j => by simp only [zsmul_eq_mul, map_mul, map_intCast, s.compat i j]; ring⟩
+  nsmul_zero _ := BundleO1TwistGlobal.ext fun _ => zero_nsmul _
+  nsmul_succ _ _ := BundleO1TwistGlobal.ext fun _ => succ_nsmul _ _
+  zsmul_zero' _ := BundleO1TwistGlobal.ext fun _ => zero_zsmul _
+  zsmul_succ' _ _ := BundleO1TwistGlobal.ext fun _ => by
+    simp only [zsmul_eq_mul]; push_cast; ring
+  zsmul_neg' _ _ := BundleO1TwistGlobal.ext fun _ => by
+    simp only [zsmul_eq_mul]; push_cast; ring
   add_assoc _ _ _ := BundleO1TwistGlobal.ext fun _ => add_assoc _ _ _
   zero_add _ := BundleO1TwistGlobal.ext fun _ => zero_add _
   add_zero _ := BundleO1TwistGlobal.ext fun _ => add_zero _
@@ -3098,7 +3133,7 @@ def bundleO1TwistGlobalEquiv (k : Type) [CommRing k] (m : ℕ) (d : ℤ) :
         (a₂ := algebraMap (MvPolynomial (Fin 2) k) _ ((s₁.isLinear i).choose + (s₂.isLinear i).choose))
         (b₂ := algebraMap (MvPolynomial (Fin 2) k) _ ((s₁.isLinear i).choose_spec.choose + (s₂.isLinear i).choose_spec.choose))
         (c₂ := algebraMap (MvPolynomial (Fin 2) k) _ ((s₁.isLinear i).choose_spec.choose_spec.choose + (s₂.isLinear i).choose_spec.choose_spec.choose))
-        (by simpa only [baseLocIncl4_algebraMap] using hloc)
+        (by simpa only [baseLocIncl4_algebraMap, map_add, map_mul] using hloc)
       have hinj : Function.Injective (algebraMap (MvPolynomial (Fin 2) k)
           (Localization.Away (baseElem k i i))) :=
         IsLocalization.injective (Localization.Away (baseElem k i i))
@@ -3136,7 +3171,7 @@ def bundleO1TwistGlobalEquiv (k : Type) [CommRing k] (m : ℕ) (d : ℤ) :
         (a₂ := algebraMap (MvPolynomial (Fin 2) k) _ (C r * (s.isLinear i).choose))
         (b₂ := algebraMap (MvPolynomial (Fin 2) k) _ (C r * (s.isLinear i).choose_spec.choose))
         (c₂ := algebraMap (MvPolynomial (Fin 2) k) _ (C r * (s.isLinear i).choose_spec.choose_spec.choose))
-        (by simpa only [baseLocIncl4_algebraMap] using hloc)
+        (by simpa only [baseLocIncl4_algebraMap, map_add, map_mul] using hloc)
       have hinj : Function.Injective (algebraMap (MvPolynomial (Fin 2) k)
           (Localization.Away (baseElem k i i))) :=
         IsLocalization.injective (Localization.Away (baseElem k i i))
@@ -3202,13 +3237,23 @@ theorem mvPoly_deg_bound_of_transition (k : Type) [Field k] (p q : MvPolynomial 
         rw [show (2 : Fin 3) = (p2OtherIdx 0 1).1 from rfl, dehomP2_X_other] at h1
         have hbe2 : baseElem k 1 2 = X 1 := by
           rw [baseElem, show (2 : Fin 3) = (p2OtherIdx 1 1).1 from rfl, dehomP2_X_other]
+        change baseChartToOverlap k 1 0 (X 1) = baseUnit k 1 0 * alg (baseElem k 1 2) at h1
         rw [hbe2] at h1
         exact h1
-      rw [eval₂Hom_monomial]
-      have hprod : w.prod (fun i e => baseChartToOverlap k 1 0 (X i) ^ e) =
+      change alg (monomial (Finsupp.single 0 (D - (w 0 + w 1)) + Finsupp.single 1 (w 1)) (p.coeff w)) =
+        alg (X 0 ^ D) *
+          eval₂Hom (alg.comp C)
+            (fun r => baseUnit k 1 0 * alg (baseElem k 1 (p2OtherIdx 0 r).1))
+            (monomial w (p.coeff w))
+      rw [eval₂Hom_monomial, RingHom.comp_apply]
+      have hprod : w.prod (fun i e => (baseUnit k 1 0 * alg (baseElem k 1 (p2OtherIdx 0 i).1)) ^ e) =
           baseUnit k 1 0 ^ (w 0 + w 1) * alg (X 1 ^ w 1) := by
-        rw [Finsupp.prod_fintype _ _ (fun _ => by simp), Fin.prod_univ_two, hs0, hs1,
-          mul_pow, map_pow, ← mul_assoc, ← pow_add]
+        rw [Finsupp.prod_fintype _ _ (fun _ => by simp), Fin.prod_univ_two]
+        have he0 : baseUnit k 1 0 * alg (baseElem k 1 (p2OtherIdx 0 0).1) = baseUnit k 1 0 := by
+          simpa [baseChartToOverlap, eval₂Hom_X'] using hs0
+        have he1 : baseUnit k 1 0 * alg (baseElem k 1 (p2OtherIdx 0 1).1) = baseUnit k 1 0 * alg (X 1) := by
+          simpa [baseChartToOverlap, eval₂Hom_X'] using hs1
+        rw [he0, he1, mul_pow, map_pow, ← mul_assoc, ← pow_add]
       rw [hprod]
       have hmon : (monomial (Finsupp.single 0 (D - (w 0 + w 1)) + Finsupp.single 1 (w 1)) (p.coeff w) :
           MvPolynomial (Fin 2) k) = C (p.coeff w) * X 0 ^ (D - (w 0 + w 1)) * X 1 ^ w 1 := by
@@ -3251,7 +3296,7 @@ theorem mvPoly_deg_bound_of_transition (k : Type) [Field k] (p q : MvPolynomial 
   have hpoly : P = X 0 ^ (D - n + r) * q := hinj hP_eq
   intro v hv
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hdeg_v : v 0 + v 1 ≤ D := by
     have h1 : v.sum (fun _ e => e) ≤ p.totalDegree := le_totalDegree hv
     have h2 : v.sum (fun _ e => e) = v 0 + v 1 := by
@@ -3279,19 +3324,23 @@ theorem mvPoly_deg_bound_of_transition (k : Type) [Field k] (p q : MvPolynomial 
           rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two]
         exact (h2 ▸ h1).trans (le_max_right _ _)
       rw [coeff_monomial]
-      split_ifs with h1 h2
-      · subst h2; rfl
-      · exfalso; apply h2
-        have c0 := congrArg (fun f : Fin 2 →₀ ℕ => f 0) h1
-        have c1 := congrArg (fun f : Fin 2 →₀ ℕ => f 1) h1
-        simp only [m0, Finsupp.add_apply, Finsupp.single_eq_same,
-          Finsupp.single_eq_of_ne' (by decide : (1 : Fin 2) ≠ 0),
-          Finsupp.single_eq_of_ne' (by decide : (0 : Fin 2) ≠ 1), add_zero, zero_add] at c0 c1
-        ext i; fin_cases i
-        · change w 0 = v 0; omega
-        · change w 1 = v 1; omega
-      · exfalso; apply h1; subst h2; rfl
-      · rfl
+      by_cases h1 : (Finsupp.single 0 (D - (w 0 + w 1)) + Finsupp.single 1 (w 1) : Fin 2 →₀ ℕ) = m0
+      · rw [ite_eq_left h1]
+        by_cases h2 : w = v
+        · rw [ite_eq_left h2]; subst h2; rfl
+        · rw [ite_eq_right h2]; exfalso; apply h2
+          have c0 := DFunLike.congr_fun h1 0
+          have c1 := DFunLike.congr_fun h1 1
+          simp only [m0, Finsupp.add_apply, Finsupp.single_eq_same,
+            Finsupp.single_eq_of_ne' (by decide : (1 : Fin 2) ≠ 0),
+            Finsupp.single_eq_of_ne' (by decide : (0 : Fin 2) ≠ 1), add_zero, zero_add] at c0 c1
+          ext i; fin_cases i
+          · change w 0 = v 0; omega
+          · change w 1 = v 1; omega
+      · rw [ite_eq_right h1]
+        by_cases h2 : w = v
+        · rw [ite_eq_left h2]; exfalso; apply h1; subst h2; rfl
+        · rw [ite_eq_right h2]
     rw [Finset.sum_congr rfl hsingle, Finset.sum_ite_eq' p.support v]
     exact ite_eq_left hv
   have hzero : p.coeff v = 0 := by rw [← hcoeff_L, hpoly, hcoeff_R]
@@ -3396,7 +3445,8 @@ theorem dehomP2_zero_homogFromP2 (k : Type) [CommRing k] (n : ℕ) (p : MvPolyno
     Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 1),
     Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 2),
     Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 2), add_zero, zero_add, one_pow, one_mul]
-  simp [monomial_eq, Finsupp.prod_fintype _ _ (fun _ => by simp), Fin.prod_univ_two]
+  rw [monomial_eq, Finsupp.prod_fintype _ _ (fun _ => by simp), Fin.prod_univ_two]
+  ring
 
 theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
     {F : MvPolynomial (Fin 3) k} (hF : F.IsHomogeneous n) :
@@ -3407,7 +3457,12 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
     refine Finset.sum_congr rfl fun w _ => ?_
     rw [dehomP2_zero_eq_eval₂ k, eval₂Hom_monomial, Finsupp.prod_fintype _ _ (fun _ => by simp),
       Fin.prod_univ_three]
-    simp [monomial_eq, Finsupp.prod_fintype _ _ (fun _ => by simp), Fin.prod_univ_two]
+    rw [monomial_eq, Finsupp.prod_fintype _ _ (fun _ => by simp), Fin.prod_univ_two]
+    simp only [Finsupp.add_apply, Finsupp.single_eq_same,
+      Finsupp.single_eq_of_ne' (by decide : (1 : Fin 2) ≠ 0),
+      Finsupp.single_eq_of_ne' (by decide : (0 : Fin 2) ≠ 1), add_zero, zero_add,
+      one_pow, one_mul]
+    ring
   have hlin : ∀ (p : MvPolynomial (Fin 2) k) (hdeg : ∀ v ∈ p.support, v 0 + v 1 ≤ n)
       (w : Fin 3 →₀ ℕ),
       (homogFromP2 k n p).coeff w =
@@ -3422,32 +3477,37 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
             (p.coeff v)).coeff w = if v = v0 then p.coeff v0 else 0 := by
         intro v hv
         rw [coeff_monomial]
-        split_ifs with h1 h2
-        · subst h2; rfl
-        · exfalso; apply h2
-          have c1 := congrArg (fun f : Fin 3 →₀ ℕ => f 1) h1
-          have c2 := congrArg (fun f : Fin 3 →₀ ℕ => f 2) h1
-          simp only [Finsupp.add_apply, Finsupp.single_eq_same,
-            Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 1),
-            Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 1),
-            Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 2),
-            Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 2), add_zero, zero_add] at c1 c2
-          ext r; fin_cases r
-          · change v 0 = v0 0; simp [v0, c1]
-          · change v 1 = v0 1; simp [v0, c2]
-        · exfalso; apply h1; subst h2
-          have hv0 : v0 0 = w 1 ∧ v0 1 = w 2 := by simp [v0]
-          ext i; fin_cases i
-          · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
-              Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 0 = w 0
-            simp [hv0.1, hv0.2]; omega
-          · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
-              Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 1 = w 1
-            simp [hv0.1]
-          · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
-              Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 2 = w 2
-            simp [hv0.2]
-        · rfl
+        by_cases h1 : (Finsupp.single 0 (n - (v 0 + v 1)) + Finsupp.single 1 (v 0) +
+            Finsupp.single 2 (v 1) : Fin 3 →₀ ℕ) = w
+        · rw [ite_eq_left h1]
+          by_cases h2 : v = v0
+          · rw [ite_eq_left h2]; subst h2; rfl
+          · rw [ite_eq_right h2]; exfalso; apply h2
+            have c1 := DFunLike.congr_fun h1 1
+            have c2 := DFunLike.congr_fun h1 2
+            simp only [Finsupp.add_apply, Finsupp.single_eq_same,
+              Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 1),
+              Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 1),
+              Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 2),
+              Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 2), add_zero, zero_add] at c1 c2
+            ext r; fin_cases r
+            · change v 0 = v0 0; simp [v0, c1]
+            · change v 1 = v0 1; simp [v0, c2]
+        · rw [ite_eq_right h1]
+          by_cases h2 : v = v0
+          · rw [ite_eq_left h2]; exfalso; apply h1; subst h2
+            have hv0 : v0 0 = w 1 ∧ v0 1 = w 2 := by simp [v0]
+            ext i; fin_cases i
+            · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
+                Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 0 = w 0
+              simp [hv0.1, hv0.2]; omega
+            · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
+                Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 1 = w 1
+              simp [hv0.1]
+            · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
+                Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 2 = w 2
+              simp [hv0.2]
+          · rw [ite_eq_right h2]
       rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' p.support v0]
       split_ifs with hv0
       · rfl
@@ -3457,9 +3517,9 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
       rw [coeff_monomial]
       split_ifs with h1
       · exfalso; apply hw
-        have c0 := congrArg (fun f : Fin 3 →₀ ℕ => f 0) h1
-        have c1 := congrArg (fun f : Fin 3 →₀ ℕ => f 1) h1
-        have c2 := congrArg (fun f : Fin 3 →₀ ℕ => f 2) h1
+        have c0 := DFunLike.congr_fun h1 0
+        have c1 := DFunLike.congr_fun h1 1
+        have c2 := DFunLike.congr_fun h1 2
         simp only [Finsupp.add_apply, Finsupp.single_eq_same,
           Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 0),
           Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 0),
@@ -3480,8 +3540,8 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
     · have hd : w.degree = n := by
         rw [Finsupp.degree_eq_weight_one]; exact hF (mem_support_iff.mp hw)
       rw [Finsupp.degree_eq_sum, Fin.sum_univ_three] at hd
-      have c0 := congrArg (fun f : Fin 2 →₀ ℕ => f 0) hwv
-      have c1 := congrArg (fun f : Fin 2 →₀ ℕ => f 1) hwv
+      have c0 := DFunLike.congr_fun hwv 0
+      have c1 := DFunLike.congr_fun hwv 1
       simp only [Finsupp.add_apply, Finsupp.single_eq_same,
         Finsupp.single_eq_of_ne' (by decide : (1 : Fin 2) ≠ 0),
         Finsupp.single_eq_of_ne' (by decide : (0 : Fin 2) ≠ 1), add_zero, zero_add] at c0 c1
@@ -3497,24 +3557,30 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
         if u = w then F.coeff w else 0 := by
       intro u hu
       rw [coeff_monomial]
-      split_ifs with h1 h2
-      · subst h2; rfl
-      · exfalso; apply h2
-        have c0 := congrArg (fun f : Fin 2 →₀ ℕ => f 0) h1
-        have c1 := congrArg (fun f : Fin 2 →₀ ℕ => f 1) h1
-        simp only [Finsupp.add_apply, Finsupp.single_eq_same,
-          Finsupp.single_eq_of_ne' (by decide : (1 : Fin 2) ≠ 0),
-          Finsupp.single_eq_of_ne' (by decide : (0 : Fin 2) ≠ 1), add_zero, zero_add] at c0 c1
-        have hu_d : u.degree = n := by
-          rw [Finsupp.degree_eq_weight_one]; exact hF (mem_support_iff.mp hu)
-        rw [Finsupp.degree_eq_sum, Fin.sum_univ_three] at hu_d
-        ext i; fin_cases i
-        · change u 0 = w 0; omega
-        · change u 1 = w 1; omega
-        · change u 2 = w 2; omega
-      · exfalso; apply h1; subst h2; rfl
-      · rfl
-    rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' F.support w]
+      by_cases h1 : (Finsupp.single 0 (u 1) + Finsupp.single 1 (u 2) : Fin 2 →₀ ℕ) =
+          Finsupp.single 0 (w 1) + Finsupp.single 1 (w 2)
+      · rw [ite_eq_left h1]
+        by_cases h2 : u = w
+        · rw [ite_eq_left h2]; subst h2; rfl
+        · rw [ite_eq_right h2]; exfalso; apply h2
+          have c0 := DFunLike.congr_fun h1 0
+          have c1 := DFunLike.congr_fun h1 1
+          simp only [Finsupp.add_apply, Finsupp.single_eq_same,
+            Finsupp.single_eq_of_ne' (by decide : (1 : Fin 2) ≠ 0),
+            Finsupp.single_eq_of_ne' (by decide : (0 : Fin 2) ≠ 1), add_zero, zero_add] at c0 c1
+          have hu_d : u.degree = n := by
+            rw [Finsupp.degree_eq_weight_one]; exact hF (mem_support_iff.mp hu)
+          rw [Finsupp.degree_eq_sum, Fin.sum_univ_three] at hu_d
+          ext i; fin_cases i
+          · change u 0 = w 0; omega
+          · change u 1 = w 1; omega
+          · change u 2 = w 2; omega
+      · rw [ite_eq_right h1]
+        by_cases h2 : u = w
+        · rw [ite_eq_left h2]; exfalso; apply h1; subst h2; rfl
+        · rw [ite_eq_right h2]
+    refine (Finset.sum_congr rfl hterm).trans ?_
+    rw [Finset.sum_ite_eq' F.support w]
     split_ifs with hmem
     · rfl
     · exact (notMem_support_iff.mp hmem).symm
@@ -3595,32 +3661,37 @@ def cechTwistGlobalEquivHomog (k : Type) [Field k] (n : ℕ) :
               (p.coeff v)).coeff w = if v = v0 then p.coeff v0 else 0 := by
           intro v hv
           rw [coeff_monomial]
-          split_ifs with h1 h2
-          · subst h2; rfl
-          · exfalso; apply h2
-            have c1 := congrArg (fun f : Fin 3 →₀ ℕ => f 1) h1
-            have c2 := congrArg (fun f : Fin 3 →₀ ℕ => f 2) h1
-            simp only [Finsupp.add_apply, Finsupp.single_eq_same,
-              Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 1),
-              Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 1),
-              Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 2),
-              Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 2), add_zero, zero_add] at c1 c2
-            ext r; fin_cases r
-            · change v 0 = v0 0; simp [v0, c1]
-            · change v 1 = v0 1; simp [v0, c2]
-          · exfalso; apply h1; subst h2
-            have hv0 : v0 0 = w 1 ∧ v0 1 = w 2 := by simp [v0]
-            ext i; fin_cases i
-            · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
-                Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 0 = w 0
-              simp [hv0.1, hv0.2]; omega
-            · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
-                Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 1 = w 1
-              simp [hv0.1]
-            · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
-                Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 2 = w 2
-              simp [hv0.2]
-          · rfl
+          by_cases h1 : (Finsupp.single 0 (n - (v 0 + v 1)) + Finsupp.single 1 (v 0) +
+              Finsupp.single 2 (v 1) : Fin 3 →₀ ℕ) = w
+          · rw [ite_eq_left h1]
+            by_cases h2 : v = v0
+            · rw [ite_eq_left h2]; subst h2; rfl
+            · rw [ite_eq_right h2]; exfalso; apply h2
+              have c1 := DFunLike.congr_fun h1 1
+              have c2 := DFunLike.congr_fun h1 2
+              simp only [Finsupp.add_apply, Finsupp.single_eq_same,
+                Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 1),
+                Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 1),
+                Finsupp.single_eq_of_ne' (by decide : (0 : Fin 3) ≠ 2),
+                Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 2), add_zero, zero_add] at c1 c2
+              ext r; fin_cases r
+              · change v 0 = v0 0; simp [v0, c1]
+              · change v 1 = v0 1; simp [v0, c2]
+          · rw [ite_eq_right h1]
+            by_cases h2 : v = v0
+            · rw [ite_eq_left h2]; exfalso; apply h1; subst h2
+              have hv0 : v0 0 = w 1 ∧ v0 1 = w 2 := by simp [v0]
+              ext i; fin_cases i
+              · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
+                  Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 0 = w 0
+                simp [hv0.1, hv0.2]; omega
+              · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
+                  Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 1 = w 1
+                simp [hv0.1]
+              · change ((Finsupp.single 0 (n - (v0 0 + v0 1)) + Finsupp.single 1 (v0 0) +
+                  Finsupp.single 2 (v0 1)) : Fin 3 →₀ ℕ) 2 = w 2
+                simp [hv0.2]
+            · rw [ite_eq_right h2]
         rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' p.support v0]
         split_ifs with hv0
         · rfl
@@ -3630,9 +3701,9 @@ def cechTwistGlobalEquivHomog (k : Type) [Field k] (n : ℕ) :
         rw [coeff_monomial]
         split_ifs with h1
         · exfalso; apply hw
-          have c0 := congrArg (fun f : Fin 3 →₀ ℕ => f 0) h1
-          have c1 := congrArg (fun f : Fin 3 →₀ ℕ => f 1) h1
-          have c2 := congrArg (fun f : Fin 3 →₀ ℕ => f 2) h1
+          have c0 := DFunLike.congr_fun h1 0
+          have c1 := DFunLike.congr_fun h1 1
+          have c2 := DFunLike.congr_fun h1 2
           simp only [Finsupp.add_apply, Finsupp.single_eq_same,
             Finsupp.single_eq_of_ne' (by decide : (1 : Fin 3) ≠ 0),
             Finsupp.single_eq_of_ne' (by decide : (2 : Fin 3) ≠ 0),
@@ -3643,9 +3714,14 @@ def cechTwistGlobalEquivHomog (k : Type) [Field k] (n : ℕ) :
           have hv' := hdeg v hv
           omega
         · rfl
-    rw [MvPolynomial.coeff_add, hcoeff _ hdeg_st, hcoeff _ hdeg_s, hcoeff _ hdeg_t]
-    split_ifs <;> simp [MvPolynomial.coeff_add])
+    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+      hcoeff _ hdeg_st, hcoeff _ hdeg_s, hcoeff _ hdeg_t]
+    by_cases hw : w 0 + w 1 + w 2 = n
+    · rw [ite_eq_left hw, ite_eq_left hw, ite_eq_left hw,
+        AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+    · rw [ite_eq_right hw, ite_eq_right hw, ite_eq_right hw, add_zero])
   map_smul' c s := Subtype.ext (by
+    simp only [RingHom.id_apply, Submodule.coe_smul_of_tower, smul_eq_C_mul]
     change homogFromP2 k n (C c * s.sec 0) = C c * homogFromP2 k n (s.sec 0)
     have hdeg_s : ∀ v ∈ (s.sec 0).support, v 0 + v 1 ≤ n := fun v hv => by
       have hc := s.compat 1 0; rw [baseUnitZPow_natCast] at hc
@@ -3698,8 +3774,8 @@ def bundleO1GlobalEquivField (k : Type) [Field k] (m : ℕ) (hm : 0 < m) :
         right_inv := fun c => constantCoeff_C (Fin 3) c
         map_add' := fun F G => map_add constantCoeff F.1 G.1
         map_smul' := fun c F => by
-          change constantCoeff (C c * F.1) = c * constantCoeff F.1
-          rw [map_mul, constantCoeff_C] }
+          rw [RingHom.id_apply, Submodule.coe_smul_of_tower, MvPolynomial.smul_eq_C_mul,
+            map_mul, constantCoeff_C, smul_eq_mul] }
   exact (bundleO1GlobalEquiv k m).trans
     { toFun := fun t => e0 t.1
       invFun := fun c => (e0.symm c, 0, 0)
@@ -3745,13 +3821,7 @@ theorem bundleTrans_weierstrassChartPoly (k : Type) [CommRing k] (m : ℕ)
   have hpow6 : ∀ (x : Localization.Away (bundleElem k p q)),
       x ^ (4 * m) * x ^ (2 * m) = x ^ (6 * m) := fun x => by
     rw [← pow_add]; congr 1; ring
-  have hpow6' : ∀ (x : Localization.Away (bundleElem k p q)),
-      (x ^ (3 * m)) ^ 2 = x ^ (6 * m) := fun x => by
-    rw [← pow_mul]; congr 1; ring
-  have hpow6'' : ∀ (x : Localization.Away (bundleElem k p q)),
-      (x ^ (2 * m)) ^ 3 = x ^ (6 * m) := fun x => by
-    rw [← pow_mul]; congr 1; ring
-  simp only [pow_zero, mul_one, hpow6', hpow6'']
+  simp only [pow_zero, mul_one]
   linear_combination
     -(algebraMap _ _ (baseIncl k (dehomP2 k p.1 f)) *
       (bE k p q ^ weightExp m q.2 * fV k p q) ^ 3 *
@@ -3775,13 +3845,12 @@ theorem weierstrassIdeal_compat (k : Type) [CommRing k] (m : ℕ)
   have hr' : r ∈ Ideal.span ({weierstrassChartPoly k f g q} : Set (MvPolynomial (Fin 4) k)) := hr
   rw [Ideal.mem_span_singleton] at hr'
   obtain ⟨c, rfl⟩ := hr'
-  rw [map_mul, map_mul, map_mul]
-  change _ * quotientAwayHom (weierstrassIdeal k f g p) (bundleElem k p q)
-    (bundleTrans k m p q (algebraMap (MvPolynomial (Fin 4) k) _ (weierstrassChartPoly k f g q))) = 0
-  rw [bundleTrans_weierstrassChartPoly k m hf hg p q, map_mul, quotientAwayHom_algebraMap]
+  have hφ : (bundleGlueSpec k m).φ p q = bundleTrans k m p q := rfl
+  rw [hφ, map_mul, map_mul, map_mul,
+    bundleTrans_weierstrassChartPoly k m hf hg p q, map_mul, quotientAwayHom_algebraMap]
   have hzero : Ideal.Quotient.mk (weierstrassIdeal k f g p) (weierstrassChartPoly k f g p) = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
-  rw [hzero, map_zero, mul_zero, mul_zero]
+    Ideal.Quotient.eq_zero_iff_mem.mpr (by rw [weierstrassIdeal]; exact Ideal.mem_span_singleton_self _)
+  rw [hzero, map_zero, mul_zero, zero_mul]
 
 /-- The 9-chart affine gluing specification of the Weierstrass hypersurface `X_{f,g} ⊂ P`. -/
 def weierstrassGlueSpec (k : Type) [CommRing k] (m : ℕ)
@@ -3903,7 +3972,7 @@ def sigmaChartHom (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i : Fi
     intro r hr
     rw [weierstrassIdeal, Ideal.mem_span_singleton] at hr
     obtain ⟨c, rfl⟩ := hr
-    rw [map_mul, evalZeroFiber_weierstrassChartPoly_one, mul_zero])
+    rw [map_mul, evalZeroFiber_weierstrassChartPoly_one, zero_mul])
 
 @[simp]
 theorem sigmaChartHom_mk (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k)
@@ -3953,11 +4022,11 @@ def weierstrassSigma (k : Type) [CommRing k] (m : ℕ)
         Spec.map (CommRingCat.ofHom σLoc) ≫ Spec.map (CommRingCat.ofHom _)
       rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
       congr 2
-      ext r
-      dsimp only [RingHom.comp_apply, σLoc]
-      exact (IsLocalization.Away.lift_eq (S := Localization.Away
-        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1))))
-        _ hunit_i r).symm
+      exact RingHom.ext fun r => by
+        dsimp only [RingHom.comp_apply, σLoc]
+        exact (IsLocalization.Away.lift_eq (S := Localization.Away
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1))))
+          _ hunit_i r).symm
     have hr :
         Spec.map (CommRingCat.ofHom (baseTrans k i j)) ≫
           Spec.map (CommRingCat.ofHom (algebraMap (MvPolynomial (Fin 2) k)
@@ -4101,10 +4170,11 @@ theorem weierstrassSigma_comp_pi (k : Type) [CommRing k] (m : ℕ)
     ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   have hid : (sigmaChartHom k f g i).comp
       ((Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))).comp (baseIncl k)) =
-      RingHom.id (MvPolynomial (Fin 2) k) := by
-    ext p
-    simp [RingHom.comp_apply, sigmaChartHom_mk, evalZeroFiber_baseIncl]
-  rw [hid, CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
+      RingHom.id (MvPolynomial (Fin 2) k) :=
+    RingHom.ext fun p => by
+      simp only [RingHom.comp_apply, RingHom.id_apply, sigmaChartHom_mk, evalZeroFiber_baseIncl]
+  rw [hid, CommRingCat.ofHom_id, Spec.map_id]
+  exact Category.id_comp ((p2Glue k).ι i)
 
 /-- **Exact scheme-level section identity over `ProjectiveSpace k (Fin 3)`**:
 `σ ≫ π = 𝟙 (ProjectiveSpace k (Fin 3))`. -/
@@ -4175,8 +4245,8 @@ theorem weierstrass_hsecP2 (k : Type) [CommRing k] (m : ℕ)
 
 /-! ## 6. Closed-point fiber theorem over every `k`-rational point `b ∈ B(k)` -/
 
-/-- The unique point `⟨⊥, Ideal.bot_prime⟩` of `Spec k` for a field `k`. -/
-def specFieldPt (k : Type) [Field k] : PrimeSpectrum k := ⟨⊥, Ideal.bot_prime⟩
+/-- The unique point `⟨⊥, Ideal.isPrime_bot⟩` of `Spec k` for a field `k`. -/
+def specFieldPt (k : Type) [Field k] : PrimeSpectrum k := ⟨⊥, Ideal.isPrime_bot⟩
 
 /-- A `k`-rational point of `p2Base k` lying in chart `U_i` at affine coordinates `(s₀, t₀) : k × k`. -/
 def p2BasePt (k : Type) [CommRing k] (i : Fin 3) (s₀ t₀ : k) :
@@ -4235,7 +4305,7 @@ def fiberAffPt (k : Type) [CommRing k] (m : ℕ)
       intro r hr
       rw [weierstrassIdeal, Ideal.mem_span_singleton] at hr
       obtain ⟨c, rfl⟩ := hr
-      rw [map_mul, heq, mul_zero]))) ≫
+      rw [map_mul, heq, zero_mul]))) ≫
     (weierstrassGlue k m hf hg).ι (i, α)
 
 @[reassoc (attr := simp)]
@@ -4273,7 +4343,8 @@ theorem weierstrass_fiber_point_equation (k : Type) [Field k] (m : ℕ)
           MvPolynomial.eval ![s₀, t₀] (dehomP2 k i f) * x₀ * z₀ ^ 2 +
           MvPolynomial.eval ![s₀, t₀] (dehomP2 k i g) * z₀ ^ 3 := by
   have hW : ev (Ideal.Quotient.mk _ (weierstrassChartPoly k f g (i, α))) = 0 := by
-    rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _), map_zero]
+    rw [Ideal.Quotient.eq_zero_iff_mem.mpr (by rw [weierstrassIdeal]; exact Ideal.mem_span_singleton_self _),
+      map_zero]
   dsimp only [weierstrassChartPoly] at hW
   simp only [map_sub, map_mul, map_pow, hbase] at hW
   fin_cases α
@@ -4327,7 +4398,7 @@ theorem fiberAffPt_zero_eq_sigma (k : Type) [CommRing k] (m : ℕ)
           apply MvPolynomial.ringHom_ext
           · intro c; simp [RingHom.comp_apply, eval4]
           · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, evalZeroFiber, eval4]
-        simpa only [RingHom.comp_apply, map_zero, heq] using h) =
+        simpa only [RingHom.comp_apply, map_zero, ← heq] using h) =
     p2BasePt k i s₀ t₀ ≫ weierstrassSigma k m hf hg := by
   dsimp only [fiberAffPt, p2BasePt]
   rw [Category.assoc, p2Glue_ι_sigma, ← Category.assoc, ← Spec.map_comp,
@@ -4369,13 +4440,13 @@ theorem weierstrass_fiber_infinite_and_ne_sigma (k : Type) [Field k] [IsAlgClose
         · intro c; simp [RingHom.comp_apply, eval4]
         · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, eval4]
       exact RingHom.congr_fun h r
-    simp only [map_sub, map_mul, map_pow, hbase, map_one,
-      eval4, eval_X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-      Fin.isValue]
+    simp only [map_sub, map_mul, map_pow, map_one]
+    rw [hbase (dehomP2 k i f), hbase (dehomP2 k i g)]
+    simp only [eval4, eval_X, Matrix.cons_val, Fin.isValue]
     change y₀ ^ 2 * 1 - x₀ ^ 3 - fb * x₀ * 1 ^ 2 - gb * 1 ^ 3 = 0
     linear_combination hy₀
   choose yOf hyOf using hy_exists
-  let ptOf : k → Spec (CommRingCat.of k) ⟶ weierstrassScheme k m hf hg :=
+  let ptOf : k → (Spec (CommRingCat.of k) ⟶ weierstrassScheme k m hf hg) :=
     fun x₀ => fiberAffPt k m hf hg i 2 s₀ t₀ x₀ (yOf x₀) (hyOf x₀)
   let baseOf : k → weierstrassScheme k m hf hg := fun x₀ => (ptOf x₀).base (specFieldPt k)
   have hmem : ∀ x₀ : k, baseOf x₀ ∈ (weierstrassPi k m hf hg).base ⁻¹' {b.base (specFieldPt k)} := by
@@ -4462,7 +4533,7 @@ theorem secV_mul_secH (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i 
     Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
   dsimp only [weierstrassChartPoly] at hrel
   rw [fiberElem_1_0, fiberElem_self, fiberElem_1_2] at hrel
-  simp only [map_sub, map_mul, map_pow, map_one, one_pow, one_mul] at hrel
+  simp only [map_sub, map_mul, map_pow, one_pow, one_mul] at hrel
   dsimp only [secU, secV, secH]
   linear_combination hrel
 
@@ -4485,6 +4556,7 @@ theorem secH_transition (k : Type) [CommRing k] (m : ℕ)
       algebraMap (secChartRing k f g i)
         (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
           (bundleElem k (i, 1) (j, 1)))) (secH k f g i) := by
+  dsimp only [weierstrassGlueSpec]
   have hfe1 : fiberElem k 1 1 = 1 := fiberElem_self k 1
   have hfe0 : fiberElem k 1 0 = X 2 := fiberElem_1_0 k
   have hfe2 : fiberElem k 1 2 = X 3 := fiberElem_1_2 k
@@ -4494,7 +4566,8 @@ theorem secH_transition (k : Type) [CommRing k] (m : ℕ)
         (1 - baseIncl k (dehomP2 k j f) * X 2 * X 3 -
           baseIncl k (dehomP2 k j g) * X 3 ^ 2) := by
     simp [secH, secU, secV]
-  have hφ : (weierstrassGlueSpec k m hf hg).φ (i, 1) (j, 1)
+  have hφ : ((bundleGlueSpec k m).quotient (weierstrassIdeal k f g)
+        (weierstrassIdeal_compat k m hf hg)).φ (i, 1) (j, 1)
         (algebraMap (secChartRing k f g j)
           (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (j, 1))
             (bundleElem k (j, 1) (i, 1))))
@@ -4577,9 +4650,11 @@ theorem secU_transition (k : Type) [CommRing k] (m : ℕ)
           (bundleElem k (i, 1) (j, 1))))
         (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j)) ^ m *
           secU k f g i) := by
+  dsimp only [weierstrassGlueSpec]
   have hfe1 : fiberElem k 1 1 = 1 := fiberElem_self k 1
   have hfe0 : fiberElem k 1 0 = X 2 := fiberElem_1_0 k
-  have hφ : (weierstrassGlueSpec k m hf hg).φ (i, 1) (j, 1)
+  have hφ : ((bundleGlueSpec k m).quotient (weierstrassIdeal k f g)
+        (weierstrassIdeal_compat k m hf hg)).φ (i, 1) (j, 1)
         (algebraMap (secChartRing k f g j)
           (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (j, 1))
             (bundleElem k (j, 1) (i, 1)))) (secU k f g j)) =
@@ -4598,7 +4673,9 @@ theorem secU_transition (k : Type) [CommRing k] (m : ℕ)
         bE k (i, 1) (j, 1) ^ m * bE k (i, 1) (j, 1) ^ (2 * m) := by
       rw [← pow_add]; congr 1; ring
     rw [hsplit, mul_assoc, ← mul_pow, mul_comm (bE k _ _), bU_mul_bE, one_pow, mul_one]
-  simp only [weightExp, hfv_one, mul_one, hcoef, bE, hfe0]
+  simp only [weightExp, hfv_one, mul_one, hfe0]
+  rw [hcoef]
+  simp only [bE]
   rw [← map_pow, ← map_mul, quotientAwayHom_algebraMap]
   simp only [map_mul, map_pow, secU]
 
@@ -4617,9 +4694,11 @@ theorem secV_transition (k : Type) [CommRing k] (m : ℕ)
           (bundleElem k (i, 1) (j, 1))))
         (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j)) ^ (3 * m) *
           secV k f g i) := by
+  dsimp only [weierstrassGlueSpec]
   have hfe1 : fiberElem k 1 1 = 1 := fiberElem_self k 1
   have hfe2 : fiberElem k 1 2 = X 3 := fiberElem_1_2 k
-  have hφ : (weierstrassGlueSpec k m hf hg).φ (i, 1) (j, 1)
+  have hφ : ((bundleGlueSpec k m).quotient (weierstrassIdeal k f g)
+        (weierstrassIdeal_compat k m hf hg)).φ (i, 1) (j, 1)
         (algebraMap (secChartRing k f g j)
           (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (j, 1))
             (bundleElem k (j, 1) (i, 1)))) (secV k f g j)) =
@@ -4652,16 +4731,18 @@ theorem sigmaChartHom_ker (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k)
         simp only [map_add]; ring
       rw [this]; exact add_mem hp hq
     | mul_X p idx hp =>
+      have hb0 : baseIncl k (X 0) = (X 0 : MvPolynomial (Fin 4) k) := by rw [baseIncl_X]; rfl
+      have hb1 : baseIncl k (X 1) = (X 1 : MvPolynomial (Fin 4) k) := by rw [baseIncl_X]; rfl
       fin_cases idx
       · change p * X (0 : Fin 4) - baseIncl k (evalZeroFiber k (p * X (0 : Fin 4))) ∈ _
         have : p * X 0 - baseIncl k (evalZeroFiber k (p * X 0)) =
             (p - baseIncl k (evalZeroFiber k p)) * X 0 := by
-          simp only [map_mul, evalZeroFiber, eval₂Hom_X', baseIncl_X]; ring
+          simp only [map_mul, evalZeroFiber, eval₂Hom_X', hb0]; ring
         rw [this]; exact Ideal.mul_mem_right _ _ hp
       · change p * X (1 : Fin 4) - baseIncl k (evalZeroFiber k (p * X (1 : Fin 4))) ∈ _
         have : p * X 1 - baseIncl k (evalZeroFiber k (p * X 1)) =
             (p - baseIncl k (evalZeroFiber k p)) * X 1 := by
-          simp only [map_mul, evalZeroFiber, eval₂Hom_X', baseIncl_X]; ring
+          simp only [map_mul, evalZeroFiber, eval₂Hom_X', hb1]; ring
         rw [this]; exact Ideal.mul_mem_right _ _ hp
       · change p * X (2 : Fin 4) - baseIncl k (evalZeroFiber k (p * X (2 : Fin 4))) ∈ _
         simp only [map_mul, evalZeroFiber_X2, mul_zero, map_zero, sub_zero]
@@ -4720,7 +4801,8 @@ def secLocalSigmaHom (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i :
 theorem secLocalSigmaHom_surjective (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k)
     (i : Fin 3) : Function.Surjective (secLocalSigmaHom k f g i) := by
   intro r
-  refine ⟨algebraMap _ _ (Ideal.Quotient.mk _ (baseIncl k r)), ?_⟩
+  refine ⟨algebraMap (secChartRing k f g i) (secLocalRing k f g i)
+    (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k r)), ?_⟩
   simp [secLocalSigmaHom, IsLocalization.Away.lift_eq, sigmaChartHom_mk, evalZeroFiber_baseIncl]
 
 /-- On `D(h_i)`, the kernel of the zero section is the principal ideal `(u)`. -/
@@ -4734,17 +4816,15 @@ theorem secLocalSigmaHom_ker (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3)
   apply le_antisymm
   · intro s hs
     obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj (x := secH k f g i) s
-    have ha' : s * algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i) ^ n =
-        algebraMap (secChartRing k f g i) (secLocalRing k f g i) a := by
-      simpa only [map_pow] using ha
-    have happ := congrArg (secLocalSigmaHom k f g i) ha'
-    simp only [map_mul, map_pow, secLocalSigmaHom, IsLocalization.Away.lift_eq,
-      sigmaChartHom_secH, one_pow, mul_one, RingHom.mem_ker.mp hs] at happ
+    have happ := congrArg (secLocalSigmaHom k f g i) ha
+    rw [map_mul, map_pow, RingHom.mem_ker.mp hs, zero_mul] at happ
+    simp only [secLocalSigmaHom, IsLocalization.Away.lift_eq] at happ
     have ha_mem : a ∈ Ideal.span ({secU k f g i, secV k f g i} : Set (secChartRing k f g i)) := by
       rw [← sigmaChartHom_ker k f g i, RingHom.mem_ker]
       exact happ.symm
     have ha_map : algebraMap (secChartRing k f g i) (secLocalRing k f g i) a ∈
-        Ideal.span ({algebraMap _ _ (secU k f g i), algebraMap _ _ (secV k f g i)} :
+        Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i),
+          algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secV k f g i)} :
           Set (secLocalRing k f g i)) := by
       have hm := Ideal.mem_map_of_mem (algebraMap (secChartRing k f g i) (secLocalRing k f g i)) ha_mem
       rw [Ideal.map_span] at hm
@@ -4756,26 +4836,32 @@ theorem secLocalSigmaHom_ker (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3)
       · exact Or.inl rfl
       · exact Or.inr rfl
     have hv_mem : algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secV k f g i) ∈
-        Ideal.span ({algebraMap _ _ (secU k f g i)} : Set (secLocalRing k f g i)) := by
+        Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i)} :
+          Set (secLocalRing k f g i)) := by
       have hpow := secLocal_span_V_eq_pow k f g i
-      have hv_in : algebraMap _ _ (secV k f g i) ∈
-          (Ideal.span ({algebraMap _ _ (secU k f g i)} : Set (secLocalRing k f g i))) ^ 3 := by
+      have hv_in : algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secV k f g i) ∈
+          (Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i)} :
+            Set (secLocalRing k f g i))) ^ 3 := by
         rw [← hpow]; exact Ideal.mem_span_singleton_self _
       exact Ideal.pow_le_self (by decide) hv_in
-    have hpair_le : Ideal.span ({algebraMap _ _ (secU k f g i), algebraMap _ _ (secV k f g i)} :
+    have hpair_le : Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i),
+            algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secV k f g i)} :
           Set (secLocalRing k f g i)) ≤
-        Ideal.span ({algebraMap _ _ (secU k f g i)} : Set (secLocalRing k f g i)) := by
+        Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i)} :
+          Set (secLocalRing k f g i)) := by
       rw [Ideal.span_le]
       intro y hy
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with rfl | rfl
       · exact Ideal.mem_span_singleton_self _
       · exact hv_mem
-    have hs_mul : s * (algebraMap _ _ (secH k f g i)) ^ n ∈
-        Ideal.span ({algebraMap _ _ (secU k f g i)} : Set (secLocalRing k f g i)) := by
-      rw [ha']; exact hpair_le ha_map
+    have hs_mul : s * (algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i)) ^ n ∈
+        Ideal.span ({algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i)} :
+          Set (secLocalRing k f g i)) := by
+      rw [ha]; exact hpair_le ha_map
     obtain ⟨u, hu⟩ := hunit.pow n
-    calc s = (s * (algebraMap _ _ (secH k f g i)) ^ n) * (u⁻¹ : (secLocalRing k f g i)ˣ) := by
+    calc s = (s * (algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i)) ^ n) *
+            (u⁻¹ : (secLocalRing k f g i)ˣ) := by
             rw [← hu, mul_assoc, Units.mul_inv, mul_one]
       _ ∈ _ := Ideal.mul_mem_right _ _ hs_mul
   · rw [Ideal.span_le]
@@ -4793,16 +4879,15 @@ theorem secLocal_u_mem_nonZeroDivisors (k : Type) [Field k]
       nonZeroDivisors (secLocalRing k f g i) := by
   rw [mem_nonZeroDivisors_iff_left]
   intro x hx
-  obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj (x := secH k f g i) x
-  have ha' : x * algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i) ^ n =
-      algebraMap (secChartRing k f g i) (secLocalRing k f g i) a := by
-    simpa only [map_pow] using ha
+  obtain ⟨n, a, ha'⟩ := IsLocalization.Away.surj (x := secH k f g i) x
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
   have hu_mul : algebraMap (secChartRing k f g i) (secLocalRing k f g i)
-      (secU k f g i * Ideal.Quotient.mk _ p) = 0 := by
+      (secU k f g i * Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) p) = 0 := by
     rw [map_mul, ← ha']
-    calc algebraMap _ _ (secU k f g i) * (x * algebraMap _ _ (secH k f g i) ^ n)
-        = (algebraMap _ _ (secU k f g i) * x) * algebraMap _ _ (secH k f g i) ^ n := by ring
+    calc algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i) *
+            (x * algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i) ^ n)
+        = (algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secU k f g i) * x) *
+            algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i) ^ n := by ring
       _ = 0 := by rw [hx, zero_mul]
   rw [IsLocalization.map_eq_zero_iff (Submonoid.powers (secH k f g i))] at hu_mul
   obtain ⟨⟨_, r, rfl⟩, hr⟩ := hu_mul
@@ -4813,8 +4898,10 @@ theorem secLocal_u_mem_nonZeroDivisors (k : Type) [Field k]
   have hmemI : X 2 * (Hpoly ^ r * p) ∈ weierstrassIdeal k f g (i, 1) := by
     apply Ideal.Quotient.eq_zero_iff_mem.mp
     simp only [map_mul, map_pow, hH_mk]
-    calc secU k f g i * (secH k f g i ^ r * Ideal.Quotient.mk _ p)
-        = secH k f g i ^ r * (secU k f g i * Ideal.Quotient.mk _ p) := by ring
+    calc secU k f g i * (secH k f g i ^ r *
+            Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) p)
+        = secH k f g i ^ r * (secU k f g i *
+            Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) p) := by ring
       _ = 0 := hr
   rw [weierstrassIdeal, Ideal.mem_span_singleton] at hmemI
   obtain ⟨q, hq⟩ := hmemI
@@ -4836,9 +4923,9 @@ theorem secLocal_u_mem_nonZeroDivisors (k : Type) [Field k]
         · intro idx
           fin_cases idx
           · change ev0 (baseIncl k (X (0 : Fin 2))) = eval₂Hom _ _ (X (0 : Fin 2))
-            simp [ev0, baseIncl_X]
+            rw [baseIncl_X]; change ev0 (X (0 : Fin 4)) = _; simp [ev0]
           · change ev0 (baseIncl k (X (1 : Fin 2))) = eval₂Hom _ _ (X (1 : Fin 2))
-            simp [ev0, baseIncl_X]
+            rw [baseIncl_X]; change ev0 (X (1 : Fin 4)) = _; simp [ev0]
       exact RingHom.congr_fun h u
     have hfe0 : fiberElem k 1 0 = X 2 := fiberElem_1_0 k
     have hfe1 : fiberElem k 1 1 = 1 := fiberElem_self k 1
@@ -4870,7 +4957,7 @@ theorem secLocal_u_mem_nonZeroDivisors (k : Type) [Field k]
     exact one_ne_zero hc
   have hev0_q : ev0 q = 0 := by
     have h0 := congrArg ev0 hq
-    rw [map_mul, map_mul, show ev0 (X 2) = 0 by simp [ev0], zero_mul] at h0
+    simp only [map_mul, show ev0 (X 2) = 0 by simp [ev0], zero_mul] at h0
     exact (mul_eq_zero.mp h0.symm).resolve_left hev0_W_ne
   have hdvd : (X 2 : MvPolynomial (Fin 4) k) ∣ q := by
     have hsub : ∀ s : MvPolynomial (Fin 4) k,
@@ -4910,7 +4997,7 @@ theorem secLocal_u_mem_nonZeroDivisors (k : Type) [Field k]
     apply mul_left_cancel₀ (X_ne_zero (2 : Fin 4) : (X 2 : MvPolynomial (Fin 4) k) ≠ 0)
     linear_combination hq
   have hp_zero : algebraMap (secChartRing k f g i) (secLocalRing k f g i)
-      (Ideal.Quotient.mk _ p) = 0 := by
+      (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) p) = 0 := by
     rw [IsLocalization.map_eq_zero_iff (Submonoid.powers (secH k f g i))]
     refine ⟨⟨secH k f g i ^ r, r, rfl⟩, ?_⟩
     have : Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (Hpoly ^ r * p) = 0 := by
@@ -4921,7 +5008,8 @@ theorem secLocal_u_mem_nonZeroDivisors (k : Type) [Field k]
       (secH k f g i) ^ n) :=
     (IsLocalization.Away.algebraMap_isUnit (S := secLocalRing k f g i) (secH k f g i)).pow n
   obtain ⟨u, hu⟩ := hunit
-  calc x = (x * algebraMap _ _ (secH k f g i) ^ n) * (u⁻¹ : (secLocalRing k f g i)ˣ) := by
+  calc x = (x * algebraMap (secChartRing k f g i) (secLocalRing k f g i) (secH k f g i) ^ n) *
+          (u⁻¹ : (secLocalRing k f g i)ˣ) := by
           rw [← hu, mul_assoc, Units.mul_inv, mul_one]
     _ = 0 := by rw [ha', hp_zero, zero_mul]
 

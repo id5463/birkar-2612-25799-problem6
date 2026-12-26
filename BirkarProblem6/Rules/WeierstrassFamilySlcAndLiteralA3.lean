@@ -1658,7 +1658,11 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
     intro h0
     have h1 : evA (MvPolynomial.X i₀) = 0 := ιE.injective (by simpa only [map_zero] using h0)
     have h2 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.X i₀) = 0 :=
-      IsFractionRing.injective A E (by simpa only [map_zero] using h1)
+      IsFractionRing.injective A E (by
+        have h1' : algebraMap A E
+            (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.X i₀)) = 0 := by
+          simpa only [evA, RingHom.comp_apply] using h1
+        rw [h1', map_zero])
     exact hi₀ (Ideal.Quotient.eq_zero_iff_mem.mp h2)
   let b' := projPointOfTuple ψS a i₀ ha0
   refine ⟨b', ?_, ?_⟩
@@ -1680,8 +1684,9 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
       rw [hfac]
       have hmem : mvHasseDeriv α F ∈ b.asHomogeneousIdeal := hb (Or.inl ⟨α, hα, rfl⟩)
       have hz : evA (mvHasseDeriv α F) = 0 := by
-        change algebraMap A E (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal _) = 0
-        rw [Ideal.Quotient.eq_zero_iff_mem.mpr hmem, map_zero]
+        have hq0 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (mvHasseDeriv α F) = 0 :=
+          Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+        simp only [evA, RingHom.comp_apply, hq0, map_zero]
       rw [hz, map_zero]
     · rw [mvHasseDeriv_map]
       obtain ⟨e, he⟩ := mvHasseDeriv_exists_isHomogeneous α hG
@@ -1698,8 +1703,9 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
       rw [hfac]
       have hmem : mvHasseDeriv α G ∈ b.asHomogeneousIdeal := hb (Or.inr ⟨α, hα, rfl⟩)
       have hz : evA (mvHasseDeriv α G) = 0 := by
-        change algebraMap A E (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal _) = 0
-        rw [Ideal.Quotient.eq_zero_iff_mem.mpr hmem, map_zero]
+        have hq0 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (mvHasseDeriv α G) = 0 :=
+          Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+        simp only [evA, RingHom.comp_apply, hq0, map_zero]
       rw [hz, map_zero]
   · apply PrimeSpectrum.ext
     rw [projPointOfTuple_toSpec_asIdeal, hker_ψS]
@@ -1855,8 +1861,12 @@ theorem weierstrassSmoothOrNodalOpensOver_eq_zeroLocus_compl (R : Type u) [CommR
       (PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
         Set (MvPolynomial (Fin 2) R)))ᶜ := by
   ext p
-  rw [Set.mem_compl_iff, PrimeSpectrum.mem_zeroLocus, Set.pair_subset_iff, not_and_or]
-  exact Iff.rfl
+  change (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ∉ p.asIdeal ∨
+      (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∉ p.asIdeal ↔
+    (p : PrimeSpectrum (MvPolynomial (Fin 2) R)) ∉
+      PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
+        Set (MvPolynomial (Fin 2) R))
+  rw [PrimeSpectrum.mem_zeroLocus, Set.pair_subset_iff, not_and_or]
 
 /-- The open smooth-or-nodal locus `S_{I_0 ∪ I_1} = D(f) ∪ D(g) ⊆ Spec ℤ[f, g]`. -/
 abbrev weierstrassSmoothOrNodalOpens : (weierstrassParamScheme.{u}).Opens :=
@@ -1893,10 +1903,8 @@ theorem weierstrassSmoothOpensOver_le_smoothOrNodalOver (R : Type u) [CommRing R
     (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∉ p.asIdeal
   by_contra h
   push Not at h
-  have h0 : (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ∈ p.asIdeal := by
-    by_contra h0; exact h.1 h0
-  have h1 : (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∈ p.asIdeal := by
-    by_contra h1; exact h.2 h1
+  have h0 : (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ∈ p.asIdeal := h.1
+  have h1 : (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∈ p.asIdeal := h.2
   apply hp
   unfold weierstrassDiscriminant
   exact p.asIdeal.add_mem
@@ -2006,8 +2014,10 @@ private theorem basicOpen_sup_eq_minOpens46_aux {R : Type u} [CommRing R] (f g :
       · subst h
         rw [ite_eq_left rfl, mul_one, mul_one]
         have hsg : ((Finsupp.single p1T.{u} 3).prod fun i k =>
-            (Nat.choose ((Finsupp.single p1T.{u} 1 + Finsupp.single p1T.{u} 3) i) k : R)) =
-            (Nat.choose ((Finsupp.single p1T.{u} 1 + Finsupp.single p1T.{u} 3) p1T.{u}) 3 : R) :=
+            (Nat.choose (((Finsupp.single p1T.{u} 1 + Finsupp.single p1T.{u} 3) :
+              P1Coord.{u} →₀ ℕ) i) k : R)) =
+            (Nat.choose (((Finsupp.single p1T.{u} 1 + Finsupp.single p1T.{u} 3) :
+              P1Coord.{u} →₀ ℕ) p1T.{u}) 3 : R) :=
           Finsupp.prod_single_index (by simp)
         rw [hsg]
         simp [show Nat.choose (1 + 3) 3 = 4 by decide]
@@ -2297,14 +2307,15 @@ theorem weierstrass_smooth_I0_no_singular_prime {k : Type u} [Field k]
     have h : q (affineGradientX W) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hpx
     unfold affineGradientX at h
     rw [ha1, ha2, ha4] at h
-    simp only [map_sub, map_add, map_mul, map_pow, map_zero, map_ofNat, mul_zero, zero_mul,
-      add_zero, zero_sub, neg_eq_zero] at h
+    simp only [map_zero, mul_zero, zero_mul, add_zero, zero_sub] at h
+    rw [map_neg, neg_eq_zero, map_add, map_mul, map_pow, map_ofNat] at h
     exact h
   have hy : 2 * y = 0 := by
     have h : q (affineGradientY W) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hpy
     unfold affineGradientY at h
     rw [ha1, ha3] at h
-    simp only [map_add, map_mul, map_zero, map_ofNat, zero_mul, add_zero] at h
+    simp only [map_zero, zero_mul, add_zero] at h
+    rw [map_mul, map_ofNat] at h
     exact h
   have h2Q : (2 : Q) ≠ 0 := by
     intro h0; exact h2 (ι.injective (by simpa only [map_ofNat, map_zero] using h0))
@@ -2665,15 +2676,21 @@ theorem smoothOrNodal16_fiber_dichotomy (s : weierstrassSmoothOrNodalScheme16.{u
     rcases hs with h0 | h1
     · left
       intro hz
+      have hz' : algebraMap (R ⧸ s.val.asIdeal) κ
+          (Ideal.Quotient.mk s.val.asIdeal (MvPolynomial.X 0)) = 0 := by
+        simpa only [fs, ev, RingHom.comp_apply] using hz
       have : (MvPolynomial.X 0 : R) ∈ s.val.asIdeal :=
         Ideal.Quotient.eq_zero_iff_mem.mp
-          (IsFractionRing.injective (R ⧸ s.val.asIdeal) κ (by simpa only [map_zero] using hz))
+          (IsFractionRing.injective (R ⧸ s.val.asIdeal) κ (by rw [hz', map_zero]))
       exact h0 this
     · right
       intro hz
+      have hz' : algebraMap (R ⧸ s.val.asIdeal) κ
+          (Ideal.Quotient.mk s.val.asIdeal (MvPolynomial.X 1)) = 0 := by
+        simpa only [gs, ev, RingHom.comp_apply] using hz
       have : (MvPolynomial.X 1 : R) ∈ s.val.asIdeal :=
         Ideal.Quotient.eq_zero_iff_mem.mp
-          (IsFractionRing.injective (R ⧸ s.val.asIdeal) κ (by simpa only [map_zero] using hz))
+          (IsFractionRing.injective (R ⧸ s.val.asIdeal) κ (by rw [hz', map_zero]))
       exact h1 this
   refine ⟨h2, h3, weierstrass_fiber_irreducible fs gs, ?_⟩
   by_cases hΔ : weierstrassDiscriminant fs gs = 0

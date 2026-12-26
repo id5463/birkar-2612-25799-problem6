@@ -1802,7 +1802,8 @@ private lemma exists_derivation_of_not_krullDimLE_zero.{u, v}
       exact Submodule.smul_mem _ _ hx
   let E := FractionRing (Polynomial k)
   let F := FractionRing C
-  have : IsScalarTower k C F := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower k C F :=
+    OreLocalization.instIsScalarTower (R := k) (R' := C) (M := C) (X := C)
   have : IsScalarTower (Polynomial k) C F := IsScalarTower.of_algebraMap_eq fun _ => rfl
   let : Algebra E F := FractionRing.liftAlgebra (Polynomial k) F
   have : IsScalarTower (Polynomial k) E F := FractionRing.isScalarTower_liftAlgebra (Polynomial k) F
@@ -1886,7 +1887,8 @@ theorem scalarDisc_bounded_fiber_finite
       have hsub : weierstrassDiscriminant fF gF - MvPolynomial.map (algebraMap k F) Δ₀ = 0 := by
         have hmap_comp : MvPolynomial.map (algebraMap k F) Δ₀ =
             MvPolynomial.map φ.toRingHom (MvPolynomial.map (algebraMap k R) Δ₀) := by
-          rw [MvPolynomial.map_map, φ.comp_algebraMap]
+          rw [MvPolynomial.map_map]
+          exact congrArg (fun f : k →+* F => MvPolynomial.map f Δ₀) φ.comp_algebraMap.symm
         rw [hmap_comp, ← map_weierstrassDiscriminant_mv φ.toRingHom f_univ g_univ, ← map_sub]
         change MvPolynomial.map (π.toRingHom.comp qA.toRingHom) Δ_univ = 0
         rw [← MvPolynomial.map_map, hΔ0_kill, map_zero]
