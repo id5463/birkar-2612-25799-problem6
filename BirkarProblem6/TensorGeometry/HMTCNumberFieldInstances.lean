@@ -239,10 +239,14 @@ theorem gaussianPair_comparison_le {N₁ N₂ : ℕ} (h₁ : N₁ ≠ 0) (h₂ :
       (N₁.factorization p : ℝ) * Real.log p + (N₂.factorization p : ℝ) * Real.log p := by
     intro p
     simp [gaussianPairPlaceExp, Fin.sum_univ_two]
-  have hsum1 := sum_factorization_log_eq_of_subset (Nat.pos_of_ne_zero h₁)
-    (Finset.subset_union_left : N₁.primeFactors ⊆ gaussianPairPlaces N₁ N₂)
-  have hsum2 := sum_factorization_log_eq_of_subset (Nat.pos_of_ne_zero h₂)
-    (Finset.subset_union_right : N₂.primeFactors ⊆ gaussianPairPlaces N₁ N₂)
+  have hsum1 : ∑ p ∈ gaussianPairPlaces N₁ N₂, (N₁.factorization p : ℝ) * Real.log p =
+      Real.log (N₁ : ℝ) :=
+    sum_factorization_log_eq_of_subset (Nat.pos_of_ne_zero h₁)
+      (Finset.subset_union_left : N₁.primeFactors ⊆ gaussianPairPlaces N₁ N₂)
+  have hsum2 : ∑ p ∈ gaussianPairPlaces N₁ N₂, (N₂.factorization p : ℝ) * Real.log p =
+      Real.log (N₂ : ℝ) :=
+    sum_factorization_log_eq_of_subset (Nat.pos_of_ne_zero h₂)
+      (Finset.subset_union_right : N₂.primeFactors ⊆ gaussianPairPlaces N₁ N₂)
   calc
     ∑ p ∈ gaussianPairPlaces N₁ N₂, diagLoss 1 (gaussianPairPlaceExp N₁ N₂ p) lam
         ≤ ∑ p ∈ gaussianPairPlaces N₁ N₂,
