@@ -571,9 +571,8 @@ theorem AffineGlueSpec.quotient_tripleTrans_comm (S : AffineGlueSpec)
       quotientAwayHom_algebraMap (I i) (S.e i j) x,
       IsLocalization.Away.awayToAwayRight_eq]
     dsimp only [quotientTripleHom, Localization.awayLift, AffineGlueSpec.quotient]
-    rw [IsLocalization.Away.lift_eq (S := Localization.Away (S.e i j * S.e i k))
-      (S.e i j * S.e i k) (quotientTripleHom_unit S I hI i j k) x]
-    rfl
+    exact (IsLocalization.Away.lift_eq (S := Localization.Away (S.e i j * S.e i k))
+      (S.e i j * S.e i k) (quotientTripleHom_unit S I hI i j k) x).symm
   change (S.quotient I hI).tripleTrans i j k
       (quotientTripleHom S I hI j k i
         (algebraMap (S.R j) (Localization.Away (S.e j k * S.e j i)) r)) =
@@ -1495,7 +1494,6 @@ theorem p2GlueToProjectiveSpace_preimage_coordinateOpen (k : Type) [CommRing k] 
   rw [PrimeSpectrum.mem_basicOpen]
   change (p2CoordEquiv k j) (ProjectiveSpace.coordinateRatio k (Fin 3) j i) ∉ y.asIdeal ↔ _
   rw [p2CoordEquiv_ratio]
-  rfl
 
 /-- The glued 3-chart scheme `p2Base k` is isomorphic to Aglib's native `ProjectiveSpace k (Fin 3)`. -/
 instance p2GlueToProjectiveSpace_isIso (k : Type) [CommRing k] :
@@ -2727,7 +2725,9 @@ def bundleZ2Trans (k : Type) [CommRing k] (m : ℕ) (i j : Fin 3) :
             (baseIncl k (baseElem k i l)) := by
         intro l
         by_cases hl : l = j
-        · rw [hl, dehomP2_X_self, map_one]; exact (map_one _).trans (bU2_mul_bE2 k i j).symm
+        · rw [hl, dehomP2_X_self]
+          refine (congrArg _ (map_one (baseIncl k))).trans ?_
+          exact (map_one _).trans (bU2_mul_bE2 k i j).symm
         · have hl' : (p2OtherIdx j ((p2OtherIdx j).symm ⟨l, hl⟩)).1 = l :=
             congrArg Subtype.val ((p2OtherIdx j).apply_symm_apply ⟨l, hl⟩)
           rw [← hl', dehomP2_X_other, baseIncl_X]
@@ -3555,10 +3555,10 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
       rw [coeff_monomial]
       by_cases h1 : (Finsupp.single (0 : Fin 2) (u 1) + Finsupp.single (1 : Fin 2) (u 2)) =
           Finsupp.single (0 : Fin 2) (w 1) + Finsupp.single (1 : Fin 2) (w 2)
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         by_cases h2 : u = w
-        · rw [if_pos h2]; subst h2; rfl
-        · rw [if_neg h2]; exfalso; apply h2
+        · rw [ite_eq_left h2]; subst h2; rfl
+        · rw [ite_eq_right h2]; exfalso; apply h2
           have c0 := DFunLike.congr_fun h1 0
           have c1 := DFunLike.congr_fun h1 1
           simp only [Finsupp.add_apply, Finsupp.single_eq_same,
@@ -3571,10 +3571,10 @@ theorem homogFromP2_dehomP2_zero (k : Type) [CommRing k] (n : ℕ)
           · change u 0 = w 0; omega
           · change u 1 = w 1; omega
           · change u 2 = w 2; omega
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         by_cases h2 : u = w
-        · rw [if_pos h2]; exfalso; apply h1; subst h2; rfl
-        · rw [if_neg h2]
+        · rw [ite_eq_left h2]; exfalso; apply h1; subst h2; rfl
+        · rw [ite_eq_right h2]
     refine (Finset.sum_congr rfl hterm).trans ?_
     rw [Finset.sum_ite_eq' F.support w]
     split_ifs with hmem
@@ -4076,39 +4076,48 @@ def weierstrassSigma (k : Type) [CommRing k] (m : ℕ)
               (evalZeroFiber k))
             (bundleElem k (i, 1) (j, 1))
             hunit_ev
+        let aB : MvPolynomial (Fin 2) k →+* Localization.Away (baseElem k i j) :=
+          algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (baseElem k i j))
+        let aF : MvPolynomial (Fin 4) k →+* Localization.Away (bundleElem k (i, 1) (j, 1)) :=
+          algebraMap (MvPolynomial (Fin 4) k) (Localization.Away (bundleElem k (i, 1) (j, 1)))
+        let aFj : MvPolynomial (Fin 4) k →+* Localization.Away (bundleElem k (j, 1) (i, 1)) :=
+          algebraMap (MvPolynomial (Fin 4) k) (Localization.Away (bundleElem k (j, 1) (i, 1)))
         have hcomm_q : σLoc.comp (quotientAwayHom (weierstrassIdeal k f g (i, 1))
               (bundleElem k (i, 1) (j, 1))) = evLoc := by
           apply IsLocalization.ringHom_ext (M := Submonoid.powers (bundleElem k (i, 1) (j, 1)))
-          ext p
+          refine RingHom.ext fun p => ?_
           simp only [RingHom.comp_apply, quotientAwayHom_algebraMap, σLoc, evLoc,
             IsLocalization.Away.lift_eq, sigmaChartHom_mk]
-        rw [show σLoc (quotientAwayHom _ _
-              (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _ (X idx)))) =
-              evLoc (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _ (X idx))) from
+        rw [show σLoc (quotientAwayHom (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1))
+              (bundleTrans k m (i, 1) (j, 1) (aFj (X idx)))) =
+              evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X idx))) from
           RingHom.congr_fun hcomm_q _]
+        have hbE : evLoc (bE k (i, 1) (j, 1)) = aB (baseElem k i j) := by
+          dsimp only [bE, evLoc, aB]
+          rw [IsLocalization.Away.lift_eq (S := Localization.Away (bundleElem k (i, 1) (j, 1)))
+            _ hunit_ev, RingHom.comp_apply, evalZeroFiber_baseIncl]
         have hbu : evLoc (bU k (i, 1) (j, 1)) = baseUnit k i j := by
           have h0 := congrArg evLoc (bU_mul_bE k (i, 1) (j, 1))
-          rw [map_mul, map_one] at h0
-          have hbE : evLoc (bE k (i, 1) (j, 1)) = algebraMap _ _ (baseElem k i j) := by
-            simp [bE, evLoc, IsLocalization.Away.lift_eq]
-          rw [hbE] at h0
+          rw [map_mul, map_one, hbE] at h0
           calc evLoc (bU k (i, 1) (j, 1))
-              = evLoc (bU k (i, 1) (j, 1)) * (algebraMap _ _ (baseElem k i j) * baseUnit k i j) := by
-                  rw [mul_comm (algebraMap _ _ _), baseUnit_mul_baseElem, mul_one]
-            _ = (evLoc (bU k (i, 1) (j, 1)) * algebraMap _ _ (baseElem k i j)) * baseUnit k i j := by
-                  ring
+              = evLoc (bU k (i, 1) (j, 1)) * (aB (baseElem k i j) * baseUnit k i j) := by
+                  rw [mul_comm (aB (baseElem k i j)), baseUnit_mul_baseElem, mul_one]
+            _ = (evLoc (bU k (i, 1) (j, 1)) * aB (baseElem k i j)) * baseUnit k i j := by
+                  rw [mul_assoc]
             _ = baseUnit k i j := by rw [h0, one_mul]
-        have hfe2 : evLoc (algebraMap _ _ (fiberElem k 1 (p2OtherIdx 1 0).1)) = 0 := by
-          change evLoc (algebraMap _ _ (fiberDehom k 1 (X (p2OtherIdx 1 0).1))) = 0
-          rw [fiberDehom_X_other]
-          simp [evLoc, IsLocalization.Away.lift_eq]
-        have hfe3 : evLoc (algebraMap _ _ (fiberElem k 1 (p2OtherIdx 1 1).1)) = 0 := by
-          change evLoc (algebraMap _ _ (fiberDehom k 1 (X (p2OtherIdx 1 1).1))) = 0
-          rw [fiberDehom_X_other]
-          simp [evLoc, IsLocalization.Away.lift_eq]
+        have hfe2 : evLoc (aF (fiberElem k 1 (p2OtherIdx 1 0).1)) = 0 := by
+          rw [show (p2OtherIdx 1 0).1 = (0 : Fin 3) from rfl, fiberElem_1_0]
+          dsimp only [evLoc, aF]
+          rw [IsLocalization.Away.lift_eq (S := Localization.Away (bundleElem k (i, 1) (j, 1)))
+            _ hunit_ev, RingHom.comp_apply, evalZeroFiber_X2, map_zero]
+        have hfe3 : evLoc (aF (fiberElem k 1 (p2OtherIdx 1 1).1)) = 0 := by
+          rw [show (p2OtherIdx 1 1).1 = (2 : Fin 3) from rfl, fiberElem_1_2]
+          dsimp only [evLoc, aF]
+          rw [IsLocalization.Away.lift_eq (S := Localization.Away (bundleElem k (i, 1) (j, 1)))
+            _ hunit_ev, RingHom.comp_apply, evalZeroFiber_X3, map_zero]
         fin_cases idx
         · change baseTrans k i j (algebraMap (MvPolynomial (Fin 2) k) _ (evalZeroFiber k (X (0 : Fin 4)))) =
-            evLoc (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _ (X (0 : Fin 4))))
+            evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X (0 : Fin 4))))
           rw [show evalZeroFiber k (X 0) = X 0 by simp [evalZeroFiber],
             baseTrans_algebraMap, bundleTrans_algebraMap]
           simp only [baseChartToOverlap, bundleChartToOverlap, eval₂Hom_X', map_mul, hbu]
@@ -4118,7 +4127,7 @@ def weierstrassSigma (k : Type) [CommRing k] (m : ℕ)
               _ hunit_ev _,
             RingHom.comp_apply, evalZeroFiber_baseIncl]
         · change baseTrans k i j (algebraMap (MvPolynomial (Fin 2) k) _ (evalZeroFiber k (X (1 : Fin 4)))) =
-            evLoc (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _ (X (1 : Fin 4))))
+            evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X (1 : Fin 4))))
           rw [show evalZeroFiber k (X 1) = X 1 by simp [evalZeroFiber],
             baseTrans_algebraMap, bundleTrans_algebraMap]
           simp only [baseChartToOverlap, bundleChartToOverlap, eval₂Hom_X', map_mul, hbu]
@@ -4128,18 +4137,18 @@ def weierstrassSigma (k : Type) [CommRing k] (m : ℕ)
               _ hunit_ev _,
             RingHom.comp_apply, evalZeroFiber_baseIncl]
         · change baseTrans k i j (algebraMap (MvPolynomial (Fin 2) k) _ (evalZeroFiber k (X (2 : Fin 4)))) =
-            evLoc (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _ (X (2 : Fin 4))))
+            evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X (2 : Fin 4))))
           rw [evalZeroFiber_X2, map_zero, map_zero, bundleTrans_algebraMap]
           simp only [bundleChartToOverlap, eval₂Hom_X', map_mul, hfe2, mul_zero]
         · change baseTrans k i j (algebraMap (MvPolynomial (Fin 2) k) _ (evalZeroFiber k (X (3 : Fin 4)))) =
-            evLoc (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _ (X (3 : Fin 4))))
+            evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X (3 : Fin 4))))
           rw [evalZeroFiber_X3, map_zero, map_zero, bundleTrans_algebraMap]
           simp only [bundleChartToOverlap, eval₂Hom_X', map_mul, hfe3, mul_zero]
     rw [← Category.assoc, hl, Category.assoc, ← DW.glue_condition (i, 1) (j, 1),
       ← Category.assoc (DW.t (i, 1) (j, 1)),
       ← Category.assoc (Spec.map (CommRingCat.ofHom σLoc)),
       ← hr]
-    simp only [Category.assoc]
+    rw [Category.assoc, Category.assoc]
   exact fun ⟨i, j⟩ => hcompat i j
 
 @[reassoc (attr := simp)]
@@ -4602,67 +4611,82 @@ theorem secH_transition (k : Type) [CommRing k] (m : ℕ)
           baseIncl k (dehomP2 k j g) * X 3 ^ 2))) :=
     (bundleGlueSpec k m).quotient_φ_algebraMap (weierstrassIdeal k f g)
       (weierstrassIdeal_compat k m hf hg) (i, 1) (j, 1) _
-  rw [hsecH]
-  refine hφ.trans ?_
-  change qij (bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k) _
-      (1 - baseIncl k (dehomP2 k j f) * X 2 * X 3 -
-        baseIncl k (dehomP2 k j g) * X 3 ^ 2))) =
-    algebraMap (secChartRing k f g i)
-      (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-        (bundleElem k (i, 1) (j, 1)))) (secH k f g i)
-  simp only [map_sub, map_one, map_mul, map_pow, bundleTrans_algebraMap]
-  rw [bundleChartToOverlap_baseIncl_dehomP2_homogeneous k m (i, 1) (j, 1) hf,
-    bundleChartToOverlap_baseIncl_dehomP2_homogeneous k m (i, 1) (j, 1) hg,
-    ← hfe0, ← hfe2,
-    bundleChartToOverlap_fiberElem k m (i, 1) (j, 1) 0,
-    bundleChartToOverlap_fiberElem k m (i, 1) (j, 1) 2,
-    hfe0, hfe2]
-  have hbu : bU k (i, 1) (j, 1) * bE k (i, 1) (j, 1) = 1 := bU_mul_bE k (i, 1) (j, 1)
-  have hf_term :
-      (bU k (i, 1) (j, 1) ^ (4 * m) * algebraMap _ _ (baseIncl k (dehomP2 k i f))) *
+  have hsecHi : secH k f g i =
+      Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+        (1 - baseIncl k (dehomP2 k i f) * X 2 * X 3 -
+          baseIncl k (dehomP2 k i g) * X 3 ^ 2) := by
+    simp [secH, secU, secV]
+  have htrans :
+      bundleTrans k m (i, 1) (j, 1) (algebraMap (MvPolynomial (Fin 4) k)
+          (Localization.Away (bundleElem k (j, 1) (i, 1)))
+          (1 - baseIncl k (dehomP2 k j f) * X 2 * X 3 -
+            baseIncl k (dehomP2 k j g) * X 3 ^ 2)) =
+        algebraMap (MvPolynomial (Fin 4) k)
+          (Localization.Away (bundleElem k (i, 1) (j, 1)))
+          (1 - baseIncl k (dehomP2 k i f) * X 2 * X 3 -
+            baseIncl k (dehomP2 k i g) * X 3 ^ 2) := by
+    let alg : MvPolynomial (Fin 4) k →+* Localization.Away (bundleElem k (i, 1) (j, 1)) :=
+      algebraMap (MvPolynomial (Fin 4) k) (Localization.Away (bundleElem k (i, 1) (j, 1)))
+    rw [bundleTrans_algebraMap]
+    simp only [map_sub, map_one, map_mul, map_pow]
+    rw [bundleChartToOverlap_baseIncl_dehomP2_homogeneous k m (i, 1) (j, 1) hf,
+      bundleChartToOverlap_baseIncl_dehomP2_homogeneous k m (i, 1) (j, 1) hg,
+      ← hfe0, ← hfe2,
+      bundleChartToOverlap_fiberElem k m (i, 1) (j, 1) 0,
+      bundleChartToOverlap_fiberElem k m (i, 1) (j, 1) 2,
+      hfe0, hfe2]
+    have hbu : bU k (i, 1) (j, 1) * bE k (i, 1) (j, 1) = 1 := bU_mul_bE k (i, 1) (j, 1)
+    have hfv_one : fV k (i, 1) (j, 1) = 1 := by
+      have h := fV_mul_fE k (i, 1) (j, 1)
+      simpa [fE, hfe1] using h
+    have hf_term :
+        (bU k (i, 1) (j, 1) ^ (4 * m) * alg (baseIncl k (dehomP2 k i f))) *
+          (bE k (i, 1) (j, 1) ^ (3 * m) * bU k (i, 1) (j, 1) ^ (2 * m) * fV k (i, 1) (j, 1) *
+            alg (X 2)) *
+          (bE k (i, 1) (j, 1) ^ (3 * m) * bU k (i, 1) (j, 1) ^ 0 * fV k (i, 1) (j, 1) *
+            alg (X 3)) =
+        alg (baseIncl k (dehomP2 k i f)) * alg (X 2) * alg (X 3) := by
+      have hkill : bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m) *
+          bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m) = 1 := by
+        have h1 : bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m) =
+            bU k (i, 1) (j, 1) ^ (6 * m) := by rw [← pow_add]; congr 1; ring
+        have h2 : bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m) =
+            bE k (i, 1) (j, 1) ^ (6 * m) := by rw [← pow_add]; congr 1; ring
+        calc _ = (bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m)) *
+                (bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m)) := by ring
+          _ = (bU k (i, 1) (j, 1) * bE k (i, 1) (j, 1)) ^ (6 * m) := by rw [h1, h2, mul_pow]
+          _ = 1 := by rw [hbu, one_pow]
+      simp only [pow_zero, mul_one, hfv_one]
+      calc _ = (bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m) *
+                bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m)) *
+                (alg (baseIncl k (dehomP2 k i f)) * alg (X 2) * alg (X 3)) := by ring
+        _ = _ := by rw [hkill, one_mul]
+    have hg_term :
+        (bU k (i, 1) (j, 1) ^ (6 * m) * alg (baseIncl k (dehomP2 k i g))) *
+          (bE k (i, 1) (j, 1) ^ (3 * m) * bU k (i, 1) (j, 1) ^ 0 * fV k (i, 1) (j, 1) *
+            alg (X 3)) ^ 2 =
+        alg (baseIncl k (dehomP2 k i g)) * alg (X 3) ^ 2 := by
+      have hkill : bU k (i, 1) (j, 1) ^ (6 * m) * (bE k (i, 1) (j, 1) ^ (3 * m)) ^ 2 = 1 := by
+        have h2 : (bE k (i, 1) (j, 1) ^ (3 * m)) ^ 2 = bE k (i, 1) (j, 1) ^ (6 * m) := by
+          rw [← pow_mul]; congr 1; ring
+        rw [h2, ← mul_pow, hbu, one_pow]
+      simp only [pow_zero, mul_one, hfv_one]
+      calc _ = (bU k (i, 1) (j, 1) ^ (6 * m) * (bE k (i, 1) (j, 1) ^ (3 * m)) ^ 2) *
+                (alg (baseIncl k (dehomP2 k i g)) * alg (X 3) ^ 2) := by ring
+        _ = _ := by rw [hkill, one_mul]
+    change (1 - (bU k (i, 1) (j, 1) ^ (4 * m) * alg (baseIncl k (dehomP2 k i f))) *
         (bE k (i, 1) (j, 1) ^ (3 * m) * bU k (i, 1) (j, 1) ^ (2 * m) * fV k (i, 1) (j, 1) *
-          algebraMap _ _ (X 2)) *
+          alg (X 2)) *
         (bE k (i, 1) (j, 1) ^ (3 * m) * bU k (i, 1) (j, 1) ^ 0 * fV k (i, 1) (j, 1) *
-          algebraMap _ _ (X 3)) =
-      algebraMap _ _ (baseIncl k (dehomP2 k i f)) * algebraMap _ _ (X 2) * algebraMap _ _ (X 3) := by
-    have hkill : bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m) *
-        bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m) = 1 := by
-      have h1 : bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m) =
-          bU k (i, 1) (j, 1) ^ (6 * m) := by rw [← pow_add]; congr 1; ring
-      have h2 : bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m) =
-          bE k (i, 1) (j, 1) ^ (6 * m) := by rw [← pow_add]; congr 1; ring
-      calc _ = (bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m)) *
-              (bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m)) := by ring
-        _ = (bU k (i, 1) (j, 1) * bE k (i, 1) (j, 1)) ^ (6 * m) := by rw [h1, h2, mul_pow]
-        _ = 1 := by rw [hbu, one_pow]
-    have hfv_one : fV k (i, 1) (j, 1) = 1 := by
-      have h := fV_mul_fE k (i, 1) (j, 1)
-      simpa [fE, hfe1] using h
-    simp only [weightExp, pow_zero, mul_one, hfv_one]
-    calc _ = (bU k (i, 1) (j, 1) ^ (4 * m) * bU k (i, 1) (j, 1) ^ (2 * m) *
-              bE k (i, 1) (j, 1) ^ (3 * m) * bE k (i, 1) (j, 1) ^ (3 * m)) *
-              (algebraMap _ _ (baseIncl k (dehomP2 k i f)) * algebraMap _ _ (X 2) * algebraMap _ _ (X 3)) := by ring
-      _ = _ := by rw [hkill, one_mul]
-  have hg_term :
-      (bU k (i, 1) (j, 1) ^ (6 * m) * algebraMap _ _ (baseIncl k (dehomP2 k i g))) *
+          alg (X 3)) -
+      (bU k (i, 1) (j, 1) ^ (6 * m) * alg (baseIncl k (dehomP2 k i g))) *
         (bE k (i, 1) (j, 1) ^ (3 * m) * bU k (i, 1) (j, 1) ^ 0 * fV k (i, 1) (j, 1) *
-          algebraMap _ _ (X 3)) ^ 2 =
-      algebraMap _ _ (baseIncl k (dehomP2 k i g)) * algebraMap _ _ (X 3) ^ 2 := by
-    have hkill : bU k (i, 1) (j, 1) ^ (6 * m) * (bE k (i, 1) (j, 1) ^ (3 * m)) ^ 2 = 1 := by
-      have h2 : (bE k (i, 1) (j, 1) ^ (3 * m)) ^ 2 = bE k (i, 1) (j, 1) ^ (6 * m) := by
-        rw [← pow_mul]; congr 1; ring
-      rw [h2, ← mul_pow, hbu, one_pow]
-    have hfv_one : fV k (i, 1) (j, 1) = 1 := by
-      have h := fV_mul_fE k (i, 1) (j, 1)
-      simpa [fE, hfe1] using h
-    simp only [weightExp, pow_zero, mul_one, hfv_one]
-    calc _ = (bU k (i, 1) (j, 1) ^ (6 * m) * (bE k (i, 1) (j, 1) ^ (3 * m)) ^ 2) *
-              (algebraMap _ _ (baseIncl k (dehomP2 k i g)) * algebraMap _ _ (X 3) ^ 2) := by
-              ring
-      _ = _ := by rw [hkill, one_mul]
-  rw [hf_term, hg_term]
-  simp only [qij, map_sub, map_one, map_mul, map_pow, quotientAwayHom_algebraMap,
-    secH, secU, secV]
+          alg (X 3)) ^ 2) =
+      1 - alg (baseIncl k (dehomP2 k i f)) * alg (X 2) * alg (X 3) -
+        alg (baseIncl k (dehomP2 k i g)) * alg (X 3) ^ 2
+    rw [hf_term, hg_term]
+  rw [hsecH, hsecHi]
+  exact hφ.trans ((congrArg qij htrans).trans (quotientAwayHom_algebraMap _ _ _))
 
 /-- Transition law for the section generator `u = x/y` across all 3 charts:
 `u_j = (x_j / x_i)^m * u_i = u_{ij}^{-m} * u_i` (so `I_σ / I_σ² ≅ 𝒪(m) = L` and
@@ -5138,10 +5162,14 @@ theorem secLocalDivV_ker_eq_pow (k : Type) [CommRing k] (f g : MvPolynomial (Fin
     (B := CommRingCat.of (secLocalRing k f g i ⧸ Iv))
     (Ideal.Quotient.mk Iv) Iv Ideal.mk_ker Ideal.Quotient.mk_surjective
   apply idealSheafData_eq_of_top_map'
+  change Ideal.map gΓ ((secLocalDivV k f g i).ker.ideal U₀) =
+      Ideal.map gΓ (((secLocalDivU k f g i).ker ^ 3).ideal U₀)
   have e1 : (((secLocalDivU k f g i).ker ^ 3).ideal U₀).map gΓ =
       ((secLocalDivU k f g i).ker.ideal U₀).map gΓ ^ 3 :=
     map_pow (Ideal.mapHom gΓ) ((secLocalDivU k f g i).ker.ideal U₀) 3
-  rw [hkv, e1, hku]
+  have hku' : Ideal.map gΓ ((secLocalDivU k f g i).ker.ideal U₀) = Iu := hku
+  have hkv' : Ideal.map gΓ ((secLocalDivV k f g i).ker.ideal U₀) = Iv := hkv
+  rw [hkv', e1, hku']
   exact secLocal_span_V_eq_pow k f g i
 
 /-- **`div(z) = 3 · σ` as `Scheme.IdealSheafData` on `Spec T_i`** across all 3 base charts

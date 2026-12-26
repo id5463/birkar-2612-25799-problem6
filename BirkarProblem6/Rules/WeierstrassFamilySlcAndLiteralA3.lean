@@ -1516,6 +1516,59 @@ theorem minOpens46_preimage_le {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
   intro q hq hbad
   exact hq (nonMinimalBaseSet46_image_subset φ F G ⟨q, hbad, rfl⟩)
 
+/-- Given two injective ring homomorphisms from an integral domain `A₀` into integral domains
+`B₀, C₀`, there exists a common field extension `Ω` containing `FractionRing B₀` and
+`FractionRing C₀` compatibly over `A₀`. -/
+private lemma exists_amalgam_field {A₀ B₀ C₀ : Type u} [CommRing A₀] [CommRing B₀] [CommRing C₀]
+    [IsDomain A₀] [IsDomain B₀] [IsDomain C₀]
+    (fAB : A₀ →+* B₀) (fAC : A₀ →+* C₀)
+    (hfAB : Function.Injective fAB) (hfAC : Function.Injective fAC) :
+    ∃ (Ω : Type u) (_ : Field Ω) (ιB : FractionRing B₀ →+* Ω) (ιC : FractionRing C₀ →+* Ω),
+      ∀ a : A₀,
+        ιB (algebraMap B₀ (FractionRing B₀) (fAB a)) =
+          ιC (algebraMap C₀ (FractionRing C₀) (fAC a)) := by
+  let K : Type u := FractionRing A₀
+  let E : Type u := FractionRing B₀
+  let L : Type u := FractionRing C₀
+  let fAE : A₀ →+* E := (algebraMap B₀ E).comp fAB
+  have hfAE_u : ∀ y : nonZeroDivisors A₀, IsUnit (fAE y) := fun y => by
+    have hy : fAB y ≠ 0 := fun h0 =>
+      mem_nonZeroDivisors_iff_ne_zero.mp y.2 (hfAB (h0.trans fAB.map_zero.symm))
+    exact IsLocalization.map_units E ⟨fAB y, mem_nonZeroDivisors_iff_ne_zero.mpr hy⟩
+  let fKE : K →+* E := IsLocalization.lift hfAE_u
+  let fAL : A₀ →+* L := (algebraMap C₀ L).comp fAC
+  have hfAL_u : ∀ y : nonZeroDivisors A₀, IsUnit (fAL y) := fun y => by
+    have hy : fAC y ≠ 0 := fun h0 =>
+      mem_nonZeroDivisors_iff_ne_zero.mp y.2 (hfAC (h0.trans fAC.map_zero.symm))
+    exact IsLocalization.map_units L ⟨fAC y, mem_nonZeroDivisors_iff_ne_zero.mpr hy⟩
+  let fKL : K →+* L := IsLocalization.lift hfAL_u
+  let : Algebra K E := fKE.toAlgebra
+  let : Algebra K L := fKL.toAlgebra
+  have : Nontrivial (TensorProduct K E L) :=
+    Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_isDomain K E L
+      fKE.injective fKL.injective
+  obtain ⟨M, hMmax, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal (TensorProduct K E L)) bot_ne_top
+  have : M.IsMaximal := hMmax
+  let Ω : Type u := TensorProduct K E L ⧸ M
+  let instF : Field Ω := Ideal.Quotient.field M
+  let ιE : E →+* Ω := (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeLeftRingHom
+  let ιL : L →+* Ω := (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeRight.toRingHom
+  have hcomm_K : ∀ x : K, ιE (fKE x) = ιL (fKL x) := by
+    intro x
+    have hc := (Algebra.TensorProduct.includeRight (R := K) (A := E) (B := L)).commutes x
+    change Ideal.Quotient.mk M (Algebra.TensorProduct.includeLeftRingHom (algebraMap K E x)) =
+      Ideal.Quotient.mk M
+        (Algebra.TensorProduct.includeRight (R := K) (A := E) (B := L) (algebraMap K L x))
+    rw [hc, Algebra.TensorProduct.algebraMap_apply]
+    rfl
+  refine ⟨Ω, instF, ιE, ιL, fun a => ?_⟩
+  have h1 : fKL (algebraMap A₀ K a) = algebraMap C₀ L (fAC a) :=
+    IsLocalization.lift_eq (M := nonZeroDivisors A₀) hfAL_u a
+  have h2 : fKE (algebraMap A₀ K a) = algebraMap B₀ E (fAB a) :=
+    IsLocalization.lift_eq (M := nonZeroDivisors A₀) hfAE_u a
+  rw [← h1, ← h2]
+  exact hcomm_K (algebraMap A₀ K a)
+
 /-- **Exact base-change invariance of `minOpens46`** for homogeneous pairs `(F, G)` under any
 ring homomorphism `φ : R →+* S` (proved via faithful flatness of residue-field extensions using
 `Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_isDomain`). -/
@@ -1546,11 +1599,6 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
     Ideal.Quotient.isDomain (I := p.asIdeal) (hI := p.isPrime)
   have : IsDomain (S ⧸ q.asIdeal) :=
     Ideal.Quotient.isDomain (I := q.asIdeal) (hI := (q : PrimeSpectrum S).isPrime)
-  let E : Type u := FractionRing A
-  let K : Type u := FractionRing (R ⧸ p.asIdeal)
-  let L : Type u := FractionRing (S ⧸ q.asIdeal)
-  let evA : MvPolynomial ι R →+* E :=
-    (algebraMap A E).comp (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal)
   let evAq : R ⧸ p.asIdeal →+* A :=
     Ideal.Quotient.lift p.asIdeal
       ((Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal).comp MvPolynomial.C)
@@ -1565,12 +1613,6 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
       change Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.C r) = 0 at hx
       rw [Ideal.Quotient.eq_zero_iff_mem, ← Ideal.mem_comap, hb_over] at hx
       exact Ideal.Quotient.eq_zero_iff_mem.mpr hx
-  let fRpE : R ⧸ p.asIdeal →+* E := (algebraMap A E).comp evAq
-  have hfRpE_u : ∀ y : nonZeroDivisors (R ⧸ p.asIdeal), IsUnit (fRpE y) := fun y => by
-    have hy : evAq y ≠ 0 := fun h0 =>
-      mem_nonZeroDivisors_iff_ne_zero.mp y.2 (hevAq_inj (by rw [h0, map_zero]))
-    exact IsLocalization.map_units E ⟨evAq y, mem_nonZeroDivisors_iff_ne_zero.mpr hy⟩
-  let fKE : K →+* E := IsLocalization.lift hfRpE_u
   let fRpSq : R ⧸ p.asIdeal →+* S ⧸ q.asIdeal :=
     Ideal.Quotient.lift p.asIdeal ((Ideal.Quotient.mk q.asIdeal).comp φ) (fun r hr => by
       rw [RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem]
@@ -1583,130 +1625,71 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
       change Ideal.Quotient.mk q.asIdeal (φ r) = 0 at hx
       rw [Ideal.Quotient.eq_zero_iff_mem] at hx
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (hp_eq.symm ▸ Ideal.mem_comap.mpr hx)
-  let fRpL : R ⧸ p.asIdeal →+* L := (algebraMap (S ⧸ q.asIdeal) L).comp fRpSq
-  have hfRpL_u : ∀ y : nonZeroDivisors (R ⧸ p.asIdeal), IsUnit (fRpL y) := fun y => by
-    have hy : fRpSq y ≠ 0 := fun h0 =>
-      mem_nonZeroDivisors_iff_ne_zero.mp y.2 (hfRpSq_inj (by rw [h0, map_zero]))
-    exact IsLocalization.map_units L ⟨fRpSq y, mem_nonZeroDivisors_iff_ne_zero.mpr hy⟩
-  let fKL : K →+* L := IsLocalization.lift hfRpL_u
-  have hfKE_inj : Function.Injective fKE := by
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors (R ⧸ p.asIdeal)) x
-    have hmul : fKE (algebraMap (R ⧸ p.asIdeal) K s * IsLocalization.mk' K a s) = 0 := by
-      rw [map_mul, hx, mul_zero]
-    rw [IsLocalization.mk'_spec', IsLocalization.lift_eq] at hmul
-    have ha0 : evAq a = 0 := IsFractionRing.injective A E (by rwa [map_zero])
-    have ha : a = 0 := hevAq_inj (by rwa [map_zero])
-    rw [ha]
-    exact IsLocalization.mk'_zero s
-  have hfKL_inj : Function.Injective fKL := by
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors (R ⧸ p.asIdeal)) x
-    have hmul : fKL (algebraMap (R ⧸ p.asIdeal) K s * IsLocalization.mk' K a s) = 0 := by
-      rw [map_mul, hx, mul_zero]
-    rw [IsLocalization.mk'_spec', IsLocalization.lift_eq] at hmul
-    have ha0 : fRpSq a = 0 := IsFractionRing.injective (S ⧸ q.asIdeal) L (by rwa [map_zero])
-    have ha : a = 0 := hfRpSq_inj (by rwa [map_zero])
-    rw [ha]
-    exact IsLocalization.mk'_zero s
-  let : Algebra K E := fKE.toAlgebra
-  let : Algebra K L := fKL.toAlgebra
-  have : Nontrivial (TensorProduct K E L) :=
-    Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_isDomain K E L
-      hfKE_inj hfKL_inj
-  obtain ⟨M, hMmax, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal (TensorProduct K E L)) bot_ne_top
-  have : M.IsMaximal := hMmax
-  let Ω : Type u := TensorProduct K E L ⧸ M
-  let : Field Ω := Ideal.Quotient.field M
-  let ιE : E →+* Ω := (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeLeftRingHom
-  let ιL : L →+* Ω := (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeRight.toRingHom
-  have hcomm_K : ∀ x : K, ιE (fKE x) = ιL (fKL x) := by
-    intro x
-    have hc := (Algebra.TensorProduct.includeRight (R := K) (A := E) (B := L)).commutes x
-    change Ideal.Quotient.mk M (Algebra.TensorProduct.includeLeftRingHom (algebraMap K E x)) =
-      Ideal.Quotient.mk M
-        (Algebra.TensorProduct.includeRight (R := K) (A := E) (B := L) (algebraMap K L x))
-    rw [hc, Algebra.TensorProduct.algebraMap_apply]
-    rfl
-  let ψS : S →+* Ω := ιL.comp ((algebraMap (S ⧸ q.asIdeal) L).comp (Ideal.Quotient.mk q.asIdeal))
+  obtain ⟨Ω, _, ιE, ιL, hcomm⟩ := exists_amalgam_field evAq fRpSq hevAq_inj hfRpSq_inj
+  let evA : MvPolynomial ι R →+* FractionRing A :=
+    (algebraMap A (FractionRing A)).comp (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal)
+  let ψS : S →+* Ω :=
+    ιL.comp ((algebraMap (S ⧸ q.asIdeal) (FractionRing (S ⧸ q.asIdeal))).comp
+      (Ideal.Quotient.mk q.asIdeal))
   have hker_ψS : RingHom.ker ψS = q.asIdeal := by
     ext s
     rw [RingHom.mem_ker]
-    change ιL (algebraMap (S ⧸ q.asIdeal) L (Ideal.Quotient.mk q.asIdeal s)) = 0 ↔ _
+    change ιL (algebraMap (S ⧸ q.asIdeal) (FractionRing (S ⧸ q.asIdeal))
+      (Ideal.Quotient.mk q.asIdeal s)) = 0 ↔ _
     rw [map_eq_zero_iff ιL ιL.injective,
-      map_eq_zero_iff _ (IsFractionRing.injective (S ⧸ q.asIdeal) L),
+      map_eq_zero_iff _ (IsFractionRing.injective (S ⧸ q.asIdeal) (FractionRing (S ⧸ q.asIdeal))),
       Ideal.Quotient.eq_zero_iff_mem]
   have hψ_comp : ψS.comp φ = ιE.comp (evA.comp MvPolynomial.C) := by
     ext r
-    have h1 : fKL (algebraMap (R ⧸ p.asIdeal) K (Ideal.Quotient.mk p.asIdeal r)) =
-        algebraMap (S ⧸ q.asIdeal) L (Ideal.Quotient.mk q.asIdeal (φ r)) := by
-      simpa only [fKL, fRpL, fRpSq, RingHom.comp_apply, Ideal.Quotient.lift_mk] using
-        IsLocalization.lift_eq (M := nonZeroDivisors (R ⧸ p.asIdeal)) hfRpL_u
-          (Ideal.Quotient.mk p.asIdeal r)
-    have h2 : fKE (algebraMap (R ⧸ p.asIdeal) K (Ideal.Quotient.mk p.asIdeal r)) =
-        evA (MvPolynomial.C r) := by
-      simpa only [fKE, fRpE, evAq, evA, RingHom.comp_apply, Ideal.Quotient.lift_mk] using
-        IsLocalization.lift_eq (M := nonZeroDivisors (R ⧸ p.asIdeal)) hfRpE_u
-          (Ideal.Quotient.mk p.asIdeal r)
-    change ιL (algebraMap (S ⧸ q.asIdeal) L (Ideal.Quotient.mk q.asIdeal (φ r))) =
-      ιE (evA (MvPolynomial.C r))
-    rw [← h1, ← h2, hcomm_K]
+    have h1 : fRpSq (Ideal.Quotient.mk p.asIdeal r) = Ideal.Quotient.mk q.asIdeal (φ r) :=
+      Ideal.Quotient.lift_mk _ _
+    have h2 : evAq (Ideal.Quotient.mk p.asIdeal r) =
+        Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.C r) :=
+      Ideal.Quotient.lift_mk _ _
+    have hc := (hcomm (Ideal.Quotient.mk p.asIdeal r)).symm
+    rw [h1, h2] at hc
+    exact hc
   let a : ι → Ω := fun i => ιE (evA (MvPolynomial.X i))
   have ha0 : a i₀ ≠ 0 := by
     intro h0
-    have h1 : evA (MvPolynomial.X i₀) = 0 := ιE.injective (by simpa only [map_zero] using h0)
+    have h1 : algebraMap A (FractionRing A)
+        (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.X i₀)) = 0 :=
+      ιE.injective (h0.trans ιE.map_zero.symm)
     have h2 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.X i₀) = 0 :=
-      IsFractionRing.injective A E (by
-        have h1' : algebraMap A E
-            (Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.X i₀)) = 0 := by
-          simpa only [evA, RingHom.comp_apply] using h1
-        rw [h1', map_zero])
+      IsFractionRing.injective A (FractionRing A)
+        (h1.trans (algebraMap A (FractionRing A)).map_zero.symm)
     exact hi₀ (Ideal.Quotient.eq_zero_iff_mem.mp h2)
   let b' := projPointOfTuple ψS a i₀ ha0
+  have hcomp_eq : ιE.comp evA =
+      MvPolynomial.eval₂Hom (ιE.comp (evA.comp MvPolynomial.C)) a := by
+    apply MvPolynomial.ringHom_ext
+    · intro r; rw [MvPolynomial.eval₂Hom_C]; rfl
+    · intro i; rw [MvPolynomial.eval₂Hom_X']; rfl
+  have hvan : ∀ {P : MvPolynomial ι R} {d : ℕ}, P.IsHomogeneous d →
+      P ∈ b.asHomogeneousIdeal → MvPolynomial.map φ P ∈ b'.asHomogeneousIdeal := by
+    intro P d hP hmem
+    refine (projPointOfTuple_mem_iff_of_isHomogeneous ψS a i₀ ha0 (hP.map φ)).mpr ?_
+    rw [MvPolynomial.eval₂_map, hψ_comp]
+    have hfac : MvPolynomial.eval₂ (ιE.comp (evA.comp MvPolynomial.C)) a P = ιE (evA P) :=
+      (congrArg (fun f : MvPolynomial ι R →+* Ω => f P) hcomp_eq).symm
+    rw [hfac]
+    have hq0 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal P = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+    have hz : evA P = 0 :=
+      (congrArg (algebraMap A (FractionRing A)) hq0).trans
+        (algebraMap A (FractionRing A)).map_zero
+    rw [hz]
+    exact ιE.map_zero
   refine ⟨b', ?_, ?_⟩
   · change nonMinimalProjSet46 (MvPolynomial.map φ F) (MvPolynomial.map φ G) ⊆
       b'.asHomogeneousIdeal
     rintro P (⟨α, hα, rfl⟩ | ⟨α, hα, rfl⟩)
     · rw [mvHasseDeriv_map]
-      obtain ⟨e, he⟩ := mvHasseDeriv_exists_isHomogeneous α hF
-      refine (projPointOfTuple_mem_iff_of_isHomogeneous ψS a i₀ ha0 (he.map φ)).mpr ?_
-      rw [MvPolynomial.eval₂_map, hψ_comp]
-      have hfac : MvPolynomial.eval₂ (ιE.comp (evA.comp MvPolynomial.C)) a (mvHasseDeriv α F) =
-          ιE (evA (mvHasseDeriv α F)) := by
-        have hcomp_eq : ιE.comp evA =
-            MvPolynomial.eval₂Hom (ιE.comp (evA.comp MvPolynomial.C)) a := by
-          apply MvPolynomial.ringHom_ext
-          · intro r; rw [MvPolynomial.eval₂Hom_C]; rfl
-          · intro i; rw [MvPolynomial.eval₂Hom_X']; rfl
-        exact (congrArg (fun f => f (mvHasseDeriv α F)) hcomp_eq).symm
-      rw [hfac]
-      have hmem : mvHasseDeriv α F ∈ b.asHomogeneousIdeal := hb (Or.inl ⟨α, hα, rfl⟩)
-      have hz : evA (mvHasseDeriv α F) = 0 := by
-        have hq0 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (mvHasseDeriv α F) = 0 :=
-          Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-        simp only [evA, RingHom.comp_apply, hq0, map_zero]
-      rw [hz, map_zero]
+      obtain ⟨_, he⟩ := mvHasseDeriv_exists_isHomogeneous α hF
+      exact hvan he (hb (Or.inl ⟨α, hα, rfl⟩))
     · rw [mvHasseDeriv_map]
-      obtain ⟨e, he⟩ := mvHasseDeriv_exists_isHomogeneous α hG
-      refine (projPointOfTuple_mem_iff_of_isHomogeneous ψS a i₀ ha0 (he.map φ)).mpr ?_
-      rw [MvPolynomial.eval₂_map, hψ_comp]
-      have hfac : MvPolynomial.eval₂ (ιE.comp (evA.comp MvPolynomial.C)) a (mvHasseDeriv α G) =
-          ιE (evA (mvHasseDeriv α G)) := by
-        have hcomp_eq : ιE.comp evA =
-            MvPolynomial.eval₂Hom (ιE.comp (evA.comp MvPolynomial.C)) a := by
-          apply MvPolynomial.ringHom_ext
-          · intro r; rw [MvPolynomial.eval₂Hom_C]; rfl
-          · intro i; rw [MvPolynomial.eval₂Hom_X']; rfl
-        exact (congrArg (fun f => f (mvHasseDeriv α G)) hcomp_eq).symm
-      rw [hfac]
-      have hmem : mvHasseDeriv α G ∈ b.asHomogeneousIdeal := hb (Or.inr ⟨α, hα, rfl⟩)
-      have hz : evA (mvHasseDeriv α G) = 0 := by
-        have hq0 : Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (mvHasseDeriv α G) = 0 :=
-          Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-        simp only [evA, RingHom.comp_apply, hq0, map_zero]
-      rw [hz, map_zero]
+      obtain ⟨_, he⟩ := mvHasseDeriv_exists_isHomogeneous α hG
+      exact hvan he (hb (Or.inr ⟨α, hα, rfl⟩))
   · apply PrimeSpectrum.ext
     rw [projPointOfTuple_toSpec_asIdeal, hker_ψS]
 
@@ -1867,6 +1850,7 @@ theorem weierstrassSmoothOrNodalOpensOver_eq_zeroLocus_compl (R : Type u) [CommR
     p' ∉ PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
         Set (MvPolynomial (Fin 2) R))
   rw [PrimeSpectrum.mem_zeroLocus, Set.pair_subset_iff, not_and_or]
+  exact Iff.rfl
 
 /-- The open smooth-or-nodal locus `S_{I_0 ∪ I_1} = D(f) ∪ D(g) ⊆ Spec ℤ[f, g]`. -/
 abbrev weierstrassSmoothOrNodalOpens : (weierstrassParamScheme.{u}).Opens :=
