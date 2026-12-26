@@ -68,7 +68,7 @@ def p1x1Fac (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) : MvPoly
 
 /-- The overlap generator `e p q` of the charts `p` and `q` in the coordinate ring of chart `p`:
 `U_p ∩ U_q = D(e p q) ⊂ U_p`. -/
-abbrev p1x1Elem (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) : MvPolynomial (Fin 2) k :=
+def p1x1Elem (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) : MvPolynomial (Fin 2) k :=
   p1x1Fac k p q 0 * p1x1Fac k p q 1
 
 /-- `p1x1Elem` splits over the two factors, in either order. -/
@@ -145,7 +145,8 @@ private theorem p1x1Sub_elem_mul (k : Type) [CommRing k] (p q s : Fin 2 → Fin 
     intro r
     by_cases h1 : q r = s r
     · rw [show p1x1Fac k q s r = (1 : MvPolynomial (Fin 2) k) from by simp [p1x1Fac, h1],
-        map_one, one_mul, ← h1]
+        map_one, one_mul,
+        show p1x1Fac k p q r = p1x1Fac k p s r from by simp [p1x1Fac, h1]]
     · rw [show p1x1Fac k q s r = X r from by simp [p1x1Fac, h1],
         show p1x1Sub k p q (X r) = p1x1Coord k p q r from by simp [p1x1Sub]]
       by_cases h2 : p r = q r
@@ -155,14 +156,15 @@ private theorem p1x1Sub_elem_mul (k : Type) [CommRing k] (p q s : Fin 2 → Fin 
           show p1x1Fac k p q r = (1 : MvPolynomial (Fin 2) k) from by simp [p1x1Fac, h2],
           map_one, mul_one,
           show p1x1Fac k p s r = X r from by
-            simp [p1x1Fac, show ¬ p r = s r from by rw [h2]; exact h1]]
+            rw [p1x1Fac, if_neg (show ¬ p r = s r from by rw [h2]; exact h1)]]
       · rw [show p1x1Coord k p q r = p1x1InvX k p q r from by simp [p1x1Coord, h2],
           show p1x1Fac k p q r = X r from by simp [p1x1Fac, h2],
           p1x1InvX_mul k p q r h2,
           show p1x1Fac k p s r = (1 : MvPolynomial (Fin 2) k) from by
-            simp [p1x1Fac, hkey (q r) (p r) (s r) h2.symm h1],
+            rw [p1x1Fac, if_pos (hkey (q r) (p r) (s r) (Ne.symm h2) h1)],
           map_one]
-  rw [p1x1Elem, p1x1Elem, p1x1Elem, map_mul, map_mul, map_mul, ← hfac 0, ← hfac 1]
+  dsimp only [p1x1Elem]
+  rw [map_mul, map_mul, map_mul, ← hfac 0, ← hfac 1]
   ac_rfl
 
 /-- The transition homomorphism `k[U_q ∩ U_p] →+* k[U_p ∩ U_q]` of the four-chart cover of
@@ -172,8 +174,9 @@ private theorem p1x1Sub_elem_isUnit (k : Type) [CommRing k] (p q : Fin 2 → Fin
   refine isUnit_iff_exists_inv.mpr
     ⟨algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q)) (p1x1Elem k p q),
       ?_⟩
-  rw [p1x1Sub_elem_mul k p q p]
-  simp [p1x1Elem, p1x1Fac]
+  have h1 : p1x1Elem k p p = (1 : MvPolynomial (Fin 2) k) := by simp [p1x1Elem, p1x1Fac]
+  rw [p1x1Sub_elem_mul k p q p, h1]
+  exact map_one (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q)))
 
 /-- The transition ring homomorphism `k[U_q ∩ U_p] →+* k[U_p ∩ U_q]` of the four-chart cover of
 `ℙ¹ × ℙ¹`: it inverts the coordinate of every factor in which the two charts differ. -/
@@ -246,8 +249,9 @@ theorem p1x1Phi_invSelf (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) :
   have h3 : p1x1Sub k p q (p1x1Elem k q p) *
       algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
         (p1x1Elem k p q) = 1 := by
-    rw [p1x1Sub_elem_mul k p q p]
-    simp [p1x1Elem, p1x1Fac]
+    have h1 : p1x1Elem k p p = (1 : MvPolynomial (Fin 2) k) := by simp [p1x1Elem, p1x1Fac]
+    rw [p1x1Sub_elem_mul k p q p, h1]
+    exact map_one (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q)))
   calc p1x1Phi k p q (IsLocalization.Away.invSelf
         (S := Localization.Away (p1x1Elem k q p)) (p1x1Elem k q p))
       = p1x1Phi k p q (IsLocalization.Away.invSelf
@@ -289,6 +293,7 @@ abbrev p1x1GlueSpec (k : Type) [CommRing k] : AffineGlueSpec where
     · intro c
       simp [p1x1Phi_algebraMap_C]
     · intro r
+      simp only [RingHom.comp_apply, RingHom.id_apply]
       rw [p1x1Phi_algebraMap_X k q p r]
       have hfac : ∀ x : Fin 2,
           p1x1Sub k p q (p1x1Fac k q p x) =
@@ -500,7 +505,7 @@ theorem p1x1GlueSpec_hcocycle (k : Type) [CommRing k]
   exact RingHom.congr_fun hhom z
 
 /-- The glued `Scheme.GlueData` of `ℙ¹ × ℙ¹` from the four affine charts `Spec k[X 0, X 1]`. -/
-def p1x1Glue (k : Type) [CommRing k] : Scheme.GlueData.{0} :=
+abbrev p1x1Glue (k : Type) [CommRing k] : Scheme.GlueData.{0} :=
   (p1x1GlueSpec k).toGlueData (p1x1GlueSpec_hcocycle k)
 
 /-- **The scheme `ℙ¹ × ℙ¹` over `k`**, glued from the four affine charts of `p1x1Glue`. -/
