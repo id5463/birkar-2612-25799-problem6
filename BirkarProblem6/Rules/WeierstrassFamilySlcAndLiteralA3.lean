@@ -1678,8 +1678,8 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
         have hcomp_eq : ιE.comp evA =
             MvPolynomial.eval₂Hom (ιE.comp (evA.comp MvPolynomial.C)) a := by
           apply MvPolynomial.ringHom_ext
-          · intro r; simp
-          · intro i; simp [a]
+          · intro r; rw [MvPolynomial.eval₂Hom_C]; rfl
+          · intro i; rw [MvPolynomial.eval₂Hom_X']; rfl
         exact (congrArg (fun f => f (mvHasseDeriv α F)) hcomp_eq).symm
       rw [hfac]
       have hmem : mvHasseDeriv α F ∈ b.asHomogeneousIdeal := hb (Or.inl ⟨α, hα, rfl⟩)
@@ -1697,8 +1697,8 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
         have hcomp_eq : ιE.comp evA =
             MvPolynomial.eval₂Hom (ιE.comp (evA.comp MvPolynomial.C)) a := by
           apply MvPolynomial.ringHom_ext
-          · intro r; simp
-          · intro i; simp [a]
+          · intro r; rw [MvPolynomial.eval₂Hom_C]; rfl
+          · intro i; rw [MvPolynomial.eval₂Hom_X']; rfl
         exact (congrArg (fun f => f (mvHasseDeriv α G)) hcomp_eq).symm
       rw [hfac]
       have hmem : mvHasseDeriv α G ∈ b.asHomogeneousIdeal := hb (Or.inr ⟨α, hα, rfl⟩)
@@ -1861,10 +1861,10 @@ theorem weierstrassSmoothOrNodalOpensOver_eq_zeroLocus_compl (R : Type u) [CommR
       (PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
         Set (MvPolynomial (Fin 2) R)))ᶜ := by
   ext p
-  change (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ∉ p.asIdeal ∨
-      (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∉ p.asIdeal ↔
-    (p : PrimeSpectrum (MvPolynomial (Fin 2) R)) ∉
-      PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
+  let p' : PrimeSpectrum (MvPolynomial (Fin 2) R) := p
+  change (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) ∉ p'.asIdeal ∨
+      (MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ∉ p'.asIdeal ↔
+    p' ∉ PrimeSpectrum.zeroLocus ({MvPolynomial.X 0, MvPolynomial.X 1} :
         Set (MvPolynomial (Fin 2) R))
   rw [PrimeSpectrum.mem_zeroLocus, Set.pair_subset_iff, not_and_or]
 
@@ -2020,7 +2020,7 @@ private theorem basicOpen_sup_eq_minOpens46_aux {R : Type u} [CommRing R] (f g :
               P1Coord.{u} →₀ ℕ) p1T.{u}) 3 : R) :=
           Finsupp.prod_single_index (by simp)
         rw [hsg]
-        simp [show Nat.choose (1 + 3) 3 = 4 by decide]
+        simp
       · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_zero, mul_zero]
     have h4t : MvPolynomial.C (4 : R) * MvPolynomial.X p1T.{u} ∈ b.asHomogeneousIdeal :=
       hb (Or.inl ⟨Finsupp.single p1T.{u} 3, by rw [Finsupp.degree_single]; decide, hdF3.symm⟩)
@@ -2086,7 +2086,8 @@ private theorem basicOpen_sup_eq_minOpens46_aux {R : Type u} [CommRing R] (f g :
         have hmapF : MvPolynomial.map ψ F = MvPolynomial.X p1T.{u} ^ 4 := by
           simp [F, hf0]
         rw [← MvPolynomial.eval_map, ← mvHasseDeriv_map, hmapF]
-        have hne_dvd : MvPolynomial.X p1T.{u} ^ 4 ∣ MvPolynomial.X p1T.{u} ^ 4 := dvd_rfl
+        have hne_dvd : (MvPolynomial.X p1T.{u} : MvPolynomial P1Coord.{u} K) ^ 4 ∣
+            MvPolynomial.X p1T.{u} ^ 4 := dvd_rfl
         have hLfix : mvTaylor a (MvPolynomial.X p1T.{u}) = MvPolynomial.X p1T.{u} := by
           simp [mvTaylor, a, p1S_ne_p1T.{u}.symm]
         rw [← mvTaylor_coeff]
@@ -2100,7 +2101,8 @@ private theorem basicOpen_sup_eq_minOpens46_aux {R : Type u} [CommRing R] (f g :
         have hmapG : MvPolynomial.map ψ G = MvPolynomial.X p1T.{u} ^ 6 := by
           simp [G, hg0]
         rw [← MvPolynomial.eval_map, ← mvHasseDeriv_map, hmapG]
-        have hne_dvd : MvPolynomial.X p1T.{u} ^ 6 ∣ MvPolynomial.X p1T.{u} ^ 6 := dvd_rfl
+        have hne_dvd : (MvPolynomial.X p1T.{u} : MvPolynomial P1Coord.{u} K) ^ 6 ∣
+            MvPolynomial.X p1T.{u} ^ 6 := dvd_rfl
         have hLfix : mvTaylor a (MvPolynomial.X p1T.{u}) = MvPolynomial.X p1T.{u} := by
           simp [mvTaylor, a, p1S_ne_p1T.{u}.symm]
         rw [← mvTaylor_coeff]
@@ -2280,7 +2282,7 @@ abbrev shortWeierstrassCurve {R : Type u} [CommRing R] (f g : R) : WeierstrassCu
 /-- On a smooth `I_0` short Weierstrass fiber (`Δ(f, g) ≠ 0`, `2 ≠ 0`, `3 ≠ 0`), no prime ideal
 of `affineRing W` contains both partial derivatives. -/
 theorem weierstrass_smooth_I0_no_singular_prime {k : Type u} [Field k]
-    (h2 : (2 : k) ≠ 0) (h3 : (3 : k) ≠ 0) {f g : k}
+    (h2 : (2 : k) ≠ 0) (_h3 : (3 : k) ≠ 0) {f g : k}
     (hΔ : weierstrassDiscriminant f g ≠ 0)
     (p : PrimeSpectrum (affineRing (shortWeierstrassCurve f g))) :
     ¬ (affineGradientX (shortWeierstrassCurve f g) ∈ p.asIdeal ∧
