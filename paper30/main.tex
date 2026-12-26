@@ -49,15 +49,15 @@
 
 \begin{document}
 
-\title{Weierstrass 椭圆 Calabi--Yau 上的截面--判别式除子规则\\
-\large 算术张量几何、判别式高度与函子规则的稳定性及唯一性}
+\title{判别式的三恒等式与统一阈值定理\\
+\large 算术张量几何、弦论（Weierstrass 椭圆 Calabi--Yau）及其他应用}
 \author{工作稿}
 \date{2026 年 12 月}
 
 \maketitle
 
 \begin{abstract}
-Birkar 在 \cite{Birkar2026} 中提出了函子除子规则的一般纲领（Problem~(6)）：在适当的源类上为每个源对象指派有效除子，使其满足目标归属、同构不变与基变换三条要求，并给出小参数下的一致 klt 或 slc 阈值。本文在最短 Weierstrass 椭圆 Calabi--Yau 类上研究规则 $D_c=\sigma+c\,\pi^*\DD$（$c>0$），并以判别式 $\DD=4f^3+27g^2$ 的\textbf{三对象关系}串联全篇：\textcircled{1} 几何判别除子 $\pi^*\DD$ 与 \textcircled{2} Sylvester 呈现余核 $\Fitt_0(\coker\Phi)=(\DD)$（及 Smith 标准形 $\prod d_j$）\textbf{严格相等}，对给定加权中心 $w$ 精确给出阈值 $A(w)/w(\DD)$（参数乘 $c$ 时除以 $c$，且受零截面 $t<1$ 约束）；而 \textcircled{2} 到 \textcircled{3} 算术张量高度比较（$\mathrm{diagLoss}$ / \texttt{ColdPrice} / \texttt{Price.arch}）则是\textbf{单向可控界而非恒等}——在抽象 $q=1$ \texttt{PriceInput} 上锐紧，但在 $q=5$ Sylvester 呈现上存在精确 $2/5$ 松弛（$II^*$ 处 $1/(180m+150)<1/(72m+60)$、$k(t)/\PP^1_k$ 上 $12n$ 对 $30n$）与盒上渐近比值 $5/3$，且受余维 $1$ 盲区 No-Go 制约（\S\ref{sec:hmtc}）。在几何与模论侧，我们给出 $D_c$ 的受限 (A3) 及 $I_0\cup I_1$ 开子基上的字面量词 (A3) 与逐纤维 slc（\S\ref{sec:axioms}）；给出余维 $2$ $(4,6)$ 碰撞的精确天花板 $1/(72m+60)$ 与有界恢复值 $1/636$（\S\ref{sec:threshold}）；在 $\mathbb A^m,\PP^m,\PP^1,\PP^2$ 上无黑箱证出特征 $0$ 标量判别式边界的精确双向刻画 $\DD_0\neq\lambda h^6\iff$ 有限纤维（\S\ref{sec:numerics}、\S\ref{sec:formal}）；在概形层建成 $X_{f,g}\subset\PP_{\PP^2_k}(\OO\oplus\OO(2m)\oplus\OO(3m))$ 及其 $\sigma,\pi,\operatorname{div}(v)=3\sigma$ 与 $\OO_P(1)$ 推前，把去标记定理的剩余几何前提进一步收束（\S\ref{sec:demark}）；并证明高维情形 Birkar 的射流与余核机制恒给出零规则（定理~\ref{thm:E}）。截至提交 \texttt{1e6c2f0}（PR~\#70--\#76，CI 运行号 51925345631），全部可形式化结论已通过 Lean~4 零自定义公理审计（扫描 395 文件、审计 1708 条声明），并列明三层诚实边界（表~\ref{tab:atg-tiers}、\S\ref{sec:formal}）。
+本文以判别式 $\DD=4f^3+27g^2$ 的三条恒等式与统一阈值公式为核心，以算术张量几何（ATG）为主要语言，并在弦论的 Weierstrass 椭圆 Calabi--Yau 上给出应用；Birkar \cite{Birkar2026} 的 Problem~(6) 仅是其中一个应用。背景：Birkar 提出了函子除子规则的一般纲领（Problem~(6)）：在适当的源类上为每个源对象指派有效除子，使其满足目标归属、同构不变与基变换三条要求，并给出小参数下的一致 klt 或 slc 阈值。本文在最短 Weierstrass 椭圆 Calabi--Yau 类上研究规则 $D_c=\sigma+c\,\pi^*\DD$（$c>0$），并以判别式 $\DD=4f^3+27g^2$ 的\textbf{三对象关系}串联全篇：\textcircled{1} 几何判别除子 $\pi^*\DD$ 与 \textcircled{2} Sylvester 呈现余核 $\Fitt_0(\coker\Phi)=(\DD)$（及 Smith 标准形 $\prod d_j$）\textbf{严格相等}，对给定加权中心 $w$ 精确给出阈值 $A(w)/w(\DD)$（参数乘 $c$ 时除以 $c$，且受零截面 $t<1$ 约束）；而 \textcircled{2} 到 \textcircled{3} 算术张量高度比较（$\mathrm{diagLoss}$ / \texttt{ColdPrice} / \texttt{Price.arch}）则是\textbf{单向可控界而非恒等}——在抽象 $q=1$ \texttt{PriceInput} 上锐紧，但在 $q=5$ Sylvester 呈现上存在精确 $2/5$ 松弛（$II^*$ 处 $1/(180m+150)<1/(72m+60)$、$k(t)/\PP^1_k$ 上 $12n$ 对 $30n$）与盒上渐近比值 $5/3$，且受余维 $1$ 盲区 No-Go 制约（\S\ref{sec:hmtc}）。在几何与模论侧，我们给出 $D_c$ 的受限 (A3) 及 $I_0\cup I_1$ 开子基上的字面量词 (A3) 与逐纤维 slc（\S\ref{sec:axioms}）；给出余维 $2$ $(4,6)$ 碰撞的精确天花板 $1/(72m+60)$ 与有界恢复值 $1/636$（\S\ref{sec:threshold}）；在 $\mathbb A^m,\PP^m,\PP^1,\PP^2$ 上无黑箱证出特征 $0$ 标量判别式边界的精确双向刻画 $\DD_0\neq\lambda h^6\iff$ 有限纤维（\S\ref{sec:numerics}、\S\ref{sec:formal}）；在概形层建成 $X_{f,g}\subset\PP_{\PP^2_k}(\OO\oplus\OO(2m)\oplus\OO(3m))$ 及其 $\sigma,\pi,\operatorname{div}(v)=3\sigma$ 与 $\OO_P(1)$ 推前，把去标记定理的剩余几何前提进一步收束（\S\ref{sec:demark}）；并证明高维情形 Birkar 的射流与余核机制恒给出零规则（定理~\ref{thm:E}）。截至提交 \texttt{1e6c2f0}（PR~\#70--\#76，CI 运行号 51925345631），全部可形式化结论已通过 Lean~4 零自定义公理审计（扫描 395 文件、审计 1708 条声明），并列明三层诚实边界（表~\ref{tab:atg-tiers}、\S\ref{sec:formal}）。
 \end{abstract}
 
 \tableofcontents
@@ -66,7 +66,9 @@ Birkar 在 \cite{Birkar2026} 中提出了函子除子规则的一般纲领（Pro
 \section{引论}
 \label{sec:intro}
 
-\subsection{问题与主线}
+\subsection{主线：三恒等式与统一阈值公式}
+
+本文的核心是对判别式 $\DD=4f^3+27g^2$ 证明的三条恒等式——\textcircled{1} $\pi^*\DD$、\textcircled{2} $\Fitt_0(\coker\Phi)=(\DD)$、\textcircled{3} 算术张量高度比较——及由它们导出的统一阈值公式 $A(w)/w(\DD)$。算术张量几何（ATG）提供 \textcircled{3} 的语言，弦论（Weierstrass 椭圆 Calabi--Yau）提供几何实例，Birkar 的 Problem~(6) 只是其中一个应用。该应用的背景如下。\par\medskip
 
 Birkar 的 arXiv:2612.25799 \cite{Birkar2026} 提出如下一般问题（其 Problem~(6)）：在许多变体构成的源类 $\mathfrak F$ 上，构造一族与源对象一一对应的有效除子——称函子除子规则——要求它在源类的目标中取值（目标归属）、与源对象的同构相容（同构不变）、并对源类的基变换成立（divisorial 基变换），还要求存在与源无关的正数 $\delta$ 使得对任意 $0<t<\delta$ 该除子连同边界一起给出 klt 或 slc 对，即所谓一致阈值。文中同时给出两类实现手段：余核（cokernel）机制（\cite{Birkar2026} 的 \S4.4），即从某个评估态射的 Fitting 理想读出有效除子；以及射流（jet）评估机制（\cite{Birkar2026} 的 \S6.10--\S6.11），即用截面的高阶射流构成的 Wronskian 行列式给出除子。文末明确指出，这些问题指向一个远超其射流构造的纲领。
 
@@ -137,6 +139,160 @@ D_c=\sigma+c\,\pi^*\DD,\qquad c\in\QQ_{>0}.
 \subsection{结构安排}
 
 \S\ref{sec:setup} 给出设定与几何前提；\S\ref{sec:axioms} 定义规则并证明三条公理（含 $I_0\cup I_1$ 字面量词 A3 与逐纤维 slc）；\S\ref{sec:threshold} 给出局部与余维 $2$ 稳定性阈值；\S\ref{sec:hmtc} 以 $\DD$ 的三对象链条为核心建立算术张量几何统一框架（60/60 \texttt{ERH/Price}、锐紧性与 $2/5$、$5/3$ 松弛、$C=1/4$ 三阶超行列式、盲区 No-Go、$k(t)/\PP^1_k$ 乘积公式与三层边界表）；\S\ref{sec:demark} 证明去标记定理并说明概形层模型与剩余接口；\S\ref{sec:numerics} 收集判别式的数值与三张量坍缩、射流/余核的零规则、算例与 $\DD_0\neq\lambda h^6$ 双向边界；\S\ref{sec:conclusion} 收束并列出真正剩余的开放问题；\S\ref{sec:formal} 为形式化账单；参考文献在文末。
+
+% =====================================================================
+\section{核心：判别式三恒等式与算术张量几何（ATG）}
+\label{sec:hmtc}
+{\sloppy
+
+上一节的局部加权计算给出精确但依赖于逐个奇点爆破的阈值。本章以判别式 $\DD=4f^3+27g^2$ 的\textbf{三对象链条}为核心，把算术张量几何（ATG）升格为贯穿全稿的统一框架：同一套从 \cite{OpenAIMath}（\texttt{25d68c07}）完整引入的 \texttt{ERH/\allowbreak{}Price}（60/60 模块，连同依赖共 265 个纯 Mathlib 文件，Apache-2.0）同时承载判别式高度、正特征约化、三阶张量超行列式、余维 $2$ 碰撞斜率、切退化率、$k(t)/\PP^1_k$ 函数域乘积公式与超滤子紧性极限。先陈述全章的总纲——特别区分“严格相等”与“单向松弛”。
+
+\begin{proposition}[判别式三对象关系：前等后松与盲区 No-Go]\label{prop:three-identities}
+对最短 Weierstrass 数据 $(f,g)$ 与判别式 $\DD=4f^3+27g^2$，考察三个对象：
+\[\begin{aligned}
+\text{\textcircled{1}}&\ \pi^*\DD\text{（几何判别除子）}, \\
+\text{\textcircled{2}}&\ \Fitt_0(\coker\Phi)=(\DD)\text{（Sylvester 余核与 SNF）}, \\
+\text{\textcircled{3}}&\ \mathrm{diagLoss}/\text{\texttt{ColdPrice}}/\text{\texttt{Price.arch}}\text{（张量高度比较）}.
+\end{aligned}\]
+则：
+\begin{enumerate}\itemsep1pt
+  \item \textbf{\textcircled{1} $\equiv$ \textcircled{2}（严格相等）：} $x^3+fx+g$ 与 $3x^2+f$ 的 $5\times5$ Sylvester 矩阵 $\Phi_{f,g}$ 满足 $\det\Phi_{f,g}=\DD$ 与 $\Fitt_0(\coker\Phi_{f,g})=(\DD)$；在任何给定加权中心 $w$ 上，对数差异 $A(w)-t\,w(\DD)$ 给出精确阈值 $A(w)/w(\DD)$（参数乘 $c\,\pi^*\DD$ 时为 $A(w)/(c\,w(\DD))$，并受零截面处 $t<1$ 约束）。
+  \item \textbf{\textcircled{2} $\Longrightarrow$ \textcircled{3}（单向可控界，在 $q=5$ 上非恒等）：} 抽象 $q=1$ \texttt{PriceInput} 上阈值 $t_0=(1-\beta)/(b\beta+qH_0)$ 锐紧（命题~\ref{prop:atg-pr75}）；但对 $q=5$ 的 Sylvester 矩阵 $\Phi_{f,g}$，高度比较严格弱于判别式：在 $II^*$ 碰撞处 $1/(180m+150)<1/(72m+60)$（精确 $2/5$ 松弛），在函数域 $k(t)/\PP^1_k$ 上 $12n$ 对 $30n$（精确 $2/5$），在整盒 $|f|,|g|\le M$ 上有渐近比值 $\lim_{M\to\infty}\frac{5\log\sqrt{29+7M^2}}{3\log M+\log 31}=\frac53$。
+  \item \textbf{余维 $1$ 盲区 No-Go 与有界性前提：} 仅控制余维 $1$ 判别式因子的高度比较不能拦住余维 $2$ 的 $(4,6)$ 碰撞（$g_{m+1}$ 反例族）；无界族上不存在与 $m$ 无关的一致正阈值，一致性仅在有界族（如 $m\le8\Rightarrow 1/636$）上恢复。
+\end{enumerate}
+\end{proposition}
+
+\subsection{价格损失、Frobenius 高度与 HMTC 接口}
+
+先记价格侧的两个基本对象。对正权 $w>0$、实向量 $a=(a_1,\dots,a_q)$（$q$ 个分量）与标度 $\lambda>0$，定义价格损失
+\[
+\mathrm{diagLoss}\,w\,a\,\lambda \;=\; w\log q - w\log\sum_{j=1}^{q} e^{-\lambda a_j/w},
+\]
+它非负；当 $\lambda\to0^+$ 时趋于零，一阶导数趋于 $\sum_j a_j/q$，二阶导数为 $-\operatorname{Var}(a)/w\le0$。高度取
+\[
+h=\log\|T\|_F-\tfrac12\log q ,
+\]
+$\|T\|_F$ 是相应整矩阵的 Frobenius 范数。下面的接口即由这两个对象与"同时比较"组成。
+
+\begin{definition}[HMTC 接口]\label{def:hmtc}
+一个\textbf{同时比较数据}由有限位置集 $\mathrm{places}$、损失函数 $\mathrm{loss}_p(\lambda)$（由上述价格损失给出）、高度 $h$ 与常数 $b,\beta$ 组成，满足对一切 $\lambda>0$ 有 $\sum_{p}\mathrm{loss}_p(\lambda)\le\lambda h$。
+\end{definition}
+
+\begin{theorem}[HMTC：由同时比较到阈值]\label{thm:B-hmtc}
+设给定定义~\ref{def:hmtc} 的同时比较数据，则对所有 $0\le t<(1-\beta)/(b\beta+qh)$ 的 $t$，相应小参数稳定性成立（$\lambda$ 与高度 $h$ 的归一化在 \S\ref{sec:formal} 中逐条注明）。
+\end{theorem}
+
+\begin{proof}[证明要点]
+按 $\lambda\to0^+$ 展开 $\mathrm{diagLoss}$：其一阶导数为 $(\sum_j a_j)/q$，二阶导数为 $-\operatorname{Var}(a)/w\le0$，且 $\mathrm{diagLoss}\ge0$；把 $\sum_p\mathrm{loss}_p(\lambda)\le\lambda h$ 中的损失与 $\sum_p a_p$（由 $A\cdot F=1$ 的分解 $D$ 的系数）比较，解出 $t$ 的窗口即得。完整的常数与归一化约定见 \S\ref{sec:formal}。
+\end{proof}
+
+\begin{example}[已形式化底座：$\ZZ$、{$k[t]$} 与完整 \texttt{ColdPrice} 闭包]\label{ex:hmtc-instances}
+(i) $\ZZ$-模型与 $k[t]$-模型：取 Weierstrass 方程与其 $x$-导数的 $5\times5$ Sylvester 矩阵 $\Phi$ 为张量（$\det\Phi=\DD$），Smith 标准形给出逐素数重数 $v_p(d_j)$，同时比较不等式在仓库中无条件审计。
+(ii) \textbf{60/60 \texttt{ERH/Price} 与 \texttt{ColdPrice.exists\_pf} 闭包}（PR~\#70--\#73）：在 \texttt{ColdPrice\allowbreak{}Weierstrass\allowbreak{}Bridge} 与 \texttt{ColdPrice\allowbreak{}Residue\allowbreak{}Bridge} 中证出 \texttt{OAI.soft} 与本文 \texttt{softR}/\texttt{diagLoss} 逐项恒等；在任意非零整矩阵、全体 $(f,g)\in\ZZ^2$ 的 $\Phi_{f,g}$、单位等边三角形布局上的三阶 $2\times2\times2$ 张量（含 \texttt{cayleyHyperdet = 5} 而三个 $2\times4$ 展平理想均为 $\top$ 的 \texttt{nondiagTensor3}）上给出无条件有限形式乘积公式；并由 \texttt{Price.Residue} 给出任意素数 $p$ 下的正特征约化单调性 $J(L,T\bmod p)\le H(L,T)$（含 \texttt{nondiagTensor3} 模 $5$ 退化例）。
+\end{example}
+
+\subsection{精确阿基米德高度公式与多位置实例化}
+\label{sec:hmtc-arch}
+
+在 \texttt{ColdPrice.\allowbreak{}ProductFormulaAt} 中，阿基米德项由 \texttt{Price.arch} 给出，其局地范数 \texttt{Price.archEu} 正是欧氏（Frobenius）范数。把这一项在 Weierstrass 家族与三阶张量上显式展开，即可把抽象的乘积公式直接焊死到论文数值与代数族上。
+
+\begin{theorem}[精确 \texttt{Price.arch} 公式与多位置查询]\label{thm:atg-arch}
+在 \texttt{ColdPrice\allowbreak{}Arch\allowbreak{}Bridge} 中无条件证出：
+\begin{enumerate}\itemsep1pt
+  \item \textbf{一般整张量：} 对任意有限指标集 $X$ 与非零 $T\colon X\to\ZZ$，
+  \[
+  \mathrm{Price.arch}(T)=\tfrac12\log\sum_{x\in X} T(x)^2 .
+  \]
+  \item \textbf{Weierstrass Sylvester 族：} 对一切 $(f,g)\in\ZZ^2$，$\|\Phi_{f,g}\|_F^2=29+5f^2+2g^2$，故
+  \[
+  \mathrm{Price.arch}(\Phi_{f,g})=\tfrac12\log(29+5f^2+2g^2) .
+  \]
+  \item \textbf{$y^2=x^3+5$ 的坏素数实例化：} 取 $(f,g)=(0,5)$（$\DD=675=3^3\cdot5^2$）与两个相异有限位置 $s=\{\mathfrak p_3,\mathfrak p_5\}$，则 $\mathrm{Price.arch}(\Phi_{0,5})=\tfrac12\log79$（与 \S\ref{sec:numerics} 逐字一致），且对一切 $t>0$ 存在来自 \texttt{ColdPrice.exists\_pf} 的样本满足
+  \[
+  0\le \sum_{v\in\{\mathfrak p_3,\mathfrak p_5\}}\bigl(P_v(\Phi_{0,5})-H(\Phi_{0,5})\bigr)+t\cdot\tfrac12\log79 .
+  \]
+  \item \textbf{三阶张量自对偶数值：} 对 \texttt{nondiagTensor3} 有 $\|T\|_F^2=5=\mathrm{cayleyHyperdet}(T)$，从而 $\mathrm{Price.arch}(T)=\tfrac12\log5$。
+  \item \textbf{任意数域 $K$ 与 $I_0^*$ 族：} 对任意数域 $K$、代数扩张 $A/\QQ$、嵌入 $i\colon K\to A$、有限单射位置族 $v\colon I\to\mathrm{FinPlace}(K)$ 与任意 $h,u,v_0\in\OO_K$（$4u^3+27v_0^2=1$），模型 $(uh^2,v_0h^3)$ 保持判别式 $\DD=h^6$ 并在 $I$ 上直接满足 \texttt{ColdPrice.\allowbreak{}ProductFormulaAt.\allowbreak{}query} 的加权不等式。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明要点]
+(1) 对 $K=\QQ$，唯一无限位置的权重和为 $1$（\texttt{Place.\allowbreak{}sum\_\allowbreak{}weight\_\allowbreak{}inf}），而 \texttt{Int.\allowbreak{}norm\_\allowbreak{}eq\_\allowbreak{}abs} 给出 $w(T(x))=|T(x)|$，取平方根对数即得 $\tfrac12\log\sum T(x)^2$。(2) 展开 $5\times5$ 矩阵 $\Phi_{f,g}$ 含两个 $1$、三个 $3$（$2+27=29$）、五个 $f$ 与两个 $g$。(3)--(4) 分别代入 $(0,5)$ 与 \texttt{nondiagTensor3}（五个 $1$、三个 $0$），并显式构造 $\mathfrak p_3\neq\mathfrak p_5\in\mathrm{HeightOneSpectrum}(\OO_\QQ)$。(5) 联合 \texttt{scalarDisc\_\allowbreak{}i0star\_\allowbreak{}family\_\allowbreak{}disc}、\texttt{ColdPrice.\allowbreak{}exists\_\allowbreak{}pf} 与 \texttt{ProductFormulaAt.\allowbreak{}query}。
+\end{proof}
+
+\subsection{$r$-重 $II^*$ 的 Sylvester 呈现与 $72m+60$ 权重对接}
+
+\begin{proposition}[$r$-重 $II^*$ 的 Sylvester 呈现与 $72m+60$ 权重对接]\label{prop:codim2-price}
+设 $r\ge2$、$m\ge r-1$，$\Phi_{r,m}=\mathrm{sylvesterCubic}(0,g_{r,m})$ 为 $\QQ[b_0,\dots,b_{r-1}]$ 上的 $5\times5$ Sylvester 呈现矩阵。则：(i) $\det\Phi_{r,m}=\DD_{r,m}=27g_{r,m}^2$ 且 $\Fitt_0(\coker\Phi_{r,m})=(\DD_{r,m})$，在 $r=2$ 处特化为 \texttt{iiStarSylvester}；(ii) 在基权 \texttt{rFoldIIstarBaseWeight} 下，$g_{r,m}$ 加权齐次次数为 $36m+30$、$\DD_{r,m}$ 为 $72m+60$（与 $r$ 无关），且 $\Phi_{r,m}$ 每个元素加权次数 $\le36m+30$；(iii) 在 $r=2$（$m\ge1$）处，$1\times1$ 加权 Fitting 呈现 $(\DD_m)$ 的 \texttt{diagLoss} 在 $\lambda=0$ 的导数恰为 $72m+60$（与宽度 $w>0$ 无关），精确匹配对数差异 $1-(72m+60)u$ 的斜率；而 $5\times5$ Sylvester 比较界 $5(36m+30)=180m+150$ 与 $72m+60$ 之比恒为 $5/2$，从而安全阈值 $1/(180m+150)<1/(72m+60)$ 严格落在 klt 区域内；(iv) 对任意整点 $b\in\ZZ^r$，特化矩阵满足 $\mathrm{Price.arch}(\Phi_{r,m}(b))=\tfrac12\log(29+2g_{r,m}(b)^2)$ 及对应的 \texttt{ColdPrice} 乘积公式。
+\end{proposition}
+
+\begin{proof}
+(i) 由一般恒等式 $\det\Phi_{f,g}=4f^3+27g^2$ 与方阵 $\Fitt_0=(\det)$ 立得；$r=2$ 时逐项核对矩阵元素即得 \texttt{iiStarSylvester}。(ii) 基权之和为 $6(m-(r-2))+6(r-1)=6m+6$，故五次幂乘积项 $\prod b_i^5$ 的加权次数为 $30m+30$；后一因子 $\prod_{i\neq r-1}b_i+b_{r-1}^m$ 的两项加权次数均为 $6m$，相加得 $g_{r,m}$ 加权次数 $36m+30$，从而 $\DD_{r,m}=27g_{r,m}^2$ 为 $72m+60$（独立于 $r$），而 $\Phi_{r,m}$ 其余非零元素为常数 $1,3$（次数 $0$）。(iii) 单项 $a=(72m+60)$ 的 \texttt{diagLoss} 在 $\lambda=0$ 的导数为 $(72m+60)/1=72m+60$，与对数差异 $1-(72m+60)u$ 精确一致；比值 $5(36m+30)/(72m+60)=5/2$，且 $1/(180m+150)<1/(72m+60)$ 使该区间内对数差异严格为正。(iv) 把 $f=0$ 代入定理~\ref{thm:atg-arch}(2) 即得。
+\end{proof}
+
+\subsection{锐紧性、三阶超行列式、盲区 No-Go 与 $k(t)/\PP^1_k$ 乘积公式}
+\label{sec:hmtc-pr75}
+
+为把命题~\ref{prop:three-identities} 中的每一条“等式、松弛、盲区”都在内核中钉死，PR~\#75 新增三个无条件模块（\texttt{HMTCSharpness}、\texttt{ATGFiveGaps}、\texttt{FunctionFieldKTPrice}），给出如下五组结果。
+
+\begin{proposition}[锐紧性、松弛、超行列式与函数域乘积公式]\label{prop:atg-pr75}
+以下结论均已在 Lean~4 中无条件通过公理审计：
+\begin{enumerate}\itemsep1pt
+  \item \textbf{HMTC 阈值与坏位置数的锐紧性（\texttt{HMTCSharpness}）：} 存在极值见证族实现 $t_0=(1-\beta)/(b\beta+qH_0)$ 的精确 \texttt{iff}、\texttt{IsLUB}/\texttt{sSup} 与 lc 阈值 \texttt{IsGreatest}，以及坏位置数上界 $qH_0$ 的精确锐紧性；而在 $II^*$ 族上 $5\times5$ Sylvester 比较给出精确 $5/2$ 松弛（$t_{\mathrm{syl}}=1/(180m+150)<1/(108m+90)<1/(72m+60)$），在整盒 $|f|,|g|\le M$（$M\ge1$）上 $H_\DD=3\log M+\log31<5H_0=\frac52\log(29+7M^2)$ 且
+  \[
+  \lim_{M\to\infty}\frac{5\log\sqrt{29+7M^2}}{3\log M+\log 31}=\frac53 .
+  \]
+  \item \textbf{紧 $C=1/4$ 三阶超行列式（\texttt{ATGFiveGaps}）：} 对任意实 $2\times2\times2$ 张量 $T$ 有紧不等式 $4|\mathrm{cayleyHyperdet}(T)|\le \|T\|_F^4$，等号在对角张量 \texttt{diagTensor3 1} 处取得，并导出紧对数比较与 \texttt{nondiagTensor3} 的高度上界。
+  \item \textbf{余维 $1$ 盲区 No-Go（\texttt{ATGFiveGaps}）：} 切 $II^*$ 族 $g_{m+1}$ 满足一致的余维 $1$ 高度界 $H_0=22$ 与余维 $1$ 阈值 $t_0=(1-\beta)/(b\beta+22)$，但该余维 $1$ 安全区间仍在余维 $2$ 中心处击穿 $(4,6)$ lct；从而不存在从单纯余维 $1$ \texttt{PriceInput} 推到余维 $2$ lct 的一般蕴含。
+  \item \textbf{弱比较接口与张量乘性（\texttt{ATGFiveGaps}）：} 抽象接口 \texttt{WeakSimAdelicInput} 可在有界 Weierstrass 族上显式构造并推出一致余维 $1$ 阈值；Kronecker 积、张量积与张量幂满足 Frobenius 范数乘性、\texttt{Price.arch} 可加性与 $\det(\Phi_{f_1,g_1}\otimes\Phi_{f_2,g_2})=\DD_1^5\DD_2^5$。
+  \item \textbf{$k(t)/\PP^1_k$ 全局函数域乘积公式（\texttt{FunctionFieldKTPrice}）：} 在任意域 $k$ 上建立 $k[t]$ 与 $k(t)$ 的全局乘积公式及秩 $q$ 矩阵 SNF 比较；对次数 $n$ 椭圆曲面族有 $\deg\DD\le12n$、坏纤维计数上界、K3 显式例（$f=-3t^4, g=t^5(t^2+2)$，有限阶和 $14$ 加无穷阶 $10$ 恰为 $24$）、精确 $2/5$ 松弛（$12n/(30n)=2/5$）与一致余维 $1$ 阈值 $t_0=(1-\beta)/(b\beta+12n)$。
+\end{enumerate}
+\end{proposition}
+
+\subsection{退化极限、切退化率、几何宽度与视图凸性}
+
+除了有限形式乘积公式，已引入的 60/60 \texttt{ERH/Price} 还把退化族分析所需的三件工具统一到同一个接口下（均在 \texttt{ColdPrice\allowbreak{}Arch\allowbreak{}Bridge} 注册审计）：
+\begin{itemize}\itemsep1pt
+  \item \textbf{超滤子紧性极限（\texttt{Price.\allowbreak{}Model.\allowbreak{}cold\_limit}）：} 对任意超滤子环模型 $\varphi_i\colon A\to F_i$ 及任意冷价格族 $P_i\in\mathrm{ColdPrice}(F_i)$，必存在极限冷价格 $Q\in\mathrm{ColdPrice}(A)$ 使 $\mathrm{Converges}\,u\,\varphi\,P\,Q$，为参数族退化提供紧性框架。
+  \item \textbf{切价格与约化冷价格（\texttt{Price.\allowbreak{}exists\_\allowbreak{}residue}）：} 在任意约化数据 $(i\colon R\to K,\ j\colon R\to F)$ 与任意 Weierstrass 矩阵 $\Phi_{f,g}$ 上，\texttt{Price/\allowbreak{}Tangent.lean} 通过切价格坍缩极限（内部引理 \texttt{tangent\_le} / \texttt{val\_of\_lift}）给出公开定理 \texttt{weierstrass\_\allowbreak{}sylvester\_\allowbreak{}exists\_\allowbreak{}residue}：存在冷价格 $J\in\mathrm{ColdPrice}(F)$ 使 $J(\Phi_{f,g}\bmod j)\le p(\Phi_{f,g})$。
+  \item \textbf{几何宽度与视图凸性（\texttt{Price.\allowbreak{}Geometry.\allowbreak{}Width}、\texttt{Price.\allowbreak{}View.\allowbreak{}Convex/Sum}）：} 每个平面布局胞腔 $K$ 的高斯宽度满足角积分公式 $K.\mathrm{width}=\int K.\mathrm{support}\,\mathrm d\mathrm{angular}$ 与夹逼 $K.\mathrm{radius}\le K.\mathrm{width}\le\pi\,K.\mathrm{radius}$；冷价格在平面布局上满足次可加性 $\mathrm{cost}(V.\mathrm{map}(f+g))\le\mathrm{cost}(V.\mathrm{map}\,f)+\mathrm{cost}(V.\mathrm{map}\,g)$ 与 \texttt{soft}-折叠上界。
+  \item \textbf{上游超越引擎：} 真正驱动 \texttt{ColdPrice.\allowbreak{}exists\_pf} 构造的 \texttt{Price.\allowbreak{}Height.\allowbreak{}heightObstruction}（对每个含 $i$ 的数域 $K\subset\mathbb C$ 产生满足 \texttt{ThermalPrice.\allowbreak{}Height} 的紧圆锥剖面）已直接注册进 \texttt{Audit.lean}，接受同一门禁审计。
+\end{itemize}
+\par}
+
+\subsection{三层诚实边界与到 \cite{SimAdelic} 的精确差距}
+\label{sec:hmtc-bounds}
+
+为避免把有限形式 \texttt{ColdPrice} 误读为更强的全局概率律，表~\ref{tab:atg-tiers} 把全文结论按形式化与数学依赖严格分为三层。
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}p{2.2cm}p{5.5cm}p{4.1cm}@{}}
+\toprule
+层级 & 代表结论 & 证据 / 状态 \\
+\midrule
+第一层：内核无条件审计 & 规则公理与相对和、三项 \texttt{Ports}、10 Kodaira / 10 del Pezzo 表、余维 $2$ $(4,6)$ 与 $1/636$、$\mathbb A^m/\PP^m/\PP^1/\PP^2$ 特征 $0$ 标量判别式双向边界（PR~\#76）、\texttt{minOpens46} 与 $I_0\cup I_1$ 字面量词 A3 + 逐纤维 slc（PR~\#76）、60/60 \texttt{ERH/Price}（265 文件）、定理~\ref{thm:atg-arch}、命题~\ref{prop:codim2-price}、命题~\ref{prop:atg-pr75}（PR~\#75：\texttt{HMTCSharpness}、\texttt{ATGFiveGaps}、\texttt{FunctionFieldKTPrice}） & Lean~4 零 \texttt{sorry}，仅标准公理（1708 条声明，见 \S\ref{sec:formal}） \\
+\midrule
+第二层：模型或部分残余 & 去标记定理~\ref{thm:C}（概形层 $X_{f,g}\subset\PP_{\PP^2_k}(\OO\oplus\OO(2m)\oplus\OO(3m))$ 及其 $\sigma,\pi,\operatorname{div}(v)=3\sigma$ 已建，剩余 \texttt{NS} 配对与 \texttt{hsecond} 封装在 \texttt{WeierstrassCY3DemarkingResidual}）；一般族受限量词 A3 & 核心代数与概形模型已审计；剩余 \texttt{NS}/\texttt{hsecond} 与全族局稳为开放项 \\
+\midrule
+第三层：外部未形式化前提 & \cite{ATG} Corollary~5.9（不变 Hilbert 空间模谱泛函）、\cite{SimAdelic} Theorem~1.3（单一 Borel 概率律）、Kollár 高维族局稳判据 \cite{KollarModuli} Def--Thm~4.7 与一般 $\mathbb C(B)$ Lang--Néron 定理 \cite{LangNeron1959} & 经典/预印本文献陈述，未在任一 Lean 库中形式化（含原作者与 \texttt{AxiomMath/MMP}） \\
+\bottomrule
+\end{tabular}
+\caption{全文结论与 ATG 通道的三层诚实边界。}
+\label{tab:atg-tiers}
+\end{table}
+
+\begin{remark}[两个外部前提的精确陈述]\label{rem:G-A-statements}
+第三层中仍需显式标注的两条外部陈述是：\cite{ATG} 的 \textbf{Corollary~5.9}（标签 \texttt{modular:\allowbreak{}cor:\allowbreak{}hilbert}，不变 Hilbert 空间上的模谱泛函；支撑为 Lemma~5.6、Proposition~5.7 与 Theorem~5.8）与 \cite{SimAdelic} 的 \textbf{Theorem~1.3}（标签 \texttt{thm:A3}：对每个素数 $p$ 存在与张量无关的 Borel 概率律 $\mu_{\lambda,p}$，使支撑上 $P_\lambda(T)\le H(T)$ 且 $\sum_p\mathbb E_{\lambda,p}[H-P_\lambda]\le\lambda h_\infty(T)$）。从第一层的"逐张量、逐有限位置集的存在性（\texttt{ColdPrice.exists\_pf}）"及有界族上的 \texttt{WeakSimAdelicInput}，到第三层的"单一概率律"，正是当前尚未跨越的数学与形式化鸿沟。
+\end{remark}
+
+\begin{remark}[粗略数值量级]\label{rem:G-A}
+本文的几何阈值（定理~\ref{thm:B-kodaira}--\ref{thm:B-bounded}）不依赖第三层；依赖第三层的只有单一概率律通道。粗略估计下在 $B=\PP^2$ 所得数值仅 $10^{-1347}$ 量级，与局部精确值（$1/60$ 等）差几千个数量级，如实写明以避免误读。
+\end{remark}
+
+\begin{remark}[$-m$-一致不可能]\label{rem:no-uniform}
+命题~\ref{prop:codim2-lct}、定理~\ref{thm:B-bounded}、命题~\ref{prop:codim2-price} 与命题~\ref{prop:atg-pr75}(3) 合起来给出否定性结论：即便无条件接入第三层比较数据，也不能得到与 $m$ 无关的正 $\delta_3$，因为 $1/(180m+150)<1/(72m+60)\to0$ 且余维 $1$ 盲区 No-Go 排除从单纯余维 $1$ 界推到余维 $2$。\S\ref{sec:formal} 中这条有独立 Lean 声明。
+\end{remark}
 
 % =====================================================================
 \section{设定与几何前提}
@@ -436,160 +592,6 @@ $w(F)$、$w(\DD)$ 由代数的加权阶计算给出（$F$ 为 Weierstrass 方程
 \begin{proof}[证明要点]
 把 $t\,D_c=t\,\sigma+t c\,\pi^*\DD$ 代入：纤维上 $\sigma$ 的贡献为 $t>0$、$\DD$ 的贡献为 $t c\le\delta_3$（由 $t<\delta_3/c$）；两项之和落在表~\ref{tab:kodaira} 与命题~\ref{prop:codim2-lct} 给出的窗口内。纤维级与余维 $2$ 级分别是 \S\ref{sec:numerics} 与命题~\ref{prop:codim2-lct} 的计算。族层（把逐纤维提升为族上局部稳定）需要 Kollár 的局部稳定性判据，本文作为开放项列出（\S\ref{sec:conclusion}）。
 \end{proof}
-
-% =====================================================================
-\section{算术张量几何统一框架：判别式三对象链条与 \texttt{ColdPrice}}
-\label{sec:hmtc}
-{\sloppy
-
-上一节的局部加权计算给出精确但依赖于逐个奇点爆破的阈值。本章以判别式 $\DD=4f^3+27g^2$ 的\textbf{三对象链条}为核心，把算术张量几何（ATG）升格为贯穿全稿的统一框架：同一套从 \cite{OpenAIMath}（\texttt{25d68c07}）完整引入的 \texttt{ERH/\allowbreak{}Price}（60/60 模块，连同依赖共 265 个纯 Mathlib 文件，Apache-2.0）同时承载判别式高度、正特征约化、三阶张量超行列式、余维 $2$ 碰撞斜率、切退化率、$k(t)/\PP^1_k$ 函数域乘积公式与超滤子紧性极限。先陈述全章的总纲——特别区分“严格相等”与“单向松弛”。
-
-\begin{proposition}[判别式三对象关系：前等后松与盲区 No-Go]\label{prop:three-identities}
-对最短 Weierstrass 数据 $(f,g)$ 与判别式 $\DD=4f^3+27g^2$，考察三个对象：
-\[\begin{aligned}
-\text{\textcircled{1}}&\ \pi^*\DD\text{（几何判别除子）}, \\
-\text{\textcircled{2}}&\ \Fitt_0(\coker\Phi)=(\DD)\text{（Sylvester 余核与 SNF）}, \\
-\text{\textcircled{3}}&\ \mathrm{diagLoss}/\text{\texttt{ColdPrice}}/\text{\texttt{Price.arch}}\text{（张量高度比较）}.
-\end{aligned}\]
-则：
-\begin{enumerate}\itemsep1pt
-  \item \textbf{\textcircled{1} $\equiv$ \textcircled{2}（严格相等）：} $x^3+fx+g$ 与 $3x^2+f$ 的 $5\times5$ Sylvester 矩阵 $\Phi_{f,g}$ 满足 $\det\Phi_{f,g}=\DD$ 与 $\Fitt_0(\coker\Phi_{f,g})=(\DD)$；在任何给定加权中心 $w$ 上，对数差异 $A(w)-t\,w(\DD)$ 给出精确阈值 $A(w)/w(\DD)$（参数乘 $c\,\pi^*\DD$ 时为 $A(w)/(c\,w(\DD))$，并受零截面处 $t<1$ 约束）。
-  \item \textbf{\textcircled{2} $\Longrightarrow$ \textcircled{3}（单向可控界，在 $q=5$ 上非恒等）：} 抽象 $q=1$ \texttt{PriceInput} 上阈值 $t_0=(1-\beta)/(b\beta+qH_0)$ 锐紧（命题~\ref{prop:atg-pr75}）；但对 $q=5$ 的 Sylvester 矩阵 $\Phi_{f,g}$，高度比较严格弱于判别式：在 $II^*$ 碰撞处 $1/(180m+150)<1/(72m+60)$（精确 $2/5$ 松弛），在函数域 $k(t)/\PP^1_k$ 上 $12n$ 对 $30n$（精确 $2/5$），在整盒 $|f|,|g|\le M$ 上有渐近比值 $\lim_{M\to\infty}\frac{5\log\sqrt{29+7M^2}}{3\log M+\log 31}=\frac53$。
-  \item \textbf{余维 $1$ 盲区 No-Go 与有界性前提：} 仅控制余维 $1$ 判别式因子的高度比较不能拦住余维 $2$ 的 $(4,6)$ 碰撞（$g_{m+1}$ 反例族）；无界族上不存在与 $m$ 无关的一致正阈值，一致性仅在有界族（如 $m\le8\Rightarrow 1/636$）上恢复。
-\end{enumerate}
-\end{proposition}
-
-\subsection{价格损失、Frobenius 高度与 HMTC 接口}
-
-先记价格侧的两个基本对象。对正权 $w>0$、实向量 $a=(a_1,\dots,a_q)$（$q$ 个分量）与标度 $\lambda>0$，定义价格损失
-\[
-\mathrm{diagLoss}\,w\,a\,\lambda \;=\; w\log q - w\log\sum_{j=1}^{q} e^{-\lambda a_j/w},
-\]
-它非负；当 $\lambda\to0^+$ 时趋于零，一阶导数趋于 $\sum_j a_j/q$，二阶导数为 $-\operatorname{Var}(a)/w\le0$。高度取
-\[
-h=\log\|T\|_F-\tfrac12\log q ,
-\]
-$\|T\|_F$ 是相应整矩阵的 Frobenius 范数。下面的接口即由这两个对象与"同时比较"组成。
-
-\begin{definition}[HMTC 接口]\label{def:hmtc}
-一个\textbf{同时比较数据}由有限位置集 $\mathrm{places}$、损失函数 $\mathrm{loss}_p(\lambda)$（由上述价格损失给出）、高度 $h$ 与常数 $b,\beta$ 组成，满足对一切 $\lambda>0$ 有 $\sum_{p}\mathrm{loss}_p(\lambda)\le\lambda h$。
-\end{definition}
-
-\begin{theorem}[HMTC：由同时比较到阈值]\label{thm:B-hmtc}
-设给定定义~\ref{def:hmtc} 的同时比较数据，则对所有 $0\le t<(1-\beta)/(b\beta+qh)$ 的 $t$，相应小参数稳定性成立（$\lambda$ 与高度 $h$ 的归一化在 \S\ref{sec:formal} 中逐条注明）。
-\end{theorem}
-
-\begin{proof}[证明要点]
-按 $\lambda\to0^+$ 展开 $\mathrm{diagLoss}$：其一阶导数为 $(\sum_j a_j)/q$，二阶导数为 $-\operatorname{Var}(a)/w\le0$，且 $\mathrm{diagLoss}\ge0$；把 $\sum_p\mathrm{loss}_p(\lambda)\le\lambda h$ 中的损失与 $\sum_p a_p$（由 $A\cdot F=1$ 的分解 $D$ 的系数）比较，解出 $t$ 的窗口即得。完整的常数与归一化约定见 \S\ref{sec:formal}。
-\end{proof}
-
-\begin{example}[已形式化底座：$\ZZ$、{$k[t]$} 与完整 \texttt{ColdPrice} 闭包]\label{ex:hmtc-instances}
-(i) $\ZZ$-模型与 $k[t]$-模型：取 Weierstrass 方程与其 $x$-导数的 $5\times5$ Sylvester 矩阵 $\Phi$ 为张量（$\det\Phi=\DD$），Smith 标准形给出逐素数重数 $v_p(d_j)$，同时比较不等式在仓库中无条件审计。
-(ii) \textbf{60/60 \texttt{ERH/Price} 与 \texttt{ColdPrice.exists\_pf} 闭包}（PR~\#70--\#73）：在 \texttt{ColdPrice\allowbreak{}Weierstrass\allowbreak{}Bridge} 与 \texttt{ColdPrice\allowbreak{}Residue\allowbreak{}Bridge} 中证出 \texttt{OAI.soft} 与本文 \texttt{softR}/\texttt{diagLoss} 逐项恒等；在任意非零整矩阵、全体 $(f,g)\in\ZZ^2$ 的 $\Phi_{f,g}$、单位等边三角形布局上的三阶 $2\times2\times2$ 张量（含 \texttt{cayleyHyperdet = 5} 而三个 $2\times4$ 展平理想均为 $\top$ 的 \texttt{nondiagTensor3}）上给出无条件有限形式乘积公式；并由 \texttt{Price.Residue} 给出任意素数 $p$ 下的正特征约化单调性 $J(L,T\bmod p)\le H(L,T)$（含 \texttt{nondiagTensor3} 模 $5$ 退化例）。
-\end{example}
-
-\subsection{精确阿基米德高度公式与多位置实例化}
-\label{sec:hmtc-arch}
-
-在 \texttt{ColdPrice.\allowbreak{}ProductFormulaAt} 中，阿基米德项由 \texttt{Price.arch} 给出，其局地范数 \texttt{Price.archEu} 正是欧氏（Frobenius）范数。把这一项在 Weierstrass 家族与三阶张量上显式展开，即可把抽象的乘积公式直接焊死到论文数值与代数族上。
-
-\begin{theorem}[精确 \texttt{Price.arch} 公式与多位置查询]\label{thm:atg-arch}
-在 \texttt{ColdPrice\allowbreak{}Arch\allowbreak{}Bridge} 中无条件证出：
-\begin{enumerate}\itemsep1pt
-  \item \textbf{一般整张量：} 对任意有限指标集 $X$ 与非零 $T\colon X\to\ZZ$，
-  \[
-  \mathrm{Price.arch}(T)=\tfrac12\log\sum_{x\in X} T(x)^2 .
-  \]
-  \item \textbf{Weierstrass Sylvester 族：} 对一切 $(f,g)\in\ZZ^2$，$\|\Phi_{f,g}\|_F^2=29+5f^2+2g^2$，故
-  \[
-  \mathrm{Price.arch}(\Phi_{f,g})=\tfrac12\log(29+5f^2+2g^2) .
-  \]
-  \item \textbf{$y^2=x^3+5$ 的坏素数实例化：} 取 $(f,g)=(0,5)$（$\DD=675=3^3\cdot5^2$）与两个相异有限位置 $s=\{\mathfrak p_3,\mathfrak p_5\}$，则 $\mathrm{Price.arch}(\Phi_{0,5})=\tfrac12\log79$（与 \S\ref{sec:numerics} 逐字一致），且对一切 $t>0$ 存在来自 \texttt{ColdPrice.exists\_pf} 的样本满足
-  \[
-  0\le \sum_{v\in\{\mathfrak p_3,\mathfrak p_5\}}\bigl(P_v(\Phi_{0,5})-H(\Phi_{0,5})\bigr)+t\cdot\tfrac12\log79 .
-  \]
-  \item \textbf{三阶张量自对偶数值：} 对 \texttt{nondiagTensor3} 有 $\|T\|_F^2=5=\mathrm{cayleyHyperdet}(T)$，从而 $\mathrm{Price.arch}(T)=\tfrac12\log5$。
-  \item \textbf{任意数域 $K$ 与 $I_0^*$ 族：} 对任意数域 $K$、代数扩张 $A/\QQ$、嵌入 $i\colon K\to A$、有限单射位置族 $v\colon I\to\mathrm{FinPlace}(K)$ 与任意 $h,u,v_0\in\OO_K$（$4u^3+27v_0^2=1$），模型 $(uh^2,v_0h^3)$ 保持判别式 $\DD=h^6$ 并在 $I$ 上直接满足 \texttt{ColdPrice.\allowbreak{}ProductFormulaAt.\allowbreak{}query} 的加权不等式。
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}[证明要点]
-(1) 对 $K=\QQ$，唯一无限位置的权重和为 $1$（\texttt{Place.\allowbreak{}sum\_\allowbreak{}weight\_\allowbreak{}inf}），而 \texttt{Int.\allowbreak{}norm\_\allowbreak{}eq\_\allowbreak{}abs} 给出 $w(T(x))=|T(x)|$，取平方根对数即得 $\tfrac12\log\sum T(x)^2$。(2) 展开 $5\times5$ 矩阵 $\Phi_{f,g}$ 含两个 $1$、三个 $3$（$2+27=29$）、五个 $f$ 与两个 $g$。(3)--(4) 分别代入 $(0,5)$ 与 \texttt{nondiagTensor3}（五个 $1$、三个 $0$），并显式构造 $\mathfrak p_3\neq\mathfrak p_5\in\mathrm{HeightOneSpectrum}(\OO_\QQ)$。(5) 联合 \texttt{scalarDisc\_\allowbreak{}i0star\_\allowbreak{}family\_\allowbreak{}disc}、\texttt{ColdPrice.\allowbreak{}exists\_\allowbreak{}pf} 与 \texttt{ProductFormulaAt.\allowbreak{}query}。
-\end{proof}
-
-\subsection{$r$-重 $II^*$ 的 Sylvester 呈现与 $72m+60$ 权重对接}
-
-\begin{proposition}[$r$-重 $II^*$ 的 Sylvester 呈现与 $72m+60$ 权重对接]\label{prop:codim2-price}
-设 $r\ge2$、$m\ge r-1$，$\Phi_{r,m}=\mathrm{sylvesterCubic}(0,g_{r,m})$ 为 $\QQ[b_0,\dots,b_{r-1}]$ 上的 $5\times5$ Sylvester 呈现矩阵。则：(i) $\det\Phi_{r,m}=\DD_{r,m}=27g_{r,m}^2$ 且 $\Fitt_0(\coker\Phi_{r,m})=(\DD_{r,m})$，在 $r=2$ 处特化为 \texttt{iiStarSylvester}；(ii) 在基权 \texttt{rFoldIIstarBaseWeight} 下，$g_{r,m}$ 加权齐次次数为 $36m+30$、$\DD_{r,m}$ 为 $72m+60$（与 $r$ 无关），且 $\Phi_{r,m}$ 每个元素加权次数 $\le36m+30$；(iii) 在 $r=2$（$m\ge1$）处，$1\times1$ 加权 Fitting 呈现 $(\DD_m)$ 的 \texttt{diagLoss} 在 $\lambda=0$ 的导数恰为 $72m+60$（与宽度 $w>0$ 无关），精确匹配对数差异 $1-(72m+60)u$ 的斜率；而 $5\times5$ Sylvester 比较界 $5(36m+30)=180m+150$ 与 $72m+60$ 之比恒为 $5/2$，从而安全阈值 $1/(180m+150)<1/(72m+60)$ 严格落在 klt 区域内；(iv) 对任意整点 $b\in\ZZ^r$，特化矩阵满足 $\mathrm{Price.arch}(\Phi_{r,m}(b))=\tfrac12\log(29+2g_{r,m}(b)^2)$ 及对应的 \texttt{ColdPrice} 乘积公式。
-\end{proposition}
-
-\begin{proof}
-(i) 由一般恒等式 $\det\Phi_{f,g}=4f^3+27g^2$ 与方阵 $\Fitt_0=(\det)$ 立得；$r=2$ 时逐项核对矩阵元素即得 \texttt{iiStarSylvester}。(ii) 基权之和为 $6(m-(r-2))+6(r-1)=6m+6$，故五次幂乘积项 $\prod b_i^5$ 的加权次数为 $30m+30$；后一因子 $\prod_{i\neq r-1}b_i+b_{r-1}^m$ 的两项加权次数均为 $6m$，相加得 $g_{r,m}$ 加权次数 $36m+30$，从而 $\DD_{r,m}=27g_{r,m}^2$ 为 $72m+60$（独立于 $r$），而 $\Phi_{r,m}$ 其余非零元素为常数 $1,3$（次数 $0$）。(iii) 单项 $a=(72m+60)$ 的 \texttt{diagLoss} 在 $\lambda=0$ 的导数为 $(72m+60)/1=72m+60$，与对数差异 $1-(72m+60)u$ 精确一致；比值 $5(36m+30)/(72m+60)=5/2$，且 $1/(180m+150)<1/(72m+60)$ 使该区间内对数差异严格为正。(iv) 把 $f=0$ 代入定理~\ref{thm:atg-arch}(2) 即得。
-\end{proof}
-
-\subsection{锐紧性、三阶超行列式、盲区 No-Go 与 $k(t)/\PP^1_k$ 乘积公式}
-\label{sec:hmtc-pr75}
-
-为把命题~\ref{prop:three-identities} 中的每一条“等式、松弛、盲区”都在内核中钉死，PR~\#75 新增三个无条件模块（\texttt{HMTCSharpness}、\texttt{ATGFiveGaps}、\texttt{FunctionFieldKTPrice}），给出如下五组结果。
-
-\begin{proposition}[锐紧性、松弛、超行列式与函数域乘积公式]\label{prop:atg-pr75}
-以下结论均已在 Lean~4 中无条件通过公理审计：
-\begin{enumerate}\itemsep1pt
-  \item \textbf{HMTC 阈值与坏位置数的锐紧性（\texttt{HMTCSharpness}）：} 存在极值见证族实现 $t_0=(1-\beta)/(b\beta+qH_0)$ 的精确 \texttt{iff}、\texttt{IsLUB}/\texttt{sSup} 与 lc 阈值 \texttt{IsGreatest}，以及坏位置数上界 $qH_0$ 的精确锐紧性；而在 $II^*$ 族上 $5\times5$ Sylvester 比较给出精确 $5/2$ 松弛（$t_{\mathrm{syl}}=1/(180m+150)<1/(108m+90)<1/(72m+60)$），在整盒 $|f|,|g|\le M$（$M\ge1$）上 $H_\DD=3\log M+\log31<5H_0=\frac52\log(29+7M^2)$ 且
-  \[
-  \lim_{M\to\infty}\frac{5\log\sqrt{29+7M^2}}{3\log M+\log 31}=\frac53 .
-  \]
-  \item \textbf{紧 $C=1/4$ 三阶超行列式（\texttt{ATGFiveGaps}）：} 对任意实 $2\times2\times2$ 张量 $T$ 有紧不等式 $4|\mathrm{cayleyHyperdet}(T)|\le \|T\|_F^4$，等号在对角张量 \texttt{diagTensor3 1} 处取得，并导出紧对数比较与 \texttt{nondiagTensor3} 的高度上界。
-  \item \textbf{余维 $1$ 盲区 No-Go（\texttt{ATGFiveGaps}）：} 切 $II^*$ 族 $g_{m+1}$ 满足一致的余维 $1$ 高度界 $H_0=22$ 与余维 $1$ 阈值 $t_0=(1-\beta)/(b\beta+22)$，但该余维 $1$ 安全区间仍在余维 $2$ 中心处击穿 $(4,6)$ lct；从而不存在从单纯余维 $1$ \texttt{PriceInput} 推到余维 $2$ lct 的一般蕴含。
-  \item \textbf{弱比较接口与张量乘性（\texttt{ATGFiveGaps}）：} 抽象接口 \texttt{WeakSimAdelicInput} 可在有界 Weierstrass 族上显式构造并推出一致余维 $1$ 阈值；Kronecker 积、张量积与张量幂满足 Frobenius 范数乘性、\texttt{Price.arch} 可加性与 $\det(\Phi_{f_1,g_1}\otimes\Phi_{f_2,g_2})=\DD_1^5\DD_2^5$。
-  \item \textbf{$k(t)/\PP^1_k$ 全局函数域乘积公式（\texttt{FunctionFieldKTPrice}）：} 在任意域 $k$ 上建立 $k[t]$ 与 $k(t)$ 的全局乘积公式及秩 $q$ 矩阵 SNF 比较；对次数 $n$ 椭圆曲面族有 $\deg\DD\le12n$、坏纤维计数上界、K3 显式例（$f=-3t^4, g=t^5(t^2+2)$，有限阶和 $14$ 加无穷阶 $10$ 恰为 $24$）、精确 $2/5$ 松弛（$12n/(30n)=2/5$）与一致余维 $1$ 阈值 $t_0=(1-\beta)/(b\beta+12n)$。
-\end{enumerate}
-\end{proposition}
-
-\subsection{退化极限、切退化率、几何宽度与视图凸性}
-
-除了有限形式乘积公式，已引入的 60/60 \texttt{ERH/Price} 还把退化族分析所需的三件工具统一到同一个接口下（均在 \texttt{ColdPrice\allowbreak{}Arch\allowbreak{}Bridge} 注册审计）：
-\begin{itemize}\itemsep1pt
-  \item \textbf{超滤子紧性极限（\texttt{Price.\allowbreak{}Model.\allowbreak{}cold\_limit}）：} 对任意超滤子环模型 $\varphi_i\colon A\to F_i$ 及任意冷价格族 $P_i\in\mathrm{ColdPrice}(F_i)$，必存在极限冷价格 $Q\in\mathrm{ColdPrice}(A)$ 使 $\mathrm{Converges}\,u\,\varphi\,P\,Q$，为参数族退化提供紧性框架。
-  \item \textbf{切价格与约化冷价格（\texttt{Price.\allowbreak{}exists\_\allowbreak{}residue}）：} 在任意约化数据 $(i\colon R\to K,\ j\colon R\to F)$ 与任意 Weierstrass 矩阵 $\Phi_{f,g}$ 上，\texttt{Price/\allowbreak{}Tangent.lean} 通过切价格坍缩极限（内部引理 \texttt{tangent\_le} / \texttt{val\_of\_lift}）给出公开定理 \texttt{weierstrass\_\allowbreak{}sylvester\_\allowbreak{}exists\_\allowbreak{}residue}：存在冷价格 $J\in\mathrm{ColdPrice}(F)$ 使 $J(\Phi_{f,g}\bmod j)\le p(\Phi_{f,g})$。
-  \item \textbf{几何宽度与视图凸性（\texttt{Price.\allowbreak{}Geometry.\allowbreak{}Width}、\texttt{Price.\allowbreak{}View.\allowbreak{}Convex/Sum}）：} 每个平面布局胞腔 $K$ 的高斯宽度满足角积分公式 $K.\mathrm{width}=\int K.\mathrm{support}\,\mathrm d\mathrm{angular}$ 与夹逼 $K.\mathrm{radius}\le K.\mathrm{width}\le\pi\,K.\mathrm{radius}$；冷价格在平面布局上满足次可加性 $\mathrm{cost}(V.\mathrm{map}(f+g))\le\mathrm{cost}(V.\mathrm{map}\,f)+\mathrm{cost}(V.\mathrm{map}\,g)$ 与 \texttt{soft}-折叠上界。
-  \item \textbf{上游超越引擎：} 真正驱动 \texttt{ColdPrice.\allowbreak{}exists\_pf} 构造的 \texttt{Price.\allowbreak{}Height.\allowbreak{}heightObstruction}（对每个含 $i$ 的数域 $K\subset\mathbb C$ 产生满足 \texttt{ThermalPrice.\allowbreak{}Height} 的紧圆锥剖面）已直接注册进 \texttt{Audit.lean}，接受同一门禁审计。
-\end{itemize}
-\par}
-
-\subsection{三层诚实边界与到 \cite{SimAdelic} 的精确差距}
-\label{sec:hmtc-bounds}
-
-为避免把有限形式 \texttt{ColdPrice} 误读为更强的全局概率律，表~\ref{tab:atg-tiers} 把全文结论按形式化与数学依赖严格分为三层。
-
-\begin{table}[h]
-\centering\footnotesize
-\begin{tabular}{@{}p{2.2cm}p{5.5cm}p{4.1cm}@{}}
-\toprule
-层级 & 代表结论 & 证据 / 状态 \\
-\midrule
-第一层：内核无条件审计 & 规则公理与相对和、三项 \texttt{Ports}、10 Kodaira / 10 del Pezzo 表、余维 $2$ $(4,6)$ 与 $1/636$、$\mathbb A^m/\PP^m/\PP^1/\PP^2$ 特征 $0$ 标量判别式双向边界（PR~\#76）、\texttt{minOpens46} 与 $I_0\cup I_1$ 字面量词 A3 + 逐纤维 slc（PR~\#76）、60/60 \texttt{ERH/Price}（265 文件）、定理~\ref{thm:atg-arch}、命题~\ref{prop:codim2-price}、命题~\ref{prop:atg-pr75}（PR~\#75：\texttt{HMTCSharpness}、\texttt{ATGFiveGaps}、\texttt{FunctionFieldKTPrice}） & Lean~4 零 \texttt{sorry}，仅标准公理（1708 条声明，见 \S\ref{sec:formal}） \\
-\midrule
-第二层：模型或部分残余 & 去标记定理~\ref{thm:C}（概形层 $X_{f,g}\subset\PP_{\PP^2_k}(\OO\oplus\OO(2m)\oplus\OO(3m))$ 及其 $\sigma,\pi,\operatorname{div}(v)=3\sigma$ 已建，剩余 \texttt{NS} 配对与 \texttt{hsecond} 封装在 \texttt{WeierstrassCY3DemarkingResidual}）；一般族受限量词 A3 & 核心代数与概形模型已审计；剩余 \texttt{NS}/\texttt{hsecond} 与全族局稳为开放项 \\
-\midrule
-第三层：外部未形式化前提 & \cite{ATG} Corollary~5.9（不变 Hilbert 空间模谱泛函）、\cite{SimAdelic} Theorem~1.3（单一 Borel 概率律）、Kollár 高维族局稳判据 \cite{KollarModuli} Def--Thm~4.7 与一般 $\mathbb C(B)$ Lang--Néron 定理 \cite{LangNeron1959} & 经典/预印本文献陈述，未在任一 Lean 库中形式化（含原作者与 \texttt{AxiomMath/MMP}） \\
-\bottomrule
-\end{tabular}
-\caption{全文结论与 ATG 通道的三层诚实边界。}
-\label{tab:atg-tiers}
-\end{table}
-
-\begin{remark}[两个外部前提的精确陈述]\label{rem:G-A-statements}
-第三层中仍需显式标注的两条外部陈述是：\cite{ATG} 的 \textbf{Corollary~5.9}（标签 \texttt{modular:\allowbreak{}cor:\allowbreak{}hilbert}，不变 Hilbert 空间上的模谱泛函；支撑为 Lemma~5.6、Proposition~5.7 与 Theorem~5.8）与 \cite{SimAdelic} 的 \textbf{Theorem~1.3}（标签 \texttt{thm:A3}：对每个素数 $p$ 存在与张量无关的 Borel 概率律 $\mu_{\lambda,p}$，使支撑上 $P_\lambda(T)\le H(T)$ 且 $\sum_p\mathbb E_{\lambda,p}[H-P_\lambda]\le\lambda h_\infty(T)$）。从第一层的"逐张量、逐有限位置集的存在性（\texttt{ColdPrice.exists\_pf}）"及有界族上的 \texttt{WeakSimAdelicInput}，到第三层的"单一概率律"，正是当前尚未跨越的数学与形式化鸿沟。
-\end{remark}
-
-\begin{remark}[粗略数值量级]\label{rem:G-A}
-本文的几何阈值（定理~\ref{thm:B-kodaira}--\ref{thm:B-bounded}）不依赖第三层；依赖第三层的只有单一概率律通道。粗略估计下在 $B=\PP^2$ 所得数值仅 $10^{-1347}$ 量级，与局部精确值（$1/60$ 等）差几千个数量级，如实写明以避免误读。
-\end{remark}
-
-\begin{remark}[$-m$-一致不可能]\label{rem:no-uniform}
-命题~\ref{prop:codim2-lct}、定理~\ref{thm:B-bounded}、命题~\ref{prop:codim2-price} 与命题~\ref{prop:atg-pr75}(3) 合起来给出否定性结论：即便无条件接入第三层比较数据，也不能得到与 $m$ 无关的正 $\delta_3$，因为 $1/(180m+150)<1/(72m+60)\to0$ 且余维 $1$ 盲区 No-Go 排除从单纯余维 $1$ 界推到余维 $2$。\S\ref{sec:formal} 中这条有独立 Lean 声明。
-\end{remark}
 
 % =====================================================================
 \section{去标记：唯一性}
