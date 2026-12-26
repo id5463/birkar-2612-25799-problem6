@@ -101,7 +101,7 @@ namespace BirkarProblem6.StringTheory
 
 section WeightedDivisor
 
-variable {R : Type*} [CommRing R] [IsDomain R]
+variable {R : Type*} [CommRing R]
 
 private lemma whc_eq_zero_of_forall_mem_support {σ : Type*} {w : σ → ℕ}
     {a : MvPolynomial σ R} {n : ℕ} (h : ∀ d ∈ a.support, Finsupp.weight w d ≠ n) :
@@ -164,7 +164,8 @@ private lemma whc_mul {σ : Type*} (w : σ → ℕ) {a b : MvPolynomial σ R} (i
 factor of a weighted homogeneous polynomial with respect to weights `w : σ → ℕ` is
 weighted homogeneous. Adapts the min–max homogeneous-component UFD argument of
 `isHomogeneous_of_dvd` to `Finsupp.weight w` and `weightedHomogeneousComponent`. -/
-theorem isWeightedHomogeneous_of_dvd {σ : Type*} (w : σ → ℕ) {a b : MvPolynomial σ R} {n : ℕ}
+theorem isWeightedHomogeneous_of_dvd [IsDomain R] {σ : Type*} (w : σ → ℕ)
+    {a b : MvPolynomial σ R} {n : ℕ}
     (ha : a ≠ 0) (hb : b ≠ 0)
     (hprod : MvPolynomial.IsWeightedHomogeneous w (a * b) n) :
     ∃ m : ℕ, MvPolynomial.IsWeightedHomogeneous w a m := by
@@ -312,7 +313,7 @@ theorem isWeightedHomogeneous_of_dvd {σ : Type*} (w : σ → ℕ) {a b : MvPoly
   have hge : m ≤ Finsupp.weight w d := Finset.min'_le Sa _ hmem
   omega
 
-private lemma weighted_sixth_root_homogeneous {σ : Type*} {w : σ → ℕ}
+private lemma weighted_sixth_root_homogeneous [IsDomain R] {σ : Type*} {w : σ → ℕ}
     {Δ₀ h : MvPolynomial σ R} {lam : R} {d : ℕ}
     (hΔ₀ : Δ₀ ≠ 0) (hlam : lam ≠ 0)
     (hΔ : MvPolynomial.IsWeightedHomogeneous w Δ₀ (6 * d))
@@ -1044,22 +1045,24 @@ theorem scalarDisc_bl_cy3_boundary_iff_complex
     show (2 : ℕ) * 1 = 2 by ring] at th
   exact th
 
-/-- For a `DelPezzoFamily` whose anticanonical self-intersection equals `9 − r` (namely
-`.Bl1` through `.Bl8`, for which `r = 1, …, 8`), `1 ≤ r ≤ 8` holds automatically. -/
+/-- For a `DelPezzoFamily` with `1 ≤ r` and anticanonical self-intersection `9 − r`
+(as for `.Bl1` through `.Bl8` with `r = 1, …, 8`), `1 ≤ r ≤ 8` holds. (For `.P2`, `K_B² = 9`
+corresponds to `r = 0`, hence `1 ≤ r` is a necessary hypothesis.) -/
 theorem delPezzoFamily_bl_anticanonicalDeg_bounds (F : DelPezzoFamily) (r : ℕ)
-    (hr : F.anticanonicalDeg = 9 - (r : ℤ)) : 1 ≤ r ∧ r ≤ 8 := by
-  have hb := F.anticanonicalDeg_bounds
-  generalize F.anticanonicalDeg = K at hr hb
-  omega
+    (hr1 : 1 ≤ r) (hr : F.anticanonicalDeg = 9 - (r : ℤ)) : 1 ≤ r ∧ r ≤ 8 := by
+  refine ⟨hr1, ?_⟩
+  have h1 : (1 : ℤ) ≤ 9 - (r : ℤ) := by rw [← hr]; exact F.anticanonicalDeg_bounds.1
+  have hrZ : (r : ℤ) ≤ 8 := by omega
+  exact_mod_cast hrZ
 
 /-- **Del Pezzo `Bl_r` (`r = 1, …, 8`, `K_B² = 9 − r`) scalar-discriminant boundary** in the
-linear-system model: for `F : DelPezzoFamily` with `F.anticanonicalDeg = 9 − r` (so
-automatically `1 ≤ r ≤ 8`), blown-up centres `pts`, and `Δ₀` in `BlSection pts (12*j)`,
+linear-system model: for `F : DelPezzoFamily` with `1 ≤ r` and `F.anticanonicalDeg = 9 − r`
+(so automatically `r ≤ 8`), blown-up centres `pts`, and `Δ₀` in `BlSection pts (12*j)`,
 the anticanonical Weierstrass fibre has the exact `Δ₀ ≠ C lam * h ^ 6` finite boundary.
-For `F = .Bl1` … `.Bl8` and `r = 1` … `8`, the hypothesis `hr` is discharged by `decide`
-or `rfl`/`norm_num`. -/
+For `F = .Bl1` … `.Bl8` and `r = 1` … `8`, the hypotheses `hr1` and `hr` are discharged by
+`decide`, `rfl` or `norm_num`. -/
 theorem scalarDisc_bl_delPezzo_boundary_iff_complex
-    (F : DelPezzoFamily) (r : ℕ) (hr : F.anticanonicalDeg = 9 - (r : ℤ))
+    (F : DelPezzoFamily) (r : ℕ) (hr1 : 1 ≤ r) (hr : F.anticanonicalDeg = 9 - (r : ℤ))
     (pts : Fin r → Fin 3 → ℂ) (j : ℕ) (Δ₀ : MvPolynomial (Fin 3) ℂ)
     (hΔ₀ : Δ₀ ≠ 0) (hΔ : BlSection pts (12 * j) Δ₀) :
     1 ≤ r ∧ r ≤ 8 ∧
@@ -1068,7 +1071,7 @@ theorem scalarDisc_bl_delPezzo_boundary_iff_complex
         weierstrassDiscriminant p.1 p.2 = Δ₀} ↔
       ∀ (lam : ℂ) (h : MvPolynomial (Fin 3) ℂ),
         BlSection pts (2 * j) h → Δ₀ ≠ MvPolynomial.C lam * h ^ 6) := by
-  obtain ⟨h1, h2⟩ := delPezzoFamily_bl_anticanonicalDeg_bounds F r hr
+  obtain ⟨h1, h2⟩ := delPezzoFamily_bl_anticanonicalDeg_bounds F r hr1 hr
   exact ⟨h1, h2, scalarDisc_bl_boundary_iff_complex r pts j Δ₀ hΔ₀ hΔ⟩
 
 end BlConverse
