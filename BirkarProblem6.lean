@@ -60,6 +60,7 @@ import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual2
 import BirkarProblem6.StringTheory.WeierstrassSigmaH0Sheaf
+import BirkarProblem6.StringTheory.WeierstrassFibreIrreducible
 import BirkarProblem6.UsageB.OpenAISync2026
 import BirkarProblem6.UsageB.OpenAISyncPhase2
 import BirkarProblem6.UsageB.EllipticPnBirkarCore
