@@ -94,8 +94,9 @@ Weierstrass elliptic threefold `X_{f,g}` (`L = 𝒪_{ℙ²}(3)`), as a family of
 `B = ProjectiveSpace k (Fin 3)`: index `none` is the structure summand `𝒪_B = 𝒪_{ℙ²}(0)`, and
 index `some j` (`j ∈ Finset.Icc 2 D`) is `L^{-j} = 𝒪_{ℙ²}(-3j)`. Pole order `1` does not occur
 (`x^p` has pole order `2p ≥ 2`, `x^q y` has pole order `2q + 3 ≥ 3`). -/
-def weierstrassPushSummand (k : Type) [Field k] (D : ℕ) :
-    Option ↥(Finset.Icc 2 D) → (ProjectiveSpace k (Fin 3)).Modules
+abbrev weierstrassPushSummand (k : Type) [Field k] (D : ℕ)
+    (o : Option ↥(Finset.Icc 2 D)) : (ProjectiveSpace k (Fin 3)).Modules :=
+  match o with
   | none => ProjectiveSpace.twistingSheaf k (Fin 3) 0
   | some j => ProjectiveSpace.twistingSheaf k (Fin 3) (weierstrassPushTwist j.val)
 
@@ -147,7 +148,7 @@ theorem weierstrassPushSheafH0_zero_summand (k : Type) [Field k] :
 functor with the structural `k`-action preserves finite biproducts, giving
 `H⁰(ℙ²_k, ⨁_o M_o) ≃ₗ[k] ∀ o, H⁰(ℙ²_k, M_o)` for the summand family of
 `weierstrassPushSheaf`. -/
-theorem weierstrassPushSheafH0_equiv_product (k : Type) [Field k] (D : ℕ) :
+def weierstrassPushSheafH0_equiv_product (k : Type) [Field k] (D : ℕ) :
     letI := moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
       (projectiveConstants k (Fin 3)) (weierstrassPushSheaf k D) 0
     letI : ∀ o : Option ↥(Finset.Icc 2 D), Module k
@@ -167,7 +168,7 @@ Compose the biproduct splitting of `H⁰` with `LinearEquiv.piOptionEquivProd` (
 `none` factor from the `some j` factors) and collapse the product onto the structure summand,
 using that every `L^{-j}` factor (`j ≥ 2`) is a subsingleton module. Hence
 `H⁰(ℙ²_k, π_* 𝒪_X(Dσ)) ≃ₗ[k] H⁰(ℙ²_k, 𝒪_{ℙ²})`. -/
-theorem weierstrassPushSheafH0EquivZero (k : Type) [Field k] (D : ℕ) :
+def weierstrassPushSheafH0EquivZero (k : Type) [Field k] (D : ℕ) :
     letI := moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
       (projectiveConstants k (Fin 3)) (weierstrassPushSheaf k D) 0
     letI : ∀ o : Option ↥(Finset.Icc 2 D), Module k
@@ -217,7 +218,8 @@ theorem weierstrassPushSummand_none_finrank (k : Type) [Field k] (D : ℕ) :
         (weierstrassPushSummand k D o)) 0) :=
     fun o => moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
       (projectiveConstants k (Fin 3)) (weierstrassPushSummand k D o) 0
-  simpa only [projectiveCohomologyDim] using weierstrassPushSheafH0_zero_summand k
+  simpa only [projectiveCohomologyDim, weierstrassPushSummand] using
+    weierstrassPushSheafH0_zero_summand k
 
 /-- **`h⁰(ℙ²_k, π_* 𝒪_X(Dσ)) = 1`** for every pole bound `D`: the degree-zero sheaf cohomology of
 the pushforward module sheaf `π_* 𝒪_X(Dσ) = 𝒪_B ⊕ ∑_{j=2..D} L^{-j}` on `ℙ²_k` is
@@ -228,6 +230,11 @@ theorem weierstrassPushSheafH0_eq_one (k : Type) [Field k] (D : ℕ) :
     (projectiveConstants k (Fin 3)) (weierstrassPushSheaf k D) 0
   change Module.finrank k (Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
     (weierstrassPushSheaf k D)) 0) = 1
+  letI : ∀ o : Option ↥(Finset.Icc 2 D), Module k
+      (Sheaf.H (moduleAddSheaf (ProjectiveSpace k (Fin 3))
+        (weierstrassPushSummand k D o)) 0) :=
+    fun o => moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
+      (projectiveConstants k (Fin 3)) (weierstrassPushSummand k D o) 0
   exact (weierstrassPushSheafH0EquivZero k D).finrank_eq.trans
     (weierstrassPushSummand_none_finrank k D)
 
@@ -268,7 +275,7 @@ theorem weierstrassPushSheafH0_eq_pushSheafH0Dim (k : Type) [Field k] (D : ℕ) 
 /-- **Degree-zero sheaf cohomology of the pushforward sheaf is its module of global sections**:
 `H⁰(ℙ²_k, π_* 𝒪_X(Dσ)) ≃ₗ[k] Γ(ℙ²_k, π_* 𝒪_X(Dσ))`, with the same structural `k`-action
 (`Sheaf.H.equiv₀` at the terminal open `⊤`). -/
-theorem weierstrassPushSheafH0EquivSections (k : Type) [Field k] (D : ℕ) :
+def weierstrassPushSheafH0EquivSections (k : Type) [Field k] (D : ℕ) :
     letI := moduleCohomologyModuleOfHom (ProjectiveSpace k (Fin 3))
       (projectiveConstants k (Fin 3)) (weierstrassPushSheaf k D) 0
     letI : Module k ((weierstrassPushSheaf k D).val.obj (op ⊤)) :=
