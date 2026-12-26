@@ -1887,6 +1887,20 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.scalarDisc_bl_cy3_boundary_iff_complex
 #print axioms BirkarProblem6.StringTheory.delPezzoFamily_bl_anticanonicalDeg_bounds
 #print axioms BirkarProblem6.StringTheory.scalarDisc_bl_delPezzo_boundary_iff_complex
+-- StringTheory.P1xP1Scheme (scheme-level ℙ¹×ℙ¹: four affine charts, cocycle, scheme, 𝒪(a,b) transition units)
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Other
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Fac
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Elem
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Phi
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Phi_elem
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Phi_invSelf
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1GlueSpec
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1GlueSpec_hcocycle
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Glue
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Base
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Mem
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabUnit
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabUnit_coe
 
 -- Rules.WeierstrassFamilySlcAndLiteralA3 (proper ℙ^m projection, global (4,6) minimality, I₀ ∪ I₁ literal A3 & fiberwise slc)
 #print axioms BirkarProblem6.Rules.projSpaceOver_isProper
