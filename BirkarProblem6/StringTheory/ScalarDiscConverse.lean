@@ -419,7 +419,7 @@ theorem isHomogeneous_of_eq_C_mul_pow_six {R σ : Type*} [CommRing R] [IsDomain 
     h.IsHomogeneous d := by
   by_cases hh : h = 0
   · rw [hh]
-    exact MvPolynomial.isHomogeneous_zero R d
+    exact MvPolynomial.isHomogeneous_zero σ R d
   · have hmul : (h * (MvPolynomial.C lam * h ^ 5)).IsHomogeneous (6 * d) := by
       have : h * (MvPolynomial.C lam * h ^ 5) = Δ₀ := by rw [heq]; ring
       rwa [this]
@@ -846,8 +846,8 @@ private lemma scalarDisc_const_factors {k F σ : Type*} [Field k] [CharZero k] [
     have hm₂F : algebraMap k F ((b₁_k ^ 6).coeff m₂) ≠ 0 :=
       (map_ne_zero_iff (algebraMap k F) (algebraMap k F).injective).mpr hm₂
     dsimp only [lam]
-    rw [map_div₀, eq_div_iff hm₂F]
-    exact hcm
+    rw [map_div₀, div_eq_iff hm₂F]
+    exact hcm.symm
   have hΔ_eq : Δ₀ = MvPolynomial.C lam * b₁_k ^ 6 := by
     apply MvPolynomial.map_injective (algebraMap k F) (algebraMap k F).injective
     rw [map_mul, MvPolynomial.map_C, map_pow, hlam_eq, hb₁_k, hΔ_lamF]
@@ -1215,7 +1215,6 @@ private lemma ratFuncDerivFun_smul {k : Type*} [Field k]
   unfold ratFuncDerivAux
   rw [Polynomial.derivative_C_mul, map_mul, map_mul, hC, Algebra.smul_def]
   field_simp [hqE]
-  ring
 
 private lemma ratFuncDerivFun_one {k : Type*} [Field k] :
     ratFuncDerivFun (1 : FractionRing (Polynomial k)) = 0 := by
@@ -1334,8 +1333,11 @@ private lemma ratFuncDeriv_ker {k : Type*} [Field k] [CharZero k]
     have hq₁C := eq_C_of_derivative_eq_zero hq₁'_zero
     have hp₁C := eq_C_of_derivative_eq_zero hp₁'_zero
     refine ⟨p₁.coeff 0 / q₁.coeff 0, ?_⟩
-    rw [hp₁C, hq₁C, map_div₀, ← Polynomial.algebraMap_eq]
-    rfl
+    have hC : ∀ c : k, algebraMap (Polynomial k) (FractionRing (Polynomial k)) (Polynomial.C c) =
+        algebraMap k (FractionRing (Polynomial k)) c := fun c => by
+      rw [← Polynomial.algebraMap_eq]
+      rfl
+    rw [map_div₀, ← hC (p₁.coeff 0), ← hC (q₁.coeff 0), ← hp₁C, ← hq₁C]
 
 private noncomputable def polyMapDeriv {k E : Type*} [Field k] [Field E] [Algebra k E]
     (D : Derivation k E E) (p : Polynomial E) : Polynomial E :=
@@ -1515,10 +1517,8 @@ private lemma exists_derivation_extension_of_finite
             rw [← haeval_smul c p, hDfun_eq, hDfun_eq, hφ_smul]; rfl }
       map_one_eq_zero' := by
         change Dfun 1 = 0
-        have h1 : (1 : F) = Polynomial.aeval α (Polynomial.C 1) := by
-          rw [Polynomial.aeval_C, map_one]
-        rw [h1]
-        exact (hDfun_eq (Polynomial.C 1)).trans (by rw [hφ_C, D_E.map_one_eq_zero, map_zero])
+        rw [← map_one (algebraMap E F), ← Polynomial.aeval_C (R := E) (x := α) (1 : E),
+          hDfun_eq, hφ_C, D_E.map_one_eq_zero, map_zero]
       leibniz' := fun x y => by
         obtain ⟨p, rfl⟩ := hsurj x
         obtain ⟨q, rfl⟩ := hsurj y
@@ -1802,20 +1802,13 @@ private lemma exists_derivation_of_not_krullDimLE_zero.{u, v}
       exact Submodule.smul_mem _ _ hx
   let E := FractionRing (Polynomial k)
   let F := FractionRing C
-  have : IsScalarTower k C F := ⟨fun a c x => by
-    simp only [Algebra.smul_def, map_mul, mul_assoc]
-    rfl⟩
-  have : IsScalarTower (Polynomial k) C F := ⟨fun p c x => by
-    simp only [Algebra.smul_def, map_mul, mul_assoc]
-    rfl⟩
+  have : IsScalarTower k C F := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower (Polynomial k) C F := IsScalarTower.of_algebraMap_eq fun _ => rfl
   let : Algebra E F := FractionRing.liftAlgebra (Polynomial k) F
   have : IsScalarTower (Polynomial k) E F := FractionRing.isScalarTower_liftAlgebra (Polynomial k) F
-  have : IsScalarTower k (Polynomial k) F := ⟨fun a p x => by
-    simp only [Algebra.smul_def, map_mul, mul_assoc]
-    congr 1
-    change algebraMap C F (algebraMap k C a) =
-      algebraMap C F (ιC (algebraMap k (Polynomial k) a))
-    rw [ιC.commutes a]⟩
+  have : IsScalarTower k (Polynomial k) F :=
+    IsScalarTower.of_algebraMap_eq fun a =>
+      (congrArg (algebraMap C F) (ιC.commutes a)).symm
   have : IsScalarTower k E F := inferInstance
   have : FiniteDimensional E F := inferInstance
   obtain ⟨D, hD_alg, hD_ker⟩ :=
@@ -1893,9 +1886,7 @@ theorem scalarDisc_bounded_fiber_finite
       have hsub : weierstrassDiscriminant fF gF - MvPolynomial.map (algebraMap k F) Δ₀ = 0 := by
         have hmap_comp : MvPolynomial.map (algebraMap k F) Δ₀ =
             MvPolynomial.map φ.toRingHom (MvPolynomial.map (algebraMap k R) Δ₀) := by
-          rw [MvPolynomial.map_map]
-          congr 1
-          exact φ.comp_algebraMap.symm
+          rw [MvPolynomial.map_map, φ.comp_algebraMap]
         rw [hmap_comp, ← map_weierstrassDiscriminant_mv φ.toRingHom f_univ g_univ, ← map_sub]
         change MvPolynomial.map (π.toRingHom.comp qA.toRingHom) Δ_univ = 0
         rw [← MvPolynomial.map_map, hΔ0_kill, map_zero]
@@ -1938,7 +1929,7 @@ theorem scalarDisc_bounded_fiber_finite
         intro q
         induction q using MvPolynomial.induction_on with
         | C c =>
-          rw [φ.commutes c]
+          rw [← MvPolynomial.algebraMap_eq, φ.commutes c]
           exact D.map_algebraMap c
         | add q₁ q₂ ih₁ ih₂ =>
           rw [map_add, D.map_add, ih₁, ih₂, add_zero]
@@ -1988,8 +1979,10 @@ theorem scalarDisc_bounded_fiber_finite
       · let a : ιf := ⟨fun i => m i, hm⟩
         have hma : toMon a.1 = m := Finsupp.equivFunOnFinite.symm_apply_apply m
         rw [Finset.sum_eq_single a]
-        · simp only [ev, MvPolynomial.map_monomial, MvPolynomial.coeff_monomial, hma, ite_true,
-            MvPolynomial.aeval_X, Sum.elim_inl]
+        · simp only [MvPolynomial.map_monomial, MvPolynomial.coeff_monomial, hma, ite_true]
+          exact (MvPolynomial.aeval_X
+            (Sum.elim (fun a : ιf => f.coeff (toMon a.1)) (fun b : ιg => g.coeff (toMon b.1)))
+            (Sum.inl a)).trans (congrArg f.coeff hma)
         · intro b _ hba
           have hne : toMon b.1 ≠ m := fun h =>
             hba (Subtype.ext (Finsupp.equivFunOnFinite.symm.injective (h.trans hma.symm)))
@@ -2017,8 +2010,10 @@ theorem scalarDisc_bounded_fiber_finite
       · let b : ιg := ⟨fun i => m i, hm⟩
         have hmb : toMon b.1 = m := Finsupp.equivFunOnFinite.symm_apply_apply m
         rw [Finset.sum_eq_single b]
-        · simp only [ev, MvPolynomial.map_monomial, MvPolynomial.coeff_monomial, hmb, ite_true,
-            MvPolynomial.aeval_X, Sum.elim_inr]
+        · simp only [MvPolynomial.map_monomial, MvPolynomial.coeff_monomial, hmb, ite_true]
+          exact (MvPolynomial.aeval_X
+            (Sum.elim (fun a : ιf => f.coeff (toMon a.1)) (fun b : ιg => g.coeff (toMon b.1)))
+            (Sum.inr b)).trans (congrArg g.coeff hmb)
         · intro c _ hcb
           have hne : toMon c.1 ≠ m := fun h =>
             hcb (Subtype.ext (Finsupp.equivFunOnFinite.symm.injective (h.trans hmb.symm)))
@@ -2135,12 +2130,12 @@ theorem scalarDisc_i0star_infinite_mvpoly_complex
   · intro m₁ m₂ hne α ⟨hf, hg⟩
     have hu : u m₁ = α ^ 4 * u m₂ := by
       have hc2 := mul_right_cancel₀ (pow_ne_zero 2 hh'_ne)
-        (by rw [← mul_assoc] at hf; exact hf)
+        (hf.trans (mul_assoc _ _ _).symm)
       rw [← map_mul] at hc2
       exact C_inj_mv hc2
     have hv : v m₁ = α ^ 6 * v m₂ := by
       have hc3 := mul_right_cancel₀ (pow_ne_zero 3 hh'_ne)
-        (by rw [← mul_assoc] at hg; exact hg)
+        (hg.trans (mul_assoc _ _ _).symm)
       rw [← map_mul] at hc3
       exact C_inj_mv hc3
     exact hnoniso m₁ m₂ hne α ⟨by simpa using hu, by simpa using hv⟩
