@@ -1642,10 +1642,10 @@ theorem minOpens46_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ
   have hψ_comp : ψS.comp φ = ιE.comp (evA.comp MvPolynomial.C) := by
     ext r
     have h1 : fRpSq (Ideal.Quotient.mk p.asIdeal r) = Ideal.Quotient.mk q.asIdeal (φ r) :=
-      Ideal.Quotient.lift_mk _ _
+      Ideal.Quotient.lift_mk _ _ _
     have h2 : evAq (Ideal.Quotient.mk p.asIdeal r) =
         Ideal.Quotient.mk b.asHomogeneousIdeal.toIdeal (MvPolynomial.C r) :=
-      Ideal.Quotient.lift_mk _ _
+      Ideal.Quotient.lift_mk _ _ _
     have hc := (hcomm (Ideal.Quotient.mk p.asIdeal r)).symm
     rw [h1, h2] at hc
     exact hc

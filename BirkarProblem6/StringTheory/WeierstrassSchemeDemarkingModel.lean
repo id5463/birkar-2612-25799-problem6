@@ -4139,11 +4139,15 @@ def weierstrassSigma (k : Type) [CommRing k] (m : ℕ)
         · change baseTrans k i j (algebraMap (MvPolynomial (Fin 2) k) _ (evalZeroFiber k (X (2 : Fin 4)))) =
             evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X (2 : Fin 4))))
           rw [evalZeroFiber_X2, map_zero, map_zero, bundleTrans_algebraMap]
-          simp only [bundleChartToOverlap, eval₂Hom_X', map_mul, hfe2, mul_zero]
+          simp only [bundleChartToOverlap, eval₂Hom_X', map_mul]
+          change 0 = _ * evLoc (aF (fiberElem k 1 ↑((p2OtherIdx 1) 0)))
+          rw [hfe2, mul_zero]
         · change baseTrans k i j (algebraMap (MvPolynomial (Fin 2) k) _ (evalZeroFiber k (X (3 : Fin 4)))) =
             evLoc (bundleTrans k m (i, 1) (j, 1) (aFj (X (3 : Fin 4))))
           rw [evalZeroFiber_X3, map_zero, map_zero, bundleTrans_algebraMap]
-          simp only [bundleChartToOverlap, eval₂Hom_X', map_mul, hfe3, mul_zero]
+          simp only [bundleChartToOverlap, eval₂Hom_X', map_mul]
+          change 0 = _ * evLoc (aF (fiberElem k 1 ↑((p2OtherIdx 1) 1)))
+          rw [hfe3, mul_zero]
     rw [← Category.assoc, hl, Category.assoc, ← DW.glue_condition (i, 1) (j, 1),
       ← Category.assoc (DW.t (i, 1) (j, 1)),
       ← Category.assoc (Spec.map (CommRingCat.ofHom σLoc)),
