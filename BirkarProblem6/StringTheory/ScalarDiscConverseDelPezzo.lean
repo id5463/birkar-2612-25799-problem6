@@ -101,7 +101,7 @@ namespace BirkarProblem6.StringTheory
 
 section WeightedDivisor
 
-variable {R : Type*} [CommRing R]
+variable {R : Type*} [CommRing R] [IsDomain R]
 
 private lemma whc_eq_zero_of_forall_mem_support {σ : Type*} {w : σ → ℕ}
     {a : MvPolynomial σ R} {n : ℕ} (h : ∀ d ∈ a.support, Finsupp.weight w d ≠ n) :
@@ -135,7 +135,6 @@ private lemma sum_whc_range_eq {σ : Type*} (w : σ → ℕ) (a : MvPolynomial �
       by_contra hne
       exact hd (hB d (MvPolynomial.mem_support_iff.mpr hne))
     rw [h0]
-    symm
     apply Finset.sum_eq_zero
     intro b hb
     rw [MvPolynomial.coeff_weightedHomogeneousComponent]
@@ -445,10 +444,9 @@ theorem scalarDisc_p1xP1_fiber_finite
       weierstrassDiscriminant p.1 p.2 = Δ₀} := by
   classical
   have hΔ' : IsBihomogeneous (6 * (2 * n * a)) (6 * (2 * n * b)) Δ₀ := by
-    have h := hΔhom
     rw [show 6 * (2 * n * a) = 12 * n * a by ring,
-      show 6 * (2 * n * b) = 12 * n * b by ring] at h
-    exact h
+      show 6 * (2 * n * b) = 12 * n * b by ring]
+    exact hΔhom
   have hnot_univ : ∀ (lam : k) (h : MvPolynomial (Fin 2 ⊕ Fin 2) k),
       Δ₀ ≠ MvPolynomial.C lam * h ^ 6 := by
     intro lam h heq
@@ -553,9 +551,8 @@ theorem scalarDisc_p1xP1_anticanonical_fiber_finite
       IsBihomogeneous (12 * n) (12 * n) p.2 ∧
       weierstrassDiscriminant p.1 p.2 = Δ₀} := by
   have hΔ' : IsBihomogeneous (12 * n * 2) (12 * n * 2) Δ₀ := by
-    have h := hΔhom
-    rw [show 12 * n * 2 = 24 * n by ring] at h
-    exact h
+    rw [show 12 * n * 2 = 24 * n by ring]
+    exact hΔhom
   have hnot' : ∀ (lam : k) (h : MvPolynomial (Fin 2 ⊕ Fin 2) k),
       IsBihomogeneous (2 * n * 2) (2 * n * 2) h → Δ₀ ≠ MvPolynomial.C lam * h ^ 6 := by
     intro lam h hh heq
@@ -578,22 +575,23 @@ theorem scalarDisc_p1xP1_anticanonical_boundary_iff_complex
     ∀ (lam : ℂ) (h : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ),
       IsBihomogeneous (4 * n) (4 * n) h → Δ₀ ≠ MvPolynomial.C lam * h ^ 6 := by
   have hΔ' : IsBihomogeneous (12 * n * 2) (12 * n * 2) Δ₀ := by
-    have h := hΔhom
-    rw [show 12 * n * 2 = 24 * n by ring] at h
-    exact h
+    rw [show 12 * n * 2 = 24 * n by ring]
+    exact hΔhom
   have hnot_eq : (∀ (lam : ℂ) (h : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ),
       IsBihomogeneous (2 * n * 2) (2 * n * 2) h → Δ₀ ≠ MvPolynomial.C lam * h ^ 6) ↔
     (∀ (lam : ℂ) (h : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ),
       IsBihomogeneous (4 * n) (4 * n) h → Δ₀ ≠ MvPolynomial.C lam * h ^ 6) := by
     constructor
     · intro h' lam h hh heq
-      have hh' := hh
-      rw [show 2 * n * 2 = 4 * n by ring] at hh'
-      exact h' lam h hh' heq
+      have hh_conv : IsBihomogeneous (2 * n * 2) (2 * n * 2) h := by
+        rw [show 2 * n * 2 = 4 * n by ring]
+        exact hh
+      exact h' lam h hh_conv heq
     · intro h' lam h hh heq
-      have hh' := hh
-      rw [show 4 * n = 2 * n * 2 by ring] at hh'
-      exact h' lam h hh' heq
+      have hh_conv : IsBihomogeneous (4 * n) (4 * n) h := by
+        rw [show 4 * n = 2 * n * 2 by ring]
+        exact hh
+      exact h' lam h hh_conv heq
   have th := (scalarDisc_p1xP1_boundary_iff_complex (2 : ℕ) 2 n Δ₀ hΔ₀ hΔ').trans hnot_eq
   simp only [show 4 * n * 2 = 8 * n by ring, show 6 * n * 2 = 12 * n by ring] at th
   exact th
@@ -754,7 +752,7 @@ private lemma ps_order_pow_ge {R σ : Type*} [Semiring R] (Ψ : MvPowerSeries σ
       (↑((n + 1 + 1) * δ) : ℕ∞) = (↑((n + 1) * δ) : ℕ∞) + (↑δ : ℕ∞) := by push_cast; ring
       _ ≤ (Ψ ^ (n + 1)).order + Ψ.order := add_le_add ih hδ
       _ ≤ (Ψ ^ (n + 1) * Ψ).order := MvPowerSeries.le_order_mul
-      _ = (Ψ ^ (n + 1 + 1)).order := by rw [pow_succ]
+      _ = (Ψ ^ (n + 1 + 1)).order := by rw [pow_succ Ψ (n + 1)]
 
 private lemma ps_hc_pow {R σ : Type*} [Semiring R] (Ψ : MvPowerSeries σ R) (δ : ℕ)
     (hδ : (↑δ : ℕ∞) ≤ Ψ.order) (n : ℕ) :
@@ -1051,6 +1049,7 @@ theorem scalarDisc_bl_cy3_boundary_iff_complex
 theorem delPezzoFamily_bl_anticanonicalDeg_bounds (F : DelPezzoFamily) (r : ℕ)
     (hr : F.anticanonicalDeg = 9 - (r : ℤ)) : 1 ≤ r ∧ r ≤ 8 := by
   have hb := F.anticanonicalDeg_bounds
+  generalize F.anticanonicalDeg = K at hr hb
   omega
 
 /-- **Del Pezzo `Bl_r` (`r = 1, …, 8`, `K_B² = 9 − r`) scalar-discriminant boundary** in the
