@@ -132,4 +132,5 @@ import BirkarProblem6.StringTheory.P1xP1Scheme
 import BirkarProblem6.StringTheory.ScalarDiscConverseFunctionField
 import BirkarProblem6.TensorGeometry.HMTCNumberFieldInstances
 import BirkarProblem6.Rules.WeierstrassFamilySlcAndLiteralA3
+import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalGlobal
 import BirkarProblem6.StringTheory.WeierstrassSchemeDemarkingModel

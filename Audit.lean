@@ -1179,6 +1179,26 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.shortCurveLocalDivV_ker_eq_pow
 #print axioms BirkarProblem6.StringTheory.shortCurveLocalDivV_ker_eq_sigma_ker_pow
 
+-- StringTheory.WeierstrassRelativeCanonicalGlobal (chart-frame gluing of ω_{X/B}: global triviality and Picard class 0 on the smooth chart cover)
+#print axioms BirkarProblem6.StringTheory.iso_unit_of_chartFrame_coboundary
+#print axioms BirkarProblem6.StringTheory.classOf_eq_zero_of_chartFrame_coboundary
+#print axioms BirkarProblem6.StringTheory.classOf_eq_zero_of_chartFrame_one
+#print axioms BirkarProblem6.StringTheory.RelativeCanonicalChart
+#print axioms BirkarProblem6.StringTheory.relativeCanonicalChartOpen
+#print axioms BirkarProblem6.StringTheory.RelativeCanonicalChartIdx
+#print axioms BirkarProblem6.StringTheory.relativeCanonicalChartCover
+#print axioms BirkarProblem6.StringTheory.relativeCanonicalChartOpen_infinity
+#print axioms BirkarProblem6.StringTheory.affineSmoothChartW
+#print axioms BirkarProblem6.StringTheory.affineSmoothChartMap
+#print axioms BirkarProblem6.StringTheory.affineSmoothChartMap_smoothOne
+#print axioms BirkarProblem6.StringTheory.affineSmoothChart_omegaFreeIsoSpec
+#print axioms BirkarProblem6.StringTheory.affineSmoothChart_omega_iso_unit
+#print axioms BirkarProblem6.StringTheory.affineSmoothChart_relativeCanonical_classOf_eq_zero
+#print axioms BirkarProblem6.StringTheory.mem_relativeCanonicalChartOpen_or_affineSingular
+#print axioms BirkarProblem6.StringTheory.infinitySection_mem_relativeCanonicalChartOpen
+#print axioms BirkarProblem6.StringTheory.weierstrass_relativeCanonical_iso_unit_of_chartCoboundary
+#print axioms BirkarProblem6.StringTheory.weierstrass_relativeCanonical_classOf_eq_zero_of_chartCoboundary
+
 -- Rules.WeierstrassCommonAmbientRule (section 8.3: common-ambient k sigma + m pi^* Delta & corrected pullback)
 #print axioms BirkarProblem6.Rules.subschemeIsoOfEq
 #print axioms BirkarProblem6.Rules.isRelativeEffectiveCartier_of_ideal_eq
