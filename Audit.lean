@@ -1888,6 +1888,24 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.delPezzoFamily_bl_anticanonicalDeg_bounds
 #print axioms BirkarProblem6.StringTheory.scalarDisc_bl_delPezzo_boundary_iff_complex
 
+-- StringTheory.ScalarDiscConverseFunctionField (general C(B) Lang-Neron boundary: base-field derivation datum, discriminant rigidity, and the pinned openai/math scope obstruction recorded as a mirror)
+#print axioms BirkarProblem6.StringTheory.DiscDerivation
+#print axioms BirkarProblem6.StringTheory.ScalarDiscBoundaryAt
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_of_discDerivation
+#print axioms BirkarProblem6.StringTheory.mvDeriv_eq_zero_of_not_sixth_power
+#print axioms BirkarProblem6.StringTheory.mvDeriv_eq_zero_iff_descends
+#print axioms BirkarProblem6.StringTheory.derivative_eq_zero_iff_exists_C
+#print axioms BirkarProblem6.StringTheory.BaseDerivationInput
+#print axioms BirkarProblem6.StringTheory.baseDerivationInput_polynomial
+#print axioms BirkarProblem6.StringTheory.CBBaseDerivationInput
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_of_cBBaseDerivationInput
+#print axioms BirkarProblem6.StringTheory.UpstreamGlobalBaseMirror
+#print axioms BirkarProblem6.StringTheory.upstreamGlobalBaseMirror_charP_prime
+#print axioms BirkarProblem6.StringTheory.upstreamGlobalBaseMirror_p_pos
+#print axioms BirkarProblem6.StringTheory.upstreamGlobalBaseMirror_not_charZero
+#print axioms BirkarProblem6.StringTheory.upstreamGlobalBaseMirror_no_injective_ringHom
+#print axioms BirkarProblem6.StringTheory.upstreamGlobalBaseMirror_no_injective_complexHom
+
 -- Rules.WeierstrassFamilySlcAndLiteralA3 (proper ℙ^m projection, global (4,6) minimality, I₀ ∪ I₁ literal A3 & fiberwise slc)
 #print axioms BirkarProblem6.Rules.projSpaceOver_isProper
 #print axioms BirkarProblem6.Rules.projSpaceOver_isClosedMap
