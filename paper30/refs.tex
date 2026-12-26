@@ -1,0 +1,79 @@
+% =====================================================================
+%  Compact inline bibliography for paper30/main.tex.
+%  Only the entries actually needed by a 30-page paper; compiled by two
+%  xelatex runs, no BibTeX/Biber.
+% =====================================================================
+
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{-1pt}
+\footnotesize\linespread{0.92}\selectfont
+\setlength{\parsep}{0pt}
+\setlength{\topsep}{0pt}
+\setlength{\partopsep}{0pt}
+
+\bibitem{Birkar2026}
+C.~Birkar,
+\emph{Functorial divisor rules and moduli of polarised varieties},
+preprint, \texttt{arXiv:2612.25799}, December 2026.
+
+\bibitem{KollarModuli}
+J.~Koll\'ar,
+\emph{Families of Varieties of General Type},
+Cambridge Tracts in Mathematics \textbf{231}, Cambridge University Press, 2023.
+
+\bibitem{Stacks}
+The Stacks Project Authors, \emph{Stacks Project},
+\url{https://stacks.math.columbia.edu}.
+
+\bibitem{KatzMazur}
+N.~M. Katz and B.~Mazur,
+\emph{Arithmetic Moduli of Elliptic Curves},
+Annals of Mathematics Studies \textbf{108}, Princeton University Press, 1985.
+
+\bibitem{ATG}
+OpenAI,
+\emph{Arithmetic tensor geometry},
+OpenAI Math Release preprint, December 11, 2026.
+（本文引用其 Corollary~5.9；支撑：Lemma~5.6、Prop.~5.7、Thm~5.8。）
+
+\bibitem{SimAdelic}
+OpenAI,
+\emph{Simultaneous adelic comparison and arithmetic tensor geometry},
+OpenAI Math Release preprint, December 14, 2026.
+（本文引用其 Theorem~1.3，标签 \texttt{thm:A3}。）
+
+\bibitem{OpenAIMath}
+OpenAI,
+\textbf{openai/math} Lean~4 形式化仓库（提交 \texttt{25d68c07}，Apache-2.0）,
+\url{https://github.com/openai/math}.
+\texttt{lean/lean-toolchain} 为 \texttt{v4.34.1}；本仓库已完整引入并审计其 \texttt{ERH/Price} 目录（60/60 模块，连同 \texttt{Angular/} 与 \texttt{Pressure/PL/} 等依赖共 265 个纯 Mathlib 文件）。其范围文档 \texttt{lean/docs/382.md}、\texttt{379.md}、\texttt{385.md} 不覆盖 \cite{ATG} Cor.~5.9 与 \cite{SimAdelic} Thm.~1.3；其 2026 年 12 月 19 日发布的弱 BSD 秩猜想等预印本尚待同行评议。
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich et al.,
+\emph{The Lean~4 theorem prover and programming language},
+\url{https://leanprover.github.io/}.
+
+\bibitem{Mathlib}
+The Mathlib Community,
+\emph{Mathlib4},
+\url{https://github.com/leanprover-community/mathlib4},
+版本 \texttt{v4.34.1}（提交 \texttt{d13f23b7}）。
+
+\bibitem{Aglib}
+\texttt{kangxyz}, \textbf{Aglib}: a Lean~4 algebraic geometry library,
+\url{https://github.com/kangxyz/aglib}（提交 \texttt{4f65be4e}）。
+
+\bibitem{LangNeron1959}
+S.~Lang and A.~N\'eron,
+\emph{Rational points of abelian varieties over function fields},
+American Journal of Mathematics \textbf{81} (1959), 95--118.
+
+\bibitem{BirkarRepo}
+本文所依赖的 Lean~4 仓库
+\texttt{id5463/birkar-2612-25799-problem6},
+\url{https://github.com/id5463/birkar-2612-25799-problem6}
+（合并提交 \texttt{1e6c2f0}，PR~\#70--\#76 已合入；PR~\#76 CI 运行号 51925345631）。
+
+\end{thebibliography}
