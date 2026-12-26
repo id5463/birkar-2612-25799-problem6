@@ -1845,6 +1845,33 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.weierstrass_surface_uniform_codim1_threshold
 #print axioms BirkarProblem6.TensorGeometry.weierstrass_surface_uniform_codim1_threshold_zero_boundary
 
+-- TensorGeometry.HMTCNumberFieldInstances (§7 instances: ℚ(i) Gaussian-norm place package, rank-2 pair, non-diagonal 2×2 & 3×3 tensors)
+#print axioms BirkarProblem6.TensorGeometry.gaussianNormSq
+#print axioms BirkarProblem6.TensorGeometry.gaussianNormSq_cast
+#print axioms BirkarProblem6.TensorGeometry.gaussianNormSq_eq_zero_iff
+#print axioms BirkarProblem6.TensorGeometry.gaussianNormPlaces
+#print axioms BirkarProblem6.TensorGeometry.gaussianPlaceExp
+#print axioms BirkarProblem6.TensorGeometry.gaussian_norm_product_formula
+#print axioms BirkarProblem6.TensorGeometry.sum_factorization_log_eq_of_subset
+#print axioms BirkarProblem6.TensorGeometry.GaussianIntFam
+#print axioms BirkarProblem6.TensorGeometry.gaussianPlacePriceInput
+#print axioms BirkarProblem6.TensorGeometry.gaussianPlacePriceInput_uniform
+#print axioms BirkarProblem6.TensorGeometry.gaussianPlace_uniform_codim1_klt_threshold
+#print axioms BirkarProblem6.TensorGeometry.GaussianPairFam
+#print axioms BirkarProblem6.TensorGeometry.gaussianPairPlaces
+#print axioms BirkarProblem6.TensorGeometry.gaussianPairPlaceExp
+#print axioms BirkarProblem6.TensorGeometry.gaussianPair_comparison_le
+#print axioms BirkarProblem6.TensorGeometry.gaussianTwoRankPriceInput
+#print axioms BirkarProblem6.TensorGeometry.gaussianTwoRank_uniform_threshold
+#print axioms BirkarProblem6.TensorGeometry.one_le_frobeniusNorm_of_det_ne_zero
+#print axioms BirkarProblem6.TensorGeometry.matrixPriceInputOfSmith
+#print axioms BirkarProblem6.TensorGeometry.nondiagMatrix2
+#print axioms BirkarProblem6.TensorGeometry.nondiagMatrix2PriceInput
+#print axioms BirkarProblem6.TensorGeometry.nondiagMatrix2_threshold
+#print axioms BirkarProblem6.TensorGeometry.nondiagMatrix3
+#print axioms BirkarProblem6.TensorGeometry.nondiagMatrix3PriceInput
+#print axioms BirkarProblem6.TensorGeometry.nondiagMatrix3_threshold
+
 -- StringTheory.ScalarDiscConverse (char-0 Δ₀ ≠ λ h⁶ finiteness converse & exact ↔ boundary over ℂ)
 #print axioms BirkarProblem6.StringTheory.const_of_dvd_const_poly
 #print axioms BirkarProblem6.StringTheory.const_of_dvd_const_poly_general
