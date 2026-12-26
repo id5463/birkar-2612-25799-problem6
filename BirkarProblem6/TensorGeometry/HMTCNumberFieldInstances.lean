@@ -81,8 +81,10 @@ theorem gaussianNormSq_cast (a b : ℤ) :
     ((gaussianNormSq a b : ℕ) : ℝ) = (a : ℝ) ^ 2 + (b : ℝ) ^ 2 := by
   have h1 : ((a.natAbs : ℕ) : ℝ) = |(a : ℝ)| := by
     rw [← Int.cast_natCast, Int.natCast_natAbs]
+    exact Int.cast_abs
   have h2 : ((b.natAbs : ℕ) : ℝ) = |(b : ℝ)| := by
     rw [← Int.cast_natCast, Int.natCast_natAbs]
+    exact Int.cast_abs
   unfold gaussianNormSq
   push_cast
   rw [h1, h2, sq_abs, sq_abs]
@@ -161,8 +163,8 @@ def gaussianPlacePriceInput {M : ℕ} : PriceInput (GaussianIntFam M) ℕ 1 wher
               diagLoss_const (q := 1) (by decide) (by norm_num) _ lam
       _ = lam * ∑ p ∈ gaussianNormPlaces x.1.1 x.1.2, gaussianPlaceExp x.1.1 x.1.2 p :=
             (Finset.mul_sum _ _ _).symm
-      _ = lam * Real.log ((gaussianNormSq x.1.1 x.1.2 : ℕ) : ℝ) := by
-            rw [gaussian_norm_product_formula x.2.1]
+      _ ≤ lam * Real.log ((gaussianNormSq x.1.1 x.1.2 : ℕ) : ℝ) :=
+            le_of_eq (by rw [gaussian_norm_product_formula x.2.1])
 
 /-- Uniform height bound `H₀ = log (2 M²)` for the bounded Gaussian-integer family (`M ≥ 1`). -/
 theorem gaussianPlacePriceInput_uniform (M : ℕ) (hM : 1 ≤ M) :
@@ -252,14 +254,15 @@ theorem gaussianPair_comparison_le {N₁ N₂ : ℕ} (h₁ : N₁ ≠ 0) (h₂ :
           rw [hpoint p] at h
           simpa using h
     _ = (lam / 2) * (∑ p ∈ gaussianPairPlaces N₁ N₂,
-          (N₁.factorization p : ℝ) * Real.log p +
-            (N₂.factorization p : ℝ) * Real.log p) := by
+          ((N₁.factorization p : ℝ) * Real.log p +
+            (N₂.factorization p : ℝ) * Real.log p)) := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun p _ => ?_
           ring
     _ = (lam / 2) * (Real.log (N₁ : ℝ) + Real.log (N₂ : ℝ)) := by
           rw [Finset.sum_add_distrib, hsum1, hsum2]
-    _ = lam * ((Real.log (N₁ : ℝ) + Real.log (N₂ : ℝ)) / 2) := by ring
+    _ ≤ lam * ((Real.log (N₁ : ℝ) + Real.log (N₂ : ℝ)) / 2) :=
+          le_of_eq (by ring)
 
 /-- Explicit rank-`2` `PriceInput (GaussianPairFam M) ℕ 2`: place support is the union of the
 prime divisors of the two norms (unbounded in `M`), height is the mean
@@ -356,7 +359,7 @@ nonnegative log-Frobenius height. -/
 theorem one_le_frobeniusNorm_of_det_ne_zero {q : ℕ} (hq : 0 < q) (T : Matrix (Fin q) (Fin q) ℤ)
     (hdet : T.det ≠ 0) :
     (1 : ℝ) ≤ frobeniusNorm (T.map (Int.castRingHom ℝ)) := by
-  haveI : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
+  have : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
   let TR : Matrix (Fin q) (Fin q) ℝ := T.map (Int.castRingHom ℝ)
   have hne : T ≠ 0 := by
     intro h
@@ -431,9 +434,7 @@ def nondiagMatrix2PriceInput : PriceInput Unit ℕ 2 :=
       have hprod3 : (∏ j : Fin 2, (![1, 3] : Fin 2 → ℕ) j) = 3 := by
         simp [Fin.prod_univ_two] <;> norm_num
       rw [hprod3, hdet3]
-      show (3 : ℕ) ∣ ((3 : ℤ)).natAbs
-      rw [Int.natAbs_natCast]
-      exact dvd_refl 3)
+      exact ⟨1, by decide⟩)
 
 /-- **Non-diagonal `2 × 2` threshold**: `UniformFamilyHeightBound` at `H₀ = log ‖T‖_F` and the
 uniform codimension-1 threshold `t₀ = (1 - β) / (b β + 2 H₀)` over the place support `{3}`. -/
@@ -461,7 +462,7 @@ theorem nondiagMatrix2_threshold {b β : ℝ} (hb : 0 ≤ b) (hβ0 : 0 ≤ β) (
   have hU : UniformFamilyHeightBound nondiagMatrix2PriceInput H₀ :=
     ⟨Real.log_nonneg (one_le_frobeniusNorm_of_det_ne_zero (by decide : 0 < 2) nondiagMatrix2 hdet),
       fun _ => le_rfl⟩
-  have hdenom' : 0 < b * β + ((2 : ℕ) : ℝ) * H₀ := by simpa using hdenom
+  have hdenom' : 0 < b * β + ((2 : ℕ) : ℝ) * H₀ := hdenom
   obtain ⟨t₀, ht₀_eq, ht₀_pos, hcodim1, hcard⟩ :=
     uniform_family_codim1_klt_threshold (q := 2) (by decide : 0 < 2) nondiagMatrix2PriceInput hU
       hb hβ0 hβ1 hdenom' multB hB_le
@@ -486,9 +487,7 @@ def nondiagMatrix3PriceInput : PriceInput Unit ℕ 3 :=
       have hprod30 : (∏ j : Fin 3, (![2, 3, 5] : Fin 3 → ℕ) j) = 30 := by
         simp [Fin.prod_univ_three] <;> norm_num
       rw [hprod30, hdet30]
-      show (30 : ℕ) ∣ ((30 : ℤ)).natAbs
-      rw [Int.natAbs_natCast]
-      exact dvd_refl 30)
+      exact ⟨1, by decide⟩)
 
 /-- **Non-diagonal `3 × 3` threshold**: `UniformFamilyHeightBound` at `H₀ = log ‖T‖_F` and the
 uniform codimension-1 threshold `t₀ = (1 - β) / (b β + 3 H₀)` over the place support `{2, 3, 5}`. -/
@@ -516,7 +515,7 @@ theorem nondiagMatrix3_threshold {b β : ℝ} (hb : 0 ≤ b) (hβ0 : 0 ≤ β) (
   have hU : UniformFamilyHeightBound nondiagMatrix3PriceInput H₀ :=
     ⟨Real.log_nonneg (one_le_frobeniusNorm_of_det_ne_zero (by decide : 0 < 3) nondiagMatrix3 hdet),
       fun _ => le_rfl⟩
-  have hdenom' : 0 < b * β + ((3 : ℕ) : ℝ) * H₀ := by simpa using hdenom
+  have hdenom' : 0 < b * β + ((3 : ℕ) : ℝ) * H₀ := hdenom
   obtain ⟨t₀, ht₀_eq, ht₀_pos, hcodim1, hcard⟩ :=
     uniform_family_codim1_klt_threshold (q := 3) (by decide : 0 < 3) nondiagMatrix3PriceInput hU
       hb hβ0 hβ1 hdenom' multB hB_le
