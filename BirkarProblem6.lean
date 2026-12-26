@@ -128,5 +128,6 @@ import BirkarProblem6.TensorGeometry.FunctionFieldKTPrice
 import BirkarProblem6.StringTheory.ScalarDiscConverse
 import BirkarProblem6.StringTheory.ScalarDiscConverseDelPezzo
 import BirkarProblem6.StringTheory.P1xP1Scheme
+import BirkarProblem6.StringTheory.ScalarDiscConverseFunctionField
 import BirkarProblem6.Rules.WeierstrassFamilySlcAndLiteralA3
 import BirkarProblem6.StringTheory.WeierstrassSchemeDemarkingModel

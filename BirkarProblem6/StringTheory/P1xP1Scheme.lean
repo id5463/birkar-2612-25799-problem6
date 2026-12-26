@@ -163,7 +163,11 @@ private theorem p1x1Sub_elem_mul (k : Type) [CommRing k] (p q s : Fin 2 → Fin 
           show p1x1Fac k p s r = (1 : MvPolynomial (Fin 2) k) from by
             rw [p1x1Fac, if_pos (hkey (q r) (p r) (s r) (Ne.symm h2) h1)],
           map_one]
-  dsimp only [p1x1Elem]
+  show p1x1Sub k p q (p1x1Fac k q s 0 * p1x1Fac k q s 1) *
+      algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
+        (p1x1Fac k p q 0 * p1x1Fac k p q 1) =
+    algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
+      (p1x1Fac k p s 0 * p1x1Fac k p s 1)
   rw [map_mul, map_mul, map_mul, ← hfac 0, ← hfac 1]
   ac_rfl
 
@@ -356,7 +360,13 @@ abbrev p1x1GlueSpec (k : Type) [CommRing k] : AffineGlueSpec where
         (Localization.Away (p1x1Elem k q p)) (p1x1Elem k q s))))
     rw [p1x1Phi_elem k p q s, map_mul]
     refine IsUnit.mul ?_ ?_
-    · refine isUnit_iff_exists_inv.mpr ⟨_, ?_⟩
+    · refine isUnit_iff_exists_inv.mpr
+        ⟨(IsLocalization.Away.awayToAwayRight
+            (S := Localization.Away (p1x1Elem k p q))
+            (P := Localization.Away (p1x1Elem k p q * p1x1Elem k p s))
+            (p1x1Elem k p q) (p1x1Elem k p s))
+            (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
+              (p1x1Elem k p q)), ?_⟩
       rw [← map_mul, p1x1InvSelf_mul k p q, map_one]
     · rw [IsLocalization.Away.awayToAwayRight_eq]
       exact IsLocalization.Away.isUnit_of_dvd (p1x1Elem k p q * p1x1Elem k p s)
@@ -515,7 +525,9 @@ abbrev p1x1Base (k : Type) [CommRing k] : Scheme.{0} := (p1x1Glue k).glued
 overlap generator `e q p`. -/
 theorem p1x1Mem (k : Type) [CommRing k] (p q : Fin 2 → Fin 2)
     (y : PrimeSpectrum (MvPolynomial (Fin 2) k)) :
-    (p1x1Glue k).ι q y ∈ ((p1x1Glue k).ι p).opensRange ↔ p1x1Elem k q p ∉ y.asIdeal :=
+    ((p1x1GlueSpec k).toGlueData (p1x1GlueSpec_hcocycle k)).ι q y ∈
+        (((p1x1GlueSpec k).toGlueData (p1x1GlueSpec_hcocycle k)).ι p).opensRange ↔
+      p1x1Elem k q p ∉ y.asIdeal :=
   (p1x1GlueSpec k).mem_opensRange_ι_iff (p1x1GlueSpec_hcocycle k) p q y
 
 /-! ## 3. The line bundles `𝒪(a, b)`: chart transition units -/
