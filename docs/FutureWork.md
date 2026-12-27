@@ -41,3 +41,26 @@ Heavier: Kollar Def-Thm 4.7 (months). Out of scope: ATG Cor 5.9, SimAdelic Thm 1
 
 ## Paper summary (paper30, plain language)
 We study Birkar's Problem (6): canonically attach an effective divisor to polarized varieties. On Weierstrass elliptic Calabi-Yau varieties the rule is D_c = sigma + c*pi^*Delta (sigma zero section, Delta = 4f^3+27g^2). Axioms: target membership, isomorphism invariance, base change (restricted version in general, literal on the minimal locus). Stability thresholds: exact for the ten Kodaira fibre types (smallest II*: 1/60); codim-2 (4,6) collisions give 1/(72m+60), so no uniform threshold, bounded m<=8 gives 1/636. Three-identity spine: pi^*Delta = Fitt_0(coker Phi) exactly, and the arithmetic height comparison follows only one-way with exact 2/5 and asymptotic 5/3 slack. Uniqueness: in a (1,b)-polarized threefold (b>=2) there is no second elliptic fibration/section. Everything formalizable is machine-checked in Lean 4 (395 files, 1708 declarations, standard axioms only).
+
+## Prioritized backlog (Tier 1 -> Tier 4; snapshot 2026-12-27, main f08102f8a32e, 404 files / 1906 audited declarations)
+
+Ordered by (feasibility now) -> (cost) -> (how many conditions it removes). External items G (ATG Cor 5.9) and A (SimAdelic Thm 1.3) are NOT in this list: they are out of our reach (not formalized upstream).
+
+### Tier 1 - dispatchable now (one round each, no library dependency)
+- T1-a `Residual2` count reduction: verify whether the universal `hdeg`-unreachability theorem (PR #87, `WeierstrassDemarkingHdeg.lean`) lets us replace the `hdeg` field of `WeierstrassCY3DemarkingResidual2` by a theorem (`hsecond` when sigma' = sigma is already proved); target: cut the 9 open `Prop` fields to 7-8 and record the new count in the paper / appendix.
+- T1-b `1/3444` exhaustive lower bound formalized in Lean (the weighted blow-up certificate, currently only a computation note), plus 2-3 more explicit `f != 0` families (coordinate with the `agent/lct-fne0` branch).
+- T1-c `Bl_r P2` (r = 1..8) scheme / linear-system layer, following the PR #86 `P1xP1` template; dock one case (e.g. r = 1) to `Sheaf.H`.
+
+### Tier 2 - 2-6 weeks, significant improvement
+- T2-a sheaf-level `R^0 pi_* O_X(m sigma)` / `Sheaf.H` directly on the glued `X_{f,g}` (PR #83 did the `P2` base side and the equality with the Cech module rank; the X side is still open). Needs: sheaf/pushforward API on the nine-chart glued scheme (check Aglib).
+- T2-b complete proof of general `C(B)` Lang-Neron (PR #84 delivered the bridge module and the honest vendor decision only). Needs: vendoring `openai/math` `FunctionFieldBSD` (`IntersectionTheory`, `PicardSchemes`) and bridging.
+
+### Tier 3 - needs MMP-level libraries (months; blocked now)
+- T3-a real 3-fold `NS(X_{f,g})` intersection pairing (replacing the explicit unimodular `Z^3` lattice model `I`). Blocked: Aglib v4.34.1 has no 3-fold Chow/intersection theory; `AxiomMath/MMP` is at v4.36.
+- T3-b family-level `slc` (Kollar Def-Thm 4.7) + literal-quantifier A3 (general klt openness).
+- T3-c uniform `delta_3 > 0` on bounded families (lct constructibility / lower semi-continuity).
+
+### Tier 4 - research-level, out of this stage
+- Geometric finite Torelli / coarse moduli existence (and the geometric part of remark 3.3).
+- General source classes (d >= 4, non-(1,b) polarizations: only counterexamples so far).
+- The remaining non-diagonal `Prop` fields of `Residual2` (`hA'`, `hsigF`, `hkBF'`, `hnef`, `hproj`, `himage_point`, `hsec'` after T1-a): proving them for general `(pi', sigma')` is the de-marking theorem itself; it needs T3-a (real NS) or is not closable on the present model.
