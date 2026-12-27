@@ -319,6 +319,13 @@ private theorem disjoint_support_X_pow_aux {σ : Type*} {i j : σ} (hij : i ≠ 
   simp [Finsupp.single_eq_of_ne hij] at this
   exact hm this
 
+/-- Coercion `ℕ → ℕ∞` commutes with `min`. -/
+private theorem cast_min_nat (x y : ℕ) :
+    ((min x y : ℕ) : ℕ∞) = min ((x : ℕ) : ℕ∞) ((y : ℕ) : ℕ∞) := by
+  rcases le_total x y with h | h
+  · rw [min_eq_left h, min_eq_left (WithTop.coe_le_coe.mpr h)]
+  · rw [min_eq_right h, min_eq_right (WithTop.coe_le_coe.mpr h)]
+
 /-- Exact `(c, d)`-weighted order of `g7_41Base = v⁷ + t⁴¹`. -/
 theorem weightedOrd_g7_41Base (c d : ℕ) :
     weightedOrd ![c, d] g7_41Base = ((min (7 * c) (41 * d) : ℕ) : ℕ∞) := by
@@ -458,13 +465,17 @@ theorem cy3_v7_t41_weightedOrd_ratio_ge (a b c d : ℕ)
       (((∑ i : Fin 4, (![a, b, c, d] : Fin 4 → ℕ) i) -
         (weightedOrd ![a, b, c, d] P7_41).toNat : ℕ) : ℚ) /
       ((weightedOrd ![a, b, c, d] Δ7_41).toNat : ℚ) := by
-  set n : ℕ := min (7 * c) (41 * d)
+  set n : ℕ := min (7 * c) (41 * d) with hndef
   rw [weightedOrd_g7_41, ENat.toNat_natCast] at hpos
   rw [weightedOrd_P7_41, ENat.toNat_natCast, Fin.sum_univ_four] at hcanon ⊢
   rw [weightedOrd_Δ7_41, ENat.toNat_natCast]
   have hsum : (![a, b, c, d] : Fin 4 → ℕ) 0 + (![a, b, c, d] : Fin 4 → ℕ) 1 +
       (![a, b, c, d] : Fin 4 → ℕ) 2 + (![a, b, c, d] : Fin 4 → ℕ) 3 = a + b + c + d := by simp
   rw [hsum] at hcanon ⊢
+  rw [← hndef]
+  rw [← hndef] at hpos
+  have h2n : ((2 * n : ℕ) : ℚ) = 2 * (n : ℚ) := by push_cast; ring
+  rw [h2n]
   have hbound : n ≤ 1722 * (a + b + c + d - min (min (2 * b) (3 * a)) n) :=
     weight_bound_7_41 a b c d n (min_le_left _ _) (min_le_right _ _) hcanon
   have hnq : (n : ℚ) ≤ 1722 * ((a + b + c + d - min (min (2 * b) (3 * a)) n : ℕ) : ℚ) := by
@@ -529,7 +540,6 @@ private theorem mem_support_baseLift_mul_X0 (f : MvPolynomial (Fin 2) ℚ) {m : 
   subst hq'
   constructor
   · rw [← hpq, Finsupp.add_apply, Finsupp.single_eq_same, hp'.1]
-    norm_num
   · rw [← hpq, Finsupp.add_apply, Finsupp.single_eq_of_ne (by decide : (1 : Fin 4) ≠ 0), hp'.2]
     norm_num
 
@@ -691,7 +701,7 @@ theorem weightedOrd_gF1Base (c d : ℕ) :
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp), Fin.sum_univ_two]
     simp [smul_eq_mul]
   rw [h0, h1]
-  norm_cast
+  exact (cast_min_nat (30 * c) (30 * d)).symm
 
 /-- Exact `![a, b, c, d]`-weighted order of the F1 Weierstrass equation. -/
 theorem weightedOrd_P_F1 (a b c d : ℕ) :
@@ -748,11 +758,8 @@ theorem cy3_fne0_F1_ratio_ge (a b c d : ℕ) (hc : 0 < c) (hd : 0 < d)
   rw [weightedOrd_P_F1, ENat.toNat_natCast] at hcanon ⊢
   rw [weightedOrd_Δ_F1 a b c d hc hd, ENat.toNat_natCast]
   set M : ℕ := min (2 * c) (3 * d) with hMdef
-  rw [← hMdef] at hcanon
   set mg : ℕ := min (30 * c) (30 * d) with hmgdef
-  rw [← hmgdef] at hcanon
   set L : ℕ := min (min (min (2 * b) (3 * a)) (M + a)) mg with hLdef
-  rw [← hLdef] at hcanon
   have hL1 : L ≤ 2 * b := by
     rw [hLdef]; exact le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_left _ _))
   have hL2 : L ≤ 3 * a := by
@@ -883,9 +890,7 @@ theorem cy3_fne0_F2_ratio_ge (a b c d : ℕ) (hc : 0 < c) (hd : 0 < d)
   rw [weightedOrd_P_F2, ENat.toNat_natCast] at hcanon ⊢
   rw [weightedOrd_Δ_F2 a b c d hc hd, ENat.toNat_natCast]
   set mg : ℕ := min (4 * c) (7 * d) with hmgdef
-  rw [← hmgdef] at hcanon
   set L : ℕ := min (min (min (2 * b) (3 * a)) (3 * c + 3 * d + a)) mg with hLdef
-  rw [← hLdef] at hcanon
   have hLle : L ≤ min (min (2 * b) (3 * a)) mg := by
     refine le_min ?_ ?_
     · rw [hLdef]; exact le_trans (min_le_left _ _) (min_le_left _ _)
@@ -975,7 +980,7 @@ theorem weightedOrd_gF3Base (c d : ℕ) :
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp), Fin.sum_univ_two]
     simp [smul_eq_mul]
   rw [h0, h1]
-  norm_cast
+  exact (cast_min_nat (50 * c) (50 * d)).symm
 
 /-- Exact `![a, b, c, d]`-weighted order of the F3 Weierstrass equation. -/
 theorem weightedOrd_P_F3 (a b c d : ℕ) :
@@ -1032,11 +1037,8 @@ theorem cy3_fne0_F3_ratio_ge (a b c d : ℕ) (hc : 0 < c) (hd : 0 < d)
   rw [weightedOrd_P_F3, ENat.toNat_natCast] at hcanon ⊢
   rw [weightedOrd_Δ_F3 a b c d hc hd, ENat.toNat_natCast]
   set M : ℕ := min (5 * c) (19 * d) with hMdef
-  rw [← hMdef] at hcanon
   set mg := min (50 * c) (50 * d) with hmgdef
-  rw [← hmgdef] at hcanon
   set L : ℕ := min (min (min (2 * b) (3 * a)) (M + a)) mg with hLdef
-  rw [← hLdef] at hcanon
   have hL1 : L ≤ 2 * b := by
     rw [hLdef]; exact le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_left _ _))
   have hL2 : L ≤ 3 * a := by
