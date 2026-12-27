@@ -61,11 +61,18 @@ and the exact identification of the chart-`(i, 2)` fibre equation of `X_{f,g}` w
 Weierstrass cubic.  Also not claimed: `IsCurveB` in the `DemarkingCore` sense is unchanged (it
 stays `Set.Nontrivial` on curve images in the self model), and the 9 open `Prop` fields of
 `WeierstrassCY3DemarkingResidual2` for a general candidate `(π', σ')` are untouched.
+
+## 3. Implementation notes
+
+The morphism composition in `weierstrassBasePt` uses the `CategoryTheory`-scoped notation `≫`,
+hence `open CategoryTheory` below.
 -/
 
 noncomputable section
 
 set_option maxHeartbeats 800000
+
+open CategoryTheory
 
 open AlgebraicGeometry
 
@@ -118,7 +125,7 @@ abbrev weierstrassAffineCurveRing (k : Type) [Field k] (a b : k) : Type :=
 /-- `k[x₀] ≃ₐ[k] k[X]`, the single variable `x₀` mapping to `Polynomial.X`. -/
 private def weierstrassMvOneEquiv (k : Type) [CommRing k] :
     MvPolynomial (Fin 1) k ≃ₐ[k] Polynomial k :=
-  (MvPolynomial.renameEquiv k Equiv.finOneEquiv).trans (MvPolynomial.uniqueAlgEquiv k Unit)
+  (MvPolynomial.renameEquiv k finOneEquiv).trans (MvPolynomial.uniqueAlgEquiv k Unit)
 
 /-- `k[x₀, x₁] ≃ₐ[k] k[X][Y]`, sending `x₀ ↦ Y` and `x₁ ↦ X`. -/
 private def weierstrassPairEquiv (k : Type) [CommRing k] :
@@ -139,26 +146,26 @@ private theorem weierstrassPairEquiv_affineCurvePoly (k : Type) [CommRing k] (a 
         Polynomial.C (MvPolynomial.X (0 : Fin 1)) := by
       change (MvPolynomial.finSuccEquiv k 1) (MvPolynomial.X (Fin.succ (0 : Fin 1))) = _
       exact MvPolynomial.finSuccEquiv_X_succ
-    have h2 : weierstrassMvOneEquiv k (MvPolynomial.X (0 : Fin 1)) = Polynomial.X := by
+    have h2 : (weierstrassMvOneEquiv k) (MvPolynomial.X (0 : Fin 1)) = Polynomial.X := by
       simp only [weierstrassMvOneEquiv, AlgEquiv.trans_apply, MvPolynomial.renameEquiv_apply,
         MvPolynomial.rename_X, MvPolynomial.uniqueAlgEquiv_apply, MvPolynomial.eval₂_X]
-      rfl
     simp only [weierstrassPairEquiv, AlgEquiv.trans_apply, Polynomial.coe_mapAlgEquiv, h1,
-      Polynomial.map_C, h2]
+      Polynomial.map_C]
+    exact congrArg Polynomial.C h2
   have hC : ∀ c : k,
       weierstrassPairEquiv k (MvPolynomial.C c) = Polynomial.C (Polynomial.C c) := by
     intro c
     have h1 : (MvPolynomial.finSuccEquiv k 1) (MvPolynomial.C c) =
         Polynomial.C (MvPolynomial.C c) := by
-      simp
+      simp only [MvPolynomial.finSuccEquiv_apply, MvPolynomial.eval₂Hom_C, RingHom.comp_apply]
     have h2 : weierstrassMvOneEquiv k (MvPolynomial.C c) = Polynomial.C c := by
       simp only [weierstrassMvOneEquiv, AlgEquiv.trans_apply, MvPolynomial.renameEquiv_apply,
         MvPolynomial.rename_C, MvPolynomial.uniqueAlgEquiv_apply, MvPolynomial.eval₂_C]
     simp only [weierstrassPairEquiv, AlgEquiv.trans_apply, Polynomial.coe_mapAlgEquiv, h1,
-      Polynomial.map_C, h2]
+      Polynomial.map_C]
+    exact congrArg Polynomial.C h2
   simp only [weierstrassAffineCurvePoly, weierstrassAffineFibrePoly, map_sub, map_add, map_mul,
     map_pow, hX0, hX1, hC, Polynomial.C_add, Polynomial.C_mul, Polynomial.C_pow]
-  ring
 
 /-- Irreducibility transports along a ring isomorphism. -/
 private theorem weierstrassIrreducible_of_ringEquiv {A B : Type} [CommRing A] [CommRing B]
@@ -264,7 +271,7 @@ def weierstrassBasePt (k : Type) [Field k] (i : Fin 3) (s₀ t₀ : k) :
 
 /-- **Fibre integrality at a base point of `ℙ²_k`**: every affine fibre chart of `X_{f,g}` over
 `p` has integral coordinate ring `k[x][y] / (y² - x³ - f_i(p)·x - g_i(p))`. -/
-def weierstrassFibreIntegralAt (k : Type) [Field k] {f g : MvPolynomial (Fin 3) k}
+def weierstrassFibreIntegralAt {k : Type} [Field k] {f g : MvPolynomial (Fin 3) k}
     (p : ↥(ProjectiveSpace k (Fin 3))) : Prop :=
   ∀ (i : Fin 3) (s₀ t₀ : k), p = weierstrassBasePt k i s₀ t₀ →
     IsDomain (weierstrassAffineFibreRing k
@@ -273,7 +280,7 @@ def weierstrassFibreIntegralAt (k : Type) [Field k] {f g : MvPolynomial (Fin 3) 
 
 /-- **Every base point of `ℙ²_k` has integral Weierstrass fibres** — no discriminant or
 characteristic hypothesis, and no restriction to smooth fibres. -/
-theorem weierstrass_fibreIntegralAt (k : Type) [Field k] {f g : MvPolynomial (Fin 3) k}
+theorem weierstrass_fibreIntegralAt {k : Type} [Field k] {f g : MvPolynomial (Fin 3) k}
     (p : ↥(ProjectiveSpace k (Fin 3))) : weierstrassFibreIntegralAt (f := f) (g := g) p :=
   fun _ _ _ _ => weierstrassAffineFibreRing_isDomain k _ _
 
