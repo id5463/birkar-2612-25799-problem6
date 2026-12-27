@@ -323,8 +323,10 @@ private theorem disjoint_support_X_pow_aux {σ : Type*} {i j : σ} (hij : i ≠ 
 private theorem cast_min_nat (x y : ℕ) :
     ((min x y : ℕ) : ℕ∞) = min ((x : ℕ) : ℕ∞) ((y : ℕ) : ℕ∞) := by
   rcases le_total x y with h | h
-  · rw [min_eq_left h, min_eq_left (WithTop.coe_le_coe.mpr h)]
-  · rw [min_eq_right h, min_eq_right (WithTop.coe_le_coe.mpr h)]
+  · have h' : ((x : ℕ) : ℕ∞) ≤ ((y : ℕ) : ℕ∞) := WithTop.coe_le_coe.mpr h
+    rw [min_eq_left h, min_eq_left h']
+  · have h' : ((y : ℕ) : ℕ∞) ≤ ((x : ℕ) : ℕ∞) := WithTop.coe_le_coe.mpr h
+    rw [min_eq_right h, min_eq_right h']
 
 /-- Exact `(c, d)`-weighted order of `g7_41Base = v⁷ + t⁴¹`. -/
 theorem weightedOrd_g7_41Base (c d : ℕ) :
