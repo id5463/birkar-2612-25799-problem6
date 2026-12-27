@@ -503,7 +503,13 @@ private theorem X_mul_X_pow_monomial (i j : Fin 4) (e : ℕ) :
 /-- `min` of two casts into `ℕ∞` is the cast of the `ℕ`-minimum. -/
 private theorem min_cast_nat (u v : ℕ) :
     min ((u : ℕ) : ℕ∞) ((v : ℕ) : ℕ∞) = ((min u v : ℕ) : ℕ∞) := by
-  rw [← inf_eq_min, ← WithTop.coe_min, inf_eq_min]
+  rcases le_total u v with h | h
+  · rw [min_eq_left h]
+    have h' : ((u : ℕ) : ℕ∞) ≤ ((v : ℕ) : ℕ∞) := by exact_mod_cast h
+    exact (min_eq_left h').symm
+  · rw [min_eq_right h]
+    have h' : ((v : ℕ) : ℕ∞) ≤ ((u : ℕ) : ℕ∞) := by exact_mod_cast h
+    exact (min_eq_right h').symm
 
 /-- `min (a + u) (a + v) = min u v + a`. -/
 private theorem min_add_add_eq (a u v : ℕ) : min (a + u) (a + v) = min u v + a := by
