@@ -61,6 +61,7 @@ import BirkarProblem6.StringTheory.Cy3LctFNeZeroFamilies
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual2
 import BirkarProblem6.StringTheory.WeierstrassDemarkingHdeg
+import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual3
 import BirkarProblem6.StringTheory.WeierstrassSigmaH0Sheaf
 import BirkarProblem6.StringTheory.WeierstrassFibreIrreducible
 import BirkarProblem6.UsageB.OpenAISync2026
