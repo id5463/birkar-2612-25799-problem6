@@ -186,9 +186,12 @@ the three-chart family is indexed by `ULift.{u} RelativeCanonicalChart`. -/
 abbrev RelativeCanonicalChartIdx : Type u := ULift.{u} RelativeCanonicalChart
 
 /-- The three smooth charts of the Weierstrass model, as a family of opens of `scheme W` indexed
-in `Type u` so that it can carry `Aglib` unit cocycles. -/
+in `Type u` so that it can carry `Aglib` unit cocycles. The index universe is pinned to `u`
+explicitly as `RelativeCanonicalChartIdx.{u}`: `Aglib`'s `UnitCocycle`/`LocalFrames` lemmas are
+stated for `{X : Scheme.{u}} {ι : Type u} {U : ι → X.Opens}`, so the cover must live in `Type u`
+and not in a free universe level. -/
 def relativeCanonicalChartCover (W : WeierstrassCurve R) :
-    RelativeCanonicalChartIdx → (scheme W).Opens :=
+    RelativeCanonicalChartIdx.{u} → (scheme W).Opens :=
   fun c => relativeCanonicalChartOpen W c.down
 
 /-- The infinity member of the chart cover is Aglib's `infinitySmoothOpen`. -/
@@ -311,17 +314,17 @@ coboundary through units `s c`, then the relative canonical sheaf is globally tr
 `ω_{X/B} ≅ O_X`. -/
 theorem weierstrass_relativeCanonical_iso_unit_of_chartCoboundary (W : WeierstrassCurve R)
     (hU : iSup (relativeCanonicalChartCover W) = ⊤)
-    (e : ∀ c : RelativeCanonicalChartIdx,
+    (e : ∀ c : RelativeCanonicalChartIdx.{u},
       (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1).over
           (relativeCanonicalChartCover W c) ≅
         SheafOfModules.unit ((scheme W).ringCatSheaf.over (relativeCanonicalChartCover W c)))
-    (s : ∀ c : RelativeCanonicalChartIdx, (Γ(scheme W, relativeCanonicalChartCover W c))ˣ)
+    (s : ∀ c : RelativeCanonicalChartIdx.{u}, (Γ(scheme W, relativeCanonicalChartCover W c))ˣ)
     (h : UnitCocycle.Cohomologous (1 : UnitCocycle (relativeCanonicalChartCover W))
       (LocalFrames.cocycle (relativeCanonicalChartCover W)
         (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1) e) s) :
     Nonempty (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1 ≅
       SheafOfModules.unit (scheme W).ringCatSheaf) :=
-  iso_unit_of_chartFrame_coboundary (X := scheme W) (ι := RelativeCanonicalChartIdx)
+  iso_unit_of_chartFrame_coboundary (X := scheme W) (ι := RelativeCanonicalChartIdx.{u})
     (U := relativeCanonicalChartCover W) hU
     (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1) e s h
 
@@ -334,18 +337,18 @@ theorem weierstrass_relativeCanonical_classOf_eq_zero_of_chartCoboundary (W : We
     (hU : iSup (relativeCanonicalChartCover W) = ⊤)
     (hM : IsLocallyRankOne (scheme W)
       (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1))
-    (e : ∀ c : RelativeCanonicalChartIdx,
+    (e : ∀ c : RelativeCanonicalChartIdx.{u},
       (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1).over
           (relativeCanonicalChartCover W c) ≅
         SheafOfModules.unit ((scheme W).ringCatSheaf.over (relativeCanonicalChartCover W c)))
-    (s : ∀ c : RelativeCanonicalChartIdx, (Γ(scheme W, relativeCanonicalChartCover W c))ˣ)
+    (s : ∀ c : RelativeCanonicalChartIdx.{u}, (Γ(scheme W, relativeCanonicalChartCover W c))ˣ)
     (h : UnitCocycle.Cohomologous (1 : UnitCocycle (relativeCanonicalChartCover W))
       (LocalFrames.cocycle (relativeCanonicalChartCover W)
         (moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1) e) s) :
     classOf (scheme W)
       (⟨moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1,
         hM⟩ : LineBundle (scheme W)) = 0 :=
-  classOf_eq_zero_of_chartFrame_coboundary (X := scheme W) (ι := RelativeCanonicalChartIdx)
+  classOf_eq_zero_of_chartFrame_coboundary (X := scheme W) (ι := RelativeCanonicalChartIdx.{u})
     (U := relativeCanonicalChartCover W) hU
     (⟨moduleExteriorPower (scheme W) (relativeDifferentialSheaf (structureMap W)) 1, hM⟩ :
       LineBundle (scheme W)) e s h

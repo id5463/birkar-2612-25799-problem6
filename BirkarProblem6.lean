@@ -59,6 +59,7 @@ import BirkarProblem6.StringTheory.Cy3CodimTwoCollision
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
 import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual2
+import BirkarProblem6.StringTheory.WeierstrassDemarkingHdeg
 import BirkarProblem6.StringTheory.WeierstrassSigmaH0Sheaf
 import BirkarProblem6.UsageB.OpenAISync2026
 import BirkarProblem6.UsageB.OpenAISyncPhase2
@@ -132,5 +133,5 @@ import BirkarProblem6.StringTheory.P1xP1Scheme
 import BirkarProblem6.StringTheory.ScalarDiscConverseFunctionField
 import BirkarProblem6.TensorGeometry.HMTCNumberFieldInstances
 import BirkarProblem6.Rules.WeierstrassFamilySlcAndLiteralA3
-import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalGlobal
 import BirkarProblem6.StringTheory.WeierstrassSchemeDemarkingModel
+import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalGlobal

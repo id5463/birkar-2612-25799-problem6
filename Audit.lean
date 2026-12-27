@@ -982,6 +982,22 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassDemarkingCoreFull
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassDemarkingCoreFull_h0_eq
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_cy3_demarking_self
+-- StringTheory.WeierstrassDemarkingHdeg (§8 boundary: hdeg is unreachable — universal form, Residual2 / lattice instantiation, and the one-Prop answer)
+#print axioms BirkarProblem6.StringTheory.HdegChain
+#print axioms BirkarProblem6.StringTheory.hdegChain_interL_le_one
+#print axioms BirkarProblem6.StringTheory.hdegChain_not_three_le
+#print axioms BirkarProblem6.StringTheory.hdegChain_not_of_isCurve
+#print axioms BirkarProblem6.StringTheory.hdegChain_hdeg_iff_not
+#print axioms BirkarProblem6.StringTheory.hdegUnreachable_not_isCurveImage
+#print axioms BirkarProblem6.StringTheory.hdegUnreachable_iff_not_isCurveImage
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_A_eq_Dnef_add
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual2_hdegChain
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual2SectionFibreFacts
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual2_not_isCurveB_image
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual2_degC_le_one_of_isCurveB
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual2_hdeg_iff_nonCurveB
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.selfModel_not_isCurveB_image
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.selfModel_nonempty_counterexample
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSummand
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheaf
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0
