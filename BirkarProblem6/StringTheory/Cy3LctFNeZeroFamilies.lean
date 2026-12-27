@@ -160,12 +160,13 @@ theorem fNeZero_weight_bound_core (α β a b c d x m : ℕ)
   have hstep : 4 * S ≤ 4 * EE + XX := by omega
   rcases le_total (α * β) (4 * (α + β)) with hle | hgt
   · have hsplit : 4 * (α + β) = (4 * (α + β) - α * β) + α * β := by omega
-    have h1' : x * (4 * (α + β) - α * β) + x * (α * β) = x * (4 * (α + β)) := by
-      rw [hsplit, ← mul_add]
+    have h1' : x * (4 * (α + β)) = x * (4 * (α + β) - α * β) + x * (α * β) := by
+      conv_lhs => rw [hsplit]
+      rw [mul_add]
     have h2' : x * (α * β) = XX := by rw [hXX]; ring
     have h3' : x * (4 * (α + β)) = 4 * S := by rw [hS]; ring
     have hGX : x * (4 * (α + β) - α * β) + XX = 4 * S := by
-      rw [← h2', ← h3']; exact h1'
+      rw [← h2', ← h3']; exact h1'.symm
     omega
   · have hz : 4 * (α + β) - α * β = 0 := by omega
     rw [hz, Nat.mul_zero]
@@ -216,10 +217,13 @@ theorem fNeZero_weight_bound_7_9 (a b c d x : ℕ)
     (hnc : x ≤ 7 * c) (hnd : x ≤ 9 * d)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (x + a)) :
     3 * x ≤ 756 * (a + b + c + d - min (min (2 * b) (3 * a)) (x + a)) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ, E = a + b + c + d - min (min (2 * b) (3 * a)) (x + a) := ⟨_, rfl⟩
   have h := fNeZero_weight_bound 7 9 a b c d x hnc hnd hcanon
+  rw [← hE] at h
   have h1 : 4 * (7 + 9) - 7 * 9 = 1 := by norm_num
-  have h2 : 4 * (7 * 9) = 252 := by norm_num
+  have h2 : 4 * (7 * 9 * E) = 252 * E := by ring
   rw [h1, Nat.mul_one, h2] at h
+  rw [← hE]
   omega
 
 /-- **Monomial `(f, g)` engine (core, abstract `m`).**  For `f = s^p`, `g = t^q` the
@@ -303,7 +307,7 @@ theorem monomial_weight_bound_core (p q a b c d m : ℕ)
           calc Pm = p * q * m := hPm
             _ ≤ p * q * (p * c + a) := h
             _ = p * q * (p * c) + p * q * a := by rw [mul_add]
-            _ = Px + p * q * a := by rw [hx, hPx]
+            _ = Px + p * q * a := by rw [← hx, ← hPx]
         have hlo : 2 * (p * q * a) + Pm + (x * (2 * q) + x * (3 * p)) ≤
             2 * (p * q * a) + 2 * (p * q * b) + 2 * (p * q * (c + d)) := by omega
         have hup : 2 * (p * q * a) + Pm + (x * (2 * q) + x * (3 * p)) ≤
@@ -415,30 +419,45 @@ theorem monomial_weight_bound_11_9 (a b c d : ℕ)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (11 * c + a) (9 * d))) :
     min (33 * c) (18 * d) ≤
       396 * (a + b + c + d - min (min (2 * b) (3 * a)) (min (11 * c + a) (9 * d))) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (11 * c + a) (9 * d)) := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, m = min (33 * c) (18 * d) := ⟨_, rfl⟩
   have h := monomial_weight_bound 11 9 a b c d hcanon
-  have h1 : 6 * 11 + 4 * 9 - 11 * 9 = 3 := by norm_num
-  have h2 : 12 * (11 * 9) = 1188 := by norm_num
-  have h3 : min (3 * (11 * c)) (2 * (9 * d)) = min (33 * c) (18 * d) := by
+  rw [← hE] at h
+  have h3 : min (3 * (11 * c)) (2 * (9 * d)) = m := by
     have ha : 3 * (11 * c) = 33 * c := by ring
     have hb : 2 * (9 * d) = 18 * d := by ring
     rw [ha, hb]
+    exact hm.symm
+  have h1 : 6 * 11 + 4 * 9 - 11 * 9 = 3 := by norm_num
+  have h2 : 12 * (11 * 9 * E) = 1188 * E := by ring
   rw [h3, h1, h2] at h
+  rw [← hm, ← hE]
   omega
 
 /-- **Monomial engine at `(p, q) = (4, 6)`**: the sharp bound reduces to `min c d ≤ E`. -/
 theorem monomial_weight_bound_4_6 (a b c d : ℕ)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (4 * c + a) (6 * d))) :
     min c d ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (4 * c + a) (6 * d)) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (4 * c + a) (6 * d)) := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, m = min c d := ⟨_, rfl⟩
   have h := monomial_weight_bound 4 6 a b c d hcanon
-  have h1 : 6 * 4 + 4 * 6 - 4 * 6 = 24 := by norm_num
-  have h2 : 12 * (4 * 6) = 288 := by norm_num
-  have h3 : min (3 * (4 * c)) (2 * (6 * d)) = 12 * min c d := by
+  rw [← hE] at h
+  have h3 : min (3 * (4 * c)) (2 * (6 * d)) = 12 * m := by
     rcases le_total c d with hcd | hcd
-    · have h1' : 3 * (4 * c) ≤ 2 * (6 * d) := by omega
-      rw [min_eq_left h1', min_eq_left hcd]; ring
-    · have h2' : 2 * (6 * d) ≤ 3 * (4 * c) := by omega
-      rw [min_eq_right h2', min_eq_right hcd]; ring
+    · rw [hm, min_eq_left hcd]
+      have h1' : 3 * (4 * c) ≤ 2 * (6 * d) := by omega
+      rw [min_eq_left h1']
+      ring
+    · rw [hm, min_eq_right hcd]
+      have h2' : 2 * (6 * d) ≤ 3 * (4 * c) := by omega
+      rw [min_eq_right h2']
+      ring
+  have h1 : 6 * 4 + 4 * 6 - 4 * 6 = 24 := by norm_num
+  have h2 : 12 * (4 * 6 * E) = 288 * E := by ring
   rw [h3, h1, h2] at h
+  rw [← hm, ← hE]
   omega
 
 /-- **`f = 0` comparison engine at `(p, q) = (7, 9)`**: for the model `y² = x³ + g` with
@@ -449,11 +468,16 @@ theorem fZero_weight_bound_7_9 (a b c d : ℕ)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d))) :
     11 * min (7 * c) (9 * d) ≤
       126 * (a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d))) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d)) := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, m = min (7 * c) (9 * d) := ⟨_, rfl⟩
   have h := weight_bound_pair 7 9 a b c d (min (7 * c) (9 * d))
     (min_le_left _ _) (min_le_right _ _) hcanon
+  rw [← hE, ← hm] at h
   have h1 : 6 * (7 + 9) - 7 * 9 = 33 := by norm_num
-  have h2 : 6 * (7 * 9) = 378 := by norm_num
+  have h2 : 6 * 7 * 9 = 378 := by norm_num
   rw [h1, h2] at h
+  rw [← hm, ← hE]
   omega
 
 end ArithmeticEngines
@@ -683,15 +707,17 @@ theorem lct_fNeZero_A79_ratio_ge (a b c d : ℕ) (hpos : 0 < min (7 * c) (9 * d)
     (1 / 756 : ℚ) ≤
       ((a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d) + a) : ℕ) : ℚ) /
         ((3 * min (7 * c) (9 * d) : ℕ) : ℚ) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d) + a) := ⟨_, rfl⟩
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, n = 3 * min (7 * c) (9 * d) := ⟨_, rfl⟩
   have h := fNeZero_weight_bound_7_9 a b c d (min (7 * c) (9 * d))
     (min_le_left _ _) (min_le_right _ _) hcanon
-  set E : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d) + a) with hE
-  set n : ℕ := 3 * min (7 * c) (9 * d) with hn
+  rw [← hE, ← hn] at h
   have hnpos : 0 < n := by
     rw [hn]; exact Nat.mul_pos (by norm_num) hpos
-  have hle : n ≤ 756 * E := by rw [hn, ← hE]; exact h
+  rw [← hE, ← hn]
   rw [le_div_iff₀ (by exact_mod_cast hnpos : (0 : ℚ) < (n : ℚ))]
-  have hq : (n : ℚ) ≤ 756 * (E : ℚ) := by exact_mod_cast hle
+  have hq : (n : ℚ) ≤ 756 * (E : ℚ) := by exact_mod_cast h
   linarith
 
 /-- **Sharpness of family A at `w = ![126, 189, 36, 28]`**: the discrepancy is `1` and the
@@ -756,17 +782,19 @@ theorem lct_fZero_A79_ratio_ge (a b c d : ℕ) (hpos : 0 < min (7 * c) (9 * d))
     (11 / 252 : ℚ) ≤
       ((a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d)) : ℕ) : ℚ) /
         ((2 * min (7 * c) (9 * d) : ℕ) : ℚ) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d)) := ⟨_, rfl⟩
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, n = 2 * min (7 * c) (9 * d) := ⟨_, rfl⟩
   have h := fZero_weight_bound_7_9 a b c d hcanon
-  set E : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) (min (7 * c) (9 * d)) with hE
-  set n : ℕ := 2 * min (7 * c) (9 * d) with hn
+  rw [← hE] at h
   have hnpos : 0 < n := by
     rw [hn]; exact Nat.mul_pos (by norm_num) hpos
-  have h' : 11 * min (7 * c) (9 * d) ≤ 126 * E := by rw [← hE]; exact h
-  rw [le_div_iff₀ (by exact_mod_cast hnpos : (0 : ℚ) < (n : ℚ))]
   have hm0 : (n : ℚ) = 2 * ((min (7 * c) (9 * d) : ℕ) : ℚ) := by
     rw [hn]; push_cast; ring
   have hcast : (11 : ℚ) * ((min (7 * c) (9 * d) : ℕ) : ℚ) ≤ 126 * (E : ℚ) := by
-    exact_mod_cast h'
+    exact_mod_cast h
+  rw [← hE, ← hn]
+  rw [le_div_iff₀ (by exact_mod_cast hnpos : (0 : ℚ) < (n : ℚ))]
   rw [hm0]
   linarith
 
@@ -961,13 +989,15 @@ theorem lct_fNeZero_B119_ratio_ge (a b c d : ℕ) (hpos : 0 < min (33 * c) (18 *
     (1 / 396 : ℚ) ≤
       ((a + b + c + d - min (min (2 * b) (3 * a)) (min (11 * c + a) (9 * d)) : ℕ) : ℚ) /
         ((min (33 * c) (18 * d) : ℕ) : ℚ) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (11 * c + a) (9 * d)) := ⟨_, rfl⟩
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, n = min (33 * c) (18 * d) := ⟨_, rfl⟩
   have h := monomial_weight_bound_11_9 a b c d hcanon
-  set E : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) (min (11 * c + a) (9 * d)) with hE
-  set n : ℕ := min (33 * c) (18 * d) with hn
+  rw [← hE, ← hn] at h
   have hnpos : 0 < n := by rw [hn]; exact hpos
-  have hle : n ≤ 396 * E := by rw [hn, ← hE]; exact h
+  rw [← hE, ← hn]
   rw [le_div_iff₀ (by exact_mod_cast hnpos : (0 : ℚ) < (n : ℚ))]
-  have hq : (n : ℚ) ≤ 396 * (E : ℚ) := by exact_mod_cast hle
+  have hq : (n : ℚ) ≤ 396 * (E : ℚ) := by exact_mod_cast h
   linarith
 
 /-- **Sharpness of family B `(11, 9)` at `w = ![66, 99, 12, 22]`**: discrepancy `1`,
@@ -1149,15 +1179,17 @@ theorem lct_fNeZero_B46_ratio_ge (a b c d : ℕ) (hpos : 0 < min c d)
     (1 / 12 : ℚ) ≤
       ((a + b + c + d - min (min (2 * b) (3 * a)) (min (4 * c + a) (6 * d)) : ℕ) : ℚ) /
         ((12 * min c d : ℕ) : ℚ) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ,
+      E = a + b + c + d - min (min (2 * b) (3 * a)) (min (4 * c + a) (6 * d)) := ⟨_, rfl⟩
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, n = 12 * min c d := ⟨_, rfl⟩
   have h := monomial_weight_bound_4_6 a b c d hcanon
-  set E : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) (min (4 * c + a) (6 * d)) with hE
-  set n : ℕ := 12 * min c d with hn
+  rw [← hE] at h
   have hnpos : 0 < n := by
     rw [hn]; exact Nat.mul_pos (by norm_num) hpos
-  have h' : min c d ≤ E := by rw [← hE]; exact h
-  rw [le_div_iff₀ (by exact_mod_cast hnpos : (0 : ℚ) < (n : ℚ))]
   have hm : ((n : ℚ)) = 12 * ((min c d : ℕ) : ℚ) := by rw [hn]; push_cast; ring
-  have hcast : ((min c d : ℕ) : ℚ) ≤ (E : ℚ) := by exact_mod_cast h'
+  have hcast : ((min c d : ℕ) : ℚ) ≤ (E : ℚ) := by exact_mod_cast h
+  rw [← hE, ← hn]
+  rw [le_div_iff₀ (by exact_mod_cast hnpos : (0 : ℚ) < (n : ℚ))]
   rw [hm]
   linarith
 
