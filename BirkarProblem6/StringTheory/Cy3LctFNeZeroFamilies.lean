@@ -194,21 +194,16 @@ theorem fNeZero_weight_bound (α β a b c d x : ℕ)
 theorem fNeZero_ratio_lower_bound (α β a b c d x : ℕ) (hα : 0 < α) (hβ : 0 < β)
     (hx : 0 < x) (hnc : x ≤ α * c) (hnd : x ≤ β * d)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (x + a)) :
-    ((4 * (α + β) - α * β : ℕ) : ℚ) / (12 * (α : ℚ) * (β : ℚ)) ≤
-      ((a + b + c + d - min (min (2 * b) (3 * a)) (x + a) : ℕ) : ℚ) / ((3 * x : ℕ) : ℚ) := by
-  set E : ℕ := a + b + c + d - min (min (2 * b) (3 * a)) (x + a) with hE
+    ((4 * (α + β) - α * β : ℕ) : ℚ) * ((3 * x : ℕ) : ℚ) ≤
+      ((a + b + c + d - min (min (2 * b) (3 * a)) (x + a) : ℕ) : ℚ) *
+        (12 * (α : ℚ) * (β : ℚ)) := by
+  obtain ⟨E, hE⟩ : ∃ E : ℕ, E = a + b + c + d - min (min (2 * b) (3 * a)) (x + a) := ⟨_, rfl⟩
   have h := fNeZero_weight_bound α β a b c d x hnc hnd hcanon
   rw [← hE] at h
   have hcast : (x : ℚ) * ((4 * (α + β) - α * β : ℕ) : ℚ) ≤
-      4 * (α : ℚ) * (β : ℚ) * (E : ℚ) := by exact_mod_cast h
-  have hαq : (0 : ℚ) < (α : ℚ) := by exact_mod_cast hα
-  have hβq : (0 : ℚ) < (β : ℚ) := by exact_mod_cast hβ
-  have hxq : (0 : ℚ) < (x : ℚ) := by exact_mod_cast hx
-  have hAB : (0 : ℚ) < 12 * (α : ℚ) * (β : ℚ) := by positivity
-  have hx3 : (0 : ℚ) < ((3 * x : ℕ) : ℚ) := by
-    have h3 : ((3 * x : ℕ) : ℚ) = 3 * (x : ℚ) := by push_cast; ring
-    rw [h3]; positivity
-  rw [div_le_iff₀ hAB, le_div_iff₀ hx3]
+      4 * ((α : ℚ) * (β : ℚ) * (E : ℚ)) := by exact_mod_cast h
+  have hx3 : ((3 * x : ℕ) : ℚ) = 3 * (x : ℚ) := by push_cast; ring
+  rw [← hE, hx3]
   nlinarith [hcast]
 
 /-- **`f`-term engine at `(α, β) = (7, 9)`.**  Sharp instance: `x ≤ 7c`, `x ≤ 9d` gives
@@ -264,7 +259,9 @@ theorem monomial_weight_bound_core (p q a b c d m : ℕ)
             calc 3 * Pm = 3 * p * q * m := by rw [hPm]; ring
               _ ≤ 3 * p * q * (2 * b) := h
               _ = 6 * (p * q * b) := by ring
-          omega
+          calc 5 * Pm = 2 * Pm + 3 * Pm := by ring
+            _ ≤ 6 * (p * q * a) + 6 * (p * q * b) := Nat.add_le_add h3 h2'
+            _ = 6 * (p * q * (a + b)) := by ring
         have hcd : x * (6 * q) + x * (9 * p) ≤ 6 * (p * q * (c + d)) := by
           have hc6 : 6 * q * x = 6 * (p * q * c) := by rw [hx]; ring
           have hd9 : 9 * p * x ≤ 6 * (p * q * d) := by
@@ -352,7 +349,9 @@ theorem monomial_weight_bound_core (p q a b c d m : ℕ)
         calc 3 * Pm = 3 * p * q * m := by rw [hPm]; ring
           _ ≤ 3 * p * q * (2 * b) := h
           _ = 6 * (p * q * b) := by ring
-      omega
+      calc 5 * Pm = 2 * Pm + 3 * Pm := by ring
+        _ ≤ 6 * (p * q * a) + 6 * (p * q * b) := Nat.add_le_add h3 h2'
+        _ = 6 * (p * q * (a + b)) := by ring
     have hcd : y * (4 * q) + y * (6 * p) ≤ 6 * (p * q * (c + d)) := by
       have hc4 : y * (4 * q) ≤ 6 * (p * q * c) := by
         have h := Nat.mul_le_mul_left (2 * q) hII
@@ -504,7 +503,7 @@ private theorem X_mul_X_pow_monomial (i j : Fin 4) (e : ℕ) :
 /-- `min` of two casts into `ℕ∞` is the cast of the `ℕ`-minimum. -/
 private theorem min_cast_nat (u v : ℕ) :
     min ((u : ℕ) : ℕ∞) ((v : ℕ) : ℕ∞) = ((min u v : ℕ) : ℕ∞) := by
-  rw [← WithTop.coe_min]
+  rw [← inf_eq_min, ← WithTop.coe_min, inf_eq_min]
 
 /-- `min (a + u) (a + v) = min u v + a`. -/
 private theorem min_add_add_eq (a u v : ℕ) : min (a + u) (a + v) = min u v + a := by
@@ -640,13 +639,13 @@ theorem weightedOrd_PA79F (a b c d : ℕ) :
     simp only [nsmul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three]
     norm_cast
-  have hd12 : Disjoint (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ).support (-(X 0 ^ 3)).support := by
+  have hd12 : Disjoint (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ).support (-(X 0 ^ 3 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs1, hs2, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h1 h2
     exact h12 (h1.symm.trans h2)
   have hdAB : Disjoint (X 1 ^ 2 + (-(X 0 ^ 3)) : MvPolynomial (Fin 4) ℚ).support
-      (-(X 0 * X 2 ^ 7)).support := by
+      (-(X 0 * X 2 ^ 7 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs3, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h2
@@ -658,7 +657,7 @@ theorem weightedOrd_PA79F (a b c d : ℕ) :
     · rw [Finset.mem_singleton] at h
       exact h23 (h.symm.trans h2)
   have hdABC : Disjoint ((X 1 ^ 2 + (-(X 0 ^ 3))) + (-(X 0 * X 2 ^ 7)) :
-      MvPolynomial (Fin 4) ℚ).support (-(X 0 * X 3 ^ 9)).support := by
+      MvPolynomial (Fin 4) ℚ).support (-(X 0 * X 3 ^ 9 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs4, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h2
@@ -694,7 +693,7 @@ theorem weightedOrd_ΔA79F (a b c d : ℕ) :
   have h4 : (4 : MvPolynomial (Fin 4) ℚ) = C 4 := (map_ofNat C 4).symm
   have hg : weightedOrd ![a, b, c, d] (X 2 ^ 7 + X 3 ^ 9 : MvPolynomial (Fin 4) ℚ) =
       ((min (7 * c) (9 * d) : ℕ) : ℕ∞) := by
-    rw [← baseLift_fA79Base, weightedOrd_baseLift, weightedOrd_fA79Base]
+    rw [← fA79, ← baseLift_fA79Base, weightedOrd_baseLift, weightedOrd_fA79Base]
   rw [ΔA79F, h4, weightedOrd_mul_eq, weightedOrd_C_of_ne_zero _ (by norm_num), zero_add,
       weightedOrd_pow_eq, hg]
   simp only [nsmul_eq_mul]
@@ -881,7 +880,7 @@ theorem weightedOrd_PB119F (a b c d : ℕ) :
     intro h
     have := congrArg (fun f : Fin 4 →₀ ℕ => f 2) h
     simp at this
-  have hd12 : Disjoint (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ).support (-(X 0 ^ 3)).support := by
+  have hd12 : Disjoint (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ).support (-(X 0 ^ 3 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs1, hs2, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h1 h2
@@ -906,7 +905,7 @@ theorem weightedOrd_PB119F (a b c d : ℕ) :
       min ((2 * b : ℕ) : ℕ∞) ((3 * a : ℕ) : ℕ∞) := by
     rw [weightedOrd_add_of_disjoint_support _ hd12, weightedOrd_neg, w1, w2]
   have hdAB : Disjoint (X 1 ^ 2 + (-(X 0 ^ 3)) : MvPolynomial (Fin 4) ℚ).support
-      (-(X 0 * X 2 ^ 11)).support := by
+      (-(X 0 * X 2 ^ 11 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs3, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h2
@@ -922,7 +921,7 @@ theorem weightedOrd_PB119F (a b c d : ℕ) :
       min (min ((2 * b : ℕ) : ℕ∞) ((3 * a : ℕ) : ℕ∞)) ((a + 11 * c : ℕ) : ℕ∞) := by
     rw [weightedOrd_add_of_disjoint_support _ hdAB, weightedOrd_neg, hA, w3]
   have hdABC : Disjoint ((X 1 ^ 2 + (-(X 0 ^ 3))) + (-(X 0 * X 2 ^ 11)) :
-      MvPolynomial (Fin 4) ℚ).support (-(X 3 ^ 9)).support := by
+      MvPolynomial (Fin 4) ℚ).support (-(X 3 ^ 9 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs4, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h2
@@ -1067,7 +1066,7 @@ theorem weightedOrd_PB46F (a b c d : ℕ) :
     intro h
     have := congrArg (fun f : Fin 4 →₀ ℕ => f 2) h
     simp at this
-  have hd12 : Disjoint (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ).support (-(X 0 ^ 3)).support := by
+  have hd12 : Disjoint (X 1 ^ 2 : MvPolynomial (Fin 4) ℚ).support (-(X 0 ^ 3 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs1, hs2, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h1 h2
@@ -1092,7 +1091,7 @@ theorem weightedOrd_PB46F (a b c d : ℕ) :
       min ((2 * b : ℕ) : ℕ∞) ((3 * a : ℕ) : ℕ∞) := by
     rw [weightedOrd_add_of_disjoint_support _ hd12, weightedOrd_neg, w1, w2]
   have hdAB : Disjoint (X 1 ^ 2 + (-(X 0 ^ 3)) : MvPolynomial (Fin 4) ℚ).support
-      (-(X 0 * X 2 ^ 4)).support := by
+      (-(X 0 * X 2 ^ 4 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs3, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h2
@@ -1108,7 +1107,7 @@ theorem weightedOrd_PB46F (a b c d : ℕ) :
       min (min ((2 * b : ℕ) : ℕ∞) ((3 * a : ℕ) : ℕ∞)) ((a + 4 * c : ℕ) : ℕ∞) := by
     rw [weightedOrd_add_of_disjoint_support _ hdAB, weightedOrd_neg, hA, w3]
   have hdABC : Disjoint ((X 1 ^ 2 + (-(X 0 ^ 3))) + (-(X 0 * X 2 ^ 4)) :
-      MvPolynomial (Fin 4) ℚ).support (-(X 3 ^ 6)).support := by
+      MvPolynomial (Fin 4) ℚ).support (-(X 3 ^ 6 : MvPolynomial (Fin 4) ℚ)).support := by
     rw [support_neg, hs4, Finset.disjoint_left]
     intro m h1 h2
     rw [Finset.mem_singleton] at h2
@@ -1247,13 +1246,15 @@ theorem weightedOrd_disc_fUnit (a b c d : ℕ) :
       rw [Finsupp.weight_apply]; simp
     rw [h0] at h
     simpa using h
-  exact le_antisymm hle (zero_le _)
+  exact le_antisymm hle (by simp)
 
 end FamilyC
 
 /-! ## 7. Matching analytic upper bound and summary -/
 
 section AnalyticBridge
+
+open MeasureTheory Filter Topology
 
 /-- **Analytic `1/756` upper bound for the family A pair `(𝔸⁴, PA79F + t · ΔA79F)` at
 `0 ∈ ℂ⁴`**, linking `weightedOrd` directly to `Vendor.AffineLogThresholds`: if the meromorphic
