@@ -278,9 +278,13 @@ theorem monomial_weight_bound_core (p q a b c d m : ℕ)
           have hle : c + d ≤ m + E := by omega
           have h1' := Nat.mul_le_mul_left (p * q) hle
           exact Nat.mul_le_mul_left 6 h1'
-        calc x * (6 * q) + x * (9 * p) ≤ 6 * (p * q * (c + d)) := hcd
-          _ ≤ 6 * (p * q * (m + E)) := hmono
-          _ = 6 * Pm + 6 * PE := by rw [hPm, hPE]; ring
+        have hIA : 5 * Pm + (x * (6 * q) + x * (9 * p)) ≤ 6 * Pm + 6 * PE := by
+          calc 5 * Pm + (x * (6 * q) + x * (9 * p))
+              ≤ 6 * (p * q * (a + b)) + 6 * (p * q * (c + d)) := Nat.add_le_add h1 hcd
+            _ = 6 * (p * q * (a + b + c + d)) := by ring
+            _ = 6 * (p * q * (m + E)) := by rw [hXeq]
+            _ = 6 * Pm + 6 * PE := by rw [hPm, hPE]; ring
+        omega
       have hIb : Pm + (x * (2 * q) + x * (3 * p)) ≤ 2 * Px + 2 * PE := by
         have h2b : Pm ≤ 2 * (p * q * b) := by
           have h := Nat.mul_le_mul_left (p * q) hm2b
@@ -476,7 +480,7 @@ theorem fZero_weight_bound_7_9 (a b c d : ℕ)
   have h1 : 6 * (7 + 9) - 7 * 9 = 33 := by norm_num
   have h2 : 6 * 7 * 9 = 378 := by norm_num
   rw [h1, h2] at h
-  rw [← hm, ← hE]
+  rw [← hE, ← hm]
   omega
 
 end ArithmeticEngines
@@ -946,7 +950,7 @@ theorem weightedOrd_PB119F (a b c d : ℕ) :
   have hP : PB119F = ((X 1 ^ 2 + (-(X 0 ^ 3))) + (-(X 0 * X 2 ^ 11))) + (-(X 3 ^ 9)) := by
     rw [PB119F]; ring
   rw [hP, weightedOrd_add_of_disjoint_support _ hdABC, weightedOrd_neg, hAB, w4, min_assoc,
-      min_cast_nat, min_cast_nat, min_cast_nat]
+      min_cast_nat, min_cast_nat, min_cast_nat, add_comm a (11 * c)]
 
 /-- Exact weighted order of `ΔB119F = 4 s³³ + 27 t¹⁸`: `min (33c) (18d)`. -/
 theorem weightedOrd_ΔB119F (a b c d : ℕ) :
@@ -1132,7 +1136,7 @@ theorem weightedOrd_PB46F (a b c d : ℕ) :
   have hP : PB46F = ((X 1 ^ 2 + (-(X 0 ^ 3))) + (-(X 0 * X 2 ^ 4))) + (-(X 3 ^ 6)) := by
     rw [PB46F]; ring
   rw [hP, weightedOrd_add_of_disjoint_support _ hdABC, weightedOrd_neg, hAB, w4, min_assoc,
-      min_cast_nat, min_cast_nat, min_cast_nat]
+      min_cast_nat, min_cast_nat, min_cast_nat, add_comm a (4 * c)]
 
 /-- Exact weighted order of `ΔB46F = 4 s¹² + 27 t¹²`: `12 min c d`. -/
 theorem weightedOrd_ΔB46F (a b c d : ℕ) :
