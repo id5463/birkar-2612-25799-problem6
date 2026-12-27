@@ -185,16 +185,16 @@ theorem blElem_self (k : Type) [CommRing k] (i : Fin 4) : blElem k i i = 1 := by
 theorem blBaseFac_comm (k : Type) [CommRing k] (i j : Fin 4) :
     blBaseFac k i j = blBaseFac k j i := by
   by_cases h : blBase i = blBase j
-  · simp [blBaseFac, h, h.symm]
+  · rw [blBaseFac, blBaseFac, if_pos h, if_pos h.symm]
   · have h' : ¬ blBase j = blBase i := fun hh => h hh.symm
-    simp [blBaseFac, h, h']
+    rw [blBaseFac, blBaseFac, if_neg h, if_neg h']
 
 theorem blFibFac_comm (k : Type) [CommRing k] (i j : Fin 4) :
     blFibFac k i j = blFibFac k j i := by
   by_cases h : blFib i = blFib j
-  · simp [blFibFac, h, h.symm]
+  · rw [blFibFac, blFibFac, if_pos h, if_pos h.symm]
   · have h' : ¬ blFib j = blFib i := fun hh => h hh.symm
-    simp [blFibFac, h, h']
+    rw [blFibFac, blFibFac, if_neg h, if_neg h']
 
 /-- The overlap generators are symmetric: `blElem k i j = blElem k j i`, so `D(blElem k i j)` may be
 read as the overlap `U i ∩ U j`. -/
@@ -534,7 +534,7 @@ theorem blSection_finrank_zero_eq_blTwistH0 (k : Type) [Field k] {r : ℕ}
 /-- **The `r = 0` linear system is the full degree-`3m` homogeneous piece** (`Bl_0 ℙ² = ℙ²`, no
 centre): the vanishing conditions are vacuous. -/
 theorem blSectionSubmodule_empty_eq (k : Type) [Field k] (m : ℕ) :
-    blSectionSubmodule (pts := (fun i : Fin 0 => i.elim0)) m
+    blSectionSubmodule (k := k) (pts := (fun i : Fin 0 => i.elim0)) m
       = MvPolynomial.homogeneousSubmodule (Fin 3) k (3 * m) := by
   ext F
   rw [mem_blSectionSubmodule, MvPolynomial.mem_homogeneousSubmodule]
@@ -549,7 +549,7 @@ the linear system is the whole degree-`3m` homogeneous piece, whose dimension in
 cohomology is `(3 + 3m - 1).choose (3m) = (3m + 2).choose 2`
 (`MvPolynomial.finrank_homogeneousSubmodule_eq`). -/
 theorem blSectionSubmodule_empty_finrank (k : Type) [Field k] (m : ℕ) :
-    Module.finrank k (blSectionSubmodule (pts := (fun i : Fin 0 => i.elim0)) m)
+    Module.finrank k (blSectionSubmodule (k := k) (pts := (fun i : Fin 0 => i.elim0)) m)
       = (3 * m + 2).choose 2 := by
   rw [blSectionSubmodule_empty_eq, MvPolynomial.finrank_homogeneousSubmodule_eq]
   have hcard : Fintype.card (Fin 3) = 3 := by simp
@@ -561,7 +561,7 @@ theorem blSectionSubmodule_empty_finrank (k : Type) [Field k] (m : ℕ) :
 /-- **Exact dock for `r = 0`, every `m`**: the `k`-dimension of the `r = 0` linear system equals
 `h⁰(ℙ²_k, 𝒪(3m)) = blTwistH0 k m` in genuine sheaf cohomology. -/
 theorem blSectionSubmodule_empty_finrank_eq_blTwistH0 (k : Type) [Field k] (m : ℕ) :
-    Module.finrank k (blSectionSubmodule (pts := (fun i : Fin 0 => i.elim0)) m)
+    Module.finrank k (blSectionSubmodule (k := k) (pts := (fun i : Fin 0 => i.elim0)) m)
       = blTwistH0 k m := by
   rw [blSectionSubmodule_empty_finrank]
   exact (blTwistH0_eq k m).symm
