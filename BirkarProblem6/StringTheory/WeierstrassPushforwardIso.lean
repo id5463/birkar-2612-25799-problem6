@@ -1751,19 +1751,30 @@ private theorem summandLocalSection_compat_vals (d : ℕ) (n : ℤ) (o : Option 
             ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val)) =
           (π.appLE _ W hWij).hom
             ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val := by
-        rw [show (π.appLE V (π ⁻¹ᵁ V) le_rfl).hom
-              (sectionRestrict (ProjectiveSpace k (Fin 3)) hVij
-                ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val) =
-            (π.appLE _ (π ⁻¹ᵁ V) (fun _ hx => hVij hx)).hom
-              ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val from
-          congrArg (fun φ : Γ(ProjectiveSpace k (Fin 3), _) ⟶ Γ(X, π ⁻¹ᵁ V) => φ.hom _)
-            (π.map_appLE le_rfl (homOfLE hVij).op)]
         have hpreV : π ⁻¹ᵁ V ≤ π ⁻¹ᵁ (ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
             ProjectiveSpace.coordinateOpen k (Fin 3) j) := fun _ hx => hVij hx
-        rw [show sectionRestrict X hWV ((π.appLE _ _ _).hom _) =
-            (π.appLE _ W hWij).hom _ from
-          congrArg (fun φ : Γ(ProjectiveSpace k (Fin 3), _) ⟶ Γ(X, W) => φ.hom _)
-            (π.appLE_map hpreV (homOfLE hWV).op)]
+        have hstep1 : (π.appLE V (π ⁻¹ᵁ V) le_rfl).hom
+              (sectionRestrict (ProjectiveSpace k (Fin 3)) hVij
+                ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val) =
+            (π.appLE (ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
+                ProjectiveSpace.coordinateOpen k (Fin 3) j) (π ⁻¹ᵁ V) hpreV).hom
+              ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val :=
+          congrArg (fun φ : Γ(ProjectiveSpace k (Fin 3),
+                ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
+                ProjectiveSpace.coordinateOpen k (Fin 3) j) ⟶ Γ(X, π ⁻¹ᵁ V) => φ.hom _)
+            (π.map_appLE le_rfl (homOfLE hVij).op)
+        have hstep2 : sectionRestrict X hWV
+            ((π.appLE (ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
+                ProjectiveSpace.coordinateOpen k (Fin 3) j) (π ⁻¹ᵁ V) hpreV).hom
+              ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val) =
+            (π.appLE (ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
+                ProjectiveSpace.coordinateOpen k (Fin 3) j) W hWij).hom
+              ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val :=
+          congrArg (fun φ : Γ(ProjectiveSpace k (Fin 3),
+                ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
+                ProjectiveSpace.coordinateOpen k (Fin 3) j) ⟶ Γ(X, W) => φ.hom _)
+            (π.appLE_map hpreV (homOfLE hWV).op)
+        exact (congrArg (sectionRestrict X hWV) hstep1).trans hstep2
       let u0 := Units.map (sectionRestrict (ProjectiveSpace k (Fin 3)) hVij).toMonoidHom
         ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j)
       have hz := congrArg Units.val
@@ -2162,18 +2173,24 @@ private theorem fwdTuple_p2Open_two_eval (d : ℕ) (n : ℤ) (i : Fin 3) (a : Mv
   rw [summandLocalSection_val_two, sectionRestrict_comp, map_mul]
   congr 1
   · exact hev_base _
-  · rw [weierstrassMonomial_map (ev.comp (sectionRestrict _ _))]
-    have hx : ev (sectionRestrict _ _ (affCoordXOnU2 k hf hg i)) = affWeierstrassX A fA gA := by
+  · have hmono := weierstrassMonomial_map
+      (ev.comp (sectionRestrict (weierstrassCY3 k hf hg)
+        (inf_le_right : weierstrassPiP2 k 3 hf hg ⁻¹ᵁ p2Open k i a ⊓
+          weierstrassDivCover k hf hg (i, 2) ≤ weierstrassDivCover k hf hg (i, 2))))
+      (affCoordXOnU2 k hf hg i) (affCoordYOnU2 k hf hg i) (poleOrder o)
+    have hx : ev (sectionRestrict (weierstrassCY3 k hf hg) inf_le_right
+        (affCoordXOnU2 k hf hg i)) = affWeierstrassX A fA gA := by
       change affChartAwayIso k f g i a _ = _
-      rw [appLE_restrict_eval (affLocMap k hf hg i aW) _ hV.symm _,
+      rw [appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm _,
         affLocMap_appLE_coord k hf hg i aW (affCoordX k f g i) htop2]
       exact affChartAwayIso_coordX k f g i a
-    have hy : ev (sectionRestrict _ _ (affCoordYOnU2 k hf hg i)) = affWeierstrassY A fA gA := by
+    have hy : ev (sectionRestrict (weierstrassCY3 k hf hg) inf_le_right
+        (affCoordYOnU2 k hf hg i)) = affWeierstrassY A fA gA := by
       change affChartAwayIso k f g i a _ = _
-      rw [appLE_restrict_eval (affLocMap k hf hg i aW) _ hV.symm _,
+      rw [appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm _,
         affLocMap_appLE_coord k hf hg i aW (affCoordY k f g i) htop2]
       exact affChartAwayIso_coordY k f g i a
-    rw [hx, hy]
+    exact hmono.trans (by rw [RingHom.comp_apply, RingHom.comp_apply, hx, hy])
 
 private theorem fwdTuple_p2Open_injective (d : ℕ) (n : ℤ) (i : Fin 3) (a : MvPolynomial (Fin 2) k) :
     Function.Injective (fwdTuple k hf hg d n (p2Open k i a)) := by
