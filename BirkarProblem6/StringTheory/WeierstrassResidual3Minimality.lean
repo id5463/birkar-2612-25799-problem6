@@ -186,18 +186,21 @@ theorem residual3NonSigmaPt_pi (k : Type) [Field k]
         (MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 f))
         (MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 g)))
         (MvPolynomial.eval ![(1 : k), 0] p) := by
-    change Ideal.Quotient.mk _ (MvPolynomial.eval₂Hom MvPolynomial.C
-      ![MvPolynomial.C 1, MvPolynomial.C 0, MvPolynomial.X 1, MvPolynomial.X 0] (baseIncl k p)) = _
-    have hcomp : (MvPolynomial.eval₂Hom MvPolynomial.C
-        ![MvPolynomial.C 1, MvPolynomial.C 0, MvPolynomial.X 1, MvPolynomial.X 0]).comp
-        (baseIncl k) = MvPolynomial.C.comp (MvPolynomial.eval ![(1 : k), 0]) := by
+    have hcomp : (residual3NonSigmaHom k (f := f) (g := g)).comp
+        ((Ideal.Quotient.mk (weierstrassIdeal k f g (0, 2))).comp (baseIncl k)) =
+      (algebraMap k (weierstrassAffineCurveRing k
+        (MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 f))
+        (MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 g)))).comp
+        (MvPolynomial.eval ![(1 : k), 0]) := by
       apply MvPolynomial.ringHom_ext
-      · intro s; simp [RingHom.comp_apply]
-      · intro idx; fin_cases idx <;> simp [RingHom.comp_apply]
-    have hval_p := RingHom.congr_fun hcomp p
-    simp only [RingHom.comp_apply] at hval_p
-    rw [hval_p]
-    rfl
+      · intro s
+        simp only [RingHom.comp_apply, residual3NonSigmaHom, Ideal.Quotient.lift_mk,
+          baseIncl_C, MvPolynomial.eval₂Hom_C, MvPolynomial.eval_C]
+        rw [← MvPolynomial.algebraMap_eq]
+        exact (IsScalarTower.algebraMap_apply k (MvPolynomial (Fin 2) k) _ s).symm
+      · intro idx
+        fin_cases idx <;> simp [residual3NonSigmaHom, RingHom.comp_apply]
+    exact RingHom.congr_fun hcomp p
   rw [hval]
   let a₀ := MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 f)
   let b₀ := MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 g)
