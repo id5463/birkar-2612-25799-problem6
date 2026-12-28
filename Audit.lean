@@ -2405,3 +2405,22 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.MultStratification.multLctLowerBound_anti
 #print axioms BirkarProblem6.Rules.MultStratification.bounded_family_mult_vs_collision
 #print axioms BirkarProblem6.Rules.MultStratification.bounded_eight_uniform_636
+
+-- Rules.WeierstrassNodalSLC (ROI #3 / T3-b)
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalV_sq
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalNormHom_u
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalNormHom_v
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_birational_relation
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_X_isIntegral
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_normal_form
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalNormHom_injective
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalCubicRing_isDomain
+#print axioms BirkarProblem6.Rules.NodalSLC.poly_decomp_u_t
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_mem_range_iff_eval_eq
+#print axioms BirkarProblem6.Rules.NodalSLC.mem_nodalConductor_iff
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalConductor_map_eq
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalPreimageEquiv
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_pullback_du
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_diff_partial_fraction
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_residue_sum_zero
+#print axioms BirkarProblem6.Rules.NodalSLC.nonMinimal_four_six_pullback_orders
