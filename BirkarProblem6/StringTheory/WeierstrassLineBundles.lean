@@ -207,31 +207,6 @@ private lemma openImmersionSecIso_hom_inv_apply {X : Scheme.{0}} {R : Type} [Com
   congrArg (fun m : CommRingCat.of R ⟶ CommRingCat.of R => m.hom a)
     (openImmersionSecIso f).inv_hom_id
 
-private lemma appLE_factor_via_specMap {X : Scheme.{0}} {R₁ R₂ : Type} [CommRing R₁] [CommRing R₂]
-    (f : Spec (CommRingCat.of R₁) ⟶ X) [IsOpenImmersion f]
-    (ψ : R₁ →+* R₂)
-    (g : Spec (CommRingCat.of R₂) ⟶ X) (hfac : Spec.map (CommRingCat.ofHom ψ) ≫ f = g)
-    {U : X.Opens} (hU : f.opensRange = U)
-    (ht : (⊤ : (Spec (CommRingCat.of R₂)).Opens) ≤ g ⁻¹ᵁ U) (s : Γ(X, U)) :
-    (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom.hom ((g.appLE U ⊤ ht).hom s) =
-      ψ ((openImmersionSecIso f).hom.hom (sectionRestrict X hU.symm.le s)) := by
-  subst hU
-  have htop_f : (⊤ : (Spec (CommRingCat.of R₁)).Opens) ≤ f ⁻¹ᵁ f.opensRange :=
-    openImmersion_top_le f rfl
-  have hc := Scheme.Hom.appLE_comp_appLE (Spec.map (CommRingCat.ofHom ψ)) f
-    f.opensRange ⊤ ⊤ htop_f (fun _ _ => trivial)
-  rw [appLE_top_top] at hc
-  have happ : g.appLE f.opensRange ⊤ ht =
-      f.appLE f.opensRange ⊤ htop_f ≫ (Spec.map (CommRingCat.ofHom ψ)).appTop := by
-    subst hfac; exact hc.symm
-  have hfact : g.appLE f.opensRange ⊤ ht ≫ (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom =
-      (openImmersionSecIso f).hom ≫ CommRingCat.ofHom ψ := by
-    rw [happ, Category.assoc, Scheme.ΓSpecIso_naturality, openImmersionSecIso_hom,
-      Category.assoc]
-  have hstep := congrArg (fun m => m.hom s) hfact
-  simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hstep
-  rw [hstep, sectionRestrict_refl]
-
 theorem openImmersionSecIso_hom {X : Scheme.{0}} {R : Type} [CommRing R]
     (f : Spec (CommRingCat.of R) ⟶ X) [IsOpenImmersion f] :
     (openImmersionSecIso f).hom =
@@ -251,6 +226,31 @@ theorem openImmersionSecIso_hom {X : Scheme.{0}} {R : Type} [CommRing R]
     (fun p _ => p.2) (fun _ _ => trivial)
   rw [hι, he] at hcomp
   simpa only [hfac] using hcomp
+
+private lemma appLE_factor_via_specMap {X : Scheme.{0}} {R₁ R₂ : Type} [CommRing R₁] [CommRing R₂]
+    (f : Spec (CommRingCat.of R₁) ⟶ X) [IsOpenImmersion f]
+    (ψ : R₁ →+* R₂)
+    (g : Spec (CommRingCat.of R₂) ⟶ X) (hfac : Spec.map (CommRingCat.ofHom ψ) ≫ f = g)
+    {U : X.Opens} (hU : f.opensRange = U)
+    (ht : (⊤ : (Spec (CommRingCat.of R₂)).Opens) ≤ g ⁻¹ᵁ U) (s : Γ(X, U)) :
+    (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom.hom ((g.appLE U ⊤ ht).hom s) =
+      ψ ((openImmersionSecIso f).hom.hom (sectionRestrict X hU.le s)) := by
+  subst hU
+  have htop_f : (⊤ : (Spec (CommRingCat.of R₁)).Opens) ≤ f ⁻¹ᵁ f.opensRange :=
+    openImmersion_top_le f rfl
+  have hc := Scheme.Hom.appLE_comp_appLE (Spec.map (CommRingCat.ofHom ψ)) f
+    f.opensRange ⊤ ⊤ htop_f (fun _ _ => trivial)
+  rw [appLE_top_top] at hc
+  have happ : g.appLE f.opensRange ⊤ ht =
+      f.appLE f.opensRange ⊤ htop_f ≫ (Spec.map (CommRingCat.ofHom ψ)).appTop := by
+    subst hfac; exact hc.symm
+  have hfact : g.appLE f.opensRange ⊤ ht ≫ (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom =
+      (openImmersionSecIso f).hom ≫ CommRingCat.ofHom ψ := by
+    rw [happ, Category.assoc, Scheme.ΓSpecIso_naturality, openImmersionSecIso_hom,
+      Category.assoc]
+  have hstep := congrArg (fun m => m.hom s) hfact
+  simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hstep
+  rw [hstep, sectionRestrict_refl]
 
 /-- Checking equality of sections on `V` after pulling back along an open immersion `f` whose
 range equals `V`. -/
