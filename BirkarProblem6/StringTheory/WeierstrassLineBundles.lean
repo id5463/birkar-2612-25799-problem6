@@ -189,6 +189,18 @@ private lemma awayLift_comp_algebraMap {R S : Type} [CommRing R] [CommRing S]
     (Localization.awayLift g x hg).comp (algebraMap R (Localization.Away x)) = g :=
   RingHom.ext fun a => awayLift_apply x g hg a
 
+private lemma specMap_comp_two {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
+    (f : A →+* B) (g : B →+* C) :
+    Spec.map (CommRingCat.ofHom g) ≫ Spec.map (CommRingCat.ofHom f) =
+      Spec.map (CommRingCat.ofHom (g.comp f)) := by
+  rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+
+private lemma specMap_comp_three {A B C D : Type} [CommRing A] [CommRing B] [CommRing C] [CommRing D]
+    (f : A →+* B) (g : B →+* C) (h : C →+* D) :
+    Spec.map (CommRingCat.ofHom h) ≫ Spec.map (CommRingCat.ofHom g) ≫ Spec.map (CommRingCat.ofHom f) =
+      Spec.map (CommRingCat.ofHom (h.comp (g.comp f))) := by
+  rw [specMap_comp_two, specMap_comp_two]
+
 theorem openImmersionSecIso_hom {X : Scheme.{0}} {R : Type} [CommRing R]
     (f : Spec (CommRingCat.of R) ⟶ X) [IsOpenImmersion f] :
     (openImmersionSecIso f).hom =
@@ -1085,14 +1097,13 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
   · have h1 : Spec.map (CommRingCat.ofHom φToR) ≫
         Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away eij))) =
         Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away r))) := by
-      rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, awayLift_comp_algebraMap]
+      rw [specMap_comp_two, awayLift_comp_algebraMap]
     have h2 : Spec.map (CommRingCat.ofHom ψ) ≫
         Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g j)
           (Localization.Away (secH k f g j)))) =
         Spec.map (CommRingCat.ofHom φToR) ≫ Spec.map (CommRingCat.ofHom φ) ≫
           Spec.map (CommRingCat.ofHom algJ) := by
-      rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
-        ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+      rw [specMap_comp_two, specMap_comp_three]
       exact congrArg (fun m => Spec.map (CommRingCat.ofHom m))
         (awayLift_comp_algebraMap (secH k f g j) (φToR.comp (φ.comp algJ)) hhj_unit)
     dsimp only [secLocMap]
@@ -1103,8 +1114,6 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
     rw [secU_transition k 3 hf hg i j]
     exact awayLift_apply eij _ heij_unit _
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Exact section transition identity on `D(h_i) ⊓ D(h_j)`**:
 `u_i = π^*(x_i / x_j)^3 * u_j`, matching `σ^* 𝒪_X(σ) ≅ 𝒪_{ℙ²}(-3)`. -/
 theorem secUOnDiv_transition (i j : Fin 3) :
@@ -1195,19 +1204,27 @@ theorem secUOnDiv_transition (i j : Fin 3) :
         m.hom (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j)))
         (openImmersionSecIso f_j).inv_hom_id]
     exact hψ_u
-  have hbase := secLocMap_appLE_baseCocycle k hf hg i j
-  change (Scheme.ΓSpecIso R_r).hom.hom _ = (Scheme.ΓSpecIso R_r).hom.hom _
-  rw [map_mul, map_pow, hL, hRj, map_mul, map_pow]
-  have h3 : ((Scheme.ΓSpecIso R_r).hom.hom
+  have hbase : (Scheme.ΓSpecIso R_r).hom.hom
         (((secLocMap k hf hg i r).appLE
           (weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1)) ⊤ htopV).hom
           ((weierstrassBaseDivCocycle k hf hg).transition (i, 1) (j, 1) :
             Γ(weierstrassCY3 k hf hg, _))) *
       algebraMap (secChartRing k f g i) (Localization.Away r)
-        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j)))) ^ 3 =
-      1 := by rw [hbase, one_pow]
-  rw [mul_pow] at h3
-  rw [← mul_assoc, mul_comm (_ ^ 3) (_ ^ 3), h3, one_mul]
+        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j))) = 1 :=
+    secLocMap_appLE_baseCocycle k hf hg i j
+  change (Scheme.ΓSpecIso R_r).hom.hom _ = (Scheme.ΓSpecIso R_r).hom.hom _
+  rw [map_mul, map_pow, hL, hRj, map_mul, map_pow]
+  set b := (Scheme.ΓSpecIso R_r).hom.hom
+    (((secLocMap k hf hg i r).appLE
+      (weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1)) ⊤ htopV).hom
+      ((weierstrassBaseDivCocycle k hf hg).transition (i, 1) (j, 1) :
+        Γ(weierstrassCY3 k hf hg, _)))
+  set e := algebraMap (secChartRing k f g i) (Localization.Away r)
+    (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j)))
+  set u := algebraMap (secChartRing k f g i) (Localization.Away r) (secU k f g i)
+  calc u = 1 * u := (one_mul u).symm
+    _ = (b * e) ^ 3 * u := by rw [hbase, one_pow]
+    _ = b ^ 3 * (e ^ 3 * u) := by ring
 
 /-! ## 4. Genuine `UnitCocycle` and line bundles `𝒪_X(dσ + nH)` on `weierstrassCY3` -/
 
