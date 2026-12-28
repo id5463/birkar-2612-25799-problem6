@@ -1136,9 +1136,20 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
           (specMap_comp_three algJ φ φToR).symm)
     exact secLocMap_glue_step k hf hg i j r ψ φToR h1 h2
   · rw [awayLift_apply (secH k f g j) _ hhj_unit (secU k f g j)]
-    simp only [RingHom.comp_apply]
-    rw [secU_transition k 3 hf hg i j]
+    change φToR (φ (algJ (secU k f g j))) = _
+    have hsu_eq : φ (algJ (secU k f g j)) =
+        algebraMap (secChartRing k f g i) (Localization.Away eij)
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j)) ^ 3 *
+            secU k f g i) :=
+      secU_transition k 3 hf hg i j
+    rw [hsu_eq]
     exact awayLift_apply eij _ heij_unit _
+
+private lemma mul_cube_cancel {R : Type} [CommRing R] {b e u : R} (h : b * e = 1) :
+    u = b ^ 3 * (e ^ 3 * u) := by
+  calc u = 1 * u := (one_mul u).symm
+    _ = (b * e) ^ 3 * u := by rw [h, one_pow]
+    _ = b ^ 3 * (e ^ 3 * u) := by ring
 
 /-- **Exact section transition identity on `D(h_i) ⊓ D(h_j)`**:
 `u_i = π^*(x_i / x_j)^3 * u_j`, matching `σ^* 𝒪_X(σ) ≅ 𝒪_{ℙ²}(-3)`. -/
@@ -1242,17 +1253,7 @@ theorem secUOnDiv_transition (i j : Fin 3) :
   simp only [map_mul, map_pow]
   rw [hL, hRj]
   simp only [map_mul, map_pow]
-  set b := (Scheme.ΓSpecIso R_r).hom.hom
-    (((secLocMap k hf hg i r).appLE
-      (weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1)) ⊤ htopV).hom
-      ((weierstrassBaseDivCocycle k hf hg).transition (i, 1) (j, 1) :
-        Γ(weierstrassCY3 k hf hg, _)))
-  set e := algebraMap (secChartRing k f g i) (Localization.Away r)
-    (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j)))
-  set u := algebraMap (secChartRing k f g i) (Localization.Away r) (secU k f g i)
-  calc u = 1 * u := (one_mul u).symm
-    _ = (b * e) ^ 3 * u := by rw [hbase, one_pow]
-    _ = b ^ 3 * (e ^ 3 * u) := by ring
+  exact mul_cube_cancel hbase
 
 /-! ## 4. Genuine `UnitCocycle` and line bundles `𝒪_X(dσ + nH)` on `weierstrassCY3` -/
 
