@@ -753,8 +753,36 @@ theorem secLocalAwaySigmaHom_base (k : Type) [CommRing k] (f g : MvPolynomial (F
     rw [secLocalSigmaHom_base]
   exact congrArg (fun φ => φ r) hcomp
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
+private lemma abstract_weierstrass_rel {A Tv : Type} [CommRing A] [CommRing Tv]
+    (base : A →+* Tv) (u v h vInv : Tv) (fA gA : A)
+    (hvv : v * vInv = 1) (hvh : v * h = u ^ 3)
+    (hh_eq : h = 1 - base fA * u * v - base gA * v ^ 2) :
+    Polynomial.eval₂ (Polynomial.eval₂RingHom base (u * vInv)) vInv
+      (affWeierstrassPoly A fA gA) = 0 := by
+  let Ax : Polynomial A →+* Tv := Polynomial.eval₂RingHom base (u * vInv)
+  have hAxC : ∀ r : A, Ax (Polynomial.C r) = base r := fun r => Polynomial.eval₂_C _ _
+  have hAxX : Ax Polynomial.X = u * vInv := Polynomial.eval₂_X _ _
+  dsimp only [affWeierstrassPoly]
+  rw [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C]
+  simp only [map_add, map_mul, map_pow, hAxC, hAxX]
+  rw [hh_eq] at hvh
+  calc vInv ^ 2 - ((u * vInv) ^ 3 + base fA * (u * vInv) + base gA)
+      = (v * vInv) * vInv ^ 2 -
+          (u ^ 3 + base fA * u * v ^ 2 + base gA * v ^ 3) * vInv ^ 3 := by
+          have h1 : v ^ 2 * vInv ^ 3 = (v * vInv) ^ 2 * vInv := by ring
+          have h2 : v ^ 3 * vInv ^ 3 = (v * vInv) ^ 3 := by ring
+          calc vInv ^ 2 - ((u * vInv) ^ 3 + base fA * (u * vInv) + base gA)
+              = 1 * vInv ^ 2 - (u ^ 3 * vInv ^ 3 + base fA * u * (1 * vInv) + base gA * 1) := by
+                  ring
+            _ = (v * vInv) * vInv ^ 2 -
+                  (u ^ 3 * vInv ^ 3 + base fA * u * ((v * vInv) ^ 2 * vInv) +
+                    base gA * (v * vInv) ^ 3) := by rw [hvv, one_pow, one_pow]
+            _ = (v * vInv) * vInv ^ 2 -
+                  (u ^ 3 + base fA * u * v ^ 2 + base gA * v ^ 3) * vInv ^ 3 := by
+                rw [← h1, ← h2]; ring
+    _ = (v * (1 - base fA * u * v - base gA * v ^ 2) - u ^ 3) * vInv ^ 3 := by ring
+    _ = 0 := by rw [hvh, sub_self, zero_mul]
+
 /-- Evaluation homomorphism `affWeierstrassRing A f_A g_A →+* T_A[1/v]` (`x ↦ u/v`, `y ↦ 1/v`). -/
 def affToSecLocalAwayV (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i : Fin 3)
     (a : MvPolynomial (Fin 2) k) :
@@ -772,71 +800,215 @@ def affToSecLocalAwayV (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i
     IsLocalization.Away.mul_invSelf (S := TAv) (secLocalAwayV k f g i a)
   let AToTAv : A →+* TAv := alg.comp (secLocalAwayBaseHom k f g i a)
   let AxToTAv : Polynomial A →+* TAv := Polynomial.eval₂RingHom AToTAv (u * vInv)
-  have hrel : Polynomial.eval₂ AxToTAv vInv (affWeierstrassPoly A fA gA) = 0 := by
-    by_cases hnt : Nontrivial A
-    · letI := hnt
-      have hdeg : (affWeierstrassPoly A fA gA).natDegree = 2 :=
-        affWeierstrassPoly_natDegree A fA gA
-      rw [Polynomial.eval₂_eq_sum_range, hdeg]
-      rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_zero]
-      have hc0 : (affWeierstrassPoly A fA gA).coeff 0 =
-          -(Polynomial.X ^ 3 + Polynomial.C fA * Polynomial.X + Polynomial.C gA) := by
-        simp [affWeierstrassPoly]
-      have hc1 : (affWeierstrassPoly A fA gA).coeff 1 = 0 := by
-        simp [affWeierstrassPoly]
-      have hc2 : (affWeierstrassPoly A fA gA).coeff 2 = 1 := by
-        simp [affWeierstrassPoly]
-      rw [hc0, hc1, hc2]
-      have hAxC : ∀ r : A, AxToTAv (Polynomial.C r) = AToTAv r := fun r => Polynomial.eval₂_C _ _
-      have hAxX : AxToTAv Polynomial.X = u * vInv := Polynomial.eval₂_X _ _
-      have heval_eq :
-          0 + AxToTAv (-(Polynomial.X ^ 3 + Polynomial.C fA * Polynomial.X + Polynomial.C gA)) *
-                vInv ^ 0 +
-              AxToTAv 0 * vInv ^ 1 + AxToTAv 1 * vInv ^ 2 =
-            vInv ^ 2 - ((u * vInv) ^ 3 + AToTAv fA * (u * vInv) + AToTAv gA) := by
-        simp only [zero_add, pow_zero, pow_one, mul_one, map_neg, map_zero, map_one,
-          zero_mul, add_zero, one_mul, map_add, map_mul, map_pow, hAxC, hAxX]
-        ring
-      rw [heval_eq]
-      have hvh : v * alg (secLocalAwayH k f g i a) = u ^ 3 := by
-        simp only [u, v, ← map_mul, ← map_pow, secLocalAway_v_mul_h]
-      have hh_eq : alg (secLocalAwayH k f g i a) =
-          1 - AToTAv fA * u * v - AToTAv gA * v ^ 2 := by
-        have hf1 : AToTAv fA = alg (algebraMap (secLocalRing k f g i) _
-            (algebraMap (secChartRing k f g i) _
-              (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-                (baseIncl k (dehomP2 k i f))))) := by
-          dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
-          rw [loc_awayLift_eq]
-          rfl
-        have hg1 : AToTAv gA = alg (algebraMap (secLocalRing k f g i) _
-            (algebraMap (secChartRing k f g i) _
-              (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-                (baseIncl k (dehomP2 k i g))))) := by
-          dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
-          rw [loc_awayLift_eq]
-          rfl
-        rw [hf1, hg1]
-        simp [secLocalAwayH, secH, u, v, secLocalAwayU, secLocalAwayV, map_sub, map_one,
-          map_mul, map_pow]
-      rw [hh_eq] at hvh
-      calc vInv ^ 2 - ((u * vInv) ^ 3 + AToTAv fA * (u * vInv) + AToTAv gA)
-          = (v * vInv) * vInv ^ 2 - (u ^ 3 + AToTAv fA * u * v ^ 2 + AToTAv gA * v ^ 3) * vInv ^ 3 := by
-              rw [hvv, one_mul]
-              have h1 : (v * vInv) ^ 2 = 1 := by rw [hvv, one_pow]
-              have h2 : (v * vInv) ^ 3 = 1 := by rw [hvv, one_pow]
-              linear_combination -AToTAv fA * u * vInv * h1 - AToTAv gA * h2
-        _ = (v * (1 - AToTAv fA * u * v - AToTAv gA * v ^ 2) - u ^ 3) * vInv ^ 3 := by ring
-        _ = 0 := by rw [hvh, sub_self, zero_mul]
-    · rw [not_nontrivial_iff_subsingleton] at hnt
-      haveI : Subsingleton TAv := subsingleton_of_zero_eq_one (by
-        rw [← map_zero AToTAv, ← map_one AToTAv, Subsingleton.elim (0 : A) 1])
-      exact Subsingleton.elim _ _
+  have hvh : v * alg (secLocalAwayH k f g i a) = u ^ 3 := by
+    dsimp only [u, v]
+    rw [← map_mul, secLocalAway_v_mul_h, map_pow]
+  have hh_eq : alg (secLocalAwayH k f g i a) =
+      1 - AToTAv fA * u * v - AToTAv gA * v ^ 2 := by
+    have hf1 : AToTAv fA = alg (algebraMap (secLocalRing k f g i) _
+        (algebraMap (secChartRing k f g i) _
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+            (baseIncl k (dehomP2 k i f))))) := by
+      dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
+      rw [loc_awayLift_eq]
+      rfl
+    have hg1 : AToTAv gA = alg (algebraMap (secLocalRing k f g i) _
+        (algebraMap (secChartRing k f g i) _
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+            (baseIncl k (dehomP2 k i g))))) := by
+      dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
+      rw [loc_awayLift_eq]
+      rfl
+    rw [hf1, hg1]
+    dsimp only [secLocalAwayH, secH, u, v, secLocalAwayU, secLocalAwayV]
+    simp only [map_sub, map_one, map_mul, map_pow]
+  have hrel : Polynomial.eval₂ AxToTAv vInv (affWeierstrassPoly A fA gA) = 0 :=
+    abstract_weierstrass_rel AToTAv u v (alg (secLocalAwayH k f g i a)) vInv fA gA hvv hvh hh_eq
   exact AdjoinRoot.lift AxToTAv vInv hrel
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
+private theorem abstract_pole_bound {A T Tv : Type} [CommRing A] [Nontrivial A]
+    [CommRing T] [CommRing Tv]
+    (alg : T →+* Tv) (sig : T →+* A) (baseT : A →+* T)
+    (uT vT hT : T) (vInv : Tv)
+    (hinj : Function.Injective alg)
+    (hvh_T : vT * hT = uT ^ 3)
+    (hvv : alg vT * vInv = 1)
+    (hsig_u : sig uT = 0)
+    (hsig_h : sig hT = 1)
+    (hsig_base : ∀ r : A, sig (baseT r) = r)
+    (d : ℕ) (P Q : Polynomial A) (G : T)
+    (hmem : alg uT ^ d * (Polynomial.eval₂ (alg.comp baseT) (alg uT * vInv) P +
+        Polynomial.eval₂ (alg.comp baseT) (alg uT * vInv) Q * vInv) = alg G) :
+    (∀ p, d < 2 * p → P.coeff p = 0) ∧ (∀ q, d < 2 * q + 3 → Q.coeff q = 0) := by
+  classical
+  let u : Tv := alg uT
+  let AToTAv : A →+* Tv := alg.comp baseT
+  let degP : ℕ := if P = 0 then 0 else 2 * P.natDegree
+  let degQ : ℕ := if Q = 0 then 0 else 2 * Q.natDegree + 3
+  let M : ℕ := max degP degQ
+  suffices hMd : M ≤ d by
+    refine ⟨fun p hp => ?_, fun q hq => ?_⟩
+    · by_cases hP : P = 0
+      · simp [hP]
+      · apply Polynomial.coeff_eq_zero_of_natDegree_lt
+        have hle : 2 * P.natDegree ≤ d := by
+          have : degP ≤ M := le_max_left _ _
+          simp only [degP, hP, ↓reduceIte] at this; omega
+        omega
+    · by_cases hQ : Q = 0
+      · simp [hQ]
+      · apply Polynomial.coeff_eq_zero_of_natDegree_lt
+        have hle : 2 * Q.natDegree + 3 ≤ d := by
+          have : degQ ≤ M := le_max_right _ _
+          simp only [degQ, hQ, ↓reduceIte] at this; omega
+        omega
+  by_contra hlt
+  push Not at hlt
+  let L : T :=
+    (∑ p ∈ Finset.range (P.natDegree + 1), baseT (P.coeff p) * uT ^ (M - 2 * p) * hT ^ p) +
+    (∑ q ∈ Finset.range (Q.natDegree + 1), baseT (Q.coeff q) * uT ^ (M - (2 * q + 3)) * hT ^ (q + 1))
+  have hh_eq : alg hT = u ^ 3 * vInv := by
+    have hvh : alg vT * alg hT = u ^ 3 := by
+      rw [← map_mul, hvh_T, map_pow]
+    calc alg hT = (alg vT * vInv) * alg hT := by rw [hvv, one_mul]
+      _ = (alg vT * alg hT) * vInv := by ring
+      _ = u ^ 3 * vInv := by rw [hvh]
+  have hL_map : alg L = alg (uT ^ (M - d) * G) := by
+    rw [map_mul, map_pow, ← hmem]
+    have hmul_eq : u ^ (M - d) * (u ^ d * (Polynomial.eval₂ AToTAv (u * vInv) P +
+          Polynomial.eval₂ AToTAv (u * vInv) Q * vInv)) =
+        u ^ M * Polynomial.eval₂ AToTAv (u * vInv) P +
+          u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by
+      have hpow : u ^ (M - d) * u ^ d = u ^ M := by rw [← pow_add]; congr 1; omega
+      calc _ = (u ^ (M - d) * u ^ d) * (Polynomial.eval₂ AToTAv (u * vInv) P +
+              Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by ring
+        _ = u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) P +
+              Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by rw [hpow]
+        _ = _ := by ring
+    rw [hmul_eq, Polynomial.eval₂_eq_sum_range, Polynomial.eval₂_eq_sum_range,
+      Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+    simp only [L, map_add, map_sum, map_mul, map_pow]
+    congr 1
+    · apply Finset.sum_congr rfl; intro p hp
+      by_cases hc : P.coeff p = 0
+      · simp [hc]
+      · have hPne : P ≠ 0 := fun h0 => hc (by simp [h0])
+        have hple : 2 * p ≤ M := by
+          have h1 : p ≤ P.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)
+          have h2 : degP ≤ M := le_max_left _ _
+          simp only [degP, hPne, ↓reduceIte] at h2; omega
+        have hexp : (M - 2 * p) + 3 * p = M + p := by omega
+        rw [hh_eq, mul_pow, ← pow_mul, mul_pow]
+        calc alg (baseT (P.coeff p)) * u ^ (M - 2 * p) * (u ^ (3 * p) * vInv ^ p)
+            = alg (baseT (P.coeff p)) * (u ^ ((M - 2 * p) + 3 * p) * vInv ^ p) := by
+                rw [pow_add]; ring
+          _ = alg (baseT (P.coeff p)) * (u ^ (M + p) * vInv ^ p) := by rw [hexp]
+          _ = u ^ M * (AToTAv (P.coeff p) * (u ^ p * vInv ^ p)) := by
+                rw [pow_add]; dsimp only [AToTAv, RingHom.comp_apply]; ring
+    · apply Finset.sum_congr rfl; intro q hq
+      by_cases hc : Q.coeff q = 0
+      · simp [hc]
+      · have hQne : Q ≠ 0 := fun h0 => hc (by simp [h0])
+        have hqle : 2 * q + 3 ≤ M := by
+          have h1 : q ≤ Q.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)
+          have h2 : degQ ≤ M := le_max_right _ _
+          simp only [degQ, hQne, ↓reduceIte] at h2; omega
+        have hexp : (M - (2 * q + 3)) + 3 * (q + 1) = M + q := by omega
+        rw [hh_eq, mul_pow, ← pow_mul, mul_pow, pow_succ vInv q]
+        calc alg (baseT (Q.coeff q)) * u ^ (M - (2 * q + 3)) *
+                (u ^ (3 * (q + 1)) * (vInv ^ q * vInv))
+            = alg (baseT (Q.coeff q)) * (u ^ ((M - (2 * q + 3)) + 3 * (q + 1)) *
+                (vInv ^ q * vInv)) := by rw [pow_add]; ring
+          _ = alg (baseT (Q.coeff q)) * (u ^ (M + q) * (vInv ^ q * vInv)) := by rw [hexp]
+          _ = u ^ M * (AToTAv (Q.coeff q) * (u ^ q * vInv ^ q) * vInv) := by
+                rw [pow_add]; dsimp only [AToTAv, RingHom.comp_apply]; ring
+  have hL_eq : L = uT ^ (M - d) * G := hinj hL_map
+  have hsig := congrArg sig hL_eq
+  have hsub_ne : M - d ≠ 0 := by omega
+  simp only [L, map_add, map_sum, map_mul, map_pow, hsig_u, hsig_h, hsig_base,
+    one_pow, mul_one, zero_pow hsub_ne, zero_mul] at hsig
+  by_cases hpar : M % 2 = 0
+  · have hQsum : ∑ q ∈ Finset.range (Q.natDegree + 1),
+        Q.coeff q * (0 : A) ^ (M - (2 * q + 3)) = 0 := by
+      apply Finset.sum_eq_zero; intro q hq
+      by_cases hc : Q.coeff q = 0
+      · simp [hc]
+      · have hQne : Q ≠ 0 := fun h0 => hc (by simp [h0])
+        have hqle : 2 * q + 3 ≤ M := by
+          have h1 : q ≤ Q.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)
+          have h2 : degQ ≤ M := le_max_right _ _
+          simp only [degQ, hQne, ↓reduceIte] at h2; omega
+        have hne : M - (2 * q + 3) ≠ 0 := by omega
+        simp [zero_pow hne]
+    rw [hQsum, add_zero] at hsig
+    have hPne : P ≠ 0 := by
+      intro h0
+      have hM : M = degQ := by simp [M, degP, h0]
+      by_cases hQ0 : Q = 0
+      · simp [hM, degQ, hQ0] at hlt
+      · simp only [hM, degQ, hQ0, ↓reduceIte] at hpar; omega
+    have hM_eq : M = 2 * P.natDegree := by
+      have h1 : degP = 2 * P.natDegree := by simp [degP, hPne]
+      have h2 : degQ ≠ M := by
+        by_cases hQ0 : Q = 0
+        · simp only [degQ, hQ0, ↓reduceIte]; omega
+        · simp only [degQ, hQ0, ↓reduceIte]; omega
+      rcases max_choice degP degQ with hm | hm
+      · exact hm.trans h1
+      · exact (h2 hm.symm).elim
+    have hPsum : ∑ p ∈ Finset.range (P.natDegree + 1),
+        P.coeff p * (0 : A) ^ (M - 2 * p) = P.leadingCoeff := by
+      rw [Finset.sum_eq_single P.natDegree]
+      · rw [hM_eq, Nat.sub_self, pow_zero, mul_one, Polynomial.leadingCoeff]
+      · intro p hp hne
+        have hltp : p < P.natDegree :=
+          lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)) hne
+        have hsub : M - 2 * p ≠ 0 := by omega
+        simp [zero_pow hsub]
+      · intro hnot; exact (hnot (Finset.mem_range.mpr (Nat.lt_succ_self _))).elim
+    rw [hPsum] at hsig
+    exact hPne (Polynomial.leadingCoeff_eq_zero.mp hsig)
+  · have hPsum : ∑ p ∈ Finset.range (P.natDegree + 1),
+        P.coeff p * (0 : A) ^ (M - 2 * p) = 0 := by
+      apply Finset.sum_eq_zero; intro p hp
+      by_cases hc : P.coeff p = 0
+      · simp [hc]
+      · have hPne : P ≠ 0 := fun h0 => hc (by simp [h0])
+        have hple : 2 * p ≤ M := by
+          have h1 : p ≤ P.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)
+          have h2 : degP ≤ M := le_max_left _ _
+          simp only [degP, hPne, ↓reduceIte] at h2; omega
+        have hne : M - 2 * p ≠ 0 := by omega
+        simp [zero_pow hne]
+    rw [hPsum, zero_add] at hsig
+    have hQne : Q ≠ 0 := by
+      intro h0
+      have hM : M = degP := by simp [M, degQ, h0]
+      by_cases hP0 : P = 0
+      · simp [hM, degP, hP0] at hlt
+      · simp only [hM, degP, hP0, ↓reduceIte] at hpar; omega
+    have hM_eq : M = 2 * Q.natDegree + 3 := by
+      have h1 : degQ = 2 * Q.natDegree + 3 := by simp [degQ, hQne]
+      have h2 : degP ≠ M := by
+        by_cases hP0 : P = 0
+        · simp only [degP, hP0, ↓reduceIte]; omega
+        · simp only [degP, hP0, ↓reduceIte]; omega
+      rcases max_choice degP degQ with hm | hm
+      · exact (h2 hm.symm).elim
+      · exact hm.trans h1
+    have hQsum : ∑ q ∈ Finset.range (Q.natDegree + 1),
+        Q.coeff q * (0 : A) ^ (M - (2 * q + 3)) = Q.leadingCoeff := by
+      rw [Finset.sum_eq_single Q.natDegree]
+      · rw [hM_eq, Nat.sub_self, pow_zero, mul_one, Polynomial.leadingCoeff]
+      · intro q hq hne
+        have hltq : q < Q.natDegree :=
+          lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)) hne
+        have hsub : M - (2 * q + 3) ≠ 0 := by omega
+        simp [zero_pow hsub]
+      · intro hnot; exact (hnot (Finset.mem_range.mpr (Nat.lt_succ_self _))).elim
+    rw [hQsum] at hsig
+    exact hQne (Polynomial.leadingCoeff_eq_zero.mp hsig)
+
 /-- **Exact pole-order bound in `T_A[1/v]`** (elementary, works in every characteristic and
 over singular fibers): if `u^d * (P(u/v) + Q(u/v) * 1/v) ∈ T_A`, then `2 p ≤ d` whenever
 `P.coeff p ≠ 0`, and `2 q + 3 ≤ d` whenever `Q.coeff q ≠ 0`. -/
@@ -852,211 +1024,24 @@ theorem secLocalAway_pole_bound (k : Type) [Field k] (f g : MvPolynomial (Fin 3)
       u ^ d * (Polynomial.eval₂ AToTAv (u * vInv) P +
         Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) = alg G) :
     (∀ p, d < 2 * p → P.coeff p = 0) ∧ (∀ q, d < 2 * q + 3 → Q.coeff q = 0) := by
-  classical
-  let TAv := Localization.Away (secLocalAwayV k f g i a)
-  let alg : secLocalAwayRing k f g i a →+* TAv := algebraMap _ TAv
-  let u : TAv := alg (secLocalAwayU k f g i a)
-  let vInv : TAv := IsLocalization.Away.invSelf (S := TAv) (secLocalAwayV k f g i a)
-  let AToTAv : Localization.Away a →+* TAv := alg.comp (secLocalAwayBaseHom k f g i a)
   by_cases hnt : Nontrivial (Localization.Away a)
   · letI := hnt
-    let degP : ℕ := if P = 0 then 0 else 2 * P.natDegree
-    let degQ : ℕ := if Q = 0 then 0 else 2 * Q.natDegree + 3
-    let M : ℕ := max degP degQ
-    suffices hMd : M ≤ d by
-      refine ⟨fun p hp => ?_, fun q hq => ?_⟩
-      · by_cases hP : P = 0
-        · simp [hP]
-        · apply Polynomial.coeff_eq_zero_of_natDegree_lt
-          have hle : 2 * P.natDegree ≤ d := by
-            have : degP ≤ M := le_max_left _ _
-            simp only [degP, hP, ↓reduceIte] at this; omega
-          omega
-      · by_cases hQ : Q = 0
-        · simp [hQ]
-        · apply Polynomial.coeff_eq_zero_of_natDegree_lt
-          have hle : 2 * Q.natDegree + 3 ≤ d := by
-            have : degQ ≤ M := le_max_right _ _
-            simp only [degQ, hQ, ↓reduceIte] at this; omega
-          omega
-    by_contra hlt
-    push Not at hlt
-    let uT := secLocalAwayU k f g i a
-    let hT := secLocalAwayH k f g i a
-    let baseT := secLocalAwayBaseHom k f g i a
-    let L : secLocalAwayRing k f g i a :=
-      (∑ p ∈ Finset.range (P.natDegree + 1), baseT (P.coeff p) * uT ^ (M - 2 * p) * hT ^ p) +
-      (∑ q ∈ Finset.range (Q.natDegree + 1), baseT (Q.coeff q) * uT ^ (M - (2 * q + 3)) * hT ^ (q + 1))
-    have hh_eq : alg hT = u ^ 3 * vInv := by
-      have hvh : alg (secLocalAwayV k f g i a) * alg hT = u ^ 3 := by
-        rw [← map_mul, show u ^ 3 = alg (secLocalAwayU k f g i a ^ 3) from (map_pow alg _ 3).symm]
-        exact congrArg alg (secLocalAway_v_mul_h k f g i a)
-      have hvv : alg (secLocalAwayV k f g i a) * vInv = 1 :=
-        IsLocalization.Away.mul_invSelf (S := TAv) (secLocalAwayV k f g i a)
-      calc alg hT = (alg (secLocalAwayV k f g i a) * vInv) * alg hT := by rw [hvv, one_mul]
-        _ = (alg (secLocalAwayV k f g i a) * alg hT) * vInv := by ring
-        _ = u ^ 3 * vInv := by rw [hvh]
-    have hL_map : alg L = alg (uT ^ (M - d) * G) := by
-      rw [map_mul, map_pow, ← hmem]
-      have hmul_eq : u ^ (M - d) * (u ^ d * (Polynomial.eval₂ AToTAv (u * vInv) P +
-            Polynomial.eval₂ AToTAv (u * vInv) Q * vInv)) =
-          u ^ M * Polynomial.eval₂ AToTAv (u * vInv) P +
-            u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by
-        have hpow : u ^ (M - d) * u ^ d = u ^ M := by rw [← pow_add]; congr 1; omega
-        calc _ = (u ^ (M - d) * u ^ d) * (Polynomial.eval₂ AToTAv (u * vInv) P +
-                Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by ring
-          _ = u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) P +
-                Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by rw [hpow]
-          _ = _ := by ring
-      have hP_rw : u ^ M * Polynomial.eval₂ AToTAv (u * vInv) P =
-          ∑ p ∈ Finset.range (P.natDegree + 1),
-            u ^ M * (AToTAv (P.coeff p) * (u * vInv) ^ p) := by
-        rw [Polynomial.eval₂_eq_sum_range]
-        suffices h : ∀ n : ℕ,
-            u ^ M * ∑ p ∈ Finset.range n, AToTAv (P.coeff p) * (u * vInv) ^ p =
-              ∑ p ∈ Finset.range n, u ^ M * (AToTAv (P.coeff p) * (u * vInv) ^ p) from
-          h (P.natDegree + 1)
-        intro n; induction n with
-        | zero => rw [Finset.sum_range_zero, Finset.sum_range_zero, mul_zero]
-        | succ m ih => rw [Finset.sum_range_succ, Finset.sum_range_succ, mul_add, ih]
-      have hQ_rw : u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) =
-          ∑ q ∈ Finset.range (Q.natDegree + 1),
-            u ^ M * (AToTAv (Q.coeff q) * (u * vInv) ^ q * vInv) := by
-        rw [Polynomial.eval₂_eq_sum_range]
-        suffices h : ∀ n : ℕ,
-            u ^ M * ((∑ q ∈ Finset.range n, AToTAv (Q.coeff q) * (u * vInv) ^ q) * vInv) =
-              ∑ q ∈ Finset.range n, u ^ M * (AToTAv (Q.coeff q) * (u * vInv) ^ q * vInv) from
-          h (Q.natDegree + 1)
-        intro n; induction n with
-        | zero => rw [Finset.sum_range_zero, Finset.sum_range_zero, zero_mul, mul_zero]
-        | succ m ih => rw [Finset.sum_range_succ, Finset.sum_range_succ, add_mul, mul_add, ih]
-      rw [hmul_eq, hP_rw, hQ_rw]
-      simp only [L, map_add, map_sum, map_mul, map_pow]
-      congr 1
-      · apply Finset.sum_congr rfl; intro p hp
-        by_cases hc : P.coeff p = 0
-        · simp [hc]
-        · have hPne : P ≠ 0 := fun h0 => hc (by simp [h0])
-          have hple : 2 * p ≤ M := by
-            have h1 : p ≤ P.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)
-            have h2 : degP ≤ M := le_max_left _ _
-            simp only [degP, hPne, ↓reduceIte] at h2; omega
-          have hexp : (M - 2 * p) + 3 * p = M + p := by omega
-          rw [hh_eq, mul_pow, ← pow_mul]
-          change alg (baseT (P.coeff p)) * (u ^ (M - 2 * p) * (u ^ (3 * p) * vInv ^ p)) =
-            u ^ M * (alg (baseT (P.coeff p)) * (u * vInv) ^ p)
-          rw [mul_pow]
-          calc alg (baseT (P.coeff p)) * (u ^ (M - 2 * p) * (u ^ (3 * p) * vInv ^ p))
-              = alg (baseT (P.coeff p)) * (u ^ ((M - 2 * p) + 3 * p) * vInv ^ p) := by
-                  rw [pow_add]; ring
-            _ = alg (baseT (P.coeff p)) * (u ^ (M + p) * vInv ^ p) := by rw [hexp]
-            _ = u ^ M * (alg (baseT (P.coeff p)) * (u ^ p * vInv ^ p)) := by rw [pow_add]; ring
-      · apply Finset.sum_congr rfl; intro q hq
-        by_cases hc : Q.coeff q = 0
-        · simp [hc]
-        · have hQne : Q ≠ 0 := fun h0 => hc (by simp [h0])
-          have hqle : 2 * q + 3 ≤ M := by
-            have h1 : q ≤ Q.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)
-            have h2 : degQ ≤ M := le_max_right _ _
-            simp only [degQ, hQne, ↓reduceIte] at h2; omega
-          have hexp : (M - (2 * q + 3)) + 3 * (q + 1) = M + q := by omega
-          rw [hh_eq, mul_pow, ← pow_mul]
-          change alg (baseT (Q.coeff q)) * (u ^ (M - (2 * q + 3)) * (u ^ (3 * (q + 1)) * vInv ^ (q + 1))) =
-            u ^ M * (alg (baseT (Q.coeff q)) * (u * vInv) ^ q * vInv)
-          rw [mul_pow, pow_succ vInv q]
-          calc alg (baseT (Q.coeff q)) * (u ^ (M - (2 * q + 3)) * (u ^ (3 * (q + 1)) * (vInv ^ q * vInv)))
-              = alg (baseT (Q.coeff q)) * (u ^ ((M - (2 * q + 3)) + 3 * (q + 1)) * (vInv ^ q * vInv)) := by
-                  rw [pow_add]; ring
-            _ = alg (baseT (Q.coeff q)) * (u ^ (M + q) * (vInv ^ q * vInv)) := by rw [hexp]
-            _ = u ^ M * (alg (baseT (Q.coeff q)) * (u ^ q * vInv ^ q) * vInv) := by rw [pow_add]; ring
-    have hL_eq : L = uT ^ (M - d) * G :=
-      secLocalAway_to_away_v_injective k f g i a hL_map
-    have hsig := congrArg (secLocalAwaySigmaHom k f g i a) hL_eq
-    have hsub_ne : M - d ≠ 0 := by omega
-    simp only [L, uT, hT, baseT, map_add, map_sum, map_mul, map_pow, secLocalAwaySigmaHom_u,
-      secLocalAwaySigmaHom_h, secLocalAwaySigmaHom_base, one_pow, mul_one,
-      zero_pow hsub_ne, zero_mul] at hsig
-    by_cases hpar : M % 2 = 0
-    · have hQsum : ∑ q ∈ Finset.range (Q.natDegree + 1),
-          Q.coeff q * (0 : Localization.Away a) ^ (M - (2 * q + 3)) = 0 := by
-        apply Finset.sum_eq_zero; intro q hq
-        by_cases hc : Q.coeff q = 0
-        · simp [hc]
-        · have hQne : Q ≠ 0 := fun h0 => hc (by simp [h0])
-          have hqle : 2 * q + 3 ≤ M := by
-            have h1 : q ≤ Q.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)
-            have h2 : degQ ≤ M := le_max_right _ _
-            simp only [degQ, hQne, ↓reduceIte] at h2; omega
-          have hne : M - (2 * q + 3) ≠ 0 := by omega
-          simp [zero_pow hne]
-      rw [hQsum, add_zero] at hsig
-      have hPne : P ≠ 0 := by
-        intro h0
-        have hM : M = degQ := by simp [M, degP, h0]
-        by_cases hQ0 : Q = 0
-        · simp [hM, degQ, hQ0] at hlt
-        · simp only [hM, degQ, hQ0, ↓reduceIte] at hpar; omega
-      have hM_eq : M = 2 * P.natDegree := by
-        have h1 : degP = 2 * P.natDegree := by simp [degP, hPne]
-        have h2 : degQ ≠ M := by
-          by_cases hQ0 : Q = 0
-          · simp only [degQ, hQ0, ↓reduceIte]; omega
-          · simp only [degQ, hQ0, ↓reduceIte]; omega
-        rcases max_choice degP degQ with hm | hm
-        · exact hm.trans h1
-        · exact (h2 hm.symm).elim
-      have hPsum : ∑ p ∈ Finset.range (P.natDegree + 1),
-          P.coeff p * (0 : Localization.Away a) ^ (M - 2 * p) = P.leadingCoeff := by
-        rw [Finset.sum_eq_single P.natDegree]
-        · rw [hM_eq, Nat.sub_self, pow_zero, mul_one, Polynomial.leadingCoeff]
-        · intro p hp hne
-          have hltp : p < P.natDegree :=
-            lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)) hne
-          have hsub : M - 2 * p ≠ 0 := by omega
-          simp [zero_pow hsub]
-        · intro hnot; exact (hnot (Finset.mem_range.mpr (Nat.lt_succ_self _))).elim
-      rw [hPsum] at hsig
-      exact hPne (Polynomial.leadingCoeff_eq_zero.mp hsig)
-    · have hPsum : ∑ p ∈ Finset.range (P.natDegree + 1),
-          P.coeff p * (0 : Localization.Away a) ^ (M - 2 * p) = 0 := by
-        apply Finset.sum_eq_zero; intro p hp
-        by_cases hc : P.coeff p = 0
-        · simp [hc]
-        · have hPne : P ≠ 0 := fun h0 => hc (by simp [h0])
-          have hple : 2 * p ≤ M := by
-            have h1 : p ≤ P.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)
-            have h2 : degP ≤ M := le_max_left _ _
-            simp only [degP, hPne, ↓reduceIte] at h2; omega
-          have hne : M - 2 * p ≠ 0 := by omega
-          simp [zero_pow hne]
-      rw [hPsum, zero_add] at hsig
-      have hQne : Q ≠ 0 := by
-        intro h0
-        have hM : M = degP := by simp [M, degQ, h0]
-        by_cases hP0 : P = 0
-        · simp [hM, degP, hP0] at hlt
-        · simp only [hM, degP, hP0, ↓reduceIte] at hpar; omega
-      have hM_eq : M = 2 * Q.natDegree + 3 := by
-        have h1 : degQ = 2 * Q.natDegree + 3 := by simp [degQ, hQne]
-        have h2 : degP ≠ M := by
-          by_cases hP0 : P = 0
-          · simp only [degP, hP0, ↓reduceIte]; omega
-          · simp only [degP, hP0, ↓reduceIte]; omega
-        rcases max_choice degP degQ with hm | hm
-        · exact (h2 hm.symm).elim
-        · exact hm.trans h1
-      have hQsum : ∑ q ∈ Finset.range (Q.natDegree + 1),
-          Q.coeff q * (0 : Localization.Away a) ^ (M - (2 * q + 3)) = Q.leadingCoeff := by
-        rw [Finset.sum_eq_single Q.natDegree]
-        · rw [hM_eq, Nat.sub_self, pow_zero, mul_one, Polynomial.leadingCoeff]
-        · intro q hq hne
-          have hltq : q < Q.natDegree :=
-            lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)) hne
-          have hsub : M - (2 * q + 3) ≠ 0 := by omega
-          simp [zero_pow hsub]
-        · intro hnot; exact (hnot (Finset.mem_range.mpr (Nat.lt_succ_self _))).elim
-      rw [hQsum] at hsig
-      exact hQne (Polynomial.leadingCoeff_eq_zero.mp hsig)
+    let TAv := Localization.Away (secLocalAwayV k f g i a)
+    let alg : secLocalAwayRing k f g i a →+* TAv := algebraMap _ TAv
+    exact abstract_pole_bound alg
+      (secLocalAwaySigmaHom k f g i a)
+      (secLocalAwayBaseHom k f g i a)
+      (secLocalAwayU k f g i a)
+      (secLocalAwayV k f g i a)
+      (secLocalAwayH k f g i a)
+      (IsLocalization.Away.invSelf (S := TAv) (secLocalAwayV k f g i a))
+      (secLocalAway_to_away_v_injective k f g i a)
+      (secLocalAway_v_mul_h k f g i a)
+      (IsLocalization.Away.mul_invSelf (S := TAv) (secLocalAwayV k f g i a))
+      (secLocalAwaySigmaHom_u k f g i a)
+      (secLocalAwaySigmaHom_h k f g i a)
+      (secLocalAwaySigmaHom_base k f g i a)
+      d P Q G hmem
   · rw [not_nontrivial_iff_subsingleton] at hnt
     exact ⟨fun _ _ => Subsingleton.elim _ _, fun _ _ => Subsingleton.elim _ _⟩
 
