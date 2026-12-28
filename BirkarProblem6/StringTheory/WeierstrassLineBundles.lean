@@ -1061,6 +1061,30 @@ theorem secLocMap_appLE_baseCocycle (i j : Fin 3) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+private lemma secLocMap_glue_step (i j : Fin 3)
+    (r : secChartRing k f g i)
+    (ψ : Localization.Away (secH k f g j) →+* Localization.Away r)
+    (φToR : Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+      (bundleElem k (i, 1) (j, 1))) →+* Localization.Away r)
+    (h1 : Spec.map (CommRingCat.ofHom φToR) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i)
+          (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+            (bundleElem k (i, 1) (j, 1)))))) =
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away r))))
+    (h2 : Spec.map (CommRingCat.ofHom ψ) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g j)
+          (Localization.Away (secH k f g j)))) =
+        Spec.map (CommRingCat.ofHom φToR) ≫
+          Spec.map (CommRingCat.ofHom ((weierstrassGlueSpec k 3 hf hg).φ (i, 1) (j, 1))) ≫
+          Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g j)
+            (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (j, 1))
+              (bundleElem k (j, 1) (i, 1))))))) :
+    Spec.map (CommRingCat.ofHom ψ) ≫ secLocMap k hf hg j (secH k f g j) =
+      secLocMap k hf hg i r := by
+  dsimp only [secLocMap]
+  rw [← Category.assoc, h2, Category.assoc, Category.assoc,
+    ← weierstrassGlue_sec_compat k hf hg i j, ← Category.assoc, h1]
+
 private theorem secLocMap_exists_psi (i j : Fin 3) :
     let eij : secChartRing k f g i :=
       Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1))
@@ -1096,19 +1120,21 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
   refine ⟨ψ, ?_, ?_⟩
   · have h1 : Spec.map (CommRingCat.ofHom φToR) ≫
         Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away eij))) =
-        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away r))) := by
-      rw [specMap_comp_two, awayLift_comp_algebraMap]
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away r))) :=
+      (specMap_comp_two (algebraMap (secChartRing k f g i) (Localization.Away eij)) φToR).trans
+        (congrArg (fun m => Spec.map (CommRingCat.ofHom m))
+          (awayLift_comp_algebraMap eij
+            (algebraMap (secChartRing k f g i) (Localization.Away r)) heij_unit))
     have h2 : Spec.map (CommRingCat.ofHom ψ) ≫
         Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g j)
           (Localization.Away (secH k f g j)))) =
         Spec.map (CommRingCat.ofHom φToR) ≫ Spec.map (CommRingCat.ofHom φ) ≫
-          Spec.map (CommRingCat.ofHom algJ) := by
-      rw [specMap_comp_two, specMap_comp_three]
-      exact congrArg (fun m => Spec.map (CommRingCat.ofHom m))
-        (awayLift_comp_algebraMap (secH k f g j) (φToR.comp (φ.comp algJ)) hhj_unit)
-    dsimp only [secLocMap]
-    rw [← Category.assoc, h2, Category.assoc, Category.assoc,
-      ← weierstrassGlue_sec_compat k hf hg i j, ← Category.assoc, h1]
+          Spec.map (CommRingCat.ofHom algJ) :=
+      (specMap_comp_two (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j))) ψ).trans
+        ((congrArg (fun m => Spec.map (CommRingCat.ofHom m))
+            (awayLift_comp_algebraMap (secH k f g j) (φToR.comp (φ.comp algJ)) hhj_unit)).trans
+          (specMap_comp_three algJ φ φToR).symm)
+    exact secLocMap_glue_step k hf hg i j r ψ φToR h1 h2
   · rw [awayLift_apply (secH k f g j) _ hhj_unit (secU k f g j)]
     simp only [RingHom.comp_apply]
     rw [secU_transition k 3 hf hg i j]
@@ -1213,7 +1239,9 @@ theorem secUOnDiv_transition (i j : Fin 3) :
         (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j))) = 1 :=
     secLocMap_appLE_baseCocycle k hf hg i j
   change (Scheme.ΓSpecIso R_r).hom.hom _ = (Scheme.ΓSpecIso R_r).hom.hom _
-  rw [map_mul, map_pow, hL, hRj, map_mul, map_pow]
+  simp only [map_mul, map_pow]
+  rw [hL, hRj]
+  simp only [map_mul, map_pow]
   set b := (Scheme.ΓSpecIso R_r).hom.hom
     (((secLocMap k hf hg i r).appLE
       (weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1)) ⊤ htopV).hom
