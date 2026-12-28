@@ -2424,3 +2424,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.NodalSLC.nodal_diff_partial_fraction
 #print axioms BirkarProblem6.Rules.NodalSLC.nodal_residue_sum_zero
 #print axioms BirkarProblem6.Rules.NodalSLC.nonMinimal_four_six_pullback_orders
+
+-- StringTheory.ScalarDiscConverseRatFunc (ROI #4 / T2-b RatFunc)
+#print axioms BirkarProblem6.StringTheory.fracRingDerivation
+#print axioms BirkarProblem6.StringTheory.fracRingDerivation_div
+#print axioms BirkarProblem6.StringTheory.fracRingDerivation_algebraMap
+#print axioms BirkarProblem6.StringTheory.ratFuncDeriv
+#print axioms BirkarProblem6.StringTheory.ratFuncDeriv_div
+#print axioms BirkarProblem6.StringTheory.ratFuncDeriv_eq_zero_iff_exists_C
+#print axioms BirkarProblem6.StringTheory.ratFuncDiscDerivation
+#print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_ratFunc
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_ratFunc
