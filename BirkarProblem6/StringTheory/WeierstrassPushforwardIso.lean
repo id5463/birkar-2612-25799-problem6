@@ -1751,7 +1751,13 @@ private theorem summandLocalSection_compat_vals (d : ℕ) (n : ℤ) (o : Option 
             ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val)) =
           (π.appLE _ W hWij).hom
             ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val := by
-        rw [UnitCocycle.sectionRestrict_appLE π _ _ _ (fun _ hx => hVij hx)]
+        rw [show (π.appLE V (π ⁻¹ᵁ V) le_rfl).hom
+              (sectionRestrict (ProjectiveSpace k (Fin 3)) hVij
+                ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val) =
+            (π.appLE _ (π ⁻¹ᵁ V) (fun _ hx => hVij hx)).hom
+              ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val from
+          congrArg (fun φ : Γ(ProjectiveSpace k (Fin 3), _) ⟶ Γ(X, π ⁻¹ᵁ V) => φ.hom _)
+            (π.map_appLE le_rfl (homOfLE hVij).op)]
         have hpreV : π ⁻¹ᵁ V ≤ π ⁻¹ᵁ (ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
             ProjectiveSpace.coordinateOpen k (Fin 3) j) := fun _ hx => hVij hx
         rw [show sectionRestrict X hWV ((π.appLE _ _ _).hom _) =
@@ -1960,8 +1966,10 @@ private lemma pushforward_smul_val {X Y : Scheme.{0}} {ι : Type} {U : ι → X.
     (f : X ⟶ Y) (c : UnitCocycle U) (hU : iSup U = ⊤)
     (V : Y.Opens) (r : Γ(Y, V))
     (s : c.Sections (f ⁻¹ᵁ V)) (p : ι) :
-    ((r • (s : ((Scheme.Modules.pushforward f).obj (c.lineBundle hU).val).val.obj (op V)) :
-        ((Scheme.Modules.pushforward f).obj (c.lineBundle hU).val).val.obj (op V)).val p) =
+    ((@HSMul.hSMul (Γ(Y, V))
+        (((Scheme.Modules.pushforward f).obj (c.lineBundle hU).val).val.obj (op V))
+        (((Scheme.Modules.pushforward f).obj (c.lineBundle hU).val).val.obj (op V))
+        _ r s : c.Sections (f ⁻¹ᵁ V)).val p) =
       sectionRestrict X (inf_le_left : f ⁻¹ᵁ V ⊓ U p ≤ f ⁻¹ᵁ V)
         ((f.appLE V (f ⁻¹ᵁ V) le_rfl).hom r) * s.val p := by
   have happ : (f.app V).hom r = (f.appLE V (f ⁻¹ᵁ V) le_rfl).hom r :=
@@ -2198,9 +2206,16 @@ private theorem fwdTuple_p2Open_injective (d : ℕ) (n : ℤ) (i : Fin 3) (a : M
         affWeierstrassBaseHom A fA gA (c o) *
           weierstrassMonomial (affWeierstrassX A fA gA) (affWeierstrassY A fA gA) (poleOrder o) := by
     rw [show (0 : (weierstrassDivCocycle k hf hg (d : ℤ) n).Sections
-        (weierstrassPiP2 k 3 hf hg ⁻¹ᵁ p2Open k i a)).val (i, 2) = 0 from rfl,
-      map_zero, map_zero, map_zero] at hev
-    exact hev
+        (weierstrassPiP2 k 3 hf hg ⁻¹ᵁ p2Open k i a)).val (i, 2) = 0 from rfl] at hev
+    have hL0 : (affChartAwayIso k f g i a)
+        ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (baseIncl k a))))).hom.hom
+          (((affLocMap k hf hg i
+            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (baseIncl k a))).appLE
+            (weierstrassPiP2 k 3 hf hg ⁻¹ᵁ p2Open k i a ⊓ weierstrassDivCover k hf hg (i, 2)) ⊤
+            (openImmersion_top_le _ (pi_preimage_p2Open_inf_u2 k hf hg i a).symm)).hom 0)) = 0 := by
+      rw [RingHom.map_zero, RingHom.map_zero, RingEquiv.map_zero]
+    exact hL0.symm.trans hev
   have hc := (weierstrassMonomial_sum_eq_zero_iff A fA gA d c).mp hzero.symm
   funext o
   apply sub_eq_zero.mp
@@ -2587,7 +2602,7 @@ private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : 
         toAwayV (secLocalAwayU k f g i a) := by
       have hr := appLE_restrict_eval (secLocMap k hf hg i ahv) hW1 hV12.symm (secUOnDiv k hf hg i)
       change secLocalAwayVRingIso k f g i a _ = _
-      dsimp only [W, π] at hr ⊢
+      dsimp only [W, π, RingHom.comp_apply] at hr ⊢
       rw [hr, secLocMap_appLE_secUOnDiv k hf hg i ahv
         (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) (fun _ hx => (htop12 hx).2),
         secLocalAwayVRingIso_algebraMap]
