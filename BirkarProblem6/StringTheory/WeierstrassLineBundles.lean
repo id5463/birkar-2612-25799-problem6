@@ -201,6 +201,37 @@ private lemma specMap_comp_three {A B C D : Type} [CommRing A] [CommRing B] [Com
       Spec.map (CommRingCat.ofHom (h.comp (g.comp f))) := by
   rw [specMap_comp_two, specMap_comp_two]
 
+private lemma openImmersionSecIso_hom_inv_apply {X : Scheme.{0}} {R : Type} [CommRing R]
+    (f : Spec (CommRingCat.of R) ⟶ X) [IsOpenImmersion f] (a : R) :
+    (openImmersionSecIso f).hom.hom ((openImmersionSecIso f).inv.hom a) = a :=
+  congrArg (fun m : CommRingCat.of R ⟶ CommRingCat.of R => m.hom a)
+    (openImmersionSecIso f).inv_hom_id
+
+private lemma appLE_factor_via_specMap {X : Scheme.{0}} {R₁ R₂ : Type} [CommRing R₁] [CommRing R₂]
+    (f : Spec (CommRingCat.of R₁) ⟶ X) [IsOpenImmersion f]
+    (ψ : R₁ →+* R₂)
+    (g : Spec (CommRingCat.of R₂) ⟶ X) (hfac : Spec.map (CommRingCat.ofHom ψ) ≫ f = g)
+    {U : X.Opens} (hU : f.opensRange = U)
+    (ht : (⊤ : (Spec (CommRingCat.of R₂)).Opens) ≤ g ⁻¹ᵁ U) (s : Γ(X, U)) :
+    (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom.hom ((g.appLE U ⊤ ht).hom s) =
+      ψ ((openImmersionSecIso f).hom.hom (sectionRestrict X hU.symm.le s)) := by
+  subst hU
+  have htop_f : (⊤ : (Spec (CommRingCat.of R₁)).Opens) ≤ f ⁻¹ᵁ f.opensRange :=
+    openImmersion_top_le f rfl
+  have hc := Scheme.Hom.appLE_comp_appLE (Spec.map (CommRingCat.ofHom ψ)) f
+    f.opensRange ⊤ ⊤ htop_f (fun _ _ => trivial)
+  rw [appLE_top_top] at hc
+  have happ : g.appLE f.opensRange ⊤ ht =
+      f.appLE f.opensRange ⊤ htop_f ≫ (Spec.map (CommRingCat.ofHom ψ)).appTop := by
+    subst hfac; exact hc.symm
+  have hfact : g.appLE f.opensRange ⊤ ht ≫ (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom =
+      (openImmersionSecIso f).hom ≫ CommRingCat.ofHom ψ := by
+    rw [happ, Category.assoc, Scheme.ΓSpecIso_naturality, openImmersionSecIso_hom,
+      Category.assoc]
+  have hstep := congrArg (fun m => m.hom s) hfact
+  simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hstep
+  rw [hstep, sectionRestrict_refl]
+
 theorem openImmersionSecIso_hom {X : Scheme.{0}} {R : Type} [CommRing R]
     (f : Spec (CommRingCat.of R) ⟶ X) [IsOpenImmersion f] :
     (openImmersionSecIso f).hom =
@@ -1206,41 +1237,14 @@ theorem secUOnDiv_transition (i j : Fin 3) :
         ((secLocMap k hf hg i r).appLE _ ⊤ htop2).hom (secUOnDiv k hf hg j) :=
       congrArg (fun φ => φ.hom (secUOnDiv k hf hg j))
         ((secLocMap k hf hg i r).map_appLE htopV (homOfLE hleR).op)
-    let f_j := secLocMap k hf hg j (secH k f g j)
-    let R_j := CommRingCat.of (Localization.Away (secH k f g j))
-    have htop_j : (⊤ : (Spec R_j).Opens) ≤ f_j ⁻¹ᵁ weierstrassDivCover k hf hg (j, 1) :=
-      openImmersion_top_le f_j rfl
-    have hc := Scheme.Hom.appLE_comp_appLE (Spec.map (CommRingCat.ofHom ψ)) f_j
-      (weierstrassDivCover k hf hg (j, 1)) ⊤ ⊤ htop_j (fun _ _ => trivial)
-    rw [appLE_top_top] at hc
-    have happ_eq : (secLocMap k hf hg i r).appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop2 =
-        f_j.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop_j ≫
-          (Spec.map (CommRingCat.ofHom ψ)).appTop := by
-      have : ∀ (m : Spec R_r ⟶ weierstrassCY3 k hf hg) (hm : m = Spec.map (CommRingCat.ofHom ψ) ≫ f_j)
-          (ht : ⊤ ≤ m ⁻¹ᵁ weierstrassDivCover k hf hg (j, 1)),
-          m.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ ht =
-            f_j.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop_j ≫
-              (Spec.map (CommRingCat.ofHom ψ)).appTop := by
-        rintro m rfl ht; exact hc.symm
-      exact this _ hfac_j.symm htop2
-    have hfact : (secLocMap k hf hg i r).appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop2 ≫
-        (Scheme.ΓSpecIso R_r).hom =
-        (openImmersionSecIso f_j).hom ≫ CommRingCat.ofHom ψ := by
-      rw [happ_eq, Category.assoc, Scheme.ΓSpecIso_naturality, openImmersionSecIso_hom,
-        Category.assoc]
-      rfl
-    have hstep := congrArg (fun m => m.hom (secUOnDiv k hf hg j)) hfact
-    simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hstep
-    rw [hr1, hstep]
-    change ψ ((openImmersionSecIso f_j).hom.hom ((openImmersionSecIso f_j).inv.hom
-      (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j)))) = _
-    rw [show (openImmersionSecIso f_j).hom.hom ((openImmersionSecIso f_j).inv.hom
-          (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j))) =
-        algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j) from
-      congrArg (fun m : R_j ⟶ R_j =>
-        m.hom (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j)))
-        (openImmersionSecIso f_j).inv_hom_id]
-    exact hψ_u
+    have hstep := appLE_factor_via_specMap (secLocMap k hf hg j (secH k f g j)) ψ
+      (secLocMap k hf hg i r) hfac_j rfl htop2 (secUOnDiv k hf hg j)
+    rw [sectionRestrict_refl] at hstep
+    exact (congrArg (Scheme.ΓSpecIso R_r).hom.hom hr1).trans
+      (hstep.trans ((congrArg ψ (openImmersionSecIso_hom_inv_apply
+        (secLocMap k hf hg j (secH k f g j))
+        (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j))
+          (secU k f g j)))).trans hψ_u))
   have hbase : (Scheme.ΓSpecIso R_r).hom.hom
         (((secLocMap k hf hg i r).appLE
           (weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1)) ⊤ htopV).hom
@@ -1249,7 +1253,6 @@ theorem secUOnDiv_transition (i j : Fin 3) :
       algebraMap (secChartRing k f g i) (Localization.Away r)
         (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k (baseElem k i j))) = 1 :=
     secLocMap_appLE_baseCocycle k hf hg i j
-  change (Scheme.ΓSpecIso R_r).hom.hom _ = (Scheme.ΓSpecIso R_r).hom.hom _
   simp only [map_mul, map_pow]
   rw [hL, hRj]
   simp only [map_mul, map_pow]
