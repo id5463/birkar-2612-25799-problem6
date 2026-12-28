@@ -2461,3 +2461,37 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassLineBundles.weierstrassSigmaP2_preimage_divCover
 #print axioms BirkarProblem6.StringTheory.WeierstrassLineBundles.weierstrassSigmaP2_pullback_picHom
 #print axioms BirkarProblem6.StringTheory.WeierstrassLineBundles.weierstrassSigmaP2_pullback_sigma
+
+-- StringTheory.WeierstrassAffPoleBound (T2-a part 2: algebra backbone)
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.pushTwist_zero
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassMonomial_scale
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secMonomial_scale
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secMonomial_eq_u_pow_mul_monomial
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.affWeierstrass_eq_zero_iff
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.affWeierstrass_decompose
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secLocalAway_u_nzd
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secLocalAway_v_nzd
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secLocalAway_to_away_v_injective
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secLocalAway_pole_bound
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secLocalAway_expand
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.affCoordX_transition
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.affCoordY_transition
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secToAff_coordX
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secToAff_coordY
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secToAff_baseIncl
+
+-- StringTheory.WeierstrassPushforwardIso (T2-a part 2: pushforward iso, H0(X), injectivity)
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassU9_zero_le_two
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secV_le_u9_two
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.pi_preimage_coordinateOpen_le_sup
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.affMonomial_transition
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secHOnDiv_transition
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.secMonomial_overlap_12
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.fwdTuple_injective
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.fwdTuple_surjective
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassPushforwardIso
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassPushforwardIso_zero
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassH0_equiv_pushSheafH0
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassH0_eq_one
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.twistClassHom_p2_injective
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassPicHom_injective
