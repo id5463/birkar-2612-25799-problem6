@@ -1063,7 +1063,8 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
   intro eij r
   let eji : secChartRing k f g j :=
     Ideal.Quotient.mk (weierstrassIdeal k f g (j, 1)) (bundleElem k (j, 1) (i, 1))
-  let φ := (weierstrassGlueSpec k 3 hf hg).φ (i, 1) (j, 1)
+  let φ : Localization.Away eji →+* Localization.Away eij :=
+    (weierstrassGlueSpec k 3 hf hg).φ (i, 1) (j, 1)
   have heij_unit : IsUnit (algebraMap (secChartRing k f g i) (Localization.Away r) eij) :=
     IsLocalization.Away.isUnit_of_dvd r (dvd_mul_right eij (secH k f g i))
   let φToR : Localization.Away eij →+* Localization.Away r :=
@@ -1071,15 +1072,15 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
       (algebraMap (secChartRing k f g i) (Localization.Away r)) eij heij_unit
   let algJ : secChartRing k f g j →+* Localization.Away eji :=
     algebraMap (secChartRing k f g j) (Localization.Away eji)
-  have hhj_unit : IsUnit (((φToR.comp φ).comp algJ) (secH k f g j)) := by
-    simp only [RingHom.comp_apply]
-    rw [show φ (algJ (secH k f g j)) =
-        algebraMap (secChartRing k f g i) (Localization.Away eij) (secH k f g i) from
-      secH_transition k 3 hf hg i j,
-      awayLift_apply eij _ heij_unit (secH k f g i)]
+  have hhj_eq : φ (algJ (secH k f g j)) =
+      algebraMap (secChartRing k f g i) (Localization.Away eij) (secH k f g i) :=
+    secH_transition k 3 hf hg i j
+  have hhj_unit : IsUnit ((φToR.comp (φ.comp algJ)) (secH k f g j)) := by
+    change IsUnit (φToR (φ (algJ (secH k f g j))))
+    rw [hhj_eq, awayLift_apply eij _ heij_unit (secH k f g i)]
     exact IsLocalization.Away.isUnit_of_dvd r (dvd_mul_left _ _)
   let ψ : Localization.Away (secH k f g j) →+* Localization.Away r :=
-    Localization.awayLift ((φToR.comp φ).comp algJ) (secH k f g j) hhj_unit
+    Localization.awayLift (φToR.comp (φ.comp algJ)) (secH k f g j) hhj_unit
   refine ⟨ψ, ?_, ?_⟩
   · have h1 : Spec.map (CommRingCat.ofHom φToR) ≫
         Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away eij))) =
@@ -1091,7 +1092,9 @@ private theorem secLocMap_exists_psi (i j : Fin 3) :
         Spec.map (CommRingCat.ofHom φToR) ≫ Spec.map (CommRingCat.ofHom φ) ≫
           Spec.map (CommRingCat.ofHom algJ) := by
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
-        awayLift_comp_algebraMap]
+        ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+      exact congrArg (fun m => Spec.map (CommRingCat.ofHom m))
+        (awayLift_comp_algebraMap (secH k f g j) (φToR.comp (φ.comp algJ)) hhj_unit)
     dsimp only [secLocMap]
     rw [← Category.assoc, h2, Category.assoc, Category.assoc,
       ← weierstrassGlue_sec_compat k hf hg i j, ← Category.assoc, h1]
@@ -1167,12 +1170,12 @@ theorem secUOnDiv_transition (i j : Fin 3) :
     have happ_eq : (secLocMap k hf hg i r).appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop2 =
         f_j.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop_j ≫
           (Spec.map (CommRingCat.ofHom ψ)).appTop := by
-      have : ∀ (g : Spec R_r ⟶ weierstrassCY3 k hf hg) (hg : g = Spec.map (CommRingCat.ofHom ψ) ≫ f_j)
-          (ht : ⊤ ≤ g ⁻¹ᵁ weierstrassDivCover k hf hg (j, 1)),
-          g.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ ht =
+      have : ∀ (m : Spec R_r ⟶ weierstrassCY3 k hf hg) (hm : m = Spec.map (CommRingCat.ofHom ψ) ≫ f_j)
+          (ht : ⊤ ≤ m ⁻¹ᵁ weierstrassDivCover k hf hg (j, 1)),
+          m.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ ht =
             f_j.appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop_j ≫
               (Spec.map (CommRingCat.ofHom ψ)).appTop := by
-        rintro g rfl ht; exact hc.symm
+        rintro m rfl ht; exact hc.symm
       exact this _ hfac_j.symm htop2
     have hfact : (secLocMap k hf hg i r).appLE (weierstrassDivCover k hf hg (j, 1)) ⊤ htop2 ≫
         (Scheme.ΓSpecIso R_r).hom =
