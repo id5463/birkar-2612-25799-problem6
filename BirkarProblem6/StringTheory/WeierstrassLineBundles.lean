@@ -178,7 +178,6 @@ private theorem appLE_eq_of_eq_id {X : Scheme.{0}} {g : X ⟶ X} (hg : g = 𝟙 
     (g.appLE V W hWV).hom s = sectionRestrict X hW.le s := by
   subst hg; subst hW
   rw [Scheme.Hom.appLE, Scheme.Hom.id_app, Category.id_comp]
-  rfl
 
 private lemma awayLift_apply {R S : Type} [CommRing R] [CommRing S]
     (x : R) (g : R →+* S) (hg : IsUnit (g x)) (a : R) :
@@ -959,7 +958,7 @@ theorem secLocMap_appLE_baseCocycle (i j : Fin 3) :
       sectionRestrict_comp, sectionRestrict_refl]
     have e := congrArg (fun φ => φ.hom
       (ProjectiveSpace.coordinateTransitionSectionUnit k (Fin 3) i j).val) hcomp
-    simpa only [CommRingCat.hom_comp, RingHom.comp_apply] using e.symm
+    simpa only [CommRingCat.hom_comp, RingHom.comp_apply] using e
   rw [hsec_eq]
   let iso := Proj.basicOpenIsoSpec (homogeneousSubmodule (Fin 3) k) (X i * X j)
     ((isHomogeneous_X k i).mul (isHomogeneous_X k j)) (by decide)
@@ -1035,7 +1034,10 @@ theorem secLocMap_appLE_baseCocycle (i j : Fin 3) :
         (Scheme.ΓSpecIso R_ij).inv_hom_id
     rw [hcancel]
     congr 1
-    simp only [ProjectiveSpace.coordinateOverlapRatio]
+    change p2OverlapToPoly k i j
+        (HomogeneousLocalization.Away.mk (homogeneousSubmodule (Fin 3) k)
+          ((isHomogeneous_X k i).mul (isHomogeneous_X k j)) 1 (X i ^ 2) _) =
+      baseUnit k i j
     rw [p2OverlapToPoly_mk, map_pow, dehomP2_X_self, one_pow, map_one, one_mul, pow_one]
   rw [heval]
   have hbe : algebraMap (secChartRing k f g i) (Localization.Away r)
@@ -1045,6 +1047,7 @@ theorem secLocMap_appLE_baseCocycle (i j : Fin 3) :
     (awayLift_apply (baseElem k i j) _ hb_unit (baseElem k i j)).symm
   rw [hbe, ← map_mul, baseUnit_mul_baseElem, map_one]
 
+set_option maxHeartbeats 1600000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Exact section transition identity on `D(h_i) ⊓ D(h_j)`**:
@@ -1243,12 +1246,12 @@ def weierstrassSigmaCocycle : UnitCocycle (weierstrassDivCover k hf hg) where
         Units.val_pow_eq_pow_val]
       simpa only [UnitCocycle.transitionOn, Units.val_mul, mul_pow] using hbc
     · subst hα₁; subst hα₂
-      simp only [weierstrassSigmaTransition, ↓reduceDIte, dif_neg hα₃, map_pow,
+      simp only [weierstrassSigmaTransition, ↓reduceDIte, dite_eq_right hα₃, map_pow,
         UnitCocycle.units_map_sectionRestrict_comp, Units.val_mul, Units.val_pow_eq_pow_val]
       rw [hunit_val i₂ (i₃, α₃) hα₃ h2 h3, hunit_val i₁ (i₃, α₃) hα₃ h1 h3]
       exact (h12 i₁ i₂ h1 h2).symm
     · subst hα₁; subst hα₃
-      simp only [weierstrassSigmaTransition, ↓reduceDIte, dif_neg hα₂, map_inv, map_pow,
+      simp only [weierstrassSigmaTransition, ↓reduceDIte, dite_eq_right hα₂, map_inv, map_pow,
         UnitCocycle.units_map_sectionRestrict_comp, Units.val_mul, Units.val_pow_eq_pow_val]
       let u₁ : (Γ(weierstrassCY3 k hf hg, V))ˣ :=
         Units.map (sectionRestrict (weierstrassCY3 k hf hg) (le_inf h1 h2)).toMonoidHom
@@ -1265,11 +1268,11 @@ def weierstrassSigmaCocycle : UnitCocycle (weierstrassDivCover k hf hg) where
         ((weierstrassBaseDivCocycle k hf hg).transitionOn (i₁, 1) (i₃, 1) h1 h3).val ^ 3
       rw [hmul, mul_assoc, u₃.val_inv, mul_one]
     · subst hα₁
-      simp only [weierstrassSigmaTransition, ↓reduceDIte, dif_neg hα₂, dif_neg hα₃,
+      simp only [weierstrassSigmaTransition, ↓reduceDIte, dite_eq_right hα₂, dite_eq_right hα₃,
         map_one, mul_one, UnitCocycle.units_map_sectionRestrict_comp]
       rw [hunit_val i₁ (i₂, α₂) hα₂ h1 h2, hunit_val i₁ (i₃, α₃) hα₃ h1 h3]
     · subst hα₂; subst hα₃
-      simp only [weierstrassSigmaTransition, dif_neg hα₁, ↓reduceDIte, map_inv, map_pow,
+      simp only [weierstrassSigmaTransition, dite_eq_right hα₁, ↓reduceDIte, map_inv, map_pow,
         UnitCocycle.units_map_sectionRestrict_comp, Units.val_mul, Units.val_pow_eq_pow_val]
       let u₂ : (Γ(weierstrassCY3 k hf hg, V))ˣ :=
         Units.map (sectionRestrict (weierstrassCY3 k hf hg) (le_inf h2 h1)).toMonoidHom
@@ -1290,7 +1293,7 @@ def weierstrassSigmaCocycle : UnitCocycle (weierstrassDivCover k hf hg) where
         _ = u₂.inv * u₂.val := by rw [← hmul]
         _ = 1 := u₂.inv_val
     · subst hα₂
-      simp only [weierstrassSigmaTransition, dif_neg hα₁, ↓reduceDIte, dif_neg hα₃,
+      simp only [weierstrassSigmaTransition, dite_eq_right hα₁, ↓reduceDIte, dite_eq_right hα₃,
         map_inv, UnitCocycle.units_map_sectionRestrict_comp, map_one, Units.val_mul, Units.val_one]
       let u₂ : (Γ(weierstrassCY3 k hf hg, V))ˣ :=
         Units.map (sectionRestrict (weierstrassCY3 k hf hg) (le_inf h2 h1)).toMonoidHom
@@ -1303,7 +1306,7 @@ def weierstrassSigmaCocycle : UnitCocycle (weierstrassDivCover k hf hg) where
       show u₂.inv * u₂'.val = 1
       rw [heq, u₂.inv_val]
     · subst hα₃
-      simp only [weierstrassSigmaTransition, dif_neg hα₁, dif_neg hα₂, ↓reduceDIte,
+      simp only [weierstrassSigmaTransition, dite_eq_right hα₁, dite_eq_right hα₂, ↓reduceDIte,
         map_one, one_mul, map_inv, UnitCocycle.units_map_sectionRestrict_comp]
       change (Units.map (sectionRestrict (weierstrassCY3 k hf hg) (le_inf h3 h2)).toMonoidHom
           (secUOverlapUnit k hf hg i₃ (i₂, α₂) hα₂)).inv =
@@ -1733,6 +1736,7 @@ theorem weierstrassSigmaP2_pullback_picHom (d n : ℤ) :
             ProjectiveSpace.coordinateOpen k (Fin 3) j := rfl
       rw [appLE_eq_of_eq_id hcomp_id _ hW_eq _]
       exact sectionRestrict_refl _ _ _
+      exact le_rfl
     have hval : cP.transition (i, 1) (j, 1) =
         (((weierstrassBaseDivCocycle k hf hg).pullbackCocycle σ hU').transition (i, 1) (j, 1)) ^
           (3 * d - n) := by
