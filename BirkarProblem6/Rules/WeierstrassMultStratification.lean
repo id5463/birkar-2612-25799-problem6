@@ -390,8 +390,8 @@ theorem mvHasseDeriv_of_eq_degree {σ R : Type*} [CommRing R]
     have hcoeff0 : F.coeff (γ + α) = 0 := by
       by_contra hc
       have hdeg := hF hc
-      rw [← Finsupp.degree_eq_weight_one] at hdeg
-      exact hne hdeg
+      rw [Finsupp.weight_apply] at hdeg
+      exact hne (by simpa [Finsupp.degree_apply] using hdeg)
     rw [hcoeff0, mul_zero, if_neg (Ne.symm hγ)]
 
 /-- **Degree exhaustion**: if `F.IsHomogeneous d` and some degree-`d` coefficient of `F` does

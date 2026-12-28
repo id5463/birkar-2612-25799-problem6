@@ -145,20 +145,23 @@ theorem nodal_normal_form (k : Type*) [CommRing k] (c : k) (x : nodalCubicRing k
         Polynomial.eval₂ (algebraMap k (nodalCubicRing k c)) (nodalU k c) B * nodalV k c := by
   induction x using Quotient.ind with
   | _ p =>
-    refine MvPolynomial.induction_on p ?_ ?_ ?_
-    · intro a
+    induction p using MvPolynomial.induction_on with
+    | C a =>
       refine ⟨C a, 0, ?_⟩
       change Ideal.Quotient.mk (nodalIdeal k c) (MvPolynomial.C a) = _
       simp only [Polynomial.eval₂_C, Polynomial.eval₂_zero, zero_mul, add_zero]
       rfl
-    · intro p₁ p₂ ⟨A₁, B₁, h₁⟩ ⟨A₂, B₂, h₂⟩
+    | add p₁ p₂ hp₁ hp₂ =>
+      obtain ⟨A₁, B₁, h₁⟩ := hp₁
+      obtain ⟨A₂, B₂, h₂⟩ := hp₂
       refine ⟨A₁ + A₂, B₁ + B₂, ?_⟩
       change Ideal.Quotient.mk (nodalIdeal k c) (p₁ + p₂) = _
       rw [map_add]
       change Ideal.Quotient.mk _ p₁ + Ideal.Quotient.mk _ p₂ = _
       rw [h₁, h₂, Polynomial.eval₂_add, Polynomial.eval₂_add]
       ring
-    · intro p i ⟨A, B, hp⟩
+    | mul_X p i hp =>
+      obtain ⟨A, B, hp⟩ := hp
       fin_cases i
       · refine ⟨A * X, B * X, ?_⟩
         change Ideal.Quotient.mk (nodalIdeal k c) (p * MvPolynomial.X 0) = _
@@ -185,13 +188,11 @@ private lemma eval_even_poly_zero {k : Type*} [Field k] (c : k)
       (Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) Q).comp (-X) =
         Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) Q := by
     intro Q
-    rw [← Polynomial.aeval_def]
     induction Q using Polynomial.induction_on' with
-    | add p q hp hq => simp only [map_add, Polynomial.add_comp, hp, hq]
+    | add p q hp hq => simp only [Polynomial.eval₂_add, Polynomial.add_comp, hp, hq]
     | monomial n a =>
-      simp only [Polynomial.aeval_monomial, Polynomial.algebraMap_eq,
-        Polynomial.mul_comp, Polynomial.pow_comp, Polynomial.C_comp,
-        Polynomial.sub_comp, Polynomial.X_comp]
+      simp only [Polynomial.eval₂_monomial, Polynomial.mul_comp, Polynomial.pow_comp,
+        Polynomial.C_comp, Polynomial.sub_comp, Polynomial.X_comp]
       ring
   have hneg := congrArg (fun P : Polynomial k => P.comp (-X)) h
   simp only [Polynomial.add_comp, Polynomial.mul_comp, Polynomial.X_comp,
@@ -207,8 +208,7 @@ private lemma eval_even_poly_zero {k : Type*} [Field k] (c : k)
         · simp
       omega
     have hcomp_eq : Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) Q =
-        Q.comp (X ^ 2 - C c) := by
-      rw [Polynomial.comp_eq_aeval, Polynomial.aeval_def]
+        Q.comp (X ^ 2 - C c) := rfl
     rw [hcomp_eq] at hQ
     have hnd := congrArg Polynomial.natDegree hQ
     rw [Polynomial.natDegree_comp, Polynomial.natDegree_zero] at hnd
@@ -237,7 +237,10 @@ private lemma eval_even_poly_zero {k : Type*} [Field k] (c : k)
           | succ j ih =>
             intro r
             rw [pow_succ, mul_sub, Polynomial.coeff_sub, Polynomial.coeff_mul_C, ih r, zero_mul,
-              sub_zero, show (X : Polynomial k) ^ 2 = X * X by ring, ← mul_assoc]
+              sub_zero]
+            have hxx : (X ^ 2 - C c : Polynomial k) ^ j * X ^ 2 =
+                ((X ^ 2 - C c : Polynomial k) ^ j * X) * X := by ring
+            rw [hxx]
             cases r with
             | zero =>
               rw [show (2 * 0 + 1 : ℕ) = 0 + 1 by decide, Polynomial.coeff_mul_X,
@@ -281,8 +284,8 @@ theorem nodalNormHom_injective (k : Type*) [Field k] (c : k) :
   rw [injective_iff_map_eq_zero]
   intro x hx
   obtain ⟨A, B, rfl⟩ := nodal_normal_form k c x
-  have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C := by
-    ext s; exact nodalNormHom_algebraMap k c s
+  have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C :=
+    RingHom.ext fun s => nodalNormHom_algebraMap k c s
   have hmap : nodalNormHom k c
       (Polynomial.eval₂ (algebraMap k (nodalCubicRing k c)) (nodalU k c) A +
         Polynomial.eval₂ (algebraMap k (nodalCubicRing k c)) (nodalU k c) B * nodalV k c) =
@@ -318,7 +321,8 @@ theorem poly_decomp_u_t (k : Type*) [CommRing k] (c : k) (P : Polynomial k) :
       obtain ⟨A, B, hAB⟩ := ih
       refine ⟨B * (X + C c), A, ?_⟩
       have hmul : Polynomial.monomial (m + 1) a = Polynomial.monomial m a * X := by
-        rw [Polynomial.monomial_eq_C_mul_X, Polynomial.monomial_eq_C_mul_X, pow_succ, mul_assoc]
+        rw [← Polynomial.C_mul_X_pow_eq_monomial, ← Polynomial.C_mul_X_pow_eq_monomial,
+          pow_succ, mul_assoc]
       rw [hmul, hAB]
       simp only [Polynomial.eval₂_mul, Polynomial.eval₂_add, Polynomial.eval₂_X, Polynomial.eval₂_C]
       ring
@@ -349,8 +353,8 @@ theorem nodal_mem_range_iff_eval_eq (k : Type*) [Field k] {c α : k}
   constructor
   · rintro ⟨x, rfl⟩
     obtain ⟨A, B, rfl⟩ := nodal_normal_form k c x
-    have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C := by
-      ext s; exact nodalNormHom_algebraMap k c s
+    have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C :=
+      RingHom.ext fun s => nodalNormHom_algebraMap k c s
     simp only [map_add, map_mul, Polynomial.hom_eval₂, hcomp, nodalNormHom_u, nodalNormHom_v,
       Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_sub,
       Polynomial.eval_X, Polynomial.eval_C, hα, neg_sq, sub_self, mul_zero, add_zero]
@@ -368,8 +372,8 @@ theorem nodal_mem_range_iff_eval_eq (k : Type*) [Field k] {c α : k}
     obtain ⟨B', rfl⟩ := hdvd
     refine ⟨Polynomial.eval₂ (algebraMap k (nodalCubicRing k c)) (nodalU k c) A +
       Polynomial.eval₂ (algebraMap k (nodalCubicRing k c)) (nodalU k c) B' * nodalV k c, ?_⟩
-    have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C := by
-      ext s; exact nodalNormHom_algebraMap k c s
+    have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C :=
+      RingHom.ext fun s => nodalNormHom_algebraMap k c s
     simp only [map_add, map_mul, Polynomial.hom_eval₂, hcomp, nodalNormHom_u, nodalNormHom_v,
       Polynomial.eval₂_mul, Polynomial.eval₂_X]
     ring
@@ -383,8 +387,8 @@ def nodalConductor (k : Type*) [CommRing k] (c : k) : Ideal (nodalCubicRing k c)
 /-- **Exact conductor property**: `x ∈ (ū, v̄)` iff `ν(x) * t ∈ Set.range ν`. -/
 theorem mem_nodalConductor_iff (k : Type*) [Field k] (c : k) (x : nodalCubicRing k c) :
     x ∈ nodalConductor k c ↔ nodalNormHom k c x * X ∈ Set.range (nodalNormHom k c) := by
-  have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C := by
-    ext s; exact nodalNormHom_algebraMap k c s
+  have hcomp : (nodalNormHom k c).comp (algebraMap k (nodalCubicRing k c)) = Polynomial.C :=
+    RingHom.ext fun s => nodalNormHom_algebraMap k c s
   constructor
   · intro hx
     refine Submodule.span_induction (fun y hy => ?_) ?_ ?_ ?_ hx
@@ -403,7 +407,7 @@ theorem mem_nodalConductor_iff (k : Type*) [Field k] (c : k) (x : nodalCubicRing
     obtain ⟨C', D', rfl⟩ := nodal_normal_form k c y
     have hy' : Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) C' +
         Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (D' * X) * X =
-        Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (B * X) +
+        Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (B * (X * (X + C c))) +
         Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) A * X := by
       have hL : nodalNormHom k c
           (Polynomial.eval₂ (algebraMap k _) (nodalU k c) C' +
@@ -415,15 +419,15 @@ theorem mem_nodalConductor_iff (k : Type*) [Field k] (c : k) (x : nodalCubicRing
       have hR : nodalNormHom k c
           (Polynomial.eval₂ (algebraMap k _) (nodalU k c) A +
             Polynomial.eval₂ (algebraMap k _) (nodalU k c) B * nodalV k c) * X =
-          Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (B * X) +
+          Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (B * (X * (X + C c))) +
             Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) A * X := by
         simp only [map_add, map_mul, Polynomial.hom_eval₂, hcomp, nodalNormHom_u, nodalNormHom_v,
-          Polynomial.eval₂_mul, Polynomial.eval₂_X]; ring
+          Polynomial.eval₂_mul, Polynomial.eval₂_add, Polynomial.eval₂_X, Polynomial.eval₂_C]; ring
       rw [← hL, ← hR, hy]
-    have hdiff : Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (C' - B * X) +
+    have hdiff : Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (C' - B * (X * (X + C c))) +
         Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) (D' * X - A) * X = 0 := by
       rw [Polynomial.eval₂_sub, Polynomial.eval₂_sub]; linear_combination hy'
-    have ⟨_, hDA⟩ := eval_even_poly_zero c (C' - B * X) (D' * X - A) hdiff
+    have ⟨_, hDA⟩ := eval_even_poly_zero c (C' - B * (X * (X + C c))) (D' * X - A) hdiff
     have hA_eq : A = D' * X := (sub_eq_zero.mp hDA).symm
     rw [hA_eq, Polynomial.eval₂_mul, Polynomial.eval₂_X]
     have hu : nodalU k c ∈ nodalConductor k c := Ideal.subset_span (Set.mem_insert _ _)
@@ -468,22 +472,21 @@ def nodalPreimageEquiv (k : Type*) [Field k] {c α : k}
     constructor
     · rw [injective_iff_map_eq_zero]
       intro x hx
-      induction x using Quotient.ind with
-      | _ P =>
-        change (P.eval α, P.eval (-α)) = (0, 0) at hx
-        have h1 : P.eval α = 0 := congrArg Prod.fst hx
-        have h2 : P.eval (-α) = 0 := congrArg Prod.snd hx
-        have hdvd1 : (X - C α) ∣ P := Polynomial.dvd_iff_isRoot.mpr h1
-        obtain ⟨Q, rfl⟩ := hdvd1
-        have hQ : Q.eval (-α) = 0 := by
-          simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
-            Polynomial.eval_C] at h2
-          exact (mul_eq_zero.mp h2).resolve_left (fun h => h2α (by linear_combination -h))
-        have hdvd2 : (X - C (-α)) ∣ Q := Polynomial.dvd_iff_isRoot.mpr hQ
-        obtain ⟨R, rfl⟩ := hdvd2
-        refine Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr ⟨R, ?_⟩)
-        rw [← hα, Polynomial.C_pow]
-        ring
+      refine Ideal.Quotient.inductionOn x (fun P hx => ?_) hx
+      change (P.eval α, P.eval (-α)) = (0, 0) at hx
+      have h1 : P.eval α = 0 := congrArg Prod.fst hx
+      have h2 : P.eval (-α) = 0 := congrArg Prod.snd hx
+      have hdvd1 : (X - C α) ∣ P := Polynomial.dvd_iff_isRoot.mpr h1
+      obtain ⟨Q, rfl⟩ := hdvd1
+      have hQ : Q.eval (-α) = 0 := by
+        simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
+          Polynomial.eval_C] at h2
+        exact (mul_eq_zero.mp h2).resolve_left (fun h => h2α (by linear_combination -h))
+      have hdvd2 : (X - C (-α)) ∣ Q := Polynomial.dvd_iff_isRoot.mpr hQ
+      obtain ⟨R, rfl⟩ := hdvd2
+      refine Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr ⟨R, ?_⟩)
+      rw [← hα, Polynomial.C_pow, map_neg]
+      ring
     · rintro ⟨a, b⟩
       let P : Polynomial k :=
         C ((a + b) / 2) + C ((a - b) / (2 * α)) * X
@@ -491,15 +494,18 @@ def nodalPreimageEquiv (k : Type*) [Field k] {c α : k}
       change (P.eval α, P.eval (-α)) = (a, b)
       have h2 : (2 : k) ≠ 0 := fun h0 => h2α (by rw [h0, zero_mul])
       have hα0 : α ≠ 0 := fun h0 => h2α (by rw [h0, mul_zero])
-      ext <;> simp only [P, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_X] <;> field_simp <;> ring)
+      exact Prod.ext
+        (by simp only [P, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+              Polynomial.eval_X]; field_simp; ring)
+        (by simp only [P, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+              Polynomial.eval_X]; field_simp; ring))
 
 /-! ## 4. Invariant differential simple poles (`ν^* K_C = K_{C̃} + p₁ + p₂`) -/
 
 /-- Under `u = t² - c`, `du = 2t dt`, so `du / (2v) = (2t dt) / (2t(t² - c)) = dt / (t² - c)`. -/
 theorem nodal_pullback_du (k : Type*) [CommRing k] (c : k) :
     Polynomial.derivative (X ^ 2 - C c : Polynomial k) = 2 * X := by
-  simp [Polynomial.derivative_sub, Polynomial.derivative_pow, Polynomial.derivative_C]
+  simp [Polynomial.derivative_sub, Polynomial.derivative_pow, Polynomial.derivative_C, map_ofNat]
 
 /-- **Simple poles with opposite residues `±1/(2α)`** at `t = ±α`:
 `1 / (t² - c) = (1 / (2α)) / (t - α) + (-1 / (2α)) / (t + α)`. -/

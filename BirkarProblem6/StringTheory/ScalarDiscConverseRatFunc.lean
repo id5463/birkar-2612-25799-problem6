@@ -134,14 +134,13 @@ def fracRingDerivation (D : Derivation k A A) : Derivation k K K where
     obtain ⟨a, b, hb, rfl⟩ := exists_frac_repr' A K x
     have hsmul : c • (algebraMap A K a / algebraMap A K b) =
         algebraMap A K (c • a) / algebraMap A K b := by
-      rw [Algebra.smul_def, Algebra.smul_def, mul_div_assoc,
+      rw [Algebra.smul_def, Algebra.smul_def, ← mul_div_assoc,
         IsScalarTower.algebraMap_apply k A K c, map_mul]
     rw [hsmul, fracRingDerivFun_div k A K D (c • a) hb,
       fracRingDerivFun_div k A K D a hb, RingHom.id_apply]
     unfold fracDerivAux
-    rw [D.map_smul, Algebra.smul_def, Algebra.smul_def,
-      IsScalarTower.algebraMap_apply k A K c, map_mul, map_mul]
-    rw [Algebra.smul_def]
+    rw [D.map_smul, Algebra.smul_def, Algebra.smul_def, Algebra.smul_def,
+      map_mul, map_mul, ← IsScalarTower.algebraMap_apply k A K c]
     ring
   map_one_eq_zero' := by
     have h1 : (1 : K) = algebraMap A K 1 / algebraMap A K 1 := by simp

@@ -194,10 +194,7 @@ theorem residual3NonSigmaPt_pi (k : Type) [Field k]
       apply MvPolynomial.ringHom_ext
       · intro s; simp [RingHom.comp_apply]
       · intro idx; fin_cases idx <;> simp [RingHom.comp_apply]
-    rw [show MvPolynomial.eval₂Hom MvPolynomial.C
-        ![MvPolynomial.C 1, MvPolynomial.C 0, MvPolynomial.X 1, MvPolynomial.X 0] (baseIncl k p) =
-        MvPolynomial.C (MvPolynomial.eval ![(1 : k), 0] p) from RingHom.congr_fun hcomp p]
-    rfl
+    exact congrArg (Ideal.Quotient.mk _) (RingHom.congr_fun hcomp p)
   rw [hval]
   let a₀ := MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 f)
   let b₀ := MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 g)
@@ -205,10 +202,10 @@ theorem residual3NonSigmaPt_pi (k : Type) [Field k]
     weierstrassAffineCurveRing_isDomain k a₀ b₀
   exact map_eq_zero_iff _ (RingHom.injective (algebraMap k (weierstrassAffineCurveRing k a₀ b₀)))
 
+set_option maxRecDepth 2000 in
 /-- **`x₁ ∉ σ`**: the affine-chart point `residual3NonSigmaPt` does not lie in the zero section
 `Set.range (weierstrassSigmaP2 k 3 hf hg).base`, because `σ(p₁)` lives in chart `(0, 1)` with
 `z/y = X 3 = 0` and therefore lies outside the open chart `ι(0, 2)`. -/
-set_option maxRecDepth 2000 in
 theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
     {f g : MvPolynomial (Fin 3) k}
     (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18) :
@@ -222,16 +219,25 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
     rw [hcomp, residual3NonSigmaPt_pi] at this
     exact this
   subst hpi
+  have heq0 : eval4 k 1 0 0 0 (weierstrassChartPoly k f g (0, 1)) = 0 := by
+    have h := congrArg (MvPolynomial.eval ![(1 : k), 0])
+      (evalZeroFiber_weierstrassChartPoly_one k f g 0)
+    have heq : (MvPolynomial.eval ![(1 : k), 0]).comp (evalZeroFiber k) =
+        eval4 k 1 0 0 0 := by
+      apply MvPolynomial.ringHom_ext
+      · intro c; simp [RingHom.comp_apply, eval4]
+      · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, evalZeroFiber, eval4]
+    simpa only [RingHom.comp_apply, map_zero, ← heq] using h
+  let φ₁ : (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (0, 1)) →+* k :=
+    Ideal.Quotient.lift (weierstrassIdeal k f g (0, 1)) (eval4 k 1 0 0 0) (by
+      intro r hr
+      rw [weierstrassIdeal, Ideal.mem_span_singleton] at hr
+      obtain ⟨c, rfl⟩ := hr
+      rw [map_mul, heq0, zero_mul])
+  let y₁ : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (0, 1)) :=
+    (Spec.map (CommRingCat.ofHom φ₁)).base (specFieldPt k)
   have hsig_eq : (weierstrassSigmaP2 k 3 hf hg).base (residual3AltBasePt k) =
-      (fiberAffPt k 3 hf hg 0 1 1 0 0 0 (by
-        have h := congrArg (MvPolynomial.eval ![(1 : k), 0])
-          (evalZeroFiber_weierstrassChartPoly_one k f g 0)
-        have heq : (MvPolynomial.eval ![(1 : k), 0]).comp (evalZeroFiber k) =
-            eval4 k 1 0 0 0 := by
-          apply MvPolynomial.ringHom_ext
-          · intro c; simp [RingHom.comp_apply, eval4]
-          · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, evalZeroFiber, eval4]
-        simpa only [RingHom.comp_apply, map_zero, ← heq] using h)).base (specFieldPt k) := by
+      ((weierstrassGlue k 3 hf hg).ι (0, 1)).base y₁ := by
     have hinv : (p2BaseIsoProjectiveSpace k).inv.base
         ((p2BaseIsoProjectiveSpace k).hom.base
           ((p2BasePt k 0 1 0).base (specFieldPt k))) =
@@ -241,35 +247,27 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
     have hstep1 : (weierstrassSigmaP2 k 3 hf hg).base (residual3AltBasePt k) =
         (weierstrassSigma k 3 hf hg).base ((p2BasePt k 0 1 0).base (specFieldPt k)) :=
       congrArg (weierstrassSigma k 3 hf hg).base hinv
-    have hfac : fiberAffPt k 3 hf hg 0 1 1 0 0 0 (by
-        have h := congrArg (MvPolynomial.eval ![(1 : k), 0])
-          (evalZeroFiber_weierstrassChartPoly_one k f g 0)
-        have heq : (MvPolynomial.eval ![(1 : k), 0]).comp (evalZeroFiber k) =
-            eval4 k 1 0 0 0 := by
-          apply MvPolynomial.ringHom_ext
-          · intro c; simp [RingHom.comp_apply, eval4]
-          · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, evalZeroFiber, eval4]
-        simpa only [RingHom.comp_apply, map_zero, ← heq] using h) =
+    have hfac : Spec.map (CommRingCat.ofHom φ₁) ≫ (weierstrassGlue k 3 hf hg).ι (0, 1) =
         p2BasePt k 0 1 0 ≫ weierstrassSigma k 3 hf hg := by
-      dsimp only [fiberAffPt, p2BasePt]
+      dsimp only [p2BasePt]
       rw [Category.assoc, p2Glue_ι_sigma, ← Category.assoc, ← Spec.map_comp,
         ← CommRingCat.ofHom_comp]
       congr 2
       apply CommRingCat.hom_ext
       apply Ideal.Quotient.ringHom_ext
       apply MvPolynomial.ringHom_ext
-      · intro c; simp [RingHom.comp_apply, sigmaChartHom_mk, eval4]
-      · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, sigmaChartHom_mk, evalZeroFiber, eval4]
+      · intro c; simp [φ₁, RingHom.comp_apply, sigmaChartHom_mk, eval4]
+      · intro idx; fin_cases idx <;> simp [φ₁, RingHom.comp_apply, sigmaChartHom_mk, evalZeroFiber, eval4]
     exact hstep1.trans (congrArg (fun φ => φ.base (specFieldPt k)) hfac).symm
   rw [hsig_eq] at hp
-  have hin : residual3NonSigmaPt k hf hg ∈ ((weierstrassGlue k 3 hf hg).ι (0, 2)).opensRange :=
-    ⟨residual3NonSigmaPrime k (f := f) (g := g), rfl⟩
-  rw [← hp] at hin
+  have hin : ((weierstrassGlue k 3 hf hg).ι (0, 1)).base y₁ ∈
+      ((weierstrassGlue k 3 hf hg).ι (0, 2)).opensRange := by
+    rw [hp]; exact ⟨residual3NonSigmaPrime k (f := f) (g := g), rfl⟩
   have hmem_iff := ((bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
       (weierstrassIdeal_compat k 3 hf hg)).mem_opensRange_ι_iff
     ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
       (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg))
-    (0, 2) (0, 1) _
+    (0, 2) (0, 1) y₁
   have hnot := hmem_iff.mp hin
   apply hnot
   have helem : bundleElem k (0, 1) (0, 2) = MvPolynomial.X 3 := by
@@ -277,8 +275,8 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
       show (2 : Fin 3) = (p2OtherIdx 1 1).1 from rfl, fiberDehom_X_other]
     rfl
   rw [helem]
-  change eval4 k 1 0 0 0 (MvPolynomial.X 3) = 0
-  simp [eval4]
+  change φ₁ (Ideal.Quotient.mk (weierstrassIdeal k f g (0, 1)) (MvPolynomial.X 3)) = 0
+  simp [φ₁, eval4]
 
 /-! ## 2. Independence of `hdeg`, `hsec'`, and `hsecond` inside `Residual3` -/
 
