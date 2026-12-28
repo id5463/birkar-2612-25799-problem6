@@ -175,8 +175,8 @@ theorem openImmersionSecIso_hom {X : Scheme.{0}} {R : Type} [CommRing R]
   have hfac : e.hom ≫ f.opensRange.ι = f := IsOpenImmersion.isoOfRangeEq_hom_fac f f.opensRange.ι _
   have hι : f.opensRange.ι.appLE f.opensRange ⊤ (fun p _ => p.2) = f.opensRange.topIso.inv := by
     rw [Scheme.Opens.ι_appLE]; rfl
-  have he : e.hom.appLE ⊤ ⊤ (fun _ _ => trivial) = e.hom.appTop := by
-    simp [Scheme.Hom.appLE, Scheme.Hom.appTop]
+  have he : e.hom.appLE ⊤ ⊤ (fun _ _ => trivial) = e.hom.appTop :=
+    appLE_top_top e.hom
   have hcomp := Scheme.Hom.appLE_comp_appLE e.hom f.opensRange.ι f.opensRange ⊤ ⊤
     (fun p _ => p.2) (fun _ _ => trivial)
   rw [hι, he] at hcomp
@@ -340,6 +340,8 @@ instance secLocMap_isOpenImmersion (i : Fin 3) (r : secChartRing k f g i) :
 def secOpen (i : Fin 3) (r : secChartRing k f g i) : (weierstrassCY3 k hf hg).Opens :=
   (secLocMap k hf hg i r).opensRange
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem mem_secOpen_iff (i : Fin 3) (r : secChartRing k f g i)
     (x : weierstrassCY3 k hf hg) :
     x ∈ secOpen k hf hg i r ↔
@@ -427,9 +429,9 @@ theorem weierstrassDivCover_iSup : ⨆ c, weierstrassDivCover k hf hg c = ⊤ :=
       (le_iSup (weierstrassDivCover k hf hg) (i, 3))
   · exact le_iSup (weierstrassDivCover k hf hg) (i, 2)
 
-/-- Each of the 12 charts lies inside `π⁻¹(U_i)` on `ProjectiveSpace k (Fin 3)`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- Each of the 12 charts lies inside `π⁻¹(U_i)` on `ProjectiveSpace k (Fin 3)`. -/
 theorem weierstrassDivCover_le_pi_coordinateOpen (c : Fin 3 × Fin 4) :
     weierstrassDivCover k hf hg c ≤
       weierstrassPiP2 k 3 hf hg ⁻¹ᵁ ProjectiveSpace.coordinateOpen k (Fin 3) c.1 := by
@@ -503,10 +505,10 @@ private theorem weierstrassGlue_sec_compat (i j : Fin 3) :
         (weierstrassGlue k 3 hf hg).ι (j, 1) :=
   ((weierstrassGlue k 3 hf hg).glue_condition (i, 1) (j, 1)).symm
 
-/-- Overlap of two section charts `D(h_i) ⊓ D(h_j)` equals the principal open
-`D(mk (bundleElem (i,1) (j,1)) * secH i)` inside chart `(i, 1)`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- Overlap of two section charts `D(h_i) ⊓ D(h_j)` equals the principal open
+`D(mk (bundleElem (i,1) (j,1)) * secH i)` inside chart `(i, 1)`. -/
 theorem secOverlap_eq_secOpen (i j : Fin 3) :
     secOpen k hf hg i
       (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1)) *
@@ -539,7 +541,7 @@ theorem secOverlap_eq_secOpen (i j : Fin 3) :
       rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at h
       have h1 : Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away eij))) z = y := hz
       have h2 : Spec.map (CommRingCat.ofHom algJ) (Spec.map (CommRingCat.ofHom φ) z) = y' :=
-        (PrimeSpectrum.comap_comp_apply φ algJ z).symm
+        (PrimeSpectrum.comap_comp_apply algJ φ z).symm
       rw [h1, h2] at h
       exact h.symm
     refine (mem_secOpen_iff k hf hg j _ _).mpr ⟨y', hpt, ?_⟩
@@ -581,9 +583,9 @@ theorem secH_inf_u9_eq_secOpen (i j α : Fin 3) :
     exact (mem_secOpen_iff k hf hg i _ _).mpr ⟨y, rfl,
       fun h => (y.isPrime.mem_or_mem h).elim he hh⟩
 
-/-- `D(h_i) ⊓ D(v_j)` equals `D(mk (bundleElem (i,1) (j,1)) * secH i * secV i)` inside chart `(i, 1)`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- `D(h_i) ⊓ D(v_j)` equals `D(mk (bundleElem (i,1) (j,1)) * secH i * secV i)` inside chart `(i, 1)`. -/
 theorem secH_inf_secV_eq_secOpen (i j : Fin 3) :
     secOpen k hf hg i
       (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1)) *
@@ -614,7 +616,7 @@ theorem secH_inf_secV_eq_secOpen (i j : Fin 3) :
       rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at h
       have h1 : Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away eij))) z = y := hz
       have h2 : Spec.map (CommRingCat.ofHom algJ) (Spec.map (CommRingCat.ofHom φ) z) = y' :=
-        (PrimeSpectrum.comap_comp_apply φ algJ z).symm
+        (PrimeSpectrum.comap_comp_apply algJ φ z).symm
       rw [h1, h2] at h
       exact h.symm
     have hbij : Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
@@ -680,10 +682,10 @@ def secUOnDiv (i : Fin 3) : Γ(weierstrassCY3 k hf hg, weierstrassDivCover k hf 
   (openImmersionSecIso (secLocMap k hf hg i (secH k f g i))).inv.hom
     (algebraMap (secChartRing k f g i) (Localization.Away (secH k f g i)) (secU k f g i))
 
-/-- Pulling `secUOnDiv i` back along any principal open map `secLocMap i r` with `secH i ∣ r`
-yields `algebraMap _ _ (secU i)`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- Pulling `secUOnDiv i` back along any principal open map `secLocMap i r` with `secH i ∣ r`
+yields `algebraMap _ _ (secU i)`. -/
 theorem secLocMap_appLE_secUOnDiv (i : Fin 3) (r : secChartRing k f g i)
     (hdvd : secH k f g i ∣ r)
     (hle : (⊤ : (Spec (CommRingCat.of (Localization.Away r))).Opens) ≤
@@ -724,14 +726,21 @@ theorem secLocMap_appLE_secUOnDiv (i : Fin 3) (r : secChartRing k f g i)
           htop_h ≫ (Spec.map (CommRingCat.ofHom gmap)).appTop := by
       simpa only [hfac] using hcomp.symm
     rw [h1, Category.assoc, Scheme.ΓSpecIso_naturality, openImmersionSecIso_hom, Category.assoc]
+    rfl
   have he := congrArg (fun φ : Γ(weierstrassCY3 k hf hg, weierstrassDivCover k hf hg (i, 1)) ⟶
       CommRingCat.of (Localization.Away r) => φ.hom (secUOnDiv k hf hg i)) happ
   simp only [CommRingCat.hom_comp, RingHom.comp_apply] at he
   rw [he]
-  change gmap ((openImmersionSecIso _).hom.hom ((openImmersionSecIso _).inv.hom _)) = _
-  rw [show (openImmersionSecIso _).hom.hom ((openImmersionSecIso _).inv.hom _) =
+  let f_h := secLocMap k hf hg i (secH k f g i)
+  let R_h := CommRingCat.of (Localization.Away (secH k f g i))
+  change gmap ((openImmersionSecIso f_h).hom.hom ((openImmersionSecIso f_h).inv.hom
+    (algebraMap (secChartRing k f g i) (Localization.Away (secH k f g i)) (secU k f g i)))) = _
+  rw [show (openImmersionSecIso f_h).hom.hom ((openImmersionSecIso f_h).inv.hom
+        (algebraMap (secChartRing k f g i) (Localization.Away (secH k f g i)) (secU k f g i))) =
       algebraMap (secChartRing k f g i) (Localization.Away (secH k f g i)) (secU k f g i) from
-    congrArg (fun φ => φ.hom _) (openImmersionSecIso _).inv_hom_id]
+    congrArg (fun φ : R_h ⟶ R_h =>
+      φ.hom (algebraMap (secChartRing k f g i) (Localization.Away (secH k f g i)) (secU k f g i)))
+      (openImmersionSecIso f_h).inv_hom_id]
   exact IsLocalization.Away.lift_eq _ _ (secU k f g i)
 
 /-- **Key unit property**: `u_i` is a genuine unit on every overlap `D(h_i) ⊓ W c₂` with
@@ -825,10 +834,10 @@ theorem secUOverlapUnit_val (i : Fin 3) (c₂ : Fin 3 × Fin 4) (hc : c₂.2 ≠
         weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg c₂)) =
       sectionRestrict (weierstrassCY3 k hf hg) inf_le_left (secUOnDiv k hf hg i) := rfl
 
-/-- Evaluating the base cocycle `(weierstrassBaseDivCocycle).transition (i,1) (j,1)` on the
-principal open `D(bundleElem (i,1) (j,1) * secH i)` gives `(baseElem i j)⁻¹`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- Evaluating the base cocycle `(weierstrassBaseDivCocycle).transition (i,1) (j,1)` on the
+principal open `D(bundleElem (i,1) (j,1) * secH i)` gives `(baseElem i j)⁻¹`. -/
 theorem secLocMap_appLE_baseCocycle (i j : Fin 3) :
     let r : secChartRing k f g i :=
       Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (j, 1)) *
@@ -1014,10 +1023,10 @@ theorem secLocMap_appLE_baseCocycle (i j : Fin 3) :
     (IsLocalization.Away.lift_eq (baseElem k i j) _ (baseElem k i j)).symm
   rw [hbe, ← map_mul, baseUnit_mul_baseElem, map_one]
 
-/-- **Exact section transition identity on `D(h_i) ⊓ D(h_j)`**:
-`u_i = π^*(x_i / x_j)^3 * u_j`, matching `σ^* 𝒪_X(σ) ≅ 𝒪_{ℙ²}(-3)`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- **Exact section transition identity on `D(h_i) ⊓ D(h_j)`**:
+`u_i = π^*(x_i / x_j)^3 * u_j`, matching `σ^* 𝒪_X(σ) ≅ 𝒪_{ℙ²}(-3)`. -/
 theorem secUOnDiv_transition (i j : Fin 3) :
     sectionRestrict (weierstrassCY3 k hf hg)
       (inf_le_left : weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1) ≤
@@ -1127,10 +1136,16 @@ theorem secUOnDiv_transition (i j : Fin 3) :
     have hstep := congrArg (fun m => m.hom (secUOnDiv k hf hg j)) hfact
     simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hstep
     rw [hstep]
-    change ψ ((openImmersionSecIso _).hom.hom ((openImmersionSecIso _).inv.hom _)) = _
-    rw [show (openImmersionSecIso _).hom.hom ((openImmersionSecIso _).inv.hom _) =
+    let f_j := secLocMap k hf hg j (secH k f g j)
+    let R_j := CommRingCat.of (Localization.Away (secH k f g j))
+    change ψ ((openImmersionSecIso f_j).hom.hom ((openImmersionSecIso f_j).inv.hom
+      (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j)))) = _
+    rw [show (openImmersionSecIso f_j).hom.hom ((openImmersionSecIso f_j).inv.hom
+          (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j))) =
         algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j) from
-      congrArg (fun m => m.hom _) (openImmersionSecIso _).inv_hom_id,
+      congrArg (fun m : R_j ⟶ R_j =>
+        m.hom (algebraMap (secChartRing k f g j) (Localization.Away (secH k f g j)) (secU k f g j)))
+        (openImmersionSecIso f_j).inv_hom_id,
       IsLocalization.Away.lift_eq _ _ (secU k f g j)]
     simp only [RingHom.comp_apply]
     rw [secU_transition k 3 hf hg i j]
@@ -1524,10 +1539,10 @@ theorem weierstrassPicHom_base (n : ℤ) :
   exact (class_eq_iff X _ _).mpr ⟨hiso.symm⟩
 
 set_option maxRecDepth 2000 in
-/-- Preimage of the 12-chart cover under `σ = weierstrassSigmaP2 k 3 hf hg`:
-`σ⁻¹(D(h_i)) = U_i` and `σ⁻¹(W (i, α)) = ⊥` for every `α ≠ 1`. -/
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- Preimage of the 12-chart cover under `σ = weierstrassSigmaP2 k 3 hf hg`:
+`σ⁻¹(D(h_i)) = U_i` and `σ⁻¹(W (i, α)) = ⊥` for every `α ≠ 1`. -/
 theorem weierstrassSigmaP2_preimage_divCover (i : Fin 3) (α : Fin 4) :
     weierstrassSigmaP2 k 3 hf hg ⁻¹ᵁ weierstrassDivCover k hf hg (i, α) =
       if α = 1 then ProjectiveSpace.coordinateOpen k (Fin 3) i else ⊥ := by
@@ -1576,14 +1591,14 @@ theorem weierstrassSigmaP2_preimage_divCover (i : Fin 3) (α : Fin 4) :
     weierstrassDivCover k hf hg (i, α) ↔ _
   rw [hsig_pt]
   fin_cases α
-  · simp only [Fin.isValue, show ¬ ((0 : Fin 4) = 1) by decide, ↓reduceIte]
+  · simp only [Fin.isValue]
     change (weierstrassGlue k 3 hf hg).ι (j, 1)
         (Spec.map (CommRingCat.ofHom (sigmaChartHom k f g j)) y) ∈
         weierstrassU9 k hf hg (i, 0) ↔ False
     rw [mem_weierstrassU9_iff, iff_false, not_not]
     change sigmaChartHom k f g j (Ideal.Quotient.mk _ (bundleElem k (j, 1) (i, 0))) ∈ y.asIdeal
     simp [bundleElem, fiberElem_1_0', sigmaChartHom_mk]
-  · simp only [Fin.isValue, ↓reduceIte, weierstrassDivCover]
+  · simp only [Fin.isValue, weierstrassDivCover]
     change _ ∈ secOpen k hf hg i (secH k f g i) ↔
       (p2BaseIsoProjectiveSpace k).hom ((p2Glue k).ι j y) ∈
         ProjectiveSpace.coordinateOpen k (Fin 3) i
@@ -1618,15 +1633,14 @@ theorem weierstrassSigmaP2_preimage_divCover (i : Fin 3) (α : Fin 4) :
         change sigmaChartHom k f g j (Ideal.Quotient.mk _ (bundleElem k (j, 1) (i, 1))) ∈ y.asIdeal at h1
         simpa [bundleElem, fiberElem_self, sigmaChartHom_mk] using h1
       · exact hnot_sigma_h h2
-  · simp only [Fin.isValue, show ¬ ((2 : Fin 4) = 1) by decide, ↓reduceIte]
+  · simp only [Fin.isValue]
     change (weierstrassGlue k 3 hf hg).ι (j, 1)
         (Spec.map (CommRingCat.ofHom (sigmaChartHom k f g j)) y) ∈
         weierstrassU9 k hf hg (i, 2) ↔ False
     rw [mem_weierstrassU9_iff, iff_false, not_not]
     change sigmaChartHom k f g j (Ideal.Quotient.mk _ (bundleElem k (j, 1) (i, 2))) ∈ y.asIdeal
     simp [bundleElem, fiberElem_1_2', sigmaChartHom_mk]
-  · simp only [Fin.isValue, show ¬ ((3 : Fin 4) = 1) by decide, ↓reduceIte,
-      weierstrassDivCover]
+  · simp only [Fin.isValue, weierstrassDivCover]
     change _ ↔ False; rw [iff_false]
     intro hmem
     have hmem' : (weierstrassGlue k 3 hf hg).ι (j, 1)
@@ -1676,12 +1690,12 @@ theorem weierstrassSigmaP2_pullback_picHom (d n : ℤ) :
         (sectionRestrict (weierstrassCY3 k hf hg) _
           ((π.appLE _ _ _).hom
             ((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).transition i j).val)) = _
-      rw [UnitCocycle.sectionRestrict_appLE π _ _ _ _]
       have he₁ : weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1) ≤
           π ⁻¹ᵁ (ProjectiveSpace.coordinateOpen k (Fin 3) i ⊓
             ProjectiveSpace.coordinateOpen k (Fin 3) j) :=
         le_inf (inf_le_left.trans (weierstrassDivCover_le_pi_coordinateOpen k hf hg (i, 1)))
           (inf_le_right.trans (weierstrassDivCover_le_pi_coordinateOpen k hf hg (j, 1)))
+      rw [UnitCocycle.sectionRestrict_appLE π _ _ _ he₁, sectionRestrict_comp, sectionRestrict_refl]
       have he₂ : U' (i, 1) ⊓ U' (j, 1) ≤
           σ ⁻¹ᵁ (weierstrassDivCover k hf hg (i, 1) ⊓ weierstrassDivCover k hf hg (j, 1)) :=
         le_inf (inf_le_left.trans (hU' (i, 1)).ge) (inf_le_right.trans (hU' (j, 1)).ge)
