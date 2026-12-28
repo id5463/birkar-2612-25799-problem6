@@ -116,14 +116,8 @@ def oneCyclePairing (deg : C → (PicardGroup X →+ ℤ)) :
     { toFun := fun n => n * deg c D
       map_zero' := zero_mul _
       map_add' := fun a b => add_mul a b _ })
-  map_zero' := AddMonoidHom.ext fun Z => by
-    refine Finsupp.induction_linear Z (by simp) (fun a b ha hb => by simp [ha, hb]) ?_
-    intro c n
-    simp
-  map_add' D₁ D₂ := AddMonoidHom.ext fun Z => by
-    refine Finsupp.induction_linear Z (by simp) (fun a b ha hb => by simp [ha, hb]) ?_
-    intro c n
-    simp [mul_add]
+  map_zero' := Finsupp.addHom_ext fun c n => by simp
+  map_add' D₁ D₂ := Finsupp.addHom_ext fun c n => by simp [mul_add]
 
 @[simp]
 theorem oneCyclePairing_single (deg : C → (PicardGroup X →+ ℤ))
@@ -259,7 +253,7 @@ theorem oneCyclePairing_proj {Y : Scheme.{u}} {C_X : Type v} {C_Y : Type w}
   · intro c n
     rw [oneCyclePairing_single, oneCyclePushforward, Finsupp.liftAddHom_apply_single]
     change n * degX c (pullbackHom f D) = oneCyclePairing degY D (n • push c)
-    rw [map_zsmul, zsmul_eq_mul, hproj c D]
+    rw [map_zsmul, zsmul_eq_mul, Int.cast_id, hproj c D]
 
 /-- Numerical pullback `f^* : N¹(Y) →+ N¹(X)` induced by the projection formula. -/
 def numPullbackHom {Y : Scheme.{u}} {C_X : Type v} {C_Y : Type w}
@@ -329,7 +323,7 @@ theorem p2_eulerChar_twisting_nat (k : Type) [Field k] (r : ℕ) :
   have hfin : affineLocallyFiniteType (ProjectiveSpace k (Fin 3))
       (twistingSheaf k (Fin 3) (r : ℤ)) :=
     coherent_of_finiteLocallyFree (twistingSheaf k (Fin 3) (r : ℤ))
-  letI : (twistingSheaf k (Fin 3) (r : ℤ)).IsQuasicoherent :=
+  let : (twistingSheaf k (Fin 3) (r : ℤ)).IsQuasicoherent :=
     quasicoherent_of_affineCharts _ (fun A j _ => (hfin A j).1)
   rw [projectiveEulerChar_eq_sum_range k (Fin 3) 2 (finCongr (by decide))]
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
