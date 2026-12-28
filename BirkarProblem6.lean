@@ -140,3 +140,4 @@ import BirkarProblem6.Rules.WeierstrassFamilySlcAndLiteralA3
 import BirkarProblem6.StringTheory.WeierstrassSchemeDemarkingModel
 import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalGlobal
 import BirkarProblem6.StringTheory.BlrScheme
+import BirkarProblem6.StringTheory.WeierstrassSnapperNS
