@@ -390,9 +390,10 @@ theorem mvHasseDeriv_of_eq_degree {σ R : Type*} [CommRing R]
     have hcoeff0 : F.coeff (γ + α) = 0 := by
       by_contra hc
       have hdeg := hF hc
-      rw [Finsupp.weight_apply] at hdeg
-      exact hne (by simpa [Finsupp.degree_apply] using hdeg)
-    rw [hcoeff0, mul_zero, if_neg (Ne.symm hγ)]
+      rw [Finsupp.weight_apply, Finsupp.sum] at hdeg
+      simp only [Finsupp.add_apply] at hdeg
+      exact hne (by simpa [Finsupp.degree_apply, Finsupp.sum, Finsupp.add_apply] using hdeg)
+    simp [hcoeff0, Ne.symm hγ]
 
 /-- **Degree exhaustion**: if `F.IsHomogeneous d` and some degree-`d` coefficient of `F` does
 not vanish at `p ∈ Spec R`, then `p ∉ multBaseClosed F (d + 1)` (i.e. every fibre point over `p`

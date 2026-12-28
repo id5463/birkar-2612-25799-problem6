@@ -194,11 +194,14 @@ theorem residual3NonSigmaPt_pi (k : Type) [Field k]
       apply MvPolynomial.ringHom_ext
       · intro s; simp [RingHom.comp_apply]
       · intro idx; fin_cases idx <;> simp [RingHom.comp_apply]
-    exact congrArg (Ideal.Quotient.mk _) (RingHom.congr_fun hcomp p)
+    have hval_p := RingHom.congr_fun hcomp p
+    simp only [RingHom.comp_apply] at hval_p
+    rw [hval_p]
+    rfl
   rw [hval]
   let a₀ := MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 f)
   let b₀ := MvPolynomial.eval ![(1 : k), 0] (dehomP2 k 0 g)
-  haveI : IsDomain (weierstrassAffineCurveRing k a₀ b₀) :=
+  have : IsDomain (weierstrassAffineCurveRing k a₀ b₀) :=
     weierstrassAffineCurveRing_isDomain k a₀ b₀
   exact map_eq_zero_iff _ (RingHom.injective (algebraMap k (weierstrassAffineCurveRing k a₀ b₀)))
 
@@ -274,6 +277,7 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
     rw [bundleElem, baseElem_self, map_one, one_mul, fiberElem,
       show (2 : Fin 3) = (p2OtherIdx 1 1).1 from rfl, fiberDehom_X_other]
     rfl
+  change Ideal.Quotient.mk (weierstrassIdeal k f g (0, 1)) (bundleElem k (0, 1) (0, 2)) ∈ y₁.asIdeal
   rw [helem]
   change φ₁ (Ideal.Quotient.mk (weierstrassIdeal k f g (0, 1)) (MvPolynomial.X 3)) = 0
   simp [φ₁, eval4]

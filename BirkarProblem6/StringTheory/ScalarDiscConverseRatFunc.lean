@@ -143,11 +143,14 @@ def fracRingDerivation (D : Derivation k A A) : Derivation k K K where
       map_mul, map_mul, ← IsScalarTower.algebraMap_apply k A K c]
     ring
   map_one_eq_zero' := by
+    change fracRingDerivFun k A K D 1 = 0
     have h1 : (1 : K) = algebraMap A K 1 / algebraMap A K 1 := by simp
     rw [h1, fracRingDerivFun_div k A K D 1 one_ne_zero]
     unfold fracDerivAux
     simp [D.map_one_eq_zero]
   leibniz' x y := by
+    change fracRingDerivFun k A K D (x * y) =
+      x • fracRingDerivFun k A K D y + y • fracRingDerivFun k A K D x
     obtain ⟨a₁, b₁, hb₁, rfl⟩ := exists_frac_repr' A K x
     obtain ⟨a₂, b₂, hb₂, rfl⟩ := exists_frac_repr' A K y
     have hB₁ : algebraMap A K b₁ ≠ 0 := by

@@ -97,7 +97,7 @@ theorem nodalNormRaw_poly (k : Type*) [CommRing k] (c : k) :
     nodalNormRaw k c (nodalPoly k c) = 0 := by
   dsimp only [nodalPoly, nodalNormRaw]
   simp only [map_sub, map_mul, map_pow, map_add, MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_C,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
 /-- Normalization ring homomorphism `ν : k[u, v] / (v² - u²(u + c)) →+* k[t]`. -/
@@ -157,23 +157,25 @@ theorem nodal_normal_form (k : Type*) [CommRing k] (c : k) (x : nodalCubicRing k
       refine ⟨A₁ + A₂, B₁ + B₂, ?_⟩
       change Ideal.Quotient.mk (nodalIdeal k c) (p₁ + p₂) = _
       rw [map_add]
-      change Ideal.Quotient.mk _ p₁ + Ideal.Quotient.mk _ p₂ = _
-      rw [h₁, h₂, Polynomial.eval₂_add, Polynomial.eval₂_add]
+      have h₁' : Ideal.Quotient.mk (nodalIdeal k c) p₁ = _ := h₁
+      have h₂' : Ideal.Quotient.mk (nodalIdeal k c) p₂ = _ := h₂
+      rw [h₁', h₂', Polynomial.eval₂_add, Polynomial.eval₂_add]
       ring
     | mul_X p i hp =>
       obtain ⟨A, B, hp⟩ := hp
+      have hp' : Ideal.Quotient.mk (nodalIdeal k c) p = _ := hp
       fin_cases i
       · refine ⟨A * X, B * X, ?_⟩
         change Ideal.Quotient.mk (nodalIdeal k c) (p * MvPolynomial.X 0) = _
         rw [map_mul]
-        change Ideal.Quotient.mk _ p * nodalU k c = _
-        rw [hp, Polynomial.eval₂_mul, Polynomial.eval₂_mul, Polynomial.eval₂_X]
+        change Ideal.Quotient.mk (nodalIdeal k c) p * nodalU k c = _
+        rw [hp', Polynomial.eval₂_mul, Polynomial.eval₂_mul, Polynomial.eval₂_X]
         ring
       · refine ⟨B * (X ^ 2 * (X + C c)), A, ?_⟩
         change Ideal.Quotient.mk (nodalIdeal k c) (p * MvPolynomial.X 1) = _
         rw [map_mul]
-        change Ideal.Quotient.mk _ p * nodalV k c = _
-        rw [hp]
+        change Ideal.Quotient.mk (nodalIdeal k c) p * nodalV k c = _
+        rw [hp']
         have hsq := nodalV_sq k c
         simp only [Polynomial.eval₂_mul, Polynomial.eval₂_pow, Polynomial.eval₂_add,
           Polynomial.eval₂_X, Polynomial.eval₂_C]
@@ -467,12 +469,12 @@ def nodalPreimageEquiv (k : Type*) [Field k] {c α : k}
       intro r hr
       rw [Ideal.mem_span_singleton] at hr
       obtain ⟨q, rfl⟩ := hr
-      simp [φ, hα, neg_sq])
+      simp [φ, hα])
   RingEquiv.ofBijective ψ (by
     constructor
     · rw [injective_iff_map_eq_zero]
       intro x hx
-      refine Ideal.Quotient.inductionOn x (fun P hx => ?_) hx
+      obtain ⟨P, rfl⟩ := Ideal.Quotient.mk_surjective x
       change (P.eval α, P.eval (-α)) = (0, 0) at hx
       have h1 : P.eval α = 0 := congrArg Prod.fst hx
       have h2 : P.eval (-α) = 0 := congrArg Prod.snd hx
