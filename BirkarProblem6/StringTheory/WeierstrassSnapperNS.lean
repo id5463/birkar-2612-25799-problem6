@@ -116,14 +116,12 @@ def oneCyclePairing (deg : C → (PicardGroup X →+ ℤ)) :
     { toFun := fun n => n * deg c D
       map_zero' := zero_mul _
       map_add' := fun a b => add_mul a b _ })
-  map_zero' := by
-    ext Z
+  map_zero' := AddMonoidHom.ext fun Z => by
     refine Finsupp.induction_linear Z (by simp) (fun a b ha hb => by simp [ha, hb]) ?_
     intro c n
     simp
-  map_add' D₁ D₂ := by
-    ext Z
-    refine Finsupp.induction_linear Z (by simp) (fun a b ha hb => by simp [ha, hb]; ring) ?_
+  map_add' D₁ D₂ := AddMonoidHom.ext fun Z => by
+    refine Finsupp.induction_linear Z (by simp) (fun a b ha hb => by simp [ha, hb]) ?_
     intro c n
     simp [mul_add]
 
@@ -178,15 +176,12 @@ def numericalPairingN1 (deg : C → (PicardGroup X →+ ℤ)) :
     { toFun := fun D =>
         QuotientAddGroup.lift (curveNumEquiv deg) (oneCyclePairing deg D)
           (fun Z hZ => hZ D)
-      map_zero' := by
-        ext z
-        refine QuotientAddGroup.induction_on z fun Z => by simp
-      map_add' := fun D₁ D₂ => by
-        ext z
-        refine QuotientAddGroup.induction_on z fun Z => by simp }
-    (fun D hD => by
-      ext z
-      refine QuotientAddGroup.induction_on z fun Z => by
+      map_zero' := AddMonoidHom.ext fun z =>
+        QuotientAddGroup.induction_on z fun Z => by simp
+      map_add' := fun D₁ D₂ => AddMonoidHom.ext fun z =>
+        QuotientAddGroup.induction_on z fun Z => by simp }
+    (fun D hD => AddMonoidHom.ext fun z =>
+      QuotientAddGroup.induction_on z fun Z => by
         change oneCyclePairing deg D Z = 0
         exact hD Z)
 
@@ -257,9 +252,14 @@ theorem oneCyclePairing_proj {Y : Scheme.{u}} {C_X : Type v} {C_Y : Type w}
     (D : PicardGroup Y) (Z : OneCycle C_X) :
     oneCyclePairing degX (pullbackHom f D) Z =
       oneCyclePairing degY D (oneCyclePushforward push Z) := by
-  refine Finsupp.induction_linear Z (by simp) (fun a b ha hb => by simp [ha, hb]) ?_
-  intro c n
-  simp [oneCyclePushforward, map_zsmul, zsmul_eq_mul, hproj c D]
+  refine Finsupp.induction_linear Z ?_ ?_ ?_
+  · rw [map_zero, map_zero, map_zero]
+  · intro a b ha hb
+    rw [map_add, map_add, map_add, ha, hb]
+  · intro c n
+    rw [oneCyclePairing_single, oneCyclePushforward, Finsupp.liftAddHom_apply_single]
+    change n * degX c (pullbackHom f D) = oneCyclePairing degY D (n • push c)
+    rw [map_zsmul, zsmul_eq_mul, hproj c D]
 
 /-- Numerical pullback `f^* : N¹(Y) →+ N¹(X)` induced by the projection formula. -/
 def numPullbackHom {Y : Scheme.{u}} {C_X : Type v} {C_Y : Type w}
@@ -384,8 +384,8 @@ theorem p2_hilbertPoly_zero (k : Type) [Field k] :
       exact_mod_cast hchoose
     have hΦ : Φ.eval (r : ℚ) = (1 / 2 : ℚ) * ((r : ℚ) + 2) * ((r : ℚ) + 1) := by
       simp [Φ]
-    rw [hΦ]
-    linarith
+    rw [Int.cast_natCast, hΦ]
+    linear_combination (1 / 2 : ℚ) * hchooseQ
   have hzero : P - Φ = 0 := by
     by_contra hne
     have hfin_roots : {x : ℚ | (P - Φ).IsRoot x}.Finite :=
@@ -680,7 +680,7 @@ theorem weierstrassCurvePairing_left_injective (k : Type) [Field k] :
   have h1 := congrArg (fun φ : (ℤ × ℤ) →+ ℤ => φ (1, 0)) hD
   have h2 := congrArg (fun φ : (ℤ × ℤ) →+ ℤ => φ (0, 1)) hD
   simp only [weierstrassCurvePairing_apply, AddMonoidHom.zero_apply] at h1 h2
-  ext <;> omega
+  exact Prod.ext (show D.1 = 0 by linarith) (show D.2 = 0 by linarith)
 
 /-- Right nondegeneracy of the Snapper-derived `N¹ × N₁` pairing. -/
 theorem weierstrassCurvePairing_right_nondegenerate (k : Type) [Field k] (C : ℤ × ℤ)
@@ -688,7 +688,7 @@ theorem weierstrassCurvePairing_right_nondegenerate (k : Type) [Field k] (C : �
   have h1 := hC wH
   have h2 := hC wSig
   simp only [weierstrassCurvePairing_apply, wH, wSig] at h1 h2
-  ext <;> omega
+  exact Prod.ext (show C.1 = 0 by linarith) (show C.2 = 0 by linarith)
 
 /-- Exact characterization of the nef cone on `{F, ℓ}`: `D = (a, b)` is nef iff `a ≥ 0 ∧ b ≥ 3a`. -/
 theorem weierstrass_nef_iff (k : Type) [Field k] (D : ℤ × ℤ) :
