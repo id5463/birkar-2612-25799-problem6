@@ -2180,17 +2180,17 @@ private theorem fwdTuple_p2Open_two_eval (d : ℕ) (n : ℤ) (i : Fin 3) (a : Mv
       (affCoordXOnU2 k hf hg i) (affCoordYOnU2 k hf hg i) (poleOrder o)
     have hx : ev (sectionRestrict (weierstrassCY3 k hf hg) inf_le_right
         (affCoordXOnU2 k hf hg i)) = affWeierstrassX A fA gA := by
-      change affChartAwayIso k f g i a _ = _
+      dsimp only [ev, RingHom.comp_apply]
       rw [appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm _,
         affLocMap_appLE_coord k hf hg i aW (affCoordX k f g i) htop2]
       exact affChartAwayIso_coordX k f g i a
     have hy : ev (sectionRestrict (weierstrassCY3 k hf hg) inf_le_right
         (affCoordYOnU2 k hf hg i)) = affWeierstrassY A fA gA := by
-      change affChartAwayIso k f g i a _ = _
+      dsimp only [ev, RingHom.comp_apply]
       rw [appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm _,
         affLocMap_appLE_coord k hf hg i aW (affCoordY k f g i) htop2]
       exact affChartAwayIso_coordY k f g i a
-    exact hmono.trans (by rw [RingHom.comp_apply, RingHom.comp_apply, hx, hy])
+    exact hmono.trans (congrArg₂ (fun x y => weierstrassMonomial x y (poleOrder o)) hx hy)
 
 private theorem fwdTuple_p2Open_injective (d : ℕ) (n : ℤ) (i : Fin 3) (a : MvPolynomial (Fin 2) k) :
     Function.Injective (fwdTuple k hf hg d n (p2Open k i a)) := by
