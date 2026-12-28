@@ -66,7 +66,7 @@ private lemma fracDerivAux_congr (D : Derivation k A A) {a₁ b₁ a₂ b₂ : A
   have hcrossK : algebraMap A K (a₁ * b₂) = algebraMap A K (a₂ * b₁) := by
     rw [map_mul, map_mul]
     field_simp at heq
-    exact heq
+    simpa only [mul_comm (algebraMap A K b₁)] using heq
   have hcross : a₁ * b₂ = a₂ * b₁ := IsFractionRing.injective A K hcrossK
   have hd : D (a₁ * b₂) = D (a₂ * b₁) := congrArg D hcross
   rw [D.leibniz, D.leibniz] at hd
@@ -83,7 +83,7 @@ private lemma fracDerivAux_congr (D : Derivation k A A) {a₁ b₁ a₂ b₂ : A
     (algebraMap A K (D b₁) * algebraMap A K b₂ + algebraMap A K b₁ * algebraMap A K (D b₂)) *
       hcrossK'
 
-private lemma exists_frac_repr (x : K) :
+private lemma exists_frac_repr' (x : K) :
     ∃ (a b : A), b ≠ 0 ∧ algebraMap A K a / algebraMap A K b = x := by
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors A) x
   have hb : (b : A) ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp b.2
@@ -95,7 +95,7 @@ private lemma exists_frac_repr (x : K) :
 
 /-- Raw underlying function of the extended derivation on `K`. -/
 def fracRingDerivFun (D : Derivation k A A) (x : K) : K :=
-  let h := exists_frac_repr k A K x
+  let h := exists_frac_repr' A K x
   let a := Classical.choose h
   let b := Classical.choose (Classical.choose_spec h)
   fracDerivAux k A K D a b
@@ -104,7 +104,7 @@ theorem fracRingDerivFun_div (D : Derivation k A A) (a : A) {b : A} (hb : b ≠ 
     fracRingDerivFun k A K D (algebraMap A K a / algebraMap A K b) =
       fracDerivAux k A K D a b := by
   unfold fracRingDerivFun
-  set h := exists_frac_repr k A K (algebraMap A K a / algebraMap A K b)
+  set h := exists_frac_repr' A K (algebraMap A K a / algebraMap A K b)
   have hspec := Classical.choose_spec (Classical.choose_spec h)
   exact fracDerivAux_congr k A K D hspec.1 hb hspec.2
 
@@ -112,8 +112,8 @@ theorem fracRingDerivFun_div (D : Derivation k A A) (a : A) {b : A} (hb : b ≠ 
 def fracRingDerivation (D : Derivation k A A) : Derivation k K K where
   toFun := fracRingDerivFun k A K D
   map_add' x y := by
-    obtain ⟨a₁, b₁, hb₁, rfl⟩ := exists_frac_repr k A K x
-    obtain ⟨a₂, b₂, hb₂, rfl⟩ := exists_frac_repr k A K y
+    obtain ⟨a₁, b₁, hb₁, rfl⟩ := exists_frac_repr' A K x
+    obtain ⟨a₂, b₂, hb₂, rfl⟩ := exists_frac_repr' A K y
     have hB₁ : algebraMap A K b₁ ≠ 0 := by
       rwa [map_ne_zero_iff _ (IsFractionRing.injective A K)]
     have hB₂ : algebraMap A K b₂ ≠ 0 := by
@@ -131,7 +131,7 @@ def fracRingDerivation (D : Derivation k A A) : Derivation k K K where
     field_simp
     ring
   map_smul' c x := by
-    obtain ⟨a, b, hb, rfl⟩ := exists_frac_repr k A K x
+    obtain ⟨a, b, hb, rfl⟩ := exists_frac_repr' A K x
     have hsmul : c • (algebraMap A K a / algebraMap A K b) =
         algebraMap A K (c • a) / algebraMap A K b := by
       rw [Algebra.smul_def, Algebra.smul_def, mul_div_assoc,
@@ -149,8 +149,8 @@ def fracRingDerivation (D : Derivation k A A) : Derivation k K K where
     unfold fracDerivAux
     simp [D.map_one_eq_zero]
   leibniz' x y := by
-    obtain ⟨a₁, b₁, hb₁, rfl⟩ := exists_frac_repr k A K x
-    obtain ⟨a₂, b₂, hb₂, rfl⟩ := exists_frac_repr k A K y
+    obtain ⟨a₁, b₁, hb₁, rfl⟩ := exists_frac_repr' A K x
+    obtain ⟨a₂, b₂, hb₂, rfl⟩ := exists_frac_repr' A K y
     have hB₁ : algebraMap A K b₁ ≠ 0 := by
       rwa [map_ne_zero_iff _ (IsFractionRing.injective A K)]
     have hB₂ : algebraMap A K b₂ ≠ 0 := by

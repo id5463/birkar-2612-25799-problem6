@@ -109,7 +109,7 @@ theorem weierstrassJ_eq_iff_isomorphic {k : Type*} [Field k] [IsAlgClosed k]
       have hf2 : f₂ = 0 := by
         rw [hf1, zero_pow (by decide), zero_mul] at hcross
         have hf23 : f₂ ^ 3 = 0 := (mul_eq_zero.mp hcross.symm).resolve_right (pow_ne_zero 2 hg1)
-        exact pow_eq_zero hf23
+        exact eq_zero_of_pow_eq_zero hf23
       have hg2 : g₂ ≠ 0 := fun h0 => hΔ₂ (by simp [wDisc, hf2, h0])
       obtain ⟨u, hu⟩ := exists_pow_root_algClosed (div_ne_zero hg2 hg1) (show 0 < 6 by decide)
       refine ⟨u, by simp [hf1, hf2], ?_⟩
@@ -118,30 +118,31 @@ theorem weierstrassJ_eq_iff_isomorphic {k : Type*} [Field k] [IsAlgClosed k]
       · have hf2 : f₂ ≠ 0 := fun h0 => hΔ₂ (by
           rw [hg1, zero_pow (by decide), mul_zero] at hcross
           have hg22 : g₂ ^ 2 = 0 := (mul_eq_zero.mp hcross).resolve_left (pow_ne_zero 3 hf1)
-          have hg2 : g₂ = 0 := pow_eq_zero hg22
+          have hg2 : g₂ = 0 := eq_zero_of_pow_eq_zero hg22
           simp [wDisc, h0, hg2])
         have hg2 : g₂ = 0 := by
           rw [hg1, zero_pow (by decide), mul_zero] at hcross
-          exact pow_eq_zero ((mul_eq_zero.mp hcross).resolve_left (pow_ne_zero 3 hf1))
+          exact eq_zero_of_pow_eq_zero ((mul_eq_zero.mp hcross).resolve_left (pow_ne_zero 3 hf1))
         obtain ⟨u, hu⟩ := exists_pow_root_algClosed (div_ne_zero hf2 hf1) (show 0 < 4 by decide)
         refine ⟨u, ?_, by simp [hg1, hg2]⟩
         rw [hu, div_mul_cancel₀ _ hf1]
       · have hf2 : f₂ ≠ 0 := fun h0 => by
           rw [h0, zero_pow (by decide), zero_mul] at hcross
           rcases mul_eq_zero.mp hcross with hf13 | hg22
-          · exact hf1 (pow_eq_zero hf13)
-          · exact hΔ₂ (by simp [wDisc, h0, pow_eq_zero hg22])
+          · exact hf1 (eq_zero_of_pow_eq_zero hf13)
+          · exact hΔ₂ (by simp [wDisc, h0, eq_zero_of_pow_eq_zero hg22])
         have hg2 : g₂ ≠ 0 := fun h0 => by
           rw [h0, zero_pow (by decide), mul_zero] at hcross
           rcases mul_eq_zero.mp hcross.symm with hf23 | hg12
-          · exact hf2 (pow_eq_zero hf23)
-          · exact hg1 (pow_eq_zero hg12)
+          · exact hf2 (eq_zero_of_pow_eq_zero hf23)
+          · exact hg1 (eq_zero_of_pow_eq_zero hg12)
         let lam : k := (g₂ / g₁) / (f₂ / f₁)
         have hlam_ne : lam ≠ 0 := div_ne_zero (div_ne_zero hg2 hg1) (div_ne_zero hf2 hf1)
         have hlam2 : lam ^ 2 = f₂ / f₁ := by
           dsimp only [lam]
+          rw [div_div_div_eq]
           field_simp
-          linear_combination -hcross
+          linear_combination hcross
         have hlam3 : lam ^ 3 = g₂ / g₁ := by
           calc lam ^ 3 = lam * lam ^ 2 := by ring
             _ = ((g₂ / g₁) / (f₂ / f₁)) * (f₂ / f₁) := by rw [hlam2]

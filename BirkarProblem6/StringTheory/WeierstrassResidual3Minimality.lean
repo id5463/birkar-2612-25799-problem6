@@ -83,8 +83,8 @@ theorem residual3_p0_ne_p1 (k : Type) [Field k] :
     exact hinj heq
   have h2 : (Spec.map (CommRingCat.ofHom (MvPolynomial.eval ![(0 : k), 0]))).base (specFieldPt k) =
       (Spec.map (CommRingCat.ofHom (MvPolynomial.eval ![(1 : k), 0]))).base (specFieldPt k) := by
-    have hinj : Function.Injective ((p2Glue k).ι 0).base :=
-      ((p2Glue k).ι 0).isOpenEmbedding.injective
+    have hinj : Function.Injective ((p2Glue k).ι (0 : Fin 3)).base :=
+      ((p2Glue k).ι (0 : Fin 3)).isOpenEmbedding.injective
     exact hinj h1
   have hideal : Ideal.comap (MvPolynomial.eval ![(0 : k), 0]) ⊥ =
       Ideal.comap (MvPolynomial.eval ![(1 : k), 0]) ⊥ := by
@@ -133,7 +133,9 @@ def residual3NonSigmaHom (k : Type) [Field k]
     have hzero : (Ideal.Quotient.mk I) (ψ (weierstrassChartPoly k f g (0, 2))) = 0 := by
       rw [hW]
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
-    simp only [RingHom.comp_apply, hzero, zero_mul])
+    change (Ideal.Quotient.mk I) (ψ (weierstrassChartPoly k f g (0, 2))) *
+        (Ideal.Quotient.mk I) (ψ c) = 0
+    rw [hzero, zero_mul])
 
 /-- The prime point `q₁` on chart `(0, 2)` over `(1, 0)` (generic point of the affine fibre). -/
 def residual3NonSigmaPrime (k : Type) [Field k]
@@ -165,11 +167,11 @@ theorem residual3NonSigmaPt_pi (k : Type) [Field k]
         (residual3NonSigmaPrime k (f := f) (g := g))) = _
   rw [weierstrassGlue_ι_pi]
   congr 1
-  change ((p2Glue k).ι 0).base
+  change ((p2Glue k).ι (0 : Fin 3)).base
       ((Spec.map (CommRingCat.ofHom
         ((Ideal.Quotient.mk (weierstrassIdeal k f g (0, 2))).comp (baseIncl k)))).base
         (residual3NonSigmaPrime k (f := f) (g := g))) =
-    ((p2Glue k).ι 0).base
+    ((p2Glue k).ι (0 : Fin 3)).base
       ((Spec.map (CommRingCat.ofHom (MvPolynomial.eval ![(1 : k), 0]))).base (specFieldPt k))
   congr 1
   apply PrimeSpectrum.ext
@@ -206,6 +208,7 @@ theorem residual3NonSigmaPt_pi (k : Type) [Field k]
 /-- **`x₁ ∉ σ`**: the affine-chart point `residual3NonSigmaPt` does not lie in the zero section
 `Set.range (weierstrassSigmaP2 k 3 hf hg).base`, because `σ(p₁)` lives in chart `(0, 1)` with
 `z/y = X 3 = 0` and therefore lies outside the open chart `ι(0, 2)`. -/
+set_option maxRecDepth 2000 in
 theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
     {f g : MvPolynomial (Fin 3) k}
     (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18) :
@@ -229,15 +232,15 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
           · intro c; simp [RingHom.comp_apply, eval4]
           · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, evalZeroFiber, eval4]
         simpa only [RingHom.comp_apply, map_zero, ← heq] using h)).base (specFieldPt k) := by
-    dsimp only [weierstrassSigmaP2, residual3AltBasePt]
     have hinv : (p2BaseIsoProjectiveSpace k).inv.base
         ((p2BaseIsoProjectiveSpace k).hom.base
           ((p2BasePt k 0 1 0).base (specFieldPt k))) =
         (p2BasePt k 0 1 0).base (specFieldPt k) := by
       change ((p2BaseIsoProjectiveSpace k).hom ≫ (p2BaseIsoProjectiveSpace k).inv).base _ = _
       rw [(p2BaseIsoProjectiveSpace k).hom_inv_id]; rfl
-    change (weierstrassSigma k 3 hf hg).base _ = _
-    rw [hinv]
+    have hstep1 : (weierstrassSigmaP2 k 3 hf hg).base (residual3AltBasePt k) =
+        (weierstrassSigma k 3 hf hg).base ((p2BasePt k 0 1 0).base (specFieldPt k)) :=
+      congrArg (weierstrassSigma k 3 hf hg).base hinv
     have hfac : fiberAffPt k 3 hf hg 0 1 1 0 0 0 (by
         have h := congrArg (MvPolynomial.eval ![(1 : k), 0])
           (evalZeroFiber_weierstrassChartPoly_one k f g 0)
@@ -257,7 +260,7 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
       apply MvPolynomial.ringHom_ext
       · intro c; simp [RingHom.comp_apply, sigmaChartHom_mk, eval4]
       · intro idx; fin_cases idx <;> simp [RingHom.comp_apply, sigmaChartHom_mk, evalZeroFiber, eval4]
-    exact (congrArg (fun φ => φ.base (specFieldPt k)) hfac).symm
+    exact hstep1.trans (congrArg (fun φ => φ.base (specFieldPt k)) hfac).symm
   rw [hsig_eq] at hp
   have hin : residual3NonSigmaPt k hf hg ∈ ((weierstrassGlue k 3 hf hg).ι (0, 2)).opensRange :=
     ⟨residual3NonSigmaPrime k (f := f) (g := g), rfl⟩
@@ -267,8 +270,7 @@ theorem residual3NonSigmaPt_not_mem_sigma (k : Type) [Field k]
     ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
       (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg))
     (0, 2) (0, 1) _
-  have hnot : Ideal.Quotient.mk (weierstrassIdeal k f g (0, 1)) (bundleElem k (0, 1) (0, 2)) ∉
-      _ := hmem_iff.mp hin
+  have hnot := hmem_iff.mp hin
   apply hnot
   have helem : bundleElem k (0, 1) (0, 2) = MvPolynomial.X 3 := by
     rw [bundleElem, baseElem_self, map_one, one_mul, fiberElem,
@@ -310,7 +312,7 @@ theorem residual3_hdeg_independent (k : Type) [Field k]
   let π' : ↥(weierstrassCY3 k hf hg) → ↥(ProjectiveSpace k (Fin 3)) :=
     fun x => if x = x₁ then p₀ else residual3SelfPi k hf hg x
   have hne_sig : ∀ x ∈ residual3SelfSigma k hf hg, x ≠ x₁ := fun x hx h =>
-    residual3NonSigmaPt_not_mem_sigma k hf hg (h ▸ hx)
+    residual3NonSigmaPt_not_mem_sigma k hf hg (by rwa [h] at hx)
   have heq_on_sig : ∀ x ∈ residual3SelfSigma k hf hg, π' x = residual3SelfPi k hf hg x :=
     fun x hx => if_neg (hne_sig x hx)
   have hsec_orig := weierstrass_hsecP2 k 3 hf hg
@@ -397,7 +399,7 @@ theorem residual3_hsecond_independent (k : Type) [Field k]
   let π' : ↥(weierstrassCY3 k hf hg) → Option ↥(ProjectiveSpace k (Fin 3)) :=
     fun x => if x = x₁ then none else some (residual3SelfPi k hf hg x)
   have hne_sig : ∀ x ∈ residual3SelfSigma k hf hg, x ≠ x₁ := fun x hx h =>
-    residual3NonSigmaPt_not_mem_sigma k hf hg (h ▸ hx)
+    residual3NonSigmaPt_not_mem_sigma k hf hg (by rwa [h] at hx)
   refine ⟨π', σ', rfl, fun _ => weierstrass_I_sigF, fun _ => weierstrass_I_kBF,
     fun _ => weierstrass_hnef_zero_le, ?_, ?_, ?_⟩
   · intro b' hnt
@@ -433,16 +435,21 @@ theorem residual3_hsecond_independent (k : Type) [Field k]
         rw [weierstrassSigmaP2_comp_piP2]; rfl
     · intro x hx y hy hxy
       rcases hx with hx | rfl <;> rcases hy with hy | rfl
-      · rw [if_neg (hne_sig x hx), if_neg (hne_sig y hy)] at hxy
+      · dsimp only [π'] at hxy
+        rw [if_neg (hne_sig x hx), if_neg (hne_sig y hy)] at hxy
         exact (weierstrass_hsecP2 k 3 hf hg).2 hx hy (Option.some.inj hxy)
-      · rw [if_neg (hne_sig x hx), if_pos rfl] at hxy
+      · dsimp only [π'] at hxy
+        rw [if_neg (hne_sig x hx), if_pos rfl] at hxy
         exact absurd hxy (by simp)
-      · rw [if_pos rfl, if_neg (hne_sig y hy)] at hxy
+      · dsimp only [π'] at hxy
+        rw [if_pos rfl, if_neg (hne_sig y hy)] at hxy
         exact absurd hxy (by simp)
       · rfl
   · intro hsec2
     have hne : σ' ≠ residual3SelfSigma k hf hg := fun h =>
-      residual3NonSigmaPt_not_mem_sigma k hf hg (h ▸ Or.inr rfl)
+      residual3NonSigmaPt_not_mem_sigma k hf hg (by
+        have hmem : x₁ ∈ σ' := Or.inr rfl
+        rwa [h] at hmem)
     obtain ⟨E, hE, hsub⟩ := hsec2 1 le_rfl hne
     have hE1 : E = 1 := by
       simpa [weierstrassLinearlyEquivalent, weierstrassSigmaD] using hE
@@ -488,7 +495,7 @@ theorem snapper_forced_kB_and_sig_eq (k : Type) [Field k] {b : ℤ} (hb : 2 ≤ 
   have hsnd := congrArg Prod.snd hA'
   simp only [WeierstrassSnapperNS.wPolar, WeierstrassSnapperNS.wSig, WeierstrassSnapperNS.wKB,
     Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at hfst hsnd
-  have hs1 : sigCls'.1 = 1 := by linarith
+  have hs1 : sigCls'.1 = 1 := by rw [hkB1, mul_zero, add_zero] at hfst; linarith
   simp only [WeierstrassSnapperNS.weierstrassHSlicePairing_apply, hs1] at hadj
   have hs2 : sigCls'.2 = 0 := by linarith
   have hkB2 : kB'.2 = 3 := by nlinarith

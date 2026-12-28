@@ -60,6 +60,8 @@ open CategoryTheory Limits AlgebraicGeometry
 open BirkarProblem6.Rules
 open BirkarProblem6.StringTheory
 
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 universe u
 
 /-! ## 1. Multiplicity-`≥ r` incidence locus on `ℙ^m_R` and projection to `Spec R` -/
@@ -229,7 +231,10 @@ theorem multBaseOpens_preimage_le {R S : Type u} [CommRing R] [CommRing S] {m : 
   intro q hq ⟨b', hb', hbq⟩
   apply hq
   refine ⟨ProjectiveSpace.map φ (ULift.{u} (Fin (m + 1))) b', ?_, ?_⟩
-  · rintro p ⟨α, hα, rfl⟩
+  · change multProjSet (MvPolynomial.map φ F) r ⊆ b'.asHomogeneousIdeal at hb'
+    change multProjSet F r ⊆
+      (ProjectiveSpace.map φ (ULift.{u} (Fin (m + 1))) b').asHomogeneousIdeal
+    rintro p ⟨α, hα, rfl⟩
     change MvPolynomial.map φ (mvHasseDeriv α F) ∈ b'.asHomogeneousIdeal
     rw [← mvHasseDeriv_map]
     exact hb' ⟨α, hα, rfl⟩
@@ -363,6 +368,7 @@ theorem mvHasseDeriv_of_eq_degree {σ R : Type*} [CommRing R]
     {F : MvPolynomial σ R} {d : ℕ} (hF : F.IsHomogeneous d)
     {α : σ →₀ ℕ} (hα : α.degree = d) :
     mvHasseDeriv α F = MvPolynomial.C (F.coeff α) := by
+  classical
   ext γ
   rw [mvHasseDeriv_coeff, MvPolynomial.coeff_C]
   by_cases hγ : γ = 0
@@ -373,20 +379,19 @@ theorem mvHasseDeriv_of_eq_degree {σ R : Type*} [CommRing R]
       exact Finset.prod_eq_one fun i _ => by simp
     rw [hprod, one_mul]
   · have hpos : 0 < γ.degree := by
-      by_contra h0
-      have hd0 : γ.degree = 0 := by omega
-      apply hγ
-      ext i
+      obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.mpr hγ
+      have hgi : 0 < γ i := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
       have hle : γ i ≤ γ.degree := by
-        by_cases hi : i ∈ γ.support
-        · exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
-        · simp [Finsupp.notMem_support_iff.mp hi]
+        change γ i ≤ ∑ j ∈ γ.support, γ j
+        exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
       omega
     have hne : (γ + α).degree ≠ d := by
       rw [map_add, hα]; omega
     have hcoeff0 : F.coeff (γ + α) = 0 := by
       by_contra hc
-      exact hne (hF hc)
+      have hdeg := hF hc
+      rw [← Finsupp.degree_eq_weight_one] at hdeg
+      exact hne hdeg
     rw [hcoeff0, mul_zero, if_neg (Ne.symm hγ)]
 
 /-- **Degree exhaustion**: if `F.IsHomogeneous d` and some degree-`d` coefficient of `F` does

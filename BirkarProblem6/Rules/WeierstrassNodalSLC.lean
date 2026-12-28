@@ -56,7 +56,7 @@ set_option maxHeartbeats 800000
 
 namespace BirkarProblem6.Rules.NodalSLC
 
-open MvPolynomial Polynomial
+open Polynomial
 
 /-! ## 1. The nodal cubic ring `k[u, v] / (v² - u²(u + c))` and normalization `ν` -/
 
@@ -96,7 +96,7 @@ def nodalNormRaw (k : Type*) [CommRing k] (c : k) : MvPolynomial (Fin 2) k →+*
 theorem nodalNormRaw_poly (k : Type*) [CommRing k] (c : k) :
     nodalNormRaw k c (nodalPoly k c) = 0 := by
   dsimp only [nodalPoly, nodalNormRaw]
-  simp only [map_sub, map_mul, map_pow, map_add, eval₂Hom_X', eval₂Hom_C,
+  simp only [map_sub, map_mul, map_pow, map_add, MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_C,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
   ring
 
@@ -307,11 +307,10 @@ theorem poly_decomp_u_t (k : Type*) [CommRing k] (c : k) (P : Polynomial k) :
     ∃ A B : Polynomial k,
       P = Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) A +
         Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) B * X := by
-  induction P using Polynomial.induction_on' with
-  | add p q ⟨A₁, B₁, h₁⟩ ⟨A₂, B₂, h₂⟩ =>
-    refine ⟨A₁ + A₂, B₁ + B₂, ?_⟩
-    rw [h₁, h₂, Polynomial.eval₂_add, Polynomial.eval₂_add]; ring
-  | monomial n a =>
+  have hmon : ∀ (n : ℕ) (a : k), ∃ A B : Polynomial k,
+      Polynomial.monomial n a = Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) A +
+        Polynomial.eval₂ Polynomial.C (X ^ 2 - C c) B * X := by
+    intro n a
     induction n with
     | zero =>
       refine ⟨C a, 0, by simp⟩
@@ -323,6 +322,13 @@ theorem poly_decomp_u_t (k : Type*) [CommRing k] (c : k) (P : Polynomial k) :
       rw [hmul, hAB]
       simp only [Polynomial.eval₂_mul, Polynomial.eval₂_add, Polynomial.eval₂_X, Polynomial.eval₂_C]
       ring
+  induction P using Polynomial.induction_on' with
+  | add p q hp hq =>
+    obtain ⟨A₁, B₁, h₁⟩ := hp
+    obtain ⟨A₂, B₂, h₂⟩ := hq
+    refine ⟨A₁ + A₂, B₁ + B₂, ?_⟩
+    rw [h₁, h₂, Polynomial.eval₂_add, Polynomial.eval₂_add]; ring
+  | monomial n a => exact hmon n a
 
 /-- **Exact seminormality / gluing characterization**: whenever `α² = c` and `2α ≠ 0`,
 `P ∈ Set.range ν ↔ P(α) = P(-α)`. Thus `R_node` is the exact seminormal subring obtained by
@@ -339,6 +345,7 @@ theorem nodal_mem_range_iff_eval_eq (k : Type*) [Field k] {c α : k}
       simp only [Polynomial.eval₂_monomial, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X]
       rw [hr, sub_self]
+      cases n <;> simp [Polynomial.eval_monomial]
   constructor
   · rintro ⟨x, rfl⟩
     obtain ⟨A, B, rfl⟩ := nodal_normal_form k c x
