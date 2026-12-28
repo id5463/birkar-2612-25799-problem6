@@ -2385,3 +2385,23 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_forced_kB_and_sig_eq
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_shiodaTate_forced_base_fibre
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_non_one_b_polar_ne_one
+
+-- Rules.WeierstrassMultStratification (ROI #2 / T3-c)
+#print axioms BirkarProblem6.Rules.MultStratification.multProjLocus_eq_zeroLocus_homogIdeal
+#print axioms BirkarProblem6.Rules.MultStratification.isClosed_multProjLocus
+#print axioms BirkarProblem6.Rules.MultStratification.isClosed_multBaseClosed
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_isOpen
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseClosed_anti
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_mono
+#print axioms BirkarProblem6.Rules.MultStratification.isLocallyClosed_multStratum
+#print axioms BirkarProblem6.Rules.MultStratification.multStratum_disjoint
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_preimage_le
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_preimage_eq
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_baseChange_closed
+#print axioms BirkarProblem6.Rules.MultStratification.mvHasseDeriv_of_eq_degree
+#print axioms BirkarProblem6.Rules.MultStratification.not_mem_multBaseClosed_of_coeff_not_mem
+#print axioms BirkarProblem6.Rules.MultStratification.mem_multStratum_of_coeff_not_mem
+#print axioms BirkarProblem6.Rules.MultStratification.multLctLowerBound_pos
+#print axioms BirkarProblem6.Rules.MultStratification.multLctLowerBound_anti
+#print axioms BirkarProblem6.Rules.MultStratification.bounded_family_mult_vs_collision
+#print axioms BirkarProblem6.Rules.MultStratification.bounded_eight_uniform_636
