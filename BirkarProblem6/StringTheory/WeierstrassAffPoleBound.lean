@@ -753,26 +753,6 @@ theorem secLocalAwaySigmaHom_base (k : Type) [CommRing k] (f g : MvPolynomial (F
     rw [secLocalSigmaHom_base]
   exact congrArg (fun φ => φ r) hcomp
 
-private lemma eval₂_weierstrass_poly {A S : Type} [CommRing A] [CommRing S]
-    (f : Polynomial A →+* S) (x : S) (fA gA : A) :
-    Polynomial.eval₂ f x (affWeierstrassPoly A fA gA) =
-      x ^ 2 - (f Polynomial.X ^ 3 + f (Polynomial.C fA) * f Polynomial.X + f (Polynomial.C gA)) := by
-  dsimp only [affWeierstrassPoly]
-  rw [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C]
-  simp only [map_add, map_mul, map_pow]
-
-private lemma eval₂_mul_left {R S : Type} [CommSemiring R] [CommSemiring S]
-    (f : R →+* S) (x c : S) (P : Polynomial R) :
-    c * Polynomial.eval₂ f x P =
-      ∑ p ∈ Finset.range (P.natDegree + 1), c * (f (P.coeff p) * x ^ p) := by
-  rw [Polynomial.eval₂_eq_sum_range, Finset.mul_sum]
-
-private lemma eval₂_mul_left_right {R S : Type} [CommSemiring R] [CommSemiring S]
-    (f : R →+* S) (x c d : S) (Q : Polynomial R) :
-    c * (Polynomial.eval₂ f x Q * d) =
-      ∑ q ∈ Finset.range (Q.natDegree + 1), c * (f (Q.coeff q) * x ^ q * d) := by
-  rw [Polynomial.eval₂_eq_sum_range, Finset.sum_mul, Finset.mul_sum]
-
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Evaluation homomorphism `affWeierstrassRing A f_A g_A →+* T_A[1/v]` (`x ↦ u/v`, `y ↦ 1/v`). -/
@@ -793,36 +773,66 @@ def affToSecLocalAwayV (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i
   let AToTAv : A →+* TAv := alg.comp (secLocalAwayBaseHom k f g i a)
   let AxToTAv : Polynomial A →+* TAv := Polynomial.eval₂RingHom AToTAv (u * vInv)
   have hrel : Polynomial.eval₂ AxToTAv vInv (affWeierstrassPoly A fA gA) = 0 := by
-    rw [eval₂_weierstrass_poly]
-    have hAxC : ∀ r : A, AxToTAv (Polynomial.C r) = AToTAv r := fun r => Polynomial.eval₂_C _ _
-    have hAxX : AxToTAv Polynomial.X = u * vInv := Polynomial.eval₂_X _ _
-    rw [hAxC, hAxC, hAxX]
-    have hvh : v * alg (secLocalAwayH k f g i a) = u ^ 3 := by
-      simp only [u, v, ← map_mul, ← map_pow, secLocalAway_v_mul_h]
-    have hh_eq : alg (secLocalAwayH k f g i a) =
-        1 - AToTAv fA * u * v - AToTAv gA * v ^ 2 := by
-      have hf1 : AToTAv fA = alg (algebraMap (secLocalRing k f g i) _
-          (algebraMap (secChartRing k f g i) _
-            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-              (baseIncl k (dehomP2 k i f))))) := by
-        simp [AToTAv, secLocalAwayBaseHom, secLocalAwayBaseG, IsLocalization.Away.lift_eq]
-      have hg1 : AToTAv gA = alg (algebraMap (secLocalRing k f g i) _
-          (algebraMap (secChartRing k f g i) _
-            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-              (baseIncl k (dehomP2 k i g))))) := by
-        simp [AToTAv, secLocalAwayBaseHom, secLocalAwayBaseG, IsLocalization.Away.lift_eq]
-      rw [hf1, hg1]
-      simp [secLocalAwayH, secH, u, v, secLocalAwayU, secLocalAwayV, map_sub, map_one,
-        map_mul, map_pow]
-    rw [hh_eq] at hvh
-    calc vInv ^ 2 - ((u * vInv) ^ 3 + AToTAv fA * (u * vInv) + AToTAv gA)
-        = (v * vInv) * vInv ^ 2 - (u ^ 3 + AToTAv fA * u * v ^ 2 + AToTAv gA * v ^ 3) * vInv ^ 3 := by
-            rw [hvv, one_mul]
-            have h1 : (v * vInv) ^ 2 = 1 := by rw [hvv, one_pow]
-            have h2 : (v * vInv) ^ 3 = 1 := by rw [hvv, one_pow]
-            linear_combination -AToTAv fA * u * vInv * h1 - AToTAv gA * h2
-      _ = (v * (1 - AToTAv fA * u * v - AToTAv gA * v ^ 2) - u ^ 3) * vInv ^ 3 := by ring
-      _ = 0 := by rw [hvh, sub_self, zero_mul]
+    by_cases hnt : Nontrivial A
+    · letI := hnt
+      have hdeg : (affWeierstrassPoly A fA gA).natDegree = 2 :=
+        affWeierstrassPoly_natDegree A fA gA
+      rw [Polynomial.eval₂_eq_sum_range, hdeg]
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_zero]
+      have hc0 : (affWeierstrassPoly A fA gA).coeff 0 =
+          -(Polynomial.X ^ 3 + Polynomial.C fA * Polynomial.X + Polynomial.C gA) := by
+        simp [affWeierstrassPoly]
+      have hc1 : (affWeierstrassPoly A fA gA).coeff 1 = 0 := by
+        simp [affWeierstrassPoly]
+      have hc2 : (affWeierstrassPoly A fA gA).coeff 2 = 1 := by
+        simp [affWeierstrassPoly]
+      rw [hc0, hc1, hc2]
+      have hAxC : ∀ r : A, AxToTAv (Polynomial.C r) = AToTAv r := fun r => Polynomial.eval₂_C _ _
+      have hAxX : AxToTAv Polynomial.X = u * vInv := Polynomial.eval₂_X _ _
+      have heval_eq :
+          0 + AxToTAv (-(Polynomial.X ^ 3 + Polynomial.C fA * Polynomial.X + Polynomial.C gA)) *
+                vInv ^ 0 +
+              AxToTAv 0 * vInv ^ 1 + AxToTAv 1 * vInv ^ 2 =
+            vInv ^ 2 - ((u * vInv) ^ 3 + AToTAv fA * (u * vInv) + AToTAv gA) := by
+        simp only [zero_add, pow_zero, pow_one, mul_one, map_neg, map_zero, map_one,
+          zero_mul, add_zero, one_mul, map_add, map_mul, map_pow, hAxC, hAxX]
+        ring
+      rw [heval_eq]
+      have hvh : v * alg (secLocalAwayH k f g i a) = u ^ 3 := by
+        simp only [u, v, ← map_mul, ← map_pow, secLocalAway_v_mul_h]
+      have hh_eq : alg (secLocalAwayH k f g i a) =
+          1 - AToTAv fA * u * v - AToTAv gA * v ^ 2 := by
+        have hf1 : AToTAv fA = alg (algebraMap (secLocalRing k f g i) _
+            (algebraMap (secChartRing k f g i) _
+              (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+                (baseIncl k (dehomP2 k i f))))) := by
+          dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
+          rw [loc_awayLift_eq]
+          rfl
+        have hg1 : AToTAv gA = alg (algebraMap (secLocalRing k f g i) _
+            (algebraMap (secChartRing k f g i) _
+              (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+                (baseIncl k (dehomP2 k i g))))) := by
+          dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
+          rw [loc_awayLift_eq]
+          rfl
+        rw [hf1, hg1]
+        simp [secLocalAwayH, secH, u, v, secLocalAwayU, secLocalAwayV, map_sub, map_one,
+          map_mul, map_pow]
+      rw [hh_eq] at hvh
+      calc vInv ^ 2 - ((u * vInv) ^ 3 + AToTAv fA * (u * vInv) + AToTAv gA)
+          = (v * vInv) * vInv ^ 2 - (u ^ 3 + AToTAv fA * u * v ^ 2 + AToTAv gA * v ^ 3) * vInv ^ 3 := by
+              rw [hvv, one_mul]
+              have h1 : (v * vInv) ^ 2 = 1 := by rw [hvv, one_pow]
+              have h2 : (v * vInv) ^ 3 = 1 := by rw [hvv, one_pow]
+              linear_combination -AToTAv fA * u * vInv * h1 - AToTAv gA * h2
+        _ = (v * (1 - AToTAv fA * u * v - AToTAv gA * v ^ 2) - u ^ 3) * vInv ^ 3 := by ring
+        _ = 0 := by rw [hvh, sub_self, zero_mul]
+    · rw [not_nontrivial_iff_subsingleton] at hnt
+      haveI : Subsingleton TAv := subsingleton_of_zero_eq_one (by
+        rw [← map_zero AToTAv, ← map_one AToTAv, Subsingleton.elim (0 : A) 1])
+      exact Subsingleton.elim _ _
   exact AdjoinRoot.lift AxToTAv vInv hrel
 
 set_option backward.isDefEq.respectTransparency false in
@@ -898,7 +908,29 @@ theorem secLocalAway_pole_bound (k : Type) [Field k] (f g : MvPolynomial (Fin 3)
           _ = u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) P +
                 Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) := by rw [hpow]
           _ = _ := by ring
-      rw [hmul_eq, eval₂_mul_left, eval₂_mul_left_right]
+      have hP_rw : u ^ M * Polynomial.eval₂ AToTAv (u * vInv) P =
+          ∑ p ∈ Finset.range (P.natDegree + 1),
+            u ^ M * (AToTAv (P.coeff p) * (u * vInv) ^ p) := by
+        rw [Polynomial.eval₂_eq_sum_range]
+        suffices h : ∀ n : ℕ,
+            u ^ M * ∑ p ∈ Finset.range n, AToTAv (P.coeff p) * (u * vInv) ^ p =
+              ∑ p ∈ Finset.range n, u ^ M * (AToTAv (P.coeff p) * (u * vInv) ^ p) from
+          h (P.natDegree + 1)
+        intro n; induction n with
+        | zero => rw [Finset.sum_range_zero, Finset.sum_range_zero, mul_zero]
+        | succ m ih => rw [Finset.sum_range_succ, Finset.sum_range_succ, mul_add, ih]
+      have hQ_rw : u ^ M * (Polynomial.eval₂ AToTAv (u * vInv) Q * vInv) =
+          ∑ q ∈ Finset.range (Q.natDegree + 1),
+            u ^ M * (AToTAv (Q.coeff q) * (u * vInv) ^ q * vInv) := by
+        rw [Polynomial.eval₂_eq_sum_range]
+        suffices h : ∀ n : ℕ,
+            u ^ M * ((∑ q ∈ Finset.range n, AToTAv (Q.coeff q) * (u * vInv) ^ q) * vInv) =
+              ∑ q ∈ Finset.range n, u ^ M * (AToTAv (Q.coeff q) * (u * vInv) ^ q * vInv) from
+          h (Q.natDegree + 1)
+        intro n; induction n with
+        | zero => rw [Finset.sum_range_zero, Finset.sum_range_zero, zero_mul, mul_zero]
+        | succ m ih => rw [Finset.sum_range_succ, Finset.sum_range_succ, add_mul, mul_add, ih]
+      rw [hmul_eq, hP_rw, hQ_rw]
       simp only [L, map_add, map_sum, map_mul, map_pow]
       congr 1
       · apply Finset.sum_congr rfl; intro p hp
