@@ -2435,3 +2435,15 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.ratFuncDiscDerivation
 #print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_ratFunc
 #print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_ratFunc
+
+-- StringTheory.WeierstrassModuliAndHigherDim (ROI #5 / Tier 4)
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.wDisc_scale
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrassJ_scale
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrassJ_eq_iff_isomorphic
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrassJ_surjective
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_stabilizer_generic
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_stabilizer_j1728
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_stabilizer_j0
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_dc_ample_all_dim
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.birkar_jet_obstruction_all_dim
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.non_one_b_jet_rank_comparison

@@ -145,3 +145,4 @@ import BirkarProblem6.StringTheory.WeierstrassResidual3Minimality
 import BirkarProblem6.Rules.WeierstrassMultStratification
 import BirkarProblem6.Rules.WeierstrassNodalSLC
 import BirkarProblem6.StringTheory.ScalarDiscConverseRatFunc
+import BirkarProblem6.StringTheory.WeierstrassModuliAndHigherDim
