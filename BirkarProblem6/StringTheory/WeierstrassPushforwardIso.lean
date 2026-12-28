@@ -215,7 +215,7 @@ theorem weierstrassU9_zero_le_two (i : Fin 3) :
   have h1 : (1 : MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (i, 0)) =
       mk0 (X 3) * (mk0 (X 2) ^ 2 - mk0 (baseIncl k (dehomP2 k i f)) * mk0 (X 3) -
         mk0 (baseIncl k (dehomP2 k i g)) * mk0 (X 3) ^ 2) := by
-    simp only [map_sub, map_mul, map_pow, map_one, one_pow, one_mul, mul_one] at hrel
+    simp only [map_sub, map_mul, map_pow, map_one, one_pow, one_mul] at hrel
     linear_combination -hrel
   have h1_mem : (1 : MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (i, 0)) ∈ y.asIdeal := by
     rw [h1]; exact y.asIdeal.mul_mem_right _ hb
@@ -340,11 +340,6 @@ private theorem weierstrassGlue_ι_pi_p2 (j α : Fin 3) :
   dsimp only [weierstrassPiP2, p2ChartMap]
   rw [← Category.assoc, weierstrassGlue_ι_pi, Category.assoc]
 
-private theorem p2Glue_mem_opensRange_ι_iff (i j : Fin 3)
-    (y : PrimeSpectrum (MvPolynomial (Fin 2) k)) :
-    (p2Glue k).ι j y ∈ ((p2Glue k).ι i).opensRange ↔ baseElem k j i ∉ y.asIdeal :=
-  (p2GlueSpec k).mem_opensRange_ι_iff (p2GlueSpec_hcocycle k) i j y
-
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem mem_pi_preimage_coord_iff (i j α : Fin 3)
@@ -361,7 +356,7 @@ private theorem mem_pi_preimage_coord_iff (i j α : Fin 3)
   change (p2Glue k).ι j y' ∈
     p2GlueToProjectiveSpace k ⁻¹ᵁ ProjectiveSpace.coordinateOpen k (Fin 3) i ↔ _
   rw [p2GlueToProjectiveSpace_preimage_coordinateOpen]
-  exact p2Glue_mem_opensRange_ι_iff k i j y'
+  exact (p2GlueSpec k).mem_opensRange_ι_iff (p2GlueSpec_hcocycle k) i j y'
 
 /-- For every `i, j : Fin 3`, `U_{(j, 2)} ⊓ π⁻¹(U_i) ≤ U_{(i, 2)}`. -/
 theorem weierstrassU9_two_inf_pi_le (i j : Fin 3) :
@@ -639,6 +634,7 @@ def mkWeierstrassDivSection (d : ℕ) (n : ℤ) (i : Fin 3)
     rw [Units.val_mul] at hcoc
     rw [hcoc]
     simp only [X, sectionRestrict_comp]
+    rfl
   · have hsubp : TV 1 ≤ mkDivT k hf hg i W p 1 :=
       le_inf (le_inf (inf_le_left.trans hVW) (inf_le_left.trans hp)) inf_le_right
     have hsubq : TV 1 ≤ mkDivT k hf hg i W q 1 :=
@@ -656,6 +652,7 @@ def mkWeierstrassDivSection (d : ℕ) (n : ℤ) (i : Fin 3)
     rw [Units.val_mul] at hcoc
     rw [hcoc]
     simp only [X, sectionRestrict_comp]
+    rfl
 
 private theorem mkWeierstrassDivSection_val_two (d : ℕ) (n : ℤ) (i : Fin 3)
     {W : (weierstrassCY3 k hf hg).Opens}
@@ -688,6 +685,7 @@ private theorem mkWeierstrassDivSection_val_two (d : ℕ) (n : ℤ) (i : Fin 3)
   · refine hspec.trans ?_
     simp only [mkDivPiece, Fin.zero_eta, ↓reduceDIte, UnitCocycle.transitionOn_self,
       Units.val_one, one_mul]
+    rfl
   · refine hspec.trans ?_
     simp only [mkDivPiece, Fin.mk_one, show (1 : Fin 2) ≠ 0 by decide, ↓reduceDIte]
     have hV2 : (W ⊓ weierstrassDivCover k hf hg (i, 2)) ⊓ weierstrassDivCover k hf hg (i, 1) ≤
@@ -710,11 +708,12 @@ private theorem mkWeierstrassDivSection_val_two (d : ℕ) (n : ℤ) (i : Fin 3)
         sectionRestrict (weierstrassCY3 k hf hg) hV1 (secUOnDiv k hf hg i) ^ d *
           sectionRestrict (weierstrassCY3 k hf hg) inf_le_left s2 := by
       simpa only [map_mul, map_pow, sectionRestrict_comp] using hmatch
-    change (c.transitionOn (i, 2) (i, 1) hV2 hV1).val *
+    have hgoal : (c.transitionOn (i, 2) (i, 1) hV2 hV1).val *
         sectionRestrict (weierstrassCY3 k hf hg)
           (le_inf (inf_le_left.trans inf_le_left) inf_le_right) s1 =
-      sectionRestrict (weierstrassCY3 k hf hg) inf_le_left s2
-    rw [hm, ← h12', ← mul_assoc, hinv, one_mul]
+      sectionRestrict (weierstrassCY3 k hf hg) inf_le_left s2 := by
+      rw [hm, ← h12', ← mul_assoc, hinv, one_mul]
+    exact hgoal
 
 private theorem mkWeierstrassDivSection_val_one (d : ℕ) (n : ℤ) (i : Fin 3)
     {W : (weierstrassCY3 k hf hg).Opens}
@@ -1448,11 +1447,32 @@ theorem secHOnDiv_transition (i j : Fin 3) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+private lemma secLocMap_glue_aff' (i : Fin 3) (r : secChartRing k f g i)
+    (φToR : Localization.Away
+      (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (i, 2))) →+*
+      Localization.Away r)
+    (h1 : Spec.map (CommRingCat.ofHom φToR) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i)
+          (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+            (bundleElem k (i, 1) (i, 2)))))) =
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away r)))) :
+    Spec.map (CommRingCat.ofHom φToR) ≫
+      Spec.map (CommRingCat.ofHom ((weierstrassGlueSpec k 3 hf hg).φ (i, 1) (i, 2))) ≫
+      Spec.map (CommRingCat.ofHom
+        (algebraMap (affChartRing k f g i)
+          (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2))
+            (bundleElem k (i, 2) (i, 1)))))) ≫
+      affChartι k hf hg i = secLocMap k hf hg i r := by
+  dsimp only [secLocMap]
+  rw [← weierstrassGlue_sec_aff_compat k hf hg i, ← Category.assoc, h1]
+
 private lemma secLocMap_glue_aff (i : Fin 3) (r : secChartRing k f g i)
     (φToR : Localization.Away
       (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (i, 2))) →+*
       Localization.Away r)
-    (h1 : φToR.comp (algebraMap (secChartRing k f g i) _) =
+    (h1 : φToR.comp (algebraMap (secChartRing k f g i)
+        (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+          (bundleElem k (i, 1) (i, 2))))) =
       algebraMap (secChartRing k f g i) (Localization.Away r)) :
     Spec.map (CommRingCat.ofHom
       (φToR.comp (((weierstrassGlueSpec k 3 hf hg).φ (i, 1) (i, 2)).comp
@@ -1460,9 +1480,8 @@ private lemma secLocMap_glue_aff (i : Fin 3) (r : secChartRing k f g i)
           (Localization.Away (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2))
             (bundleElem k (i, 2) (i, 1)))))))) ≫
       affChartι k hf hg i = secLocMap k hf hg i r := by
-  rw [← specMap_comp_three', Category.assoc, Category.assoc,
-    ← weierstrassGlue_sec_aff_compat k hf hg i, ← Category.assoc, specMap_comp_two', h1]
-  rfl
+  rw [← specMap_comp_three', Category.assoc, Category.assoc]
+  exact secLocMap_glue_aff' k hf hg i r φToR (by rw [specMap_comp_two', h1])
 
 /-- Key overlap identity on `D(h_i) ⊓ U_{(i, 2)}`:
 `secMonomial d u_i h_i m = u_i^d * weierstrassMonomial x_i y_i m`. -/
@@ -1618,20 +1637,26 @@ private theorem summandLocalSection_val_one (d : ℕ) (n : ℤ) (o : Option ↥(
     (summandLocalSection_match k hf hg d o i)
 
 /-- The transition identity for `summandLocalSection` over `π⁻¹(U_i ⊓ U_j)`. -/
-private theorem summandLocalSection_compat (d : ℕ) (n : ℤ) (o : Option ↥(Finset.Icc 2 d))
+private theorem summandLocalSection_compat_vals (d : ℕ) (n : ℤ) (o : Option ↥(Finset.Icc 2 d))
     (i j : Fin 3) (V : (ProjectiveSpace k (Fin 3)).Opens)
     (hi : V ≤ ProjectiveSpace.coordinateOpen k (Fin 3) i)
     (hj : V ≤ ProjectiveSpace.coordinateOpen k (Fin 3) j) :
-    ((Scheme.Modules.pushforward (weierstrassPiP2 k 3 hf hg)).obj
-        (weierstrassDivLineBundle k hf hg (d : ℤ) n).val).val.map (homOfLE hj).op
-        (summandLocalSection k hf hg d n o j) =
-      (((((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).zpow (-(pushTwist d n o))).transitionOn
-          i j hi hj).val) •
-        (((Scheme.Modules.pushforward (weierstrassPiP2 k 3 hf hg)).obj
-          (weierstrassDivLineBundle k hf hg (d : ℤ) n).val).val.map (homOfLE hi).op
-          (summandLocalSection k hf hg d n o i) :
-          ((Scheme.Modules.pushforward (weierstrassPiP2 k 3 hf hg)).obj
-            (weierstrassDivLineBundle k hf hg (d : ℤ) n).val).val.obj (op V))) := by
+    let X := weierstrassCY3 k hf hg
+    let π := weierstrassPiP2 k 3 hf hg
+    let r : Γ(X, π ⁻¹ᵁ V) :=
+      (π.appLE V (π ⁻¹ᵁ V) le_rfl).hom
+        ((((ProjectiveSpace.coordinateUnitCocycle k (Fin 3)).zpow (-(pushTwist d n o))).transitionOn
+          i j hi hj).val)
+    (sectionRestrict X (inf_le_inf (fun _ hx => hj hx) le_rfl)
+        ((summandLocalSection k hf hg d n o j).val (i, 2)) =
+      sectionRestrict X inf_le_left r *
+        sectionRestrict X (inf_le_inf (fun _ hx => hi hx) le_rfl)
+          ((summandLocalSection k hf hg d n o i).val (i, 2))) ∧
+    (sectionRestrict X (inf_le_inf (fun _ hx => hj hx) le_rfl)
+        ((summandLocalSection k hf hg d n o j).val (i, 1)) =
+      sectionRestrict X inf_le_left r *
+        sectionRestrict X (inf_le_inf (fun _ hx => hi hx) le_rfl)
+          ((summandLocalSection k hf hg d n o i).val (i, 1))) := by
   let X := weierstrassCY3 k hf hg
   let π := weierstrassPiP2 k 3 hf hg
   let c := weierstrassDivCocycle k hf hg (d : ℤ) n
@@ -1761,7 +1786,7 @@ private theorem summandLocalSection_compat (d : ℕ) (n : ℤ) (o : Option ↥(F
       rw [← zpow_natCast _ (3 * m), ← Units.val_mul, ← zpow_add]
       congr 2; push_cast; ring
     rw [hexp, ← hscalar 2 2 hWi hWj hWV]
-  apply weierstrassDiv_section_ext k hf hg (d : ℤ) n i hV_pi
+  refine ⟨?_, ?_⟩
   · let W := π ⁻¹ᵁ V ⊓ weierstrassDivCover k hf hg (i, 2)
     have hWi : W ≤ weierstrassDivCover k hf hg (i, 2) := inf_le_right
     have hWj : W ≤ weierstrassDivCover k hf hg (j, 2) :=
@@ -1866,6 +1891,8 @@ private theorem summandLocalSection_compat (d : ℕ) (n : ℤ) (o : Option ↥(F
       rw [hcomp_j, hcomp_i, h2_eq hW1V hWi2 hWj2]
       ring
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Genuine sheaf morphism `𝒪_{ℙ²}(n - 3j) ⟶ π_* 𝒪_X(dσ + nH)` for pole order `j`. -/
 def summandIncl (d : ℕ) (n : ℤ) (o : Option ↥(Finset.Icc 2 d)) :
     ProjectiveSpace.twistingSheaf k (Fin 3) (pushTwist d n o) ⟶
@@ -1876,7 +1903,9 @@ def summandIncl (d : ℕ) (n : ℤ) (o : Option ↥(Finset.Icc 2 d)) :
       (weierstrassDivLineBundle k hf hg (d : ℤ) n).val)
     (ProjectiveSpace.iSup_coordinateOpen_eq_top k (Fin 3))
     (summandLocalSection k hf hg d n o)
-    (fun i j V hi hj => summandLocalSection_compat k hf hg d n o i j V hi hj)
+    (fun i j V hi hj => by
+      have ⟨h2, h1⟩ := summandLocalSection_compat_vals k hf hg d n o i j V hi hj
+      exact weierstrassDiv_section_ext k hf hg (d : ℤ) n i (fun _ hx => hi hx) h2 h1)
 
 /-- The graded pushforward morphism
 `⨁_{o ∈ {0} ∪ [2, d]} 𝒪_{ℙ²}(n - 3 poleOrder o) ⟶ π_* 𝒪_X(dσ + nH)` in `ℙ²_k.Modules`. -/
@@ -1968,21 +1997,25 @@ private theorem fwdTuple_p2Open_two_eval (d : ℕ) (n : ℤ) (i : Fin 3) (a : Mv
               (((weierstrassPiP2 k 3 hf hg).appLE (p2Open k i a) _ le_rfl).hom r)))) =
         affWeierstrassBaseHom A fA gA ((openImmersionSecIso (p2LocMap k i a)).hom.hom r) := by
     intro r
+    have htop1_base : (⊤ : (Spec (CommRingCat.of (Localization.Away aW))).Opens) ≤
+        affLocMap k hf hg i aW ⁻¹ᵁ (weierstrassPiP2 k 3 hf hg ⁻¹ᵁ p2Open k i a) :=
+      fun _ hx => (htopV hx).1
     have hcomp := congrArg (fun φ => φ.hom r)
       (Scheme.Hom.appLE_comp_appLE (affLocMap k hf hg i aW) (weierstrassPiP2 k 3 hf hg)
         (p2Open k i a) (weierstrassPiP2 k 3 hf hg ⁻¹ᵁ p2Open k i a) ⊤ le_rfl
-        (htopV.trans (fun _ hx => hx.1)))
+        htop1_base)
     have hr := appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_left hV.symm
       (((weierstrassPiP2 k 3 hf hg).appLE (p2Open k i a) _ le_rfl).hom r)
     rw [hr]
     change affChartAwayIso k f g i a
       ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away aW))).hom.hom
         (((weierstrassPiP2 k 3 hf hg).appLE (p2Open k i a) _ le_rfl ≫
-          (affLocMap k hf hg i aW).appLE _ ⊤ (htopV.trans (fun _ hx => hx.1))).hom r)) = _
+          (affLocMap k hf hg i aW).appLE _ ⊤ htop1_base).hom r)) = _
     rw [hcomp]
     have hfac := appLE_factor_via_specMap' (p2LocMap k i a) baseToAff
       (affLocMap k hf hg i aW ≫ weierstrassPiP2 k 3 hf hg) hpi_fac.symm
-      (htopV.trans (fun _ hx => hx.1)) r
+      htop1_base r
+    dsimp only [p2Open]
     rw [hfac]
     exact congrArg (fun φ => φ _) hbase_iso
   let ev : Γ(weierstrassCY3 k hf hg,
@@ -2057,7 +2090,10 @@ private theorem fwdTuple_p2Open_injective (d : ℕ) (n : ℤ) (i : Fin 3) (a : M
     exact heq.trans (sub_eq_zero.mpr h)
   have hev := fwdTuple_p2Open_two_eval k hf hg d n i a (t₁ - t₂)
   rw [hsub] at hev
-  have hzero : (0 : _) = ∑ o, _ := by
+  have hzero : (0 : affWeierstrassRing (Localization.Away a)
+      (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away a) (dehomP2 k i f))
+      (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away a) (dehomP2 k i g))) =
+    ∑ o : Option ↥(Finset.Icc 2 d), _ := by
     simpa only [map_zero] using hev
   have hc := (weierstrassMonomial_sum_eq_zero_iff (Localization.Away a) _ _ d _).mp hzero.symm
   funext o
@@ -2082,6 +2118,141 @@ theorem fwdTuple_injective (d : ℕ) (n : ℤ) (V : (ProjectiveSpace k (Fin 3)).
         weierstrassPiP2 k 3 hf hg ⁻¹ᵁ V from fun _ hx => w.property hx)) h
   rw [fwdTuple_restrict k hf hg d n w.property, fwdTuple_restrict k hf hg d n w.property] at hr
   exact congrFun (fwdTuple_p2Open_injective k hf hg d n w.val.1 w.val.2 hr) o
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+private lemma secLocMap_factor_step (i : Fin 3) (r s : secChartRing k f g i)
+    (g1 : Localization.Away r →+* Localization.Away s)
+    (h1 : Spec.map (CommRingCat.ofHom g1) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away r))) =
+        Spec.map (CommRingCat.ofHom (algebraMap (secChartRing k f g i) (Localization.Away s)))) :
+    Spec.map (CommRingCat.ofHom g1) ≫ secLocMap k hf hg i r = secLocMap k hf hg i s := by
+  dsimp only [secLocMap]
+  rw [← Category.assoc, h1]
+
+private theorem secLocalAway_aff_ring_compat (i : Fin 3) (a : MvPolynomial (Fin 2) k)
+    (φ21 : Localization.Away
+        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (i, 2))) →+*
+      Localization.Away
+        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k a) *
+          secH k f g i * secV k f g i))
+    (g2 : Localization.Away
+        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (baseIncl k a)) →+*
+      Localization.Away
+        (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k a) *
+          secH k f g i * secV k f g i))
+    (hφ21 : ∀ x : secChartRing k f g i,
+      φ21 (algebraMap (secChartRing k f g i)
+        (Localization.Away
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (i, 2)))) x) =
+      algebraMap (secChartRing k f g i)
+        (Localization.Away
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k a) *
+            secH k f g i * secV k f g i)) x)
+    (hg2 : ∀ x : affChartRing k f g i,
+      g2 (algebraMap (affChartRing k f g i)
+        (Localization.Away
+          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (baseIncl k a))) x) =
+      φ21 ((weierstrassGlueSpec k 3 hf hg).φ (i, 1) (i, 2)
+        (algebraMap (affChartRing k f g i)
+          (Localization.Away
+            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (bundleElem k (i, 2) (i, 1)))) x))) :
+    (secLocalAwayVRingIso k f g i a).toRingHom.comp g2 =
+      (affToSecLocalAwayV k f g i a).comp (affChartAwayIso k f g i a).toRingHom := by
+  let A := Localization.Away a
+  let a1 : secChartRing k f g i :=
+    Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k a)
+  let aW : affChartRing k f g i :=
+    Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (baseIncl k a)
+  let ah : secChartRing k f g i := a1 * secH k f g i
+  let ahv : secChartRing k f g i := ah * secV k f g i
+  let e21_val : secChartRing k f g i :=
+    Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (bundleElem k (i, 1) (i, 2))
+  let e12_val : affChartRing k f g i :=
+    Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2)) (bundleElem k (i, 2) (i, 1))
+  let mk1 := Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+  let mk2 := Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2))
+  have he21_eq : e21_val = secV k f g i := by
+    simp [e21_val, bundleElem, baseElem_self, fiberElem_1_2_eq, secV]
+  have hbase_ring : ∀ p : MvPolynomial (Fin 2) k,
+      secLocalAwayRingIso k f g i a
+        (algebraMap (secChartRing k f g i) (Localization.Away ah) (mk1 (baseIncl k p))) =
+        secLocalAwayBaseHom k f g i a (algebraMap (MvPolynomial (Fin 2) k) A p) := fun p => by
+    dsimp only [secLocalAwayBaseHom]
+    rw [awayLift_apply']
+    dsimp only [secLocalAwayRingIso, secLocalAwayBaseG, secLocalBase, ah, a1, mk1]
+    exact awayMulEquiv_algebraMap _ _ _ _
+  have hinv_v : secLocalAwayVRingIso k f g i a (φ21 (IsLocalization.Away.invSelf e21_val)) =
+      IsLocalization.Away.invSelf (secLocalAwayV k f g i a) := by
+    apply invSelf_eq_of_mul_eq_one'
+    have hmul : algebraMap (secChartRing k f g i) (Localization.Away ahv) e21_val *
+        φ21 (IsLocalization.Away.invSelf e21_val) = 1 := by
+      rw [← hφ21 e21_val, ← map_mul, IsLocalization.Away.mul_invSelf, map_one]
+    have hmap := congrArg (secLocalAwayVRingIso k f g i a) hmul
+    rw [map_mul, map_one, he21_eq, secLocalAwayVRingIso_algebraMap] at hmap
+    have hv_eq : secLocalAwayRingIso k f g i a
+        (algebraMap (secChartRing k f g i) (Localization.Away ah) (secV k f g i)) =
+        secLocalAwayV k f g i a := by
+      dsimp only [secLocalAwayRingIso, secLocalAwayV, ah, a1]
+      exact awayMulEquiv_algebraMap _ _ _ _
+    rwa [hv_eq] at hmap
+  have hbase_eq : ∀ p : MvPolynomial (Fin 2) k,
+      secLocalAwayVRingIso k f g i a
+        (g2 (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (baseIncl k p)))) =
+      affToSecLocalAwayV k f g i a
+        (affChartAwayIso k f g i a
+          (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (baseIncl k p)))) := fun p => by
+    rw [hg2 (mk2 (baseIncl k p)), secToAff_baseIncl k hf hg i p, hφ21 (mk1 (baseIncl k p)),
+      secLocalAwayVRingIso_algebraMap, affChartAwayIso_base k f g i a p,
+      affToSecLocalAwayV_base, hbase_ring p]
+  apply IsLocalization.ringHom_ext (Submonoid.powers aW)
+  apply Ideal.Quotient.ringHom_ext
+  apply MvPolynomial.ringHom_ext
+  · intro c
+    change secLocalAwayVRingIso k f g i a
+        (g2 (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (C c)))) =
+      affToSecLocalAwayV k f g i a
+        (affChartAwayIso k f g i a
+          (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (C c))))
+    rw [← baseIncl_C k c]
+    exact hbase_eq (C c)
+  · intro r
+    fin_cases r
+    · change secLocalAwayVRingIso k f g i a
+          (g2 (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (X 0)))) =
+        affToSecLocalAwayV k f g i a
+          (affChartAwayIso k f g i a
+            (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (X 0))))
+      rw [show (X 0 : MvPolynomial (Fin 4) k) = baseIncl k (X 0) from (baseIncl_X k 0).symm]
+      exact hbase_eq (X 0)
+    · change secLocalAwayVRingIso k f g i a
+          (g2 (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (X 1)))) =
+        affToSecLocalAwayV k f g i a
+          (affChartAwayIso k f g i a
+            (algebraMap (affChartRing k f g i) (Localization.Away aW) (mk2 (X 1))))
+      rw [show (X 1 : MvPolynomial (Fin 4) k) = baseIncl k (X 1) from (baseIncl_X k 1).symm]
+      exact hbase_eq (X 1)
+    · change secLocalAwayVRingIso k f g i a
+          (g2 (algebraMap (affChartRing k f g i) (Localization.Away aW) (affCoordX k f g i))) =
+        affToSecLocalAwayV k f g i a
+          (affChartAwayIso k f g i a
+            (algebraMap (affChartRing k f g i) (Localization.Away aW) (affCoordX k f g i)))
+      rw [hg2 (affCoordX k f g i), secToAff_coordX k hf hg i, map_mul, hφ21 (secU k f g i),
+        map_mul, secLocalAwayVRingIso_algebraMap, affChartAwayIso_coordX, affToSecLocalAwayV_X]
+      have hu_eq : secLocalAwayRingIso k f g i a
+          (algebraMap (secChartRing k f g i) (Localization.Away ah) (secU k f g i)) =
+          secLocalAwayU k f g i a := by
+        dsimp only [secLocalAwayRingIso, secLocalAwayU, ah, a1]
+        exact awayMulEquiv_algebraMap _ _ _ _
+      rw [hu_eq, hinv_v]
+    · change secLocalAwayVRingIso k f g i a
+          (g2 (algebraMap (affChartRing k f g i) (Localization.Away aW) (affCoordY k f g i))) =
+        affToSecLocalAwayV k f g i a
+          (affChartAwayIso k f g i a
+            (algebraMap (affChartRing k f g i) (Localization.Away aW) (affCoordY k f g i)))
+      rw [hg2 (affCoordY k f g i), secToAff_coordY k hf hg i,
+        affChartAwayIso_coordY, affToSecLocalAwayV_Y]
+      exact hinv_v
 
 private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : MvPolynomial (Fin 2) k) :
     Function.Surjective (fwdTuple k hf hg d n (p2Open k i a)) := by
@@ -2127,20 +2298,27 @@ private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : 
       Localization.awayLift (algebraMap (secChartRing k f g i) (Localization.Away ahv)) ah
         (IsLocalization.Away.isUnit_of_dvd ahv (dvd_mul_right ah (secV k f g i)))
     have hfac1 : Spec.map (CommRingCat.ofHom g1) ≫ secLocMap k hf hg i ah =
-        secLocMap k hf hg i ahv := by
-      dsimp only [secLocMap]
-      rw [← Category.assoc, specMap_comp_two', awayLift_comp_algebraMap']
+        secLocMap k hf hg i ahv :=
+      secLocMap_factor_step k hf hg i ah ahv g1
+        (by rw [specMap_comp_two', awayLift_comp_algebraMap'])
     have hring : (secLocalAwayVRingIso k f g i a).toRingHom.comp g1 =
         (algebraMap (secLocalAwayRing k f g i a)
           (Localization.Away (secLocalAwayV k f g i a))).comp
           (secLocalAwayRingIso k f g i a).toRingHom := by
       apply IsLocalization.ringHom_ext (Submonoid.powers ah)
       apply RingHom.ext; intro r
-      simp only [RingHom.comp_apply, g1, awayLift_apply']
+      dsimp only [RingHom.comp_apply, g1]
+      rw [awayLift_apply']
       exact secLocalAwayVRingIso_algebraMap k f g i a r
     intro x
-    have hr := appLE_restrict_eval (secLocMap k hf hg i ahv)
-      (le_inf (inf_le_left.trans inf_le_left) inf_le_right) hV12.symm x
+    let x' : Γ(X, (secLocMap k hf hg i ah).opensRange) := sectionRestrict X hV1.symm.le x
+    have hle12_sec : (π ⁻¹ᵁ p2Open k i a ⊓ weierstrassDivCover k hf hg (i, 2)) ⊓
+        weierstrassDivCover k hf hg (i, 1) ≤ (secLocMap k hf hg i ah).opensRange :=
+      (le_inf (inf_le_left.trans inf_le_left) inf_le_right).trans hV1.le
+    have hx_res : sectionRestrict X hle12_sec x' =
+        sectionRestrict X (le_inf (inf_le_left.trans inf_le_left) inf_le_right) x :=
+      sectionRestrict_comp X _ _ x
+    have hr := appLE_restrict_eval (secLocMap k hf hg i ahv) hle12_sec hV12.symm x'
     have htop_1_sub : (⊤ : (Spec (CommRingCat.of (Localization.Away ahv))).Opens) ≤
         secLocMap k hf hg i ahv ⁻¹ᵁ (secLocMap k hf hg i ah).opensRange :=
       fun z hz => by
@@ -2149,7 +2327,7 @@ private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : 
         rw [← hV1]
         exact ⟨h.1.1, h.2⟩
     have hfac_ev := appLE_factor_via_specMap' (secLocMap k hf hg i ah) g1 (secLocMap k hf hg i ahv)
-      hfac1 htop_1_sub x
+      hfac1 htop_1_sub x'
     change (secLocalAwayVRingIso k f g i a)
       ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away ahv))).hom.hom
         (((secLocMap k hf hg i ahv).appLE _ ⊤ htop12).hom
@@ -2159,11 +2337,15 @@ private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : 
         ((secLocalAwayRingIso k f g i a)
           ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away ah))).hom.hom
             (((secLocMap k hf hg i ah).appLE _ ⊤ htop1).hom x)))
-    rw [hr, hfac_ev]
-    have hx_eq : (openImmersionSecIso (secLocMap k hf hg i ah)).hom.hom x =
+    rw [← hx_res, hr, hfac_ev]
+    have hx_eq : (openImmersionSecIso (secLocMap k hf hg i ah)).hom.hom x' =
         (Scheme.ΓSpecIso (CommRingCat.of (Localization.Away ah))).hom.hom
           (((secLocMap k hf hg i ah).appLE _ ⊤ htop1).hom x) := by
-      rw [openImmersionSecIso_hom]; rfl
+      rw [openImmersionSecIso_hom]
+      change (Scheme.ΓSpecIso (CommRingCat.of (Localization.Away ah))).hom.hom
+        (((secLocMap k hf hg i ah).appLE _ ⊤ (openImmersion_top_le _ rfl)).hom
+          (sectionRestrict X hV1.symm.le x)) = _
+      exact appLE_restrict_eval (secLocMap k hf hg i ah) hV1.symm.le rfl x
     have heq := congrArg (fun φ => φ
       ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away ah))).hom.hom
         (((secLocMap k hf hg i ah).appLE _ ⊤ htop1).hom x))) hring
@@ -2199,89 +2381,39 @@ private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : 
       (awayLift_comp_algebraMap' e21_val _ he21_unit))
   have he12_s2 : ∀ y : Γ(X, π ⁻¹ᵁ p2Open k i a ⊓ weierstrassDivCover k hf hg (i, 2)),
       e12 (sectionRestrict X inf_le_left y) = affToSecLocalAwayV k f g i a (e2 y) := by
-    have hbase_ring : ∀ p : MvPolynomial (Fin 2) k,
-        secLocalAwayRingIso k f g i a
-          (algebraMap (secChartRing k f g i) (Localization.Away ah)
-            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (baseIncl k p))) =
-          secLocalAwayBaseHom k f g i a (algebraMap (MvPolynomial (Fin 2) k) A p) := fun p => by
-      dsimp only [secLocalAwayBaseHom, secLocalAwayRingIso]
-      rw [awayLift_apply']
-      simp
-      rfl
-    have hring : (secLocalAwayVRingIso k f g i a).toRingHom.comp g2 =
-        (affToSecLocalAwayV k f g i a).comp (affChartAwayIso k f g i a).toRingHom := by
-      apply IsLocalization.ringHom_ext (Submonoid.powers aW)
-      apply Ideal.Quotient.ringHom_ext
-      apply MvPolynomial.ringHom_ext
-      · intro c
-        simp only [RingHom.comp_apply, g2, awayLift_apply', Ideal.Quotient.lift_mk]
-        change secLocalAwayVRingIso k f g i a
-          (φ21 (φ (algebraMap _ _ (Ideal.Quotient.mk _ (baseIncl k (C c)))))) = _
-        rw [secToAff_baseIncl k hf hg i (C c), awayLift_apply' e21_val _ he21_unit,
-          secLocalAwayVRingIso_algebraMap, affChartAwayIso_base k f g i a (C c),
-          affToSecLocalAwayV_base, hbase_ring (C c)]
-      · intro r
-        fin_cases r
-        · change secLocalAwayVRingIso k f g i a
-            (g2 (algebraMap _ _ (Ideal.Quotient.mk _ (baseIncl k (X 0))))) = _
-          rw [awayLift_apply' aW _ haW_unit]
-          change secLocalAwayVRingIso k f g i a
-            (φ21 (φ (algebraMap _ _ (Ideal.Quotient.mk _ (baseIncl k (X 0)))))) = _
-          rw [secToAff_baseIncl k hf hg i (X 0), awayLift_apply' e21_val _ he21_unit,
-            secLocalAwayVRingIso_algebraMap, affChartAwayIso_base k f g i a (X 0),
-            affToSecLocalAwayV_base, hbase_ring (X 0)]
-        · change secLocalAwayVRingIso k f g i a
-            (g2 (algebraMap _ _ (Ideal.Quotient.mk _ (baseIncl k (X 1))))) = _
-          rw [awayLift_apply' aW _ haW_unit]
-          change secLocalAwayVRingIso k f g i a
-            (φ21 (φ (algebraMap _ _ (Ideal.Quotient.mk _ (baseIncl k (X 1)))))) = _
-          rw [secToAff_baseIncl k hf hg i (X 1), awayLift_apply' e21_val _ he21_unit,
-            secLocalAwayVRingIso_algebraMap, affChartAwayIso_base k f g i a (X 1),
-            affToSecLocalAwayV_base, hbase_ring (X 1)]
-        · change secLocalAwayVRingIso k f g i a
-            (g2 (algebraMap _ _ (affCoordX k f g i))) = _
-          rw [awayLift_apply' aW _ haW_unit]
-          change secLocalAwayVRingIso k f g i a
-            (φ21 (φ (algebraMap _ _ (affCoordX k f g i)))) = _
-          rw [secToAff_coordX k hf hg i, map_mul, awayLift_apply' e21_val _ he21_unit (secU k f g i),
-            map_mul, secLocalAwayVRingIso_algebraMap, affChartAwayIso_coordX, affToSecLocalAwayV_X]
-          have hu_eq : secLocalAwayRingIso k f g i a (algebraMap _ _ (secU k f g i)) =
-              secLocalAwayU k f g i a := by simp [secLocalAwayRingIso, secLocalAwayU]
-          have hinv_v : secLocalAwayVRingIso k f g i a (φ21 (IsLocalization.Away.invSelf e21_val)) =
-              IsLocalization.Away.invSelf (secLocalAwayV k f g i a) := by
-            apply invSelf_eq_of_mul_eq_one'
-            have hmul : algebraMap (secChartRing k f g i) (Localization.Away ahv) e21_val *
-                φ21 (IsLocalization.Away.invSelf e21_val) = 1 := by
-              rw [← awayLift_apply' e21_val _ he21_unit e21_val, ← map_mul,
-                IsLocalization.Away.mul_invSelf, map_one]
-            have hmap := congrArg (secLocalAwayVRingIso k f g i a) hmul
-            rw [map_mul, map_one, he21_eq, secLocalAwayVRingIso_algebraMap] at hmap
-            simpa [secLocalAwayRingIso, secLocalAwayV] using hmap
-          rw [hu_eq, hinv_v]
-        · change secLocalAwayVRingIso k f g i a
-            (g2 (algebraMap _ _ (affCoordY k f g i))) = _
-          rw [awayLift_apply' aW _ haW_unit]
-          change secLocalAwayVRingIso k f g i a
-            (φ21 (φ (algebraMap _ _ (affCoordY k f g i)))) = _
-          rw [secToAff_coordY k hf hg i, affChartAwayIso_coordY, affToSecLocalAwayV_Y]
-          apply invSelf_eq_of_mul_eq_one'
-          have hmul : algebraMap (secChartRing k f g i) (Localization.Away ahv) e21_val *
-              φ21 (IsLocalization.Away.invSelf e21_val) = 1 := by
-            rw [← awayLift_apply' e21_val _ he21_unit e21_val, ← map_mul,
-              IsLocalization.Away.mul_invSelf, map_one]
-          have hmap := congrArg (secLocalAwayVRingIso k f g i a) hmul
-          rw [map_mul, map_one, he21_eq, secLocalAwayVRingIso_algebraMap] at hmap
-          simpa [secLocalAwayRingIso, secLocalAwayV] using hmap
+    have hring := secLocalAway_aff_ring_compat k hf hg i a φ21 g2
+      (fun x => awayLift_apply' e21_val _ he21_unit x)
+      (fun x => awayLift_apply' aW _ haW_unit x)
     intro y
-    have hr := appLE_restrict_eval (secLocMap k hf hg i ahv) inf_le_left hV12.symm y
+    let y' : Γ(X, (affLocMap k hf hg i aW).opensRange) := sectionRestrict X hV2.symm.le y
+    have hle12_aff : (π ⁻¹ᵁ p2Open k i a ⊓ weierstrassDivCover k hf hg (i, 2)) ⊓
+        weierstrassDivCover k hf hg (i, 1) ≤ (affLocMap k hf hg i aW).opensRange :=
+      inf_le_left.trans hV2.le
+    have hy_res : sectionRestrict X hle12_aff y' = sectionRestrict X inf_le_left y :=
+      sectionRestrict_comp X _ _ y
+    have hr := appLE_restrict_eval (secLocMap k hf hg i ahv) hle12_aff hV12.symm y'
+    have htop_2_sub : (⊤ : (Spec (CommRingCat.of (Localization.Away ahv))).Opens) ≤
+        secLocMap k hf hg i ahv ⁻¹ᵁ (affLocMap k hf hg i aW).opensRange :=
+      fun z hz => hV2.le (htop12 hz).1
     have hfac_ev := appLE_factor_via_specMap' (affLocMap k hf hg i aW) g2 (secLocMap k hf hg i ahv)
-      hfac2 (htop12.trans (fun _ hx => hx.1)) y
-    change secLocalAwayVRingIso k f g i a _ = affToSecLocalAwayV k f g i a (affChartAwayIso k f g i a _)
-    rw [hr, hfac_ev]
-    have hy_eq : (openImmersionSecIso (affLocMap k hf hg i aW)).hom.hom y =
+      hfac2 htop_2_sub y'
+    change secLocalAwayVRingIso k f g i a
+        ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away ahv))).hom.hom
+          (((secLocMap k hf hg i ahv).appLE _ ⊤ htop12).hom
+            (sectionRestrict X inf_le_left y))) =
+      affToSecLocalAwayV k f g i a
+        (affChartAwayIso k f g i a
+          ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away aW))).hom.hom
+            (((affLocMap k hf hg i aW).appLE _ ⊤ htop2).hom y)))
+    rw [← hy_res, hr, hfac_ev]
+    have hy_eq : (openImmersionSecIso (affLocMap k hf hg i aW)).hom.hom y' =
         (Scheme.ΓSpecIso (CommRingCat.of (Localization.Away aW))).hom.hom
           (((affLocMap k hf hg i aW).appLE _ ⊤ htop2).hom y) := by
-      rw [openImmersionSecIso_hom]; rfl
+      rw [openImmersionSecIso_hom]
+      change (Scheme.ΓSpecIso (CommRingCat.of (Localization.Away aW))).hom.hom
+        (((affLocMap k hf hg i aW).appLE _ ⊤ (openImmersion_top_le _ rfl)).hom
+          (sectionRestrict X hV2.symm.le y)) = _
+      exact appLE_restrict_eval (affLocMap k hf hg i aW) hV2.symm.le rfl y
     have heq := congrArg (fun φ => φ
       ((Scheme.ΓSpecIso (CommRingCat.of (Localization.Away aW))).hom.hom
         (((affLocMap k hf hg i aW).appLE _ ⊤ htop2).hom y))) hring
@@ -2311,7 +2443,9 @@ private theorem fwdTuple_p2Open_surjective (d : ℕ) (n : ℤ) (i : Fin 3) (a : 
       rw [hr, secLocMap_appLE_secUOnDiv k hf hg i ahv
         (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) (htop12.trans (fun _ hx => hx.2)),
         secLocalAwayVRingIso_algebraMap]
-      congr 1; simp [secLocalAwayRingIso, secLocalAwayU]
+      congr 1
+      dsimp only [secLocalAwayRingIso, secLocalAwayU, ah, a1]
+      exact awayMulEquiv_algebraMap _ _ _ _
     have hunit_u : ((Units.map (sectionRestrict X (le_inf hW1 hW2)).toMonoidHom
         (secUOverlapUnit k hf hg i (i, 2) (by decide))) ^ d).val =
         sectionRestrict X hW1 (secUOnDiv k hf hg i) ^ d := by
@@ -2687,7 +2821,7 @@ theorem weierstrassPicHom_injective :
           apply biproduct.hom_ext'
           intro o
           have ho : o = none := Subsingleton.elim o none; subst ho
-          simp [Category.assoc]
+          simp
         inv_hom_id := by
           dsimp only [weierstrassPushSheaf]
           simp }
