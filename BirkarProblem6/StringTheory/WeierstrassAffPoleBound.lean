@@ -759,12 +759,16 @@ private lemma abstract_weierstrass_rel {A Tv : Type} [CommRing A] [CommRing Tv]
     (hh_eq : h = 1 - base fA * u * v - base gA * v ^ 2) :
     Polynomial.eval₂ (Polynomial.eval₂RingHom base (u * vInv)) vInv
       (affWeierstrassPoly A fA gA) = 0 := by
-  let Ax : Polynomial A →+* Tv := Polynomial.eval₂RingHom base (u * vInv)
-  have hAxC : ∀ r : A, Ax (Polynomial.C r) = base r := fun r => Polynomial.eval₂_C _ _
-  have hAxX : Ax Polynomial.X = u * vInv := Polynomial.eval₂_X _ _
+  have hAxC : ∀ r : A,
+      (Polynomial.eval₂RingHom base (u * vInv)) (Polynomial.C r) = base r :=
+    fun r => Polynomial.eval₂_C _ _
+  have hAxX :
+      (Polynomial.eval₂RingHom base (u * vInv)) Polynomial.X = u * vInv :=
+    Polynomial.eval₂_X _ _
   dsimp only [affWeierstrassPoly]
   rw [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C]
-  simp only [map_add, map_mul, map_pow, hAxC, hAxX]
+  simp only [map_add, map_mul, map_pow]
+  rw [hAxC, hAxC, hAxX]
   rw [hh_eq] at hvh
   calc vInv ^ 2 - ((u * vInv) ^ 3 + base fA * (u * vInv) + base gA)
       = (v * vInv) * vInv ^ 2 -
@@ -783,6 +787,55 @@ private lemma abstract_weierstrass_rel {A Tv : Type} [CommRing A] [CommRing Tv]
     _ = (v * (1 - base fA * u * v - base gA * v ^ 2) - u ^ 3) * vInv ^ 3 := by ring
     _ = 0 := by rw [hvh, sub_self, zero_mul]
 
+private def abstractAffToWeierstrass {A T Tv : Type} [CommRing A] [CommRing T] [CommRing Tv]
+    (alg : T →+* Tv) (baseT : A →+* T)
+    (uT vT hT : T) (vInv : Tv) (fA gA : A)
+    (hvv : alg vT * vInv = 1)
+    (hvh_T : vT * hT = uT ^ 3)
+    (hh_T : hT = 1 - baseT fA * uT * vT - baseT gA * vT ^ 2) :
+    affWeierstrassRing A fA gA →+* Tv :=
+  AdjoinRoot.lift (Polynomial.eval₂RingHom (alg.comp baseT) (alg uT * vInv)) vInv
+    (abstract_weierstrass_rel (alg.comp baseT) (alg uT) (alg vT) (alg hT) vInv fA gA hvv
+      (by rw [← map_mul, hvh_T, map_pow])
+      (by
+        have h := congrArg alg hh_T
+        simpa only [RingHom.comp_apply, map_sub, map_one, map_mul, map_pow] using h))
+
+private lemma abstractAffToWeierstrass_base {A T Tv : Type} [CommRing A] [CommRing T] [CommRing Tv]
+    (alg : T →+* Tv) (baseT : A →+* T)
+    (uT vT hT : T) (vInv : Tv) (fA gA : A)
+    (hvv : alg vT * vInv = 1)
+    (hvh_T : vT * hT = uT ^ 3)
+    (hh_T : hT = 1 - baseT fA * uT * vT - baseT gA * vT ^ 2) (r : A) :
+    abstractAffToWeierstrass alg baseT uT vT hT vInv fA gA hvv hvh_T hh_T
+        (affWeierstrassBaseHom A fA gA r) = alg (baseT r) := by
+  dsimp only [abstractAffToWeierstrass, affWeierstrassBaseHom, RingHom.comp_apply]
+  rw [AdjoinRoot.lift_of]
+  exact Polynomial.eval₂_C _ _
+
+private lemma abstractAffToWeierstrass_X {A T Tv : Type} [CommRing A] [CommRing T] [CommRing Tv]
+    (alg : T →+* Tv) (baseT : A →+* T)
+    (uT vT hT : T) (vInv : Tv) (fA gA : A)
+    (hvv : alg vT * vInv = 1)
+    (hvh_T : vT * hT = uT ^ 3)
+    (hh_T : hT = 1 - baseT fA * uT * vT - baseT gA * vT ^ 2) :
+    abstractAffToWeierstrass alg baseT uT vT hT vInv fA gA hvv hvh_T hh_T
+        (affWeierstrassX A fA gA) = alg uT * vInv := by
+  dsimp only [abstractAffToWeierstrass, affWeierstrassX]
+  rw [AdjoinRoot.lift_of]
+  exact Polynomial.eval₂_X _ _
+
+private lemma abstractAffToWeierstrass_Y {A T Tv : Type} [CommRing A] [CommRing T] [CommRing Tv]
+    (alg : T →+* Tv) (baseT : A →+* T)
+    (uT vT hT : T) (vInv : Tv) (fA gA : A)
+    (hvv : alg vT * vInv = 1)
+    (hvh_T : vT * hT = uT ^ 3)
+    (hh_T : hT = 1 - baseT fA * uT * vT - baseT gA * vT ^ 2) :
+    abstractAffToWeierstrass alg baseT uT vT hT vInv fA gA hvv hvh_T hh_T
+        (affWeierstrassY A fA gA) = vInv := by
+  dsimp only [abstractAffToWeierstrass, affWeierstrassY]
+  exact AdjoinRoot.lift_root _
+
 /-- Evaluation homomorphism `affWeierstrassRing A f_A g_A →+* T_A[1/v]` (`x ↦ u/v`, `y ↦ 1/v`). -/
 def affToSecLocalAwayV (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i : Fin 3)
     (a : MvPolynomial (Fin 2) k) :
@@ -793,38 +846,31 @@ def affToSecLocalAwayV (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i
   intro A fA gA
   let TAv := Localization.Away (secLocalAwayV k f g i a)
   let alg : secLocalAwayRing k f g i a →+* TAv := algebraMap _ TAv
-  let u : TAv := alg (secLocalAwayU k f g i a)
-  let v : TAv := alg (secLocalAwayV k f g i a)
-  let vInv : TAv := IsLocalization.Away.invSelf (S := TAv) (secLocalAwayV k f g i a)
-  have hvv : v * vInv = 1 :=
-    IsLocalization.Away.mul_invSelf (S := TAv) (secLocalAwayV k f g i a)
-  let AToTAv : A →+* TAv := alg.comp (secLocalAwayBaseHom k f g i a)
-  let AxToTAv : Polynomial A →+* TAv := Polynomial.eval₂RingHom AToTAv (u * vInv)
-  have hvh : v * alg (secLocalAwayH k f g i a) = u ^ 3 := by
-    dsimp only [u, v]
-    rw [← map_mul, secLocalAway_v_mul_h, map_pow]
-  have hh_eq : alg (secLocalAwayH k f g i a) =
-      1 - AToTAv fA * u * v - AToTAv gA * v ^ 2 := by
-    have hf1 : AToTAv fA = alg (algebraMap (secLocalRing k f g i) _
-        (algebraMap (secChartRing k f g i) _
-          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-            (baseIncl k (dehomP2 k i f))))) := by
-      dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
-      rw [loc_awayLift_eq]
-      rfl
-    have hg1 : AToTAv gA = alg (algebraMap (secLocalRing k f g i) _
-        (algebraMap (secChartRing k f g i) _
-          (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
-            (baseIncl k (dehomP2 k i g))))) := by
-      dsimp only [AToTAv, RingHom.comp_apply, secLocalAwayBaseHom]
-      rw [loc_awayLift_eq]
-      rfl
+  have hh_T : secLocalAwayH k f g i a =
+      1 - secLocalAwayBaseHom k f g i a fA * secLocalAwayU k f g i a * secLocalAwayV k f g i a -
+        secLocalAwayBaseHom k f g i a gA * secLocalAwayV k f g i a ^ 2 := by
+    have hf1 : secLocalAwayBaseHom k f g i a fA =
+        algebraMap (secLocalRing k f g i) (secLocalAwayRing k f g i a)
+          (algebraMap (secChartRing k f g i) (secLocalRing k f g i)
+            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+              (baseIncl k (dehomP2 k i f)))) := by
+      dsimp only [secLocalAwayBaseHom]; rw [loc_awayLift_eq]; rfl
+    have hg1 : secLocalAwayBaseHom k f g i a gA =
+        algebraMap (secLocalRing k f g i) (secLocalAwayRing k f g i a)
+          (algebraMap (secChartRing k f g i) (secLocalRing k f g i)
+            (Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+              (baseIncl k (dehomP2 k i g)))) := by
+      dsimp only [secLocalAwayBaseHom]; rw [loc_awayLift_eq]; rfl
     rw [hf1, hg1]
-    dsimp only [secLocalAwayH, secH, u, v, secLocalAwayU, secLocalAwayV]
+    dsimp only [secLocalAwayH, secH, secLocalAwayU, secLocalAwayV]
     simp only [map_sub, map_one, map_mul, map_pow]
-  have hrel : Polynomial.eval₂ AxToTAv vInv (affWeierstrassPoly A fA gA) = 0 :=
-    abstract_weierstrass_rel AToTAv u v (alg (secLocalAwayH k f g i a)) vInv fA gA hvv hvh hh_eq
-  exact AdjoinRoot.lift AxToTAv vInv hrel
+  exact abstractAffToWeierstrass alg (secLocalAwayBaseHom k f g i a)
+    (secLocalAwayU k f g i a) (secLocalAwayV k f g i a) (secLocalAwayH k f g i a)
+    (IsLocalization.Away.invSelf (S := TAv) (secLocalAwayV k f g i a))
+    fA gA
+    (IsLocalization.Away.mul_invSelf (S := TAv) (secLocalAwayV k f g i a))
+    (secLocalAway_v_mul_h k f g i a)
+    hh_T
 
 private theorem abstract_pole_bound {A T Tv : Type} [CommRing A] [Nontrivial A]
     [CommRing T] [CommRing Tv]
@@ -1157,16 +1203,14 @@ theorem secLocalAway_expand (k : Type) [Field k] (f g : MvPolynomial (Fin 3) k) 
     have hbaseθ : (affToSecLocalAwayV k f g i a).comp base =
         alg.comp (secLocalAwayBaseHom k f g i a) := by
       apply RingHom.ext; intro r
-      dsimp only [RingHom.comp_apply, affToSecLocalAwayV, base, affWeierstrassBaseHom, alg]
-      rw [AdjoinRoot.lift_of]
-      exact Polynomial.eval₂_C _ _
+      dsimp only [RingHom.comp_apply, affToSecLocalAwayV, base]
+      exact abstractAffToWeierstrass_base _ _ _ _ _ _ _ _ _ _ _ r
     have hxθ : affToSecLocalAwayV k f g i a xW = alg (secLocalAwayU k f g i a) * vInv := by
-      dsimp only [affToSecLocalAwayV, xW, affWeierstrassX, alg, vInv]
-      rw [AdjoinRoot.lift_of]
-      exact Polynomial.eval₂_X _ _
+      dsimp only [affToSecLocalAwayV, xW, alg, vInv]
+      exact abstractAffToWeierstrass_X _ _ _ _ _ _ _ _ _ _ _
     have hyθ : affToSecLocalAwayV k f g i a yW = vInv := by
-      dsimp only [affToSecLocalAwayV, yW, affWeierstrassY, vInv]
-      exact AdjoinRoot.lift_root _
+      dsimp only [affToSecLocalAwayV, yW, vInv]
+      exact abstractAffToWeierstrass_Y _ _ _ _ _ _ _ _ _ _ _
     rw [hbaseθ, hxθ, hyθ]
   rw [hθ] at hG
   obtain ⟨hPbd, hQbd⟩ := secLocalAway_pole_bound k f g i a d P Q G hG
@@ -1589,9 +1633,8 @@ theorem affToSecLocalAwayV_base (k : Type) [CommRing k] (f g : MvPolynomial (Fin
           Localization.Away (secLocalAwayV k f g i a))
         (secLocalAwayBaseHom k f g i a r) := by
   intro fA gA
-  dsimp only [affToSecLocalAwayV, affWeierstrassBaseHom, RingHom.comp_apply]
-  rw [AdjoinRoot.lift_of]
-  exact Polynomial.eval₂_C _ _
+  dsimp only [affToSecLocalAwayV]
+  exact abstractAffToWeierstrass_base _ _ _ _ _ _ _ _ _ _ _ r
 
 theorem affToSecLocalAwayV_X (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i : Fin 3)
     (a : MvPolynomial (Fin 2) k) :
@@ -1605,9 +1648,8 @@ theorem affToSecLocalAwayV_X (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3)
         IsLocalization.Away.invSelf (S := Localization.Away (secLocalAwayV k f g i a))
           (secLocalAwayV k f g i a) := by
   intro fA gA
-  dsimp only [affToSecLocalAwayV, affWeierstrassX]
-  rw [AdjoinRoot.lift_of]
-  exact Polynomial.eval₂_X _ _
+  dsimp only [affToSecLocalAwayV]
+  exact abstractAffToWeierstrass_X _ _ _ _ _ _ _ _ _ _ _
 
 theorem affToSecLocalAwayV_Y (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3) k) (i : Fin 3)
     (a : MvPolynomial (Fin 2) k) :
@@ -1618,8 +1660,8 @@ theorem affToSecLocalAwayV_Y (k : Type) [CommRing k] (f g : MvPolynomial (Fin 3)
       IsLocalization.Away.invSelf (S := Localization.Away (secLocalAwayV k f g i a))
         (secLocalAwayV k f g i a) := by
   intro fA gA
-  dsimp only [affToSecLocalAwayV, affWeierstrassY]
-  exact AdjoinRoot.lift_root _
+  dsimp only [affToSecLocalAwayV]
+  exact abstractAffToWeierstrass_Y _ _ _ _ _ _ _ _ _ _ _
 
 private def awayMulFwd (R : Type) [CommRing R] (x y : R) :
     Localization.Away (x * y) →+*
