@@ -2373,3 +2373,15 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassSnapperNS.weierstrassShiodaTatePairing_left_injective
 #print axioms BirkarProblem6.StringTheory.WeierstrassSnapperNS.weierstrassSnapperSectionFibreFacts
 #print axioms BirkarProblem6.StringTheory.WeierstrassSnapperNS.weierstrassSnapper_demarking_chain
+
+-- StringTheory.WeierstrassResidual3Minimality (ROI #1 / T4)
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_p0_ne_p1
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3NonSigmaPt_pi
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3NonSigmaPt_not_mem_sigma
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hdeg_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hsec'_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hsecond_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_forced_fibre_eq
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_forced_kB_and_sig_eq
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_shiodaTate_forced_base_fibre
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_non_one_b_polar_ne_one

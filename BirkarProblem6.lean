@@ -141,3 +141,4 @@ import BirkarProblem6.StringTheory.WeierstrassSchemeDemarkingModel
 import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalGlobal
 import BirkarProblem6.StringTheory.BlrScheme
 import BirkarProblem6.StringTheory.WeierstrassSnapperNS
+import BirkarProblem6.StringTheory.WeierstrassResidual3Minimality
