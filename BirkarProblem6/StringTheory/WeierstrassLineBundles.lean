@@ -231,11 +231,9 @@ private lemma appLE_factor_via_specMap {X : Scheme.{0}} {R₁ R₂ : Type} [Comm
     (f : Spec (CommRingCat.of R₁) ⟶ X) [IsOpenImmersion f]
     (ψ : R₁ →+* R₂)
     (g : Spec (CommRingCat.of R₂) ⟶ X) (hfac : Spec.map (CommRingCat.ofHom ψ) ≫ f = g)
-    {U : X.Opens} (hU : f.opensRange = U)
-    (ht : (⊤ : (Spec (CommRingCat.of R₂)).Opens) ≤ g ⁻¹ᵁ U) (s : Γ(X, U)) :
-    (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom.hom ((g.appLE U ⊤ ht).hom s) =
-      ψ ((openImmersionSecIso f).hom.hom (sectionRestrict X hU.le s)) := by
-  subst hU
+    (ht : (⊤ : (Spec (CommRingCat.of R₂)).Opens) ≤ g ⁻¹ᵁ f.opensRange) (s : Γ(X, f.opensRange)) :
+    (Scheme.ΓSpecIso (CommRingCat.of R₂)).hom.hom ((g.appLE f.opensRange ⊤ ht).hom s) =
+      ψ ((openImmersionSecIso f).hom.hom s) := by
   have htop_f : (⊤ : (Spec (CommRingCat.of R₁)).Opens) ≤ f ⁻¹ᵁ f.opensRange :=
     openImmersion_top_le f rfl
   have hc := Scheme.Hom.appLE_comp_appLE (Spec.map (CommRingCat.ofHom ψ)) f
@@ -250,7 +248,7 @@ private lemma appLE_factor_via_specMap {X : Scheme.{0}} {R₁ R₂ : Type} [Comm
       Category.assoc]
   have hstep := congrArg (fun m => m.hom s) hfact
   simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hstep
-  rw [hstep, sectionRestrict_refl]
+  exact hstep
 
 /-- Checking equality of sections on `V` after pulling back along an open immersion `f` whose
 range equals `V`. -/
@@ -1238,8 +1236,7 @@ theorem secUOnDiv_transition (i j : Fin 3) :
       congrArg (fun φ => φ.hom (secUOnDiv k hf hg j))
         ((secLocMap k hf hg i r).map_appLE htopV (homOfLE hleR).op)
     have hstep := appLE_factor_via_specMap (secLocMap k hf hg j (secH k f g j)) ψ
-      (secLocMap k hf hg i r) hfac_j rfl htop2 (secUOnDiv k hf hg j)
-    rw [sectionRestrict_refl] at hstep
+      (secLocMap k hf hg i r) hfac_j htop2 (secUOnDiv k hf hg j)
     exact (congrArg (Scheme.ΓSpecIso R_r).hom.hom hr1).trans
       (hstep.trans ((congrArg ψ (openImmersionSecIso_hom_inv_apply
         (secLocMap k hf hg j (secH k f g j))
