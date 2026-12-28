@@ -2373,3 +2373,77 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassSnapperNS.weierstrassShiodaTatePairing_left_injective
 #print axioms BirkarProblem6.StringTheory.WeierstrassSnapperNS.weierstrassSnapperSectionFibreFacts
 #print axioms BirkarProblem6.StringTheory.WeierstrassSnapperNS.weierstrassSnapper_demarking_chain
+
+-- StringTheory.WeierstrassResidual3Minimality (ROI #1 / T4)
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_p0_ne_p1
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3NonSigmaPt_pi
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3NonSigmaPt_not_mem_sigma
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hdeg_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hsec'_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hsecond_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_forced_fibre_eq
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_forced_kB_and_sig_eq
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_shiodaTate_forced_base_fibre
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_non_one_b_polar_ne_one
+
+-- Rules.WeierstrassMultStratification (ROI #2 / T3-c)
+#print axioms BirkarProblem6.Rules.MultStratification.multProjLocus_eq_zeroLocus_homogIdeal
+#print axioms BirkarProblem6.Rules.MultStratification.isClosed_multProjLocus
+#print axioms BirkarProblem6.Rules.MultStratification.isClosed_multBaseClosed
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_isOpen
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseClosed_anti
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_mono
+#print axioms BirkarProblem6.Rules.MultStratification.isLocallyClosed_multStratum
+#print axioms BirkarProblem6.Rules.MultStratification.multStratum_disjoint
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_preimage_le
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_preimage_eq
+#print axioms BirkarProblem6.Rules.MultStratification.multBaseOpens_baseChange_closed
+#print axioms BirkarProblem6.Rules.MultStratification.mvHasseDeriv_of_eq_degree
+#print axioms BirkarProblem6.Rules.MultStratification.not_mem_multBaseClosed_of_coeff_not_mem
+#print axioms BirkarProblem6.Rules.MultStratification.mem_multStratum_of_coeff_not_mem
+#print axioms BirkarProblem6.Rules.MultStratification.multLctLowerBound_pos
+#print axioms BirkarProblem6.Rules.MultStratification.multLctLowerBound_anti
+#print axioms BirkarProblem6.Rules.MultStratification.bounded_family_mult_vs_collision
+#print axioms BirkarProblem6.Rules.MultStratification.bounded_eight_uniform_636
+
+-- Rules.WeierstrassNodalSLC (ROI #3 / T3-b)
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalV_sq
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalNormHom_u
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalNormHom_v
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_birational_relation
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_X_isIntegral
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_normal_form
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalNormHom_injective
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalCubicRing_isDomain
+#print axioms BirkarProblem6.Rules.NodalSLC.poly_decomp_u_t
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_mem_range_iff_eval_eq
+#print axioms BirkarProblem6.Rules.NodalSLC.mem_nodalConductor_iff
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalConductor_map_eq
+#print axioms BirkarProblem6.Rules.NodalSLC.nodalPreimageEquiv
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_pullback_du
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_diff_partial_fraction
+#print axioms BirkarProblem6.Rules.NodalSLC.nodal_residue_sum_zero
+#print axioms BirkarProblem6.Rules.NodalSLC.nonMinimal_four_six_pullback_orders
+
+-- StringTheory.ScalarDiscConverseRatFunc (ROI #4 / T2-b RatFunc)
+#print axioms BirkarProblem6.StringTheory.fracRingDerivation
+#print axioms BirkarProblem6.StringTheory.fracRingDerivation_div
+#print axioms BirkarProblem6.StringTheory.fracRingDerivation_algebraMap
+#print axioms BirkarProblem6.StringTheory.ratFuncDeriv
+#print axioms BirkarProblem6.StringTheory.ratFuncDeriv_div
+#print axioms BirkarProblem6.StringTheory.ratFuncDeriv_eq_zero_iff_exists_C
+#print axioms BirkarProblem6.StringTheory.ratFuncDiscDerivation
+#print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_ratFunc
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_ratFunc
+
+-- StringTheory.WeierstrassModuliAndHigherDim (ROI #5 / Tier 4)
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.wDisc_scale
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrassJ_scale
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrassJ_eq_iff_isomorphic
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrassJ_surjective
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_stabilizer_generic
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_stabilizer_j1728
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_stabilizer_j0
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_dc_ample_all_dim
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.birkar_jet_obstruction_all_dim
+#print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.non_one_b_jet_rank_comparison
