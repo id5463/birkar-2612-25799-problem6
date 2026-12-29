@@ -1,13 +1,13 @@
 BirkarProblem6
 Copyright (c) 2026 id5463
 
-Original project contributions are provided under MIT + NO CLAUDE License
-(MITNC-1.0); see LICENSE. The canonical license text and identifier are from
-https://github.com/the-shop/mitnc (MITNC-1.0).
+This repository is licensed under the Apache License, Version 2.0
+(SPDX-License-Identifier: Apache-2.0). Copyright (c) 2026 id5463. The full
+license text is LICENSE (identical to LICENSES/Apache-2.0.txt).
 
 Third-party components retain their original licenses and notices. Inclusion,
-porting, citation, or linking does not relicense those upstream works under
-MITNC-1.0.
+porting, citation, or linking does not alter those upstream works' original
+licenses.
 
 This repository uses or adapts material from:
 
@@ -60,12 +60,10 @@ upstream copyright and license (Apache License 2.0):
 
 This ported file is licensed under the Apache License, Version 2.0 (the full
 license text is provided in LICENSES/Apache-2.0.txt and is also available at
-http://www.apache.org/licenses/LICENSE-2.0). It is not relicensed under
-MITNC-1.0. The repository's MITNC-1.0 license applies only to original project
-contributions of this repository; this ported file, and any other files or
-portions containing upstream Apache-2.0 code that carry an upstream license
-notice, retain their respective upstream Apache-2.0 licenses and copyright
-notices.
+http://www.apache.org/licenses/LICENSE-2.0). This ported file, and any other
+files or portions containing upstream Apache-2.0 code that carry an upstream
+license notice, retain their respective upstream Apache-2.0 licenses and
+copyright notices.
 
 Additional third-party notice: OpenAI math Seesaw bundle port (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -105,10 +103,8 @@ are unchanged.
     lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean
     lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/StructurePullback.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/StructurePullback.lean
 
-These 20 ported files remain licensed under the Apache License, Version 2.0
-and are NOT relicensed under MITNC-1.0. The repository MITNC-1.0 license applies
-only to original project contributions of this repository. Full Apache-2.0 text
-is provided in LICENSES/Apache-2.0.txt.
+These 20 ported files are licensed under the Apache License, Version 2.0.
+Full Apache-2.0 text is provided in LICENSES/Apache-2.0.txt.
 
 Additional third-party notice: OpenAI math IdealCoefficientBaseChange bundle port (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -152,10 +148,7 @@ carries a provenance header recording its exact source commit and license.
 
 These 11 ported files are licensed under the Apache License, Version 2.0 (the
 full license text is provided in LICENSES/Apache-2.0.txt and is also available
-at http://www.apache.org/licenses/LICENSE-2.0). They are not relicensed under
-MITNC-1.0: these ported files retain the Apache-2.0 license, while the
-repository's MITNC-1.0 license applies only to original project contributions
-of this repository.
+at http://www.apache.org/licenses/LICENSE-2.0).
 
 Additional third-party notice: PaperLib NeronSeveri and OpenAI math IntersectionTheory port (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -182,8 +175,8 @@ and `TauCeti.LeftNumericalQuotient` are replaced by self-contained `leftRadical`
 `LeftNumericalQuotient`; `LineBundle.inter`/`degree` Euler-characteristic formulas are
 ported with surface additivity packaged as an explicit structure field, proved for
 Euler-characteristic surface models, and bridged to Aglib's curve line-bundle degree.
-These files and portions are licensed under Apache-2.0 and are not relicensed under
-MITNC-1.0. Full Apache-2.0 text is provided in LICENSES/Apache-2.0.txt.
+These files and portions are licensed under Apache-2.0. Full Apache-2.0 text
+is provided in LICENSES/Apache-2.0.txt.
 
 Additional third-party notice: AxiomMath/MMP adjunction and Kodaira/Serre-duality ports (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -209,9 +202,7 @@ to Mathlib `v4.34.1` and Aglib `4f65be4eafa8964bd1f7a83682e99aa8165bd418` using
 Aglib's canonical, purity, cohomology, and Serre-duality APIs in place of upstream
 `AxiomMath/Stacks` and Hodge-theoretic machinery. Exact correspondences, weakened or
 changed hypotheses, and proof deviations are documented in each module's docstring,
-and attribution headers appear at the top of both files. The Apache-2.0 upstream
-portions are not relicensed under MITNC-1.0; MITNC-1.0 applies only to original
-project contributions of this repository.
+and attribution headers appear at the top of both files.
 
 Additionally, the complete 265-file transitive pure-Mathlib closure of
 `OAI.NumberTheory.ExtendedRiemannHypothesis.Price.*` (all 60/60 modules, including
@@ -221,4 +212,4 @@ vendored verbatim (import paths rewritten to `BirkarProblem6.Vendor.OAI.*` only)
 `BirkarProblem6/Vendor/OAI/NumberTheory/` from `openai/math` commit
 `25d68c071b4859f800ddbe07a3d51f37830104d2` (Apache License 2.0, Copyright (c)
 2026 OpenAI). All upstream Apache-2.0 files retain their original license and
-are not relicensed under MITNC-1.0.
+notices.
