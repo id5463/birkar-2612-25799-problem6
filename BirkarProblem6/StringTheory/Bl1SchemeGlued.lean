@@ -306,7 +306,7 @@ theorem blCoord_isUnit_of_inverted (k : Type) [CommRing k] (i j : Fin 4) (r : Fi
 theorem blSub_elem_isUnit (k : Type) [CommRing k] (i j : Fin 4) :
     IsUnit (blSub k i j (blElem k j i)) := by
   unfold blElem
-  rw [(blSub k i j).map_mul]
+  erw [map_mul (blSub k i j)]
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase i
     · simp [blBaseFac, hb]
@@ -377,7 +377,7 @@ private theorem blPhi_comp_coord_general {k : Type} [CommRing k] {B : Type} [Com
         · have hsneg : blChg i j r s < 0 := lt_of_not_ge hsn
           have hus := hux s (Or.inl (blChg_neg_only i j r s hsneg))
           rw [intPow_eq_zpow hus, intPow_eq_zpow hus, ← Units.val_pow_eq_pow_val,
-            ← zpow_natCast, ← zpow_mul, Int.toNat_of_nonneg he_nn, mul_comm]
+            ← zpow_natCast, ← zpow_mul, Int.toNat_of_nonneg he_nn, mul_comm (blChg i j r s) e]
       rw [hpow 0, hpow 1]
     · have hneg : e < 0 := lt_of_not_ge he_nn
       have hinv := he hneg
@@ -556,7 +556,7 @@ theorem blGlueSpec_hunit_e (k : Type) [CommRing k] (i j l : Fin 4) :
         exact intPow_isUnit hu _
     exact (hpow_u 0).mul (hpow_u 1)
   unfold blElem
-  rw [map_mul, (blPhi k i j).map_mul, map_mul]
+  erw [map_mul, map_mul (blPhi k i j), map_mul]
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase l
     · simp [blBaseFac, hb]
@@ -705,19 +705,22 @@ abbrev blGlue (k : Type) [CommRing k] : Scheme.GlueData.{0} :=
 /-- **The scheme `Bl_1 ℙ² = 𝔽₁` over `k`**, glued from the four affine charts of `blGlue`. -/
 abbrev bl1Scheme (k : Type) [CommRing k] : Scheme.{0} := (blGlue k).glued
 
-private lemma bl_glueData_ι_isOpenImmersion (D : Scheme.GlueData.{0}) (p : D.J) :
-    IsOpenImmersion (D.ι p) := inferInstance
+private theorem affineGlue_mem_range_ι_iff (S : AffineGlueSpec)
+    (hcocycle : ∀ i j k : S.J, ∀ r : S.R i,
+      S.tripleTrans i j k (S.tripleTrans j k i
+        (S.tripleTrans k i j (algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r))) =
+      algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r)
+    (p q : S.J) (y : PrimeSpectrum (S.R q)) :
+    (S.toGlueData hcocycle).ι q y ∈ Set.range ((S.toGlueData hcocycle).ι p) ↔
+      S.e q p ∉ y.asIdeal :=
+  S.mem_opensRange_ι_iff hcocycle p q y
 
 /-- **Chart membership criterion for `Bl_1 ℙ²`**: a point `y` of chart `q` lies in chart `p` iff
 the overlap generator `blElem k q p` does not vanish at `y`. -/
 theorem bl_mem_opensRange_ι_iff (k : Type) [CommRing k] (p q : Fin 4)
     (y : PrimeSpectrum (MvPolynomial (Fin 2) k)) :
-    haveI : IsOpenImmersion ((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k) |>.ι p) :=
-      bl_glueData_ι_isOpenImmersion ((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k)) p
-    ((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k)).ι q y ∈
-      (((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k)).ι p).opensRange ↔
-      blElem k q p ∉ y.asIdeal :=
-  (blGlueSpec k).mem_opensRange_ι_iff (blGlueSpec_hcocycle k) p q y
+    (blGlue k).ι q y ∈ Set.range ((blGlue k).ι p) ↔ blElem k q p ∉ y.asIdeal :=
+  affineGlue_mem_range_ι_iff (blGlueSpec k) (blGlueSpec_hcocycle k) p q y
 
 /-! ## 3. Blowdown compatibility on overlaps -/
 
@@ -791,7 +794,7 @@ private theorem blBlowdown_coord_compat (k : Type) [CommRing k] (i j : Fin 4) (r
       (fun s hs => blInvX_mul k a b s (hs.elim id blInverted_symm))
       (fun r' => blPhi_algebraMap_X k a b r')
       e₀ e₁ (fun h => absurd he0 (not_le.mpr h)) (fun h => absurd he1 (not_le.mpr h))
-    rw [← (blPhi k a b).map_pow, ← (blPhi k a b).map_pow, ← (blPhi k a b).map_mul]
+    erw [← map_pow (blPhi k a b), ← map_pow (blPhi k a b), ← map_mul (blPhi k a b)]
     rw [show algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k b a)) (MvPolynomial.X 0) ^ e₀.toNat *
         algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k b a)) (MvPolynomial.X 1) ^ e₁.toNat =
         blXPow k b a 0 e₀ * blXPow k b a 1 e₁ from by
@@ -1237,7 +1240,8 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
       have hconst : ((MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ e 2) =
           1 + MvPolynomial.X 2 * (∑ j ∈ Finset.range (e 2),
             (MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ j) := by
-        induction e 2 with
+        generalize hn : e 2 = n
+        induction n with
         | zero => simp
         | succ n ih =>
           rw [pow_succ _ n, ih, Finset.sum_range_succ]
@@ -1272,14 +1276,14 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
       by_cases hc : e 0 = d 0 ∧ e 1 = d 1
       · rw [if_pos (heq_iff.mpr hc), if_pos hc]
       · rw [if_neg (fun heq => hc (heq_iff.mp heq)), if_neg hc]
-    rw [show F = ∑ e ∈ F.support, MvPolynomial.monomial e (F.coeff e) from
-      (MvPolynomial.support_sum_monomial_coeff F).symm, map_sum, MvPolynomial.coeff_sum]
+    conv_lhs =>
+      rw [show F = ∑ e ∈ F.support, MvPolynomial.monomial e (F.coeff e) from
+        (MvPolynomial.support_sum_monomial_coeff F).symm, map_sum, MvPolynomial.coeff_sum]
     have hsum : ∑ e ∈ F.support, (shiftAtPoint p0 (MvPolynomial.monomial e (F.coeff e))).coeff d =
         ∑ e ∈ F.support, if e 0 = d 0 ∧ e 1 = d 1 then F.coeff e else 0 :=
       Finset.sum_congr rfl hcoeff_term
     rw [hsum]
     let target := d + Finsupp.single 2 (D - (d 0 + d 1))
-    rw [← MvPolynomial.coeff_sum, ← MvPolynomial.support_sum_monomial_coeff F]
     by_cases hle : d 0 + d 1 ≤ D
     · have huniq : ∀ e ∈ F.support, (e 0 = d 0 ∧ e 1 = d 1) → e = target := by
         intro e he ⟨h0, h1⟩
