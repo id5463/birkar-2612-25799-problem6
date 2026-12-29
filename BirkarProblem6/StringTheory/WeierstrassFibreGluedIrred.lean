@@ -249,24 +249,24 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
       algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1) := by
     have h0 := congrArg φ21 hmul2
     rw [map_mul, map_one, hφ21_X0] at h0
-    calc φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)))
-        = φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) *
-            (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) *
+    calc φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K))
+        = φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) *
+            (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) *
               algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1)) := by rw [hmul1, mul_one]
-      _ = (φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) *
-            IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) *
+      _ = (φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) *
+            IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)) *
             algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1) := by ring
       _ = algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1) := by rw [h0, one_mul]
-  have hφ12_inv : φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) =
+  have hφ12_inv : φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)) =
       algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) := by
     have h0 := congrArg φ12 hmul1
     rw [map_mul, map_one, hφ12_X1] at h0
-    calc φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)))
-        = φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) *
-            (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
+    calc φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K))
+        = φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)) *
+            (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K) *
               algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0)) := by rw [hmul2, mul_one]
-      _ = (φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) *
-            IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) *
+      _ = (φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)) *
+            IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) *
             algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) := by ring
       _ = algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) := by rw [h0, one_mul]
   have h12_21 : φ21.comp φ12 = RingHom.id L1 := by

@@ -194,13 +194,15 @@ theorem affineGlue_restrict_left (i j : S.J)
     (affineGlue_opensRange_f_comp_ι S hcocycle i j)
     (algebraMap (S.R i) (Localization.Away (S.e i j))) (D.ι i) rfl
     (affineGlueCover S hcocycle i) rfl inf_le_left s
-  have hmap_id : (D.glued.presheaf.map (Iso.refl (Scheme.Hom.opensRange (D.ι i))).hom.op).hom s = s := by
-    rw [Iso.refl_hom, CategoryTheory.op_id, D.glued.presheaf.map_id]; rfl
+  have hmap_id : (D.glued.presheaf.mapIso
+      (eqToIso (rfl : (D.ι i).opensRange = affineGlueCover S hcocycle i)).op).hom.hom s = s := by
+    change (D.glued.presheaf.map (eqToHom (rfl : affineGlueCover S hcocycle i = (D.ι i).opensRange)).op).hom s = s
+    rw [show eqToHom (rfl : affineGlueCover S hcocycle i = (D.ι i).opensRange) = 𝟙 _ from rfl,
+      CategoryTheory.op_id, D.glued.presheaf.map_id]; rfl
+  simp only [affineGlueOverlapAppIso, affineGlueChartAppIso, Iso.trans_hom,
+    CommRingCat.hom_comp, RingHom.comp_apply, Iso.inv_hom_id_apply, Category.assoc] at h ⊢
   rw [hmap_id] at h
-  simpa only [affineGlueOverlapAppIso, affineGlueChartAppIso, Iso.trans_hom,
-    CommRingCat.hom_comp, RingHom.comp_apply, Functor.mapIso_hom, eqToIso_refl,
-    CategoryTheory.Iso.op_hom, eqToIso.hom,
-    Iso.inv_hom_id_apply, Category.assoc] using h
+  exact h
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -226,13 +228,15 @@ theorem affineGlue_restrict_right (i j : S.J)
     (affineGlue_opensRange_f_comp_ι S hcocycle i j)
     ((S.φ i j).comp (algebraMap (S.R j) (Localization.Away (S.e j i)))) (D.ι j) hfac
     (affineGlueCover S hcocycle j) rfl inf_le_right s
-  have hmap_id : (D.glued.presheaf.map (Iso.refl (Scheme.Hom.opensRange (D.ι j))).hom.op).hom s = s := by
-    rw [Iso.refl_hom, CategoryTheory.op_id, D.glued.presheaf.map_id]; rfl
+  have hmap_id : (D.glued.presheaf.mapIso
+      (eqToIso (rfl : (D.ι j).opensRange = affineGlueCover S hcocycle j)).op).hom.hom s = s := by
+    change (D.glued.presheaf.map (eqToHom (rfl : affineGlueCover S hcocycle j = (D.ι j).opensRange)).op).hom s = s
+    rw [show eqToHom (rfl : affineGlueCover S hcocycle j = (D.ι j).opensRange) = 𝟙 _ from rfl,
+      CategoryTheory.op_id, D.glued.presheaf.map_id]; rfl
+  simp only [affineGlueOverlapAppIso, affineGlueChartAppIso, Iso.trans_hom,
+    CommRingCat.hom_comp, RingHom.comp_apply, Iso.inv_hom_id_apply, Category.assoc] at h ⊢
   rw [hmap_id] at h
-  simpa only [affineGlueOverlapAppIso, affineGlueChartAppIso, Iso.trans_hom,
-    CommRingCat.hom_comp, RingHom.comp_apply, Functor.mapIso_hom, eqToIso_refl,
-    CategoryTheory.Iso.op_hom, eqToIso.hom,
-    Iso.inv_hom_id_apply, Category.assoc] using h
+  exact h
 
 end AffineGlueSections
 
@@ -1338,8 +1342,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                       (Localization.Away (p1x1Elem k p p0)) (MvPolynomial.X r)) = 1 := by
                   rw [← map_mul, p1x1InvX_mul k p p0 r hp0, map_one]
                 rw [hphiX] at hinv_t
-                exact eq_of_mul_eq_one (by rw [mul_comm]; exact hinv_t)
-                  (by rw [mul_comm]; exact hinv_p)
+                exact left_inv_eq_right_inv hinv_t (by rw [mul_comm]; exact hinv_p)
               · have hp0 : p r = p0 r := by
                   have h1 : (p r).val < 2 := (p r).isLt
                   have h2 : (q r).val < 2 := (q r).isLt
@@ -1752,6 +1755,7 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
     have hV := congrArg (sectionRestrict (S.toGlueData hc).glued (le_inf hp hq)) hpair
     simp only [map_mul, UnitCocycle.transitionOn,
       Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe] at hV ⊢
+    dsimp only [S, hc, p1x1Base] at hV ⊢
     exact hV
   have huniq : ∀ (s t : c.Sections ⊤), chartFun s ![0, 0] = chartFun t ![0, 0] → s = t := by
     intro s t h0
