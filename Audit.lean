@@ -2495,3 +2495,62 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassH0_eq_one
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.twistClassHom_p2_injective
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassPicHom_injective
+
+-- Ports.Gln.FibreSections.TwoTermComplex (gln Definitions/CechCohomology/CoherentBaseChange.lean)
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.CoherentBaseChange.TwoTermComplex.fibreH0
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.CoherentBaseChange.TwoTermComplex.fibreH1
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.CoherentBaseChange.TwoTermComplex.chi
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.CoherentBaseChange.TwoTermComplex.kerBaseChangeHom_apply_coe
+
+-- Ports.Gln.FibreSections.ResidueUpperSemicontinuity (fibre h0 upper semicontinuity, algebraic core)
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.fibreDim
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.baseChangeCokerEquiv
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.fibreDim_le_card
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.exists_family_card_eq
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.isClosed_setOf_le_fibreDim
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.isOpen_setOf_lt_fibreDim
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.fibreH0_add_finrank
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.isClosed_setOf_le_fibreH0
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.H0Semicontinuity.isOpen_setOf_lt_fibreH0
+
+-- Ports.Gln.FibreSections.ResidueSurjectiveLocusOpen
+#print axioms BirkarProblem6.Ports.Gln.FibreSections.isOpen_setOf_surjective_baseChange_residueField
+
+-- Ports.Gln.FibreSections.TwoChartCech (two-chart Cech structure)
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Sections.cechDiff_apply
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Sections.mem_H0_iff
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Cover.lineBundle_r0_apply
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Cover.lineBundle_r1_apply
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Cover.mem_H0_lineBundle_iff
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Cover.mem_H0_structureSheaf_iff
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.kerBaseChangeHom_apply_coe
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.kerMapBaseChange
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Sections.mem_H0_ofSubmodules_iff
+
+-- Ports.Gln.FibreSections.FiniteH1 (H1 finiteness on a two-chart Cech cover)
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.ChartFinite.restrict_pow_mul_pow_of_mul_eq_one
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.ChartFinite.W_eq_top
+#print axioms BirkarProblem6.Ports.Gln.TwoChartCech.Sections.finite_H1_of_chartFinite
+
+-- Ports.Gln.FibreSections.TwoAffineOpenCover
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.algebraMap_algebraOfHom
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.cover_A0
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.res_res
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.restrict_mem_H0
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.toH0_apply_coe
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.isAffineHom_fst
+
+-- Ports.Gln.FibreSections.TwoChartCechSections
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.isScalarTower_sections
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.restrictSections_apply
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.sectionsOf_M0
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.sectionsOf_r0_apply
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.sectionsOf_r1_apply
+
+-- Ports.Gln.FibreSections.GlobalSectionsH0 (Gamma(M, top) = two-chart Cech H0)
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.moduleRes_moduleRes
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.iSup_U2
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.sectionsToH0_injective
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.sectionsToH0_surjective
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.exists_linearEquiv
+#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.exists_linearEquiv_sectionsOf_H0

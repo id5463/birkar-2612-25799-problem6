@@ -149,3 +149,11 @@ import BirkarProblem6.StringTheory.WeierstrassModuliAndHigherDim
 import BirkarProblem6.StringTheory.WeierstrassLineBundles
 import BirkarProblem6.StringTheory.WeierstrassAffPoleBound
 import BirkarProblem6.StringTheory.WeierstrassPushforwardIso
+import BirkarProblem6.Ports.Gln.FibreSections.TwoTermComplex
+import BirkarProblem6.Ports.Gln.FibreSections.ResidueUpperSemicontinuity
+import BirkarProblem6.Ports.Gln.FibreSections.ResidueSurjectiveLocusOpen
+import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCech
+import BirkarProblem6.Ports.Gln.FibreSections.FiniteH1
+import BirkarProblem6.Ports.Gln.FibreSections.TwoAffineOpenCover
+import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCechSections
+import BirkarProblem6.Ports.Gln.FibreSections.GlobalSectionsH0
