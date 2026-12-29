@@ -382,13 +382,13 @@ private def planeCurveSmoothOmega (P : MvPolynomial (Fin 2) R) (j : Fin 2) :
   let A := planeCurveQuot P
   let f : A := planeCurveJac P j
   let S := Localization.Away f
-  let u : S := IsLocalization.Away.invSelf f
+  let u : S := IsLocalization.Away.invSelf (S := S) f
   if j = 1 then
     u • KaehlerDifferential.D R S
       (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (0 : Fin 2))))
   else
-    (-u : S) • KaehlerDifferential.D R S
-      (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2))))
+    -(u • KaehlerDifferential.D R S
+      (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2)))))
 
 set_option maxHeartbeats 1600000 in
 /-- Bijectivity of `r ↦ r • planeCurveSmoothOmega P j`, kept as a theorem so its proof stays
@@ -445,14 +445,17 @@ private theorem planeCurveSmooth_kaehlerEquiv_bijective (P : MvPolynomial (Fin 2
               mul_smul _ _ _
         _ = u • ((-φ (MvPolynomial.pderiv 1 P)) • KaehlerDifferential.D R S (φ (MvPolynomial.X 1))) := by
               rw [h1]
-        _ = φ (MvPolynomial.pderiv 1 P) • ((-u) • KaehlerDifferential.D R S (φ (MvPolynomial.X 1))) := by
-              rw [smul_smul, smul_smul]; congr 1; ring
+        _ = -(φ (MvPolynomial.pderiv 1 P) • (u • KaehlerDifferential.D R S (φ (MvPolynomial.X 1)))) := by
+              rw [neg_smul, smul_neg, smul_comm]
+        _ = φ (MvPolynomial.pderiv 1 P) • (-(u • KaehlerDifferential.D R S (φ (MvPolynomial.X 1)))) :=
+              (smul_neg _ _).symm
     · simp only [ω, planeCurveSmoothOmega, if_pos rfl, smul_smul]
       rw [huf, one_smul]
   have hd_X1 : KaehlerDifferential.D R S (φ (MvPolynomial.X 1)) = (-φ (MvPolynomial.pderiv 0 P)) • ω := by
     fin_cases j
-    · simp only [ω, planeCurveSmoothOmega, if_neg (by decide : (0 : Fin 2) ≠ 1), smul_smul]
-      rw [mul_neg, neg_mul, neg_neg, huf, one_smul]
+    · simp only [ω, planeCurveSmoothOmega, if_neg (by decide : (0 : Fin 2) ≠ 1), smul_neg,
+        neg_smul, neg_neg, smul_smul]
+      rw [huf, one_smul]
     · simp only [ω, planeCurveSmoothOmega, if_pos rfl]
       have h1 : φ (MvPolynomial.pderiv 1 P) • KaehlerDifferential.D R S (φ (MvPolynomial.X 1)) =
           (-φ (MvPolynomial.pderiv 0 P)) • KaehlerDifferential.D R S (φ (MvPolynomial.X 0)) := by
@@ -468,9 +471,9 @@ private theorem planeCurveSmooth_kaehlerEquiv_bijective (P : MvPolynomial (Fin 2
               smul_comm _ _ _
   have hD_ω : D_S.liftKaehlerDifferential ω = 1 := by
     fin_cases j
-    · simp only [ω, planeCurveSmoothOmega, if_neg (by decide : (0 : Fin 2) ≠ 1), map_smul,
+    · simp only [ω, planeCurveSmoothOmega, if_neg (by decide : (0 : Fin 2) ≠ 1), map_neg, map_smul,
         Derivation.liftKaehlerDifferential_comp_D, hD_X1, smul_eq_mul]
-      rw [mul_neg, neg_mul, neg_neg, mul_comm, huf]
+      rw [mul_neg, neg_neg, mul_comm, huf]
     · simp only [ω, planeCurveSmoothOmega, if_pos rfl, map_smul,
         Derivation.liftKaehlerDifferential_comp_D, hD_X0, smul_eq_mul]
       rw [mul_comm, huf]
@@ -548,11 +551,11 @@ theorem planeCurveSmooth_kaehlerEquiv_one (P : MvPolynomial (Fin 2) R) (j : Fin 
     let S := Localization.Away f
     planeCurveSmooth_kaehlerEquiv P j 1 =
       if j = 1 then
-        (IsLocalization.Away.invSelf f : S) • KaehlerDifferential.D R S
+        IsLocalization.Away.invSelf (S := S) f • KaehlerDifferential.D R S
           (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (0 : Fin 2))))
       else
-        (-(IsLocalization.Away.invSelf f : S)) • KaehlerDifferential.D R S
-          (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2)))) := by
+        -(IsLocalization.Away.invSelf (S := S) f • KaehlerDifferential.D R S
+          (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2))))) := by
   dsimp only [planeCurveSmooth_kaehlerEquiv, LinearEquiv.ofBijective_apply,
     LinearMap.toSpanSingleton_apply, planeCurveSmoothOmega]
   exact one_smul _ _
@@ -885,7 +888,7 @@ private lemma smoothAffSecIso_eq_projSec (W : WeierstrassCurve R) (i : Fin 2) (a
     rw [hmid, Category.assoc, Category.assoc,
       ← Category.assoc (Proj.awayToSection _ _),
       awayToSection_comp_awayι_appLE W (coordinate W 2) (coordinate_mem W 2)]
-    rw [Scheme.ΓSpecIso_naturality_assoc, Iso.inv_hom_id_assoc]
+    rw [Scheme.ΓSpecIso_naturality, Scheme.ΓSpecIso_naturality_assoc, Iso.inv_hom_id_assoc]
   have := ConcreteCategory.congr_hom htotal (toProjectiveChart W a)
   simpa only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom,
     from_toProjectiveChart] using this
@@ -978,8 +981,8 @@ private lemma smoothInfSecIso_eq_projSec (W : WeierstrassCurve R) (a : infinityE
     rw [hmid, Category.assoc, Category.assoc, Category.assoc,
       ← Category.assoc (Proj.awayToSection _ _),
       awayToSection_comp_awayι_appLE W (coordinate W 1) (coordinate_mem W 1)]
-    rw [Scheme.ΓSpecIso_naturality_assoc, Scheme.ΓSpecIso_naturality_assoc,
-      Iso.inv_hom_id_assoc]
+    rw [Scheme.ΓSpecIso_naturality, Scheme.ΓSpecIso_naturality_assoc,
+      Scheme.ΓSpecIso_naturality_assoc, Iso.inv_hom_id_assoc]
   have := ConcreteCategory.congr_hom htotal (toInfinityProjectiveChart W (infinityEquationToRing W a))
   have hring : fEq (fromInfinityProjectiveChart W
       (toInfinityProjectiveChart W (infinityEquationToRing W a))) = a := by
@@ -1313,6 +1316,7 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
       simp only [map_sub, map_add, map_mul, map_pow, map_zero, hconst1] at h
       exact h
     have hd0 := congrArg d h0
+    dsimp only [d] at hd0
     rw [map_zero, map_sub, map_add, map_add, map_add, map_add, map_add,
       smoothChart_d_pow2, smoothChart_d_pow3,
       smoothChart_d_cmul, smoothChart_d_cmul, smoothChart_d_cmul, smoothChart_d_cmul,
@@ -1322,11 +1326,11 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
     have hgY_def : gY = 2 * y + cR W.a₁ * x + cR W.a₃ := by
       have h := congrArg φ1 (affineJacobian_one W)
       simp only [map_add, map_mul, map_ofNat, hconst1] at h
-      exact h
+      simpa only [x, y, gY, affX, affY, affineEquationToRing_u, affineEquationToRing_v] using h
     have hgX_def : gX = cR W.a₁ * y - (3 * x ^ 2 + 2 * cR W.a₂ * x + cR W.a₄) := by
       have h := congrArg φ1 (affineJacobian_zero W)
       simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, hconst1] at h
-      exact h
+      simpa only [x, y, gX, affX, affY, affineEquationToRing_u, affineEquationToRing_v] using h
     rw [hgY_def, hgX_def]
     calc (2 * y + cR W.a₁ * x + cR W.a₃) • d y +
             (cR W.a₁ * y - (3 * x ^ 2 + 2 * cR W.a₂ * x + cR W.a₄)) • d x
@@ -1352,10 +1356,13 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
     Ω.val.map (homOfLE hV1).op ((e1 (IsLocalization.Away.invSelf (affineJacobian W 1))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
       (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W))))
-  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul,
-    relativeDifferentialDerivation_restrict,
-    relativeDifferentialDerivation_restrict]
-  simpa only [map_neg, heq_aff (affY W)] using hres
+  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul]
+  rw [← relativeDifferentialDerivation_restrict,
+    ← relativeDifferentialDerivation_restrict]
+  change (r0 (-(e0 (IsLocalization.Away.invSelf (affineJacobian W 0))))) •
+      d (φ0 (affY W)) = uY • d x
+  rw [map_neg, heq_aff (affY W)]
+  exact hres
 
 set_option maxHeartbeats 1600000 in
 private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
@@ -1397,6 +1404,7 @@ private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusSc
     simp only [map_sub, map_add, map_mul, map_pow, map_zero, hconst2] at h
     exact h
   have hd0 := congrArg d h0
+  dsimp only [d] at hd0
   rw [map_zero, map_sub, map_sub, map_sub, map_add, map_add, map_add,
     smoothChart_d_pow3,
     show cR W.a₂ * u ^ 2 * v = cR W.a₂ * (u ^ 2 * v) by ring,
@@ -1414,6 +1422,8 @@ private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusSc
     have h := congrArg φ2 (infinityJacobian_formula W)
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one, hconst2] at h
     exact h
+  change (3 * u ^ 2 + 2 * cR W.a₂ * u * v + cR W.a₄ * v ^ 2 - cR W.a₁ * v) • d u +
+      fv • d v = 0
   rw [hfv_def]
   have hlhs : (3 * u ^ 2 + 2 * cR W.a₂ * u * v + cR W.a₄ * v ^ 2 - cR W.a₁ * v) • d u +
       (cR W.a₂ * u ^ 2 + 2 * cR W.a₄ * u * v + 3 * cR W.a₆ * v ^ 2 -
@@ -1468,7 +1478,7 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
   have hgX_def : gX = cR W.a₁ * y - (3 * x ^ 2 + 2 * cR W.a₂ * x + cR W.a₄) := by
     have h := congrArg φ0 (affineJacobian_zero W)
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, hconst0] at h
-    exact h
+    simpa only [x, y, gX, affX, affY, affineEquationToRing_u, affineEquationToRing_v] using h
   have hfu_id : (3 * u ^ 2 + 2 * cR W.a₂ * u * v + cR W.a₄ * v ^ 2 - cR W.a₁ * v) =
       -(v ^ 2 * gX) := by
     rw [hgX_def]
@@ -1476,6 +1486,7 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
       -(3 * (x * v + u) + 2 * cR W.a₂ * v) * hxv + cR W.a₁ * v * hyv
   have hdv : d v = -(v ^ 2 • d y) := by
     have hd1 : d (y * v) = d 1 := congrArg d hyv
+    dsimp only [d] at hd1
     rw [(relativeDifferentialDerivation (smoothLocusStructureMap W)).d_mul,
       (relativeDifferentialDerivation (smoothLocusStructureMap W)).d_one] at hd1
     have hmul := congrArg (v • ·) hd1
@@ -1504,7 +1515,7 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
     change r2 (e2 (algebraMap (infinityEquationRing W) (infinitySmoothRing W) (infinityJacobian W))) *
       r2 (e2 (IsLocalization.Away.invSelf (infinityJacobian W))) = 1
     rw [← map_mul, ← map_mul, IsLocalization.Away.mul_invSelf, map_one, map_one]
-  have hmul := congrArg (uX * uV • ·) hdiv
+  have hmul := congrArg ((uX * uV) • ·) hdiv
   rw [smul_zero, smul_add, smul_neg, smul_neg, smul_smul, smul_smul] at hmul
   have h3 : uX * uV * gX = uV := by
     calc uX * uV * gX = uV * (gX * uX) := by ring
@@ -1524,10 +1535,12 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
     Ω.val.map (homOfLE hVinf).op ((e2 (IsLocalization.Away.invSelf (infinityJacobian W))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
       (e2 (algebraMap (infinityEquationRing W) (infinitySmoothRing W) (infinityEquationU W))))
-  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul,
-    relativeDifferentialDerivation_restrict,
-    relativeDifferentialDerivation_restrict]
-  simpa only [map_neg] using hres
+  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul]
+  rw [← relativeDifferentialDerivation_restrict,
+    ← relativeDifferentialDerivation_restrict]
+  change (r0 (-(e0 (IsLocalization.Away.invSelf (affineJacobian W 0))))) • d y = uV • d u
+  rw [map_neg]
+  exact hres
 
 set_option maxHeartbeats 1600000 in
 private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
@@ -1577,6 +1590,7 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
   have hinf_eq : fu • d u + fv • d v = 0 := smoothChart_hinf_diff W hVinf
   have hdu : d u = x • d v + v • d x := by
     have h : d (x * v) = d u := congrArg d hxv
+    dsimp only [d] at h
     rw [(relativeDifferentialDerivation (smoothLocusStructureMap W)).d_mul] at h
     exact h.symm
   have hfv_dv : fv • d v = -(fu • d u) := eq_neg_of_add_eq_zero_right hinf_eq
@@ -1606,7 +1620,7 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     have hgY_def : gY = 2 * y + cR W.a₁ * x + cR W.a₃ := by
       have h := congrArg φ1 (affineJacobian_one W)
       simp only [map_add, map_mul, map_ofNat, hconst1] at h
-      exact h
+      simpa only [x, y, gY, affX, affY, affineEquationToRing_u, affineEquationToRing_v] using h
     rw [hfv_def, hgY_def]
     linear_combination 3 * hrel2 - 2 * v * hyv - cR W.a₁ * v * hxv
   rw [heuler] at hstep
@@ -1643,9 +1657,9 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     Ω.val.map (homOfLE hVinf).op ((e2 (IsLocalization.Away.invSelf (infinityJacobian W))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
       (e2 (algebraMap (infinityEquationRing W) (infinitySmoothRing W) (infinityEquationU W))))
-  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul,
-    relativeDifferentialDerivation_restrict,
-    relativeDifferentialDerivation_restrict]
+  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul]
+  rw [← relativeDifferentialDerivation_restrict,
+    ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
 /-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
@@ -1850,7 +1864,7 @@ private theorem planeCurveSmooth_kaehlerEquiv_transport {A_chart : Type u} [Comm
   rw [map_one, planeCurveSmooth_kaehlerEquiv_one P k]
   split_ifs with hk
   · simp only [map_smul, KaehlerDifferential.map_D, hinv_map, hcoord_map]
-  · simp only [map_smul, map_neg, KaehlerDifferential.map_D, hinv_map, hcoord_map]
+  · simp only [map_neg, map_smul, KaehlerDifferential.map_D, hinv_map, hcoord_map, neg_smul]
 
 /-- Helper: given a chart `j : Spec S ⟶ smoothLocusScheme W` over `Spec R` with
 `j ≫ smoothLocusStructureMap W = Spec.map σ` and an `S`-linear equivalence
@@ -1910,6 +1924,7 @@ private theorem isIso_restrict_of_kaehlerEquiv {S : Type u} [CommRing S] [Algebr
         _ = r0 • (tilde (CommRingCat.KaehlerDifferential σ)).val.map
               (homOfLE (le_top : U.unop ≤ ⊤)).op (φ.val.app (op ⊤) oneTop) := by
             rw [← hnat]
+            exact congrArg (fun x => r0 • φ.val.app U x) hone.symm
     rw [h1 θ, h1 η.hom, hgen]
     have hη := ConcreteCategory.congr_hom
       (tilde.toOpen_map_app (R := CommRingCat.of S) b.toModuleIso.hom ⊤) (1 : S)
@@ -2104,7 +2119,12 @@ private theorem chart_gen_eq {S : Type u} [CommRing S] [Algebra R S]
       ((relativeDifferentialAffineIso τ).hom.val.naturality (eqToHom htop_basic.symm).op)
       ((relativeDifferentialDerivation (Spec.map τ)).d
         (algebraMap B Γ(Spec B, PrimeSpectrum.basicOpen (1 : B)) c))
-    rw [← hnat_l, ← relativeDifferentialDerivation_restrict] at hres_d
+    rw [← ConcreteCategory.comp_apply, ← hnat_l, ConcreteCategory.comp_apply] at hres_d
+    change (relativeDifferentialAffineIso τ).hom.val.app (op ⊤)
+        ((relativeDifferentialSheaf (Spec.map τ)).val.map (eqToHom htop_basic.symm).op
+          ((relativeDifferentialDerivation (Spec.map τ)).d
+            (algebraMap B Γ(Spec B, PrimeSpectrum.basicOpen (1 : B)) c))) = _ at hres_d
+    rw [← relativeDifferentialDerivation_restrict] at hres_d
     have hRHS : (tilde (CommRingCat.KaehlerDifferential τ)).val.map (eqToHom htop_basic.symm).op
         (tilde.toOpen (CommRingCat.KaehlerDifferential τ) (PrimeSpectrum.basicOpen (1 : B))
           (CommRingCat.KaehlerDifferential.d c)) =
@@ -2120,8 +2140,9 @@ private theorem chart_gen_eq {S : Type u} [CommRing S] [Algebra R S]
     rw [halg_eq] at hres_d
     exact hres_d
   rw [hchart_d_top σ coord]
-  exact (_root_.map_smul (tilde.toOpen (CommRingCat.KaehlerDifferential σ) ⊤) u
-    (CommRingCat.KaehlerDifferential.d coord)).symm
+  have hsm := (tilde.toOpen (CommRingCat.KaehlerDifferential σ) ⊤).hom.map_smul u
+    (CommRingCat.KaehlerDifferential.d (f := σ) coord)
+  exact hsm.symm
 
 /-- Helper `R`-algebra equivalence between the explicit two-variable quotient and `affineRing W`. -/
 private def eAffEq (W : WeierstrassCurve R) :

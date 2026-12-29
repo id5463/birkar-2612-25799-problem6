@@ -212,8 +212,8 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
   let ev12 : MvPolynomial (Fin 2) K →+* L2 :=
     MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L2).comp MvPolynomial.C)
       ![algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 1) *
-          IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)),
-        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))]
+          IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K),
+        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)]
   have hev12_u : IsUnit (ev12 (MvPolynomial.X (1 : Fin 2))) := by
     change IsUnit (MvPolynomial.eval₂Hom _ _ (MvPolynomial.X (1 : Fin 2)))
     rw [MvPolynomial.eval₂Hom_X']
@@ -222,9 +222,9 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
   let φ12 : L1 →+* L2 := Localization.awayLift ev12 (MvPolynomial.X (1 : Fin 2)) hev12_u
   let ev21 : MvPolynomial (Fin 2) K →+* L1 :=
     MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L1).comp MvPolynomial.C)
-      ![IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)),
+      ![IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K),
         algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 0) *
-          IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))]
+          IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)]
   have hev21_u : IsUnit (ev21 (MvPolynomial.X (0 : Fin 2))) := by
     change IsUnit (MvPolynomial.eval₂Hom _ _ (MvPolynomial.X (0 : Fin 2)))
     rw [MvPolynomial.eval₂Hom_X']
@@ -1120,13 +1120,19 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
           rw [hrel]; exact w.asIdeal.zero_mem
         simp only [map_sub, map_mul, map_pow, map_one] at hmem0
         have h1 : (1 : MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (i, 0)) ∈ w.asIdeal := by
-          have ht1 := w.asIdeal.mul_mem_left _ hz
-          have ht2 := w.asIdeal.mul_mem_left (Ideal.Quotient.mk _ (baseIncl k (dehomP2 k i f)))
-            (w.asIdeal.mul_mem_left _ hz)
-          have ht3 := w.asIdeal.mul_mem_left (Ideal.Quotient.mk _ (baseIncl k (dehomP2 k i g)))
-            (w.asIdeal.mul_mem_left _ (w.asIdeal.mul_mem_left _ hz))
-          have := w.asIdeal.sub_mem (w.asIdeal.sub_mem (w.asIdeal.sub_mem ht1 hmem0) ht2) ht3
-          simpa [pow_succ] using this
+          let mk0 := Ideal.Quotient.mk (weierstrassIdeal k f g (i, 0))
+          have ht1 : mk0 (MvPolynomial.X 2) ^ 2 * mk0 (MvPolynomial.X 3) ∈ w.asIdeal :=
+            w.asIdeal.mul_mem_left (mk0 (MvPolynomial.X 2) ^ 2) hz
+          have ht2 : mk0 (baseIncl k (dehomP2 k i f)) * mk0 (MvPolynomial.X 3) ^ 2 ∈ w.asIdeal := by
+            rw [sq, ← mul_assoc]
+            exact w.asIdeal.mul_mem_left (mk0 (baseIncl k (dehomP2 k i f)) * mk0 (MvPolynomial.X 3)) hz
+          have ht3 : mk0 (baseIncl k (dehomP2 k i g)) * mk0 (MvPolynomial.X 3) ^ 3 ∈ w.asIdeal := by
+            rw [pow_succ, ← mul_assoc]
+            exact w.asIdeal.mul_mem_left (mk0 (baseIncl k (dehomP2 k i g)) * mk0 (MvPolynomial.X 3) ^ 2) hz
+          have hsub_mem := w.asIdeal.sub_mem (w.asIdeal.sub_mem (w.asIdeal.sub_mem ht1 hmem0) ht2) ht3
+          convert hsub_mem using 1
+          dsimp only [mk0]
+          ring
         exact w.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
       have hin2 : D.ι (i, 0) w ∈ (D.ι (i, 2)).opensRange :=
         (hmem_Q (i, 2) (i, 0) w).mpr (by
