@@ -161,7 +161,7 @@ private theorem mvPoly_prime_X0 (K : Type*) [Field K] :
     change MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (MvPolynomial.X 1) = MvPolynomial.X 0
     simp
   rw [← h]
-  exact (MulEquiv.prime_iff sw).mp (mvPoly_prime_X1 K)
+  exact (MulEquiv.prime_iff sw).mpr (mvPoly_prime_X1 K)
 
 private theorem infCurve_unit_of_locAway (K : Type*) [Field K] (a b : K)
     {r : MvPolynomial (Fin 2) K} (hr : r ∣ weierstrassInfCurvePoly K a b)
@@ -170,9 +170,10 @@ private theorem infCurve_unit_of_locAway (K : Type*) [Field K] (a b : K)
     IsUnit r := by
   let L1 := Localization.Away (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)
   obtain ⟨v, hv⟩ := huv.exists_right_inv
-  obtain ⟨⟨num, ⟨_, m, rfl⟩⟩, hm⟩ := IsLocalization.surj (Submonoid.powers (MvPolynomial.X 1)) v
+  obtain ⟨⟨num, ⟨_, m, rfl⟩⟩, hm⟩ :=
+    IsLocalization.surj (Submonoid.powers (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)) v
   have hmul : algebraMap (MvPolynomial (Fin 2) K) L1 (r * num) =
-      algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1 ^ m) := by
+      algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X (1 : Fin 2) ^ m) := by
     rw [map_mul, ← hm, ← mul_assoc, hv, one_mul]
   have hinj : Function.Injective (algebraMap (MvPolynomial (Fin 2) K) L1) :=
     IsLocalization.injective L1 (Submonoid.powers_le.mpr
@@ -395,11 +396,12 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
       exact (associated_unit_mul_left _ _ hunit_inv).prime_iff.mpr haff_L2_prime
     exact (MulEquiv.prime_iff e12.toMulEquiv).mpr hp2
   -- From primality in `L1`, one of `p`, `q` is a unit in `L1`, hence a unit in `K[x₀, x₁]`.
+  have hfac_L1 : algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b) =
+      algebraMap (MvPolynomial (Fin 2) K) L1 p * algebraMap (MvPolynomial (Fin 2) K) L1 q := by
+    rw [← map_mul, ← hpq]
   have hdiv_L1 : IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 p) ∨
       IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 q) :=
-    hinf_L1_prime.irreducible.isUnit_or_isUnit
-      (by rw [← map_mul, ← hpq] : algebraMap _ L1 (weierstrassInfCurvePoly K a b) =
-        algebraMap _ L1 p * algebraMap _ L1 q)
+    hinf_L1_prime.irreducible.isUnit_or_isUnit hfac_L1
   exact hdiv_L1.elim
     (fun h => Or.inl (infCurve_unit_of_locAway K a b ⟨q, hpq⟩ h))
     (fun h => Or.inr (infCurve_unit_of_locAway K a b ⟨p, hpq.trans (mul_comm p q)⟩ h))
@@ -717,6 +719,14 @@ private theorem baseFiberPolyEquiv_X3 (k : Type) [CommRing k] :
 private lemma wf_glueData_ι_isOpenImmersion (D : Scheme.GlueData.{0}) (p : D.J) :
     IsOpenImmersion (D.ι p) := inferInstance
 
+private local instance wf_weierstrassGlue_ι_isOpenImmersion (k : Type) [Field k]
+    {f g : MvPolynomial (Fin 3) k} (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18)
+    (p : Fin 3 × Fin 3) :
+    IsOpenImmersion ((weierstrassGlue k 3 hf hg).ι p) :=
+  wf_glueData_ι_isOpenImmersion (weierstrassGlue k 3 hf hg) p
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem fibre_mem_weierstrassU9_iff (k : Type) [Field k]
     {f g : MvPolynomial (Fin 3) k} (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18)
     (p0 q0 : Fin 3 × Fin 3)
@@ -983,10 +993,13 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     · exact weierstrassInfCurvePoly_not_isUnit K a b hu
     · exact X_one_not_dvd_weierstrassInfCurvePoly K a b
         ⟨(↑(hru.unit⁻¹) : MvPolynomial (Fin 2) K), by
+          have hr_inv : r * (↑(hru.unit⁻¹) : MvPolynomial (Fin 2) K) = 1 := by
+            have := congrArg (· * (↑(hru.unit⁻¹) : MvPolynomial (Fin 2) K)) hru.unit_spec
+            simpa only [← Units.val_mul, mul_inv_cancel, Units.val_one] using this.symm
           calc weierstrassInfCurvePoly K a b
-              = weierstrassInfCurvePoly K a b * r * ↑(hru.unit⁻¹) := by
-                rw [mul_assoc, ← hru.unit_spec, ← Units.val_mul, mul_inv_cancel,
-                  Units.val_one, mul_one]
+              = weierstrassInfCurvePoly K a b * 1 := (mul_one _).symm
+            _ = weierstrassInfCurvePoly K a b * (r * ↑(hru.unit⁻¹)) := by rw [hr_inv]
+            _ = (weierstrassInfCurvePoly K a b * r) * ↑(hru.unit⁻¹) := (mul_assoc _ _ _).symm
             _ = MvPolynomial.X 1 * ↑(hru.unit⁻¹) := by rw [← hr]⟩
   -- `π (D.ι (i, 2) η2) = p` and `π (D.ι (i, 1) η1) = p`.
   have hη2_pi : π.base (D.ι (i, 2) η2) = p := by
@@ -1096,12 +1109,13 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     have hspec : w ∈ closure ({η2} : Set _) :=
       specializes_iff_mem_closure.mp ((PrimeSpectrum.le_iff_specializes η2 w).mp hle)
     have hcl := image_closure_subset_closure_image (D.ι (i, 2)).continuous ⟨w, hspec, rfl⟩
-    simpa only [Set.image_singleton] using hcl
+    simpa only [Set.image_singleton, η] using hcl
   have hmem_Q := fibre_mem_weierstrassU9_iff k hf hg
   have hsub : π.base ⁻¹' {p} ⊆ closure {η} := by
     intro x hx
     simp only [Set.mem_preimage, Set.mem_singleton_iff] at hx
-    obtain ⟨⟨j, α⟩, y, rfl⟩ := D.ι_jointly_surjective x
+    obtain ⟨⟨j, α⟩, y0, rfl⟩ := D.ι_jointly_surjective x
+    let y : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (j, α)) := y0
     have hmem_i : D.ι (j, α) y ∈ (D.ι (i, α)).opensRange := by
       have hbase_mem : baseElem k j i ∉ y.asIdeal.comap
           ((Ideal.Quotient.mk _).comp (baseIncl k)) := by
@@ -1119,10 +1133,12 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
       change Ideal.Quotient.mk _ (baseIncl k (baseElem k j i) * fiberElem k α α) ∉ y.asIdeal
       rw [fiberElem_self, mul_one]
       exact hbase_mem
-    obtain ⟨w, hw⟩ := hmem_i
+    obtain ⟨w0, hw⟩ := hmem_i
+    let w : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (i, α)) := w0
     change D.ι (i, α) w = D.ι (j, α) y at hw
     rw [← hw] at hx ⊢
-    fin_cases α
+    have hα : α = 0 ∨ α = 1 ∨ α = 2 := by fin_cases α <;> simp
+    rcases hα with rfl | rfl | rfl
     · have hX3 : Ideal.Quotient.mk (weierstrassIdeal k f g (i, 0)) (MvPolynomial.X 3) ∉
           w.asIdeal := by
         intro hz
