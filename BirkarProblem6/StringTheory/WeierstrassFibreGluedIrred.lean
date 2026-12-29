@@ -270,7 +270,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
             algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) := by ring
       _ = algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) := by rw [h0, one_mul]
   have h12_21 : φ21.comp φ12 = RingHom.id L1 := by
-    apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (1 : Fin 2)))
+    apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K))
     apply MvPolynomial.ringHom_ext
     · intro c; simp [φ12, φ21, ev12, ev21, IsLocalization.Away.lift_eq]
     · intro r; fin_cases r
@@ -279,7 +279,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
       · change φ21 (φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X (1 : Fin 2)))) = _
         rw [hφ12_X1, hφ21_inv]
   have h21_12 : φ12.comp φ21 = RingHom.id L2 := by
-    apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (0 : Fin 2)))
+    apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K))
     apply MvPolynomial.ringHom_ext
     · intro c; simp [φ12, φ21, ev12, ev21, IsLocalization.Away.lift_eq]
     · intro r; fin_cases r
@@ -289,7 +289,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
         rw [hφ21_X1, map_mul, hφ12_X0, hφ12_inv, mul_assoc, hmul2, mul_one]
   let e12 : L1 ≃+* L2 := RingEquiv.ofRingHom φ12 φ21 h21_12 h12_21
   have hpoly_map : φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b)) =
-      (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) ^ 3 *
+      (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) ^ 3 *
         algebraMap (MvPolynomial (Fin 2) K) L2 (weierstrassAffineCurvePoly K a b) := by
     simp only [weierstrassInfCurvePoly, weierstrassAffineCurvePoly, φ12, ev12,
       IsLocalization.Away.lift_eq, map_sub, map_add, map_mul, map_pow,

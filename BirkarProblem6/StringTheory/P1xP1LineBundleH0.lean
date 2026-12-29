@@ -1342,7 +1342,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                       (Localization.Away (p1x1Elem k p p0)) (MvPolynomial.X r)) = 1 := by
                   rw [← map_mul, p1x1InvX_mul k p p0 r hp0, map_one]
                 rw [hphiX] at hinv_t
-                exact left_inv_eq_right_inv hinv_t (by rw [mul_comm]; exact hinv_p)
+                exact left_inv_eq_right_inv hinv_t ((mul_comm _ _).trans hinv_p)
               · have hp0 : p r = p0 r := by
                   have h1 : (p r).val < 2 := (p r).isLt
                   have h2 : (q r).val < 2 := (q r).isLt
@@ -1755,7 +1755,7 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
     have hV := congrArg (sectionRestrict (S.toGlueData hc).glued (le_inf hp hq)) hpair
     simp only [map_mul, UnitCocycle.transitionOn,
       Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe] at hV ⊢
-    dsimp only [S, hc, p1x1Base] at hV ⊢
+    dsimp only [S, hc, p1x1Base, p1x1Glue] at hV ⊢
     exact hV
   have huniq : ∀ (s t : c.Sections ⊤), chartFun s ![0, 0] = chartFun t ![0, 0] → s = t := by
     intro s t h0
