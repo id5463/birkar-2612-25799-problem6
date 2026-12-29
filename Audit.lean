@@ -2495,3 +2495,66 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassH0_eq_one
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.twistClassHom_p2_injective
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforward.weierstrassPicHom_injective
+
+-- StringTheory.Bl1SchemeGlued (T1-c completion)
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blPhi_inv
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blPhi_self
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blGlueSpec_hunit_e
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blGlueSpec_hcocycle
+#print axioms BirkarProblem6.StringTheory.BlrScheme.bl_mem_opensRange_ι_iff
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blBlowdown_comp_blPhi
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLmUnit_self
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLmUnit_cocycle
+#print axioms BirkarProblem6.StringTheory.BlrScheme.mem_blCentre_pow_iff
+#print axioms BirkarProblem6.StringTheory.BlrScheme.vanishesAtPoint_001_iff_mem_blCentre_pow
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blBlowdown_dvd_exceptional_of_blSection
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blSectionSubmodule_one_one_equiv_ker
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blSectionSubmodule_one_one_finrank
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blSection_finrank_one_one_eq_blTwistH0_sub_one
+
+-- StringTheory.P1xP1LineBundleH0 (ℙ¹ × ℙ¹ line bundles and Sheaf.H)
+#print axioms BirkarProblem6.StringTheory.P1xP1.affineGlue_opensRange_f_comp_ι
+#print axioms BirkarProblem6.StringTheory.P1xP1.affineGlue_restrict_left
+#print axioms BirkarProblem6.StringTheory.P1xP1.affineGlue_restrict_right
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabUnitZ_nat
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabUnitZ_cocycle_ring
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Constants_restrict
+#print axioms BirkarProblem6.StringTheory.P1xP1.bihomogeneousSubmodule_finrank
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1OabH0EquivBihomogeneous
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Oab_h0_eq
+#print axioms BirkarProblem6.StringTheory.P1xP1.p1x1Oab_h0_eq_zero
+
+-- StringTheory.WeierstrassRelativeCanonicalSmooth (ω_{X/B} smooth-locus gluing)
+#print axioms BirkarProblem6.StringTheory.moduleExteriorPowerOneIso
+#print axioms BirkarProblem6.StringTheory.infinitySection_mem_smoothLocusOpen
+#print axioms BirkarProblem6.StringTheory.mem_smoothLocusOpen_or_affineSingular
+#print axioms BirkarProblem6.StringTheory.localizationAwayDeriv_algebraMap
+#print axioms BirkarProblem6.StringTheory.weierstrass_inf_euler_identity
+#print axioms BirkarProblem6.StringTheory.weierstrass_inf_fu_identity
+#print axioms BirkarProblem6.StringTheory.weierstrass_inf_gY_identity
+#print axioms BirkarProblem6.StringTheory.planeCurveSmooth_kaehlerEquiv
+#print axioms BirkarProblem6.StringTheory.smoothChartInvariantSection_compatible
+#print axioms BirkarProblem6.StringTheory.weierstrass_smoothLocus_Omega_iso_unit
+#print axioms BirkarProblem6.StringTheory.weierstrass_smoothLocus_omega_iso_unit
+#print axioms BirkarProblem6.StringTheory.weierstrass_smoothLocus_isLocallyRankOne
+#print axioms BirkarProblem6.StringTheory.weierstrass_smoothLocus_omega_classOf_eq_zero
+
+-- StringTheory.WeierstrassFibreGluedIrred (glued fibre topological irreducibility)
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.isIrreducible_of_subset_closure_singleton
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassInfCurvePoly_irreducible
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassInfCurveRing_isDomain
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassChartPoly_one
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassChartPoly_zero
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_fibreIntegralAt_residueField
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_fibre_isIrreducible
+
+-- TensorGeometry.GaussianIntSplitting (ℤ[i] prime splitting & weighted product formula)
+#print axioms BirkarProblem6.TensorGeometry.gaussianIntNormNat_eq_normSq
+#print axioms BirkarProblem6.TensorGeometry.gaussianInt_prime_of_norm_prime
+#print axioms BirkarProblem6.TensorGeometry.gaussianInt_unit_cases
+#print axioms BirkarProblem6.TensorGeometry.gaussian_two_ramified
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassChartPoly_two
+#print axioms BirkarProblem6.TensorGeometry.gaussian_split_of_mod_four_eq_one
+#print axioms BirkarProblem6.TensorGeometry.gaussian_inert_of_mod_four_eq_three
+#print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_formula
+#print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_eq_norm_formula
