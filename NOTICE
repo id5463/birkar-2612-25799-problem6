@@ -40,6 +40,11 @@ This repository uses or adapts material from:
   notices), referenced as external formalization evidence and lookup guidance.
   https://github.com/AndrewVSutherland/alpoge-anon-claude
 
+* `constantterm/gln` (Apache License 2.0, Levent Alpöge), for the Tate-algorithm /
+  Kodaira-type development adapted in BirkarProblem6/Ports/Gln/Kodaira/; see the
+  dedicated third-party notice below.
+  https://github.com/constantterm/gln
+
 External theorem citations and precise source revisions are recorded in
 BirkarProblem6/ExternalCitations.lean and README.md (detailed historical lookup
 log preserved at git commit 841f34b under docs/ExternalLean4LookupReport2026.md).
@@ -213,3 +218,68 @@ vendored verbatim (import paths rewritten to `BirkarProblem6.Vendor.OAI.*` only)
 `25d68c071b4859f800ddbe07a3d51f37830104d2` (Apache License 2.0, Copyright (c)
 2026 OpenAI). All upstream Apache-2.0 files retain their original license and
 notices.
+
+Additional third-party notice: constantterm/gln Tate algorithm and Kodaira types port (Apache License 2.0)
+------------------------------------------------------------------------------------------------------
+The 11 files listed below are ported from `constantterm/gln` and retain the upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451 (branch main)
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Upstream library:    `AbelianVarieties.EllipticCurves` (upstream `[[lean_lib]] s9_L1`)
+
+  The files are the complete transitive pure-Mathlib import closure of upstream
+  `AbelianVarieties/EllipticCurves/{Defs,TateKodairaType,TateComponentLabels,
+  TateMultiplicativeIndex,TateAdditiveIndex,TateAlgorithmTermination}`; their only
+  non-gln import is the umbrella `import Mathlib`. Nothing in the closure was dropped.
+
+  Upstream source path -> local ported path:
+    AbelianVarieties/EllipticCurves/Defs.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/Defs.lean
+    AbelianVarieties/EllipticCurves/LiouvilleTheorem.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/LiouvilleTheorem.lean
+    AbelianVarieties/EllipticCurves/Reduction.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/Reduction.lean
+    AbelianVarieties/EllipticCurves/ExtensionFieldPoints.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/ExtensionFieldPoints.lean
+    AbelianVarieties/EllipticCurves/TateAlgorithmTermination.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateAlgorithmTermination.lean
+    AbelianVarieties/EllipticCurves/TateBadReductionPoints.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateBadReductionPoints.lean
+    AbelianVarieties/EllipticCurves/CoordinateScaling.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/CoordinateScaling.lean
+    AbelianVarieties/EllipticCurves/TateKodairaType.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateKodairaType.lean
+    AbelianVarieties/EllipticCurves/TateComponentLabels.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateComponentLabels.lean
+    AbelianVarieties/EllipticCurves/TateMultiplicativeIndex.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateMultiplicativeIndex.lean
+    AbelianVarieties/EllipticCurves/TateAdditiveIndex.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateAdditiveIndex.lean
+
+Adapted / import-path-only changes (each ported file carries a provenance header listing
+its exact upstream commit, upstream path and upstream LF-byte SHA-256):
+  * `namespace Map` / `end Map` renamed to `namespace BirkarProblem6.Ports.Gln.Kodaira` /
+    `end BirkarProblem6.Ports.Gln.Kodaira`. Namespace only: no declaration was renamed,
+    weakened or strengthened.
+  * Upstream import module paths `AbelianVarieties.EllipticCurves.<M>` rewritten to
+    `BirkarProblem6.Ports.Gln.Kodaira.<M>`. `import Mathlib` is unchanged.
+  * `set_option maxHeartbeats 4000000`, `set_option maxSynthPendingDepth 3` and
+    `set_option synthInstance.maxHeartbeats 400000` added below the imports of each file;
+    these are exactly the `leanOptions` upstream sets for its `s9_L1` library, and upstream
+    `autoImplicit = false` matches this repository's `leanOptions`.
+  Every upstream statement and proof is otherwise byte-identical to the upstream file.
+
+One further file in the same directory is new to this repository and is not an upstream
+file: `BirkarProblem6/Ports/Gln/Kodaira/FiberBridge.lean` (local only) states the `rfl`
+dictionary `toKodairaFiber : Kodaira → KodairaFiber` between the ported `Kodaira` inductive
+and this repository's own `KodairaFiber` (`BirkarProblem6/StringTheory/BlowupLogDiscrepancy.lean`),
+plus the upstream `Kodaira.components` / `Kodaira.depth` tables. All 12 files are released
+under the Apache License, Version 2.0, and the ported portions retain the upstream
+Apache-2.0 license and copyright notices of `constantterm/gln`.
+
+These ported files are licensed under the Apache License, Version 2.0 (the full license
+text is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0).

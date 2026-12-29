@@ -121,6 +121,20 @@ import BirkarProblem6.StringTheory.WeierstrassReconstructibility
 import BirkarProblem6.TensorGeometry.GeneralHMTCBridge
 import BirkarProblem6.StringTheory.WeierstrassNumericalAlignment
 import BirkarProblem6.Ports.Kodaira
+
+-- constantterm/gln @ 9924a35 Tate/Kodaira development, adapted (Apache-2.0)
+import BirkarProblem6.Ports.Gln.Kodaira.Defs
+import BirkarProblem6.Ports.Gln.Kodaira.LiouvilleTheorem
+import BirkarProblem6.Ports.Gln.Kodaira.Reduction
+import BirkarProblem6.Ports.Gln.Kodaira.ExtensionFieldPoints
+import BirkarProblem6.Ports.Gln.Kodaira.TateAlgorithmTermination
+import BirkarProblem6.Ports.Gln.Kodaira.TateBadReductionPoints
+import BirkarProblem6.Ports.Gln.Kodaira.CoordinateScaling
+import BirkarProblem6.Ports.Gln.Kodaira.TateKodairaType
+import BirkarProblem6.Ports.Gln.Kodaira.TateComponentLabels
+import BirkarProblem6.Ports.Gln.Kodaira.TateMultiplicativeIndex
+import BirkarProblem6.Ports.Gln.Kodaira.TateAdditiveIndex
+import BirkarProblem6.Ports.Gln.Kodaira.FiberBridge
 import BirkarProblem6.StringTheory.WeierstrassDemarkingDischarge2
 import BirkarProblem6.StringTheory.WeierstrassQuasiFinite
 import BirkarProblem6.TensorGeometry.ColdPriceWeierstrassBridge
