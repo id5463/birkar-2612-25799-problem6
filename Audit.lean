@@ -2730,3 +2730,39 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_appTop_of_forall_isAffineOpen
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_congr
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_of_bijective_appTop_morphismRestrict
+
+-- Ports.GlnLocallyClosedLocus (constantterm/gln open-locus / locally closed representability
+-- port; upstream AlgebraicGeometry.Scheme.exists_opens_forall_range_subset_iff_eq_univ_of_forall_isOpen,
+-- AlgebraicGeometry.Scheme.exists_isClosedImmersion_forall_exists_comp_eq_iff_ideal_eq_bot,
+-- AlgebraicGeometry.Scheme.exists_isOpenImmersion_isClosedImmersion_forall_exists_comp_eq_iff_of_ideal_of_isOpen)
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.ClosedImmersionLocus.idealOf_map
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.ClosedImmersionLocus.J_ideal
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.ClosedImmersionLocus.fromSpec_eq_specMap_ψV
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.ClosedImmersionLocus.exists_theta
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.ClosedImmersionLocus.iSup_small_eq_top
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.ClosedImmersionLocus.main
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.exists_isClosedImmersion_forall_exists_comp_eq_iff_ideal_eq_bot
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.LocallyClosedRepresentability.congr_dependent_proof_one
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.LocallyClosedRepresentability.congr_dependent_proof_two
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.LocallyClosedRepresentability.congr_dependent_proof_three
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.LocallyClosedRepresentability.exists_comp_ι_eq_iff
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.OpenLocus.isOpen_chartSet
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.OpenLocus.mem_Vopen_iff
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.OpenLocus.fromSpec_eq_specMap_ψV
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.OpenLocus.exists_local
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.OpenLocus.preimage_Vopen_eq
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.OpenLocus.main
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.exists_opens_forall_range_subset_iff_eq_univ_of_forall_isOpen
+#print axioms BirkarProblem6.Ports.GlnLocallyClosedLocus.exists_isOpenImmersion_isClosedImmersion_forall_exists_comp_eq_iff_of_ideal_of_isOpen
+
+-- Rules.WeierstrassA3Maximality (maximality of the base-change-closed open subfunctor: the
+-- gln representation theorem instantiated at our A3 loci multBaseOpens F r)
+#print axioms BirkarProblem6.Rules.A3Maximality.exists_opens_forall_preimage_eq_of_opens
+#print axioms BirkarProblem6.Rules.A3Maximality.exists_comp_ι_eq_iff_preimage_eq_univ
+#print axioms BirkarProblem6.Rules.A3Maximality.opens_le_of_forall_range_subset_spec
+#print axioms BirkarProblem6.Rules.A3Maximality.factors_through_of_factors
+#print axioms BirkarProblem6.Rules.A3Maximality.range_subset_of_range_subset
+#print axioms BirkarProblem6.Rules.A3Maximality.isOpen_preimage_multBaseOpens
+#print axioms BirkarProblem6.Rules.A3Maximality.multBaseOpens_exists_comp_iff
+#print axioms BirkarProblem6.Rules.A3Maximality.exists_opens_forall_range_subset_multBaseOpens
+#print axioms BirkarProblem6.Rules.A3Maximality.multBaseOpens_maximal
