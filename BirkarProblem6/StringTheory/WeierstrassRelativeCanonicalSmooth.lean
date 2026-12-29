@@ -1328,9 +1328,13 @@ private lemma smoothChart_haff_rel_d_alg {A M : Type u} [CommRing A] [AddCommGro
   calc (2 * y + a1 * x + a3) • dy + (a1 * y - (3 * x ^ 2 + 2 * a2 * x + a4)) • dx
       = (2 * y) • dy + a1 • (x • dy + y • dx) + a3 • dy -
           ((3 * x ^ 2) • dx + a2 • ((2 * x) • dx) + a4 • dx + 0) := by
-            simp only [add_smul, sub_smul, smul_add, smul_smul]; abel
+            simp only [add_smul, sub_smul, smul_add, smul_smul]
+            rw [show 2 * a2 * x = a2 * (2 * x) by ring]
+            abel
     _ = 0 := hd0
 
+set_option profiler true in
+set_option profiler.threshold 500 in
 set_option maxHeartbeats 3200000 in
 private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
@@ -2310,6 +2314,41 @@ private lemma isIso_restrict_of_rangeEq {X Y : Scheme.{u}} {M N : Scheme.Modules
     (Scheme.Modules.restrictFunctor isoJ.inv).map_isIso _
   exact (NatIso.isIso_map_iff eId φ).mp hiso_inv
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+private lemma smoothLocusChartHom_sq_aff0 (W : WeierstrassCurve R) :
+    (smoothLocusChartHom W .affineZero :
+        Spec (CommRingCat.of (affineSmoothRing W 0)) ⟶ smoothLocusScheme W) ≫
+      smoothLocusStructureMap W =
+      Spec.map (CommRingCat.ofHom (algebraMap R (affineSmoothRing W 0))) ≫ 𝟙 _ := by
+  dsimp only [smoothLocusChartHom, smoothLocusStructureMap]
+  rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
+    affineSmoothChart_structure]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+private lemma smoothLocusChartHom_sq_aff1 (W : WeierstrassCurve R) :
+    (smoothLocusChartHom W .affineOne :
+        Spec (CommRingCat.of (affineSmoothRing W 1)) ⟶ smoothLocusScheme W) ≫
+      smoothLocusStructureMap W =
+      Spec.map (CommRingCat.ofHom (algebraMap R (affineSmoothRing W 1))) ≫ 𝟙 _ := by
+  dsimp only [smoothLocusChartHom, smoothLocusStructureMap]
+  rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
+    affineSmoothChart_structure]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+private lemma smoothLocusChartHom_sq_inf (W : WeierstrassCurve R) :
+    (smoothLocusChartHom W .infinity :
+        Spec (CommRingCat.of (infinitySmoothRing W)) ⟶ smoothLocusScheme W) ≫
+      smoothLocusStructureMap W =
+      Spec.map (CommRingCat.ofHom (algebraMap R (infinitySmoothRing W))) ≫ 𝟙 _ := by
+  dsimp only [smoothLocusChartHom, smoothLocusStructureMap]
+  rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
+    infinitySmoothChart_structure]
+
+set_option profiler true in
+set_option profiler.threshold 500 in
 set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
@@ -2321,10 +2360,8 @@ private lemma smoothChart_isIso_aff0 (W : WeierstrassCurve R) :
   let j : Spec (CommRingCat.of S) ⟶ smoothLocusScheme W := smoothLocusChartHom W .affineZero
   letI : IsOpenImmersion j := smoothLocusChartHom_isOpenImmersion_aff0 W
   have hsq : j ≫ smoothLocusStructureMap W =
-      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ := by
-    dsimp only [j, smoothLocusChartHom, smoothLocusStructureMap]
-    rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
-      affineSmoothChart_structure]
+      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ :=
+    smoothLocusChartHom_sq_aff0 W
   obtain ⟨b, hb⟩ := planeCurveSmooth_kaehlerEquiv_transport (affineEquation W) 0
     (eAffEq W) (affineJacobian W 0) (eAffEq_pderiv W 0)
   have hcoord0 : eAffEq W (Ideal.Quotient.mk _ (MvPolynomial.X (1 : Fin 2))) = affY W := by
@@ -2371,10 +2408,8 @@ private lemma smoothChart_isIso_aff1 (W : WeierstrassCurve R) :
   let j : Spec (CommRingCat.of S) ⟶ smoothLocusScheme W := smoothLocusChartHom W .affineOne
   letI : IsOpenImmersion j := smoothLocusChartHom_isOpenImmersion_aff1 W
   have hsq : j ≫ smoothLocusStructureMap W =
-      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ := by
-    dsimp only [j, smoothLocusChartHom, smoothLocusStructureMap]
-    rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
-      affineSmoothChart_structure]
+      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ :=
+    smoothLocusChartHom_sq_aff1 W
   obtain ⟨b, hb⟩ := planeCurveSmooth_kaehlerEquiv_transport (affineEquation W) 1
     (eAffEq W) (affineJacobian W 1) (eAffEq_pderiv W 1)
   have hcoord1 : eAffEq W (Ideal.Quotient.mk _ (MvPolynomial.X (0 : Fin 2))) = affX W := by
@@ -2417,10 +2452,8 @@ private lemma smoothChart_isIso_inf (W : WeierstrassCurve R) :
   let j : Spec (CommRingCat.of S) ⟶ smoothLocusScheme W := smoothLocusChartHom W .infinity
   letI : IsOpenImmersion j := smoothLocusChartHom_isOpenImmersion_inf W
   have hsq : j ≫ smoothLocusStructureMap W =
-      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ := by
-    dsimp only [j, smoothLocusChartHom, smoothLocusStructureMap]
-    rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
-      infinitySmoothChart_structure]
+      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ :=
+    smoothLocusChartHom_sq_inf W
   let eInfEq : (MvPolynomial (Fin 2) R ⧸
         Ideal.span ({infinityEquation W} : Set (MvPolynomial (Fin 2) R))) ≃ₐ[R]
       infinityEquationRing W :=

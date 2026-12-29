@@ -1360,6 +1360,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                   rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
                     S.tripleTrans_algebraMap, p1x1Phi_algebraMap_X]
                   simp only [p1x1Coord, if_neg hpq]
+                  rfl
                 have hinv_p : IsLocalization.Away.awayToAwayRight
                       (S := Localization.Away (p1x1Elem k p q)) (P := B)
                       (p1x1Elem k p q) (p1x1Elem k p p0) (p1x1InvX k p q r) *
@@ -1379,7 +1380,10 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                     mul_comm (p1x1Fac k p q _), p1x1Fac_mul_other k p q r,
                     p1x1InvSelf_mul k p q, map_one]
                 rw [hphiX] at hinv_t
-                exact left_inv_eq_right_inv hinv_t ((mul_comm _ _).trans hinv_p)
+                exact left_inv_eq_right_inv hinv_t
+                  ((mul_comm
+                    (rL (algebraMap (MvPolynomial (Fin 2) k)
+                      (Localization.Away (p1x1Elem k p p0)) (MvPolynomial.X r))) _).trans hinv_p)
         exact RingHom.congr_fun hcomp_ring (f p0)
       rw [hcomp_eq] at h3
       exact h3
@@ -1763,7 +1767,13 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
     simp only [map_mul, UnitCocycle.transitionOn,
       Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe] at hV ⊢
     dsimp only [S, hc, p1x1Base, p1x1Glue] at hV ⊢
-    exact hV
+    convert hV
+    all_goals
+      (repeat' (first
+        | rfl
+        | exact Subsingleton.elim _ _
+        | apply heq_of_eq
+        | congr 1))
   have huniq : ∀ (s t : c.Sections ⊤), chartFun s ![0, 0] = chartFun t ![0, 0] → s = t := by
     intro s t h0
     apply Subtype.ext
