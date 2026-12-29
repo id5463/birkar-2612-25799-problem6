@@ -74,8 +74,8 @@ theorem gaussianIntNormNat_pos {α : GaussianInt} (hα : α ≠ 0) :
   have h1 : α.re ^ 2 + α.im ^ 2 = 0 := by
     rw [← gaussianIntNorm_eq_normSq]; exact hn
   ext
-  · nlinarith [sq_nonneg α.re, sq_nonneg α.im]
-  · nlinarith [sq_nonneg α.re, sq_nonneg α.im]
+  · change α.re = 0; nlinarith [sq_nonneg α.re, sq_nonneg α.im]
+  · change α.im = 0; nlinarith [sq_nonneg α.re, sq_nonneg α.im]
 
 theorem gaussianInt_isUnit_iff_normNat_eq_one (α : GaussianInt) :
     IsUnit α ↔ gaussianIntNormNat α = 1 := by
@@ -334,7 +334,16 @@ theorem gaussian_prime_product_formula_of_factors {α : GaussianInt} {F : Multis
           rw [Multiset.count_cons_of_ne hne_x]
         rw [hcount, hrest, Nat.cast_one, one_mul]
   rw [hnorm_prod]
-  exact (hlog_prod F fun π hπ => (hprime π hπ).ne_zero).symm
+  have heq : ∀ (d1 d2 c1 c2 : DecidableEq GaussianInt),
+      ∑ π ∈ @Multiset.toFinset GaussianInt d1 F,
+        ((@Multiset.count GaussianInt c1 π F : ℕ) : ℝ) * Real.log (gaussianIntNormNat π : ℝ) =
+      ∑ π ∈ @Multiset.toFinset GaussianInt d2 F,
+        ((@Multiset.count GaussianInt c2 π F : ℕ) : ℝ) * Real.log (gaussianIntNormNat π : ℝ) := by
+    intro d1 d2 c1 c2
+    obtain rfl : d1 = d2 := Subsingleton.elim _ _
+    obtain rfl : c1 = c2 := Subsingleton.elim _ _
+    rfl
+  exact (heq _ _ _ _).trans (hlog_prod F fun π hπ => (hprime π hπ).ne_zero).symm
 
 /-- **Existential Gaussian-prime product formula** (needs no `NormalizationMonoid` instance):
 every nonzero `α : GaussianInt` admits a prime factorization `F` whose residue-field-weighted
@@ -347,9 +356,8 @@ theorem gaussian_prime_product_formula {α : GaussianInt} (hα : α ≠ 0) :
         Real.log (gaussianIntNormNat α : ℝ) := by
   classical
   obtain ⟨F, hprime, hprod⟩ := UniqueFactorizationMonoid.exists_prime_factors α hα
-  refine ⟨F, fun π hπ => UniqueFactorizationMonoid.irreducible_iff_prime.mp (hprime π hπ), hprod, ?_⟩
-  exact gaussian_prime_product_formula_of_factors
-    (fun π hπ => UniqueFactorizationMonoid.irreducible_iff_prime.mp (hprime π hπ)) hprod
+  refine ⟨F, hprime, hprod, ?_⟩
+  exact gaussian_prime_product_formula_of_factors hprime hprod
 
 /-- **Agreement between the Gaussian-prime product formula and `HMTCNumberFieldInstances.gaussian_norm_product_formula`**:
 for every nonzero `α = a + bi ∈ ℤ[i]`, any prime factorization `F` of `α` satisfies that the

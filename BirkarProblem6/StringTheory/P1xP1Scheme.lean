@@ -81,14 +81,14 @@ def p1x1Elem (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) : MvPolynomial (Fin
   p1x1Fac k p q 0 * p1x1Fac k p q 1
 
 /-- `p1x1Elem` splits over the two factors, in either order. -/
-private theorem p1x1Fac_mul_other (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) :
+theorem p1x1Fac_mul_other (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) :
     p1x1Fac k p q r * p1x1Fac k p q (p1x1Other r) = p1x1Elem k p q := by
   fin_cases r
   · simp [p1x1Elem, p1x1Other]
   · simp [p1x1Elem, p1x1Other, mul_comm]
 
 /-- `invSelf (e p q)` is a left inverse to the image of `e p q`. -/
-private theorem p1x1InvSelf_mul (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) :
+theorem p1x1InvSelf_mul (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) :
     IsLocalization.Away.invSelf (S := Localization.Away (p1x1Elem k p q)) (p1x1Elem k p q) *
         algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
           (p1x1Elem k p q) = 1 := by
@@ -97,7 +97,7 @@ private theorem p1x1InvSelf_mul (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) 
 
 /-- The inverse of the chart-`p` coordinate `X r` on the overlap `D(e p q)`, valid when the two
 charts differ in factor `r`: `invSelf (e p q)` times the other coordinate. -/
-private noncomputable def p1x1InvX (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) :
+noncomputable def p1x1InvX (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) :
     Localization.Away (p1x1Elem k p q) :=
   IsLocalization.Away.invSelf (S := Localization.Away (p1x1Elem k p q)) (p1x1Elem k p q) *
     algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
@@ -105,7 +105,7 @@ private noncomputable def p1x1InvX (k : Type) [CommRing k] (p q : Fin 2 → Fin 
 
 /-- `p1x1InvX` really is the inverse of the chart coordinate `X r` when the charts differ in
 factor `r`. -/
-private theorem p1x1InvX_mul (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2)
+theorem p1x1InvX_mul (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2)
     (h : p r ≠ q r) :
     p1x1InvX k p q r * algebraMap (MvPolynomial (Fin 2) k)
         (Localization.Away (p1x1Elem k p q)) (X r) = 1 := by
@@ -119,7 +119,7 @@ private theorem p1x1InvX_mul (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r 
 
 /-- The image of the chart-`q` coordinate `X r` on the overlap `D(e p q)`, expressed in chart `p`:
 the coordinate itself when the two charts agree in factor `r`, and its inverse otherwise. -/
-private noncomputable def p1x1Coord (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) :
+noncomputable def p1x1Coord (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) (r : Fin 2) :
     Localization.Away (p1x1Elem k p q) :=
   if p r = q r then
     algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q)) (X r)
@@ -127,7 +127,7 @@ private noncomputable def p1x1Coord (k : Type) [CommRing k] (p q : Fin 2 → Fin
 
 /-- The substitution ring homomorphism `k[X 0, X 1] →+* k[U_p ∩ U_q]` pulling the chart-`q`
 coordinates back to the overlap `D(e p q) ⊂ U_p`. -/
-private noncomputable def p1x1Sub (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) :
+noncomputable def p1x1Sub (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) :
     MvPolynomial (Fin 2) k →+* Localization.Away (p1x1Elem k p q) :=
   MvPolynomial.eval₂Hom
     ((algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))).comp
