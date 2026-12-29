@@ -2566,3 +2566,88 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_appTop_of_forall_isAffineOpen
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_congr
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_of_bijective_appTop_morphismRestrict
+
+-- StringTheory.MathQ1Q2Q3Certificates (PR #101)
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.weighted_mult_le_m0_mul_a
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.delta_val_le_36a
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.lct_ge_1_3444_of_144a_bound
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.lct_ge_1_3444_of_216a_bound
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.KodairaFiber.discCoeff
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.KodairaFiber.ordDelta
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.kodaira_lct_ge_1_72
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.kodaira_lct_gt_1_3444
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_f_prune_case1
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_g_prune_case1
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_g_prune_case2
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_C4_C5_klt_bound
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.MathQ1Regime.invLctBound
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_regime_le_3444
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_non_fZeroReduced_lt_3444
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_verified_regime_arithmetic
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ1_universal_lct_ge_1_3444
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.g3444_lct_formula
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.g3444_weighted_blowup_AX
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.g3444_weighted_blowup_vDelta
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.g3444_resultant_orders
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.int_poly_resultant_ne_zero_of_mod_p
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ2_g3444_global_lct_eq
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.shiodaTateFullPairing
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ3_regime1_delPezzo_forced_kB_zero
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ3_regime1_p2_perturbed_forced_kB_zero
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ3_regime1_shiodaTateFull_forced_base_fibre
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ3_regime2b_residual3_obstruction
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ3_regime2c_non_one_b_cases
+#print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.mathQ3_regime2c_wall_cross_allows_base_curve
+
+-- StringTheory.Bl1LineBundleH0 (PR #101)
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blCover_iSup
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLmCocycle
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLmLineBundle
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blConstants
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blConstants_restrict
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blChart0Submodule
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blChart0EquivBlSection
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLmH0EquivBlSection
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLm_h0_eq
+#print axioms BirkarProblem6.StringTheory.BlrScheme.blLm_h0_one_eq_nine
+
+-- StringTheory.FunctionFieldCBLangNeronSketch (PR #101)
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.coeff_polyCoeffDeriv
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv_add
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv_C
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv_X
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv_monomial
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv_eq_zero_iff
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.polyCoeffDeriv_monic_degree_lt
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.deriv_aeval_eq
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.mem_base_of_deriv_eq_zero
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.mem_base_of_forall_deriv_eq_zero
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.discDerivation_of_sepLift
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.scalarDiscBoundaryAt_of_sepLift
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.exists_map_of_forall_mvDeriv_eq_zero
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.shioda_tate_rank_eq
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.shioda_tate_rank_bound
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.nonIsotrivial_langNeron_fg
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.isotrivial_langNeron_fg
+#print axioms BirkarProblem6.StringTheory.FunctionFieldCBLangNeron.elliptic_langNeron_dichotomy
+
+-- StringTheory.WeierstrassLerayPicSketch (PR #101)
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrass_rel_canonical_weights
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrassR1NegEulerChi
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.p2_eulerChar_serre
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrassR1NegEulerChi_eq_R0
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrassPredictedR0Chi
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrassPredictedR1Chi
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrass_serre_duality_euler_match
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrass_leray_total_euler
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.leray_euler_conservation
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrass_structure_sheaf_cohomology
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrass_positive_d_cohomology
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.weierstrass_euler_check_d1_d2
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.shioda_height_ge_six
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.pic_iso_z2_of_mw_subsingleton
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.jacobianHilbertCoeff
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.steenbrink_jacobian_dims
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.ivhs_vanishing_of_macaulay
+#print axioms BirkarProblem6.StringTheory.WeierstrassLerayPic.very_general_pic_iso_z2
