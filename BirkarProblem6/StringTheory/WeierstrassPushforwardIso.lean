@@ -2179,17 +2179,19 @@ private theorem fwdTuple_p2Open_two_eval (d : ℕ) (n : ℤ) (i : Fin 3) (a : Mv
           weierstrassDivCover k hf hg (i, 2) ≤ weierstrassDivCover k hf hg (i, 2))))
       (affCoordXOnU2 k hf hg i) (affCoordYOnU2 k hf hg i) (poleOrder o)
     have hx : ev (sectionRestrict (weierstrassCY3 k hf hg) inf_le_right
-        (affCoordXOnU2 k hf hg i)) = affWeierstrassX A fA gA := by
-      dsimp only [ev, RingHom.comp_apply]
-      rw [appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm _,
-        affLocMap_appLE_coord k hf hg i aW (affCoordX k f g i) htop2]
-      exact affChartAwayIso_coordX k f g i a
+        (affCoordXOnU2 k hf hg i)) = affWeierstrassX A fA gA :=
+      (congrArg (affChartAwayIso k f g i a)
+        ((appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm
+          (affCoordXOnU2 k hf hg i)).trans
+          (affLocMap_appLE_coord k hf hg i aW (affCoordX k f g i) htop2))).trans
+        (affChartAwayIso_coordX k f g i a)
     have hy : ev (sectionRestrict (weierstrassCY3 k hf hg) inf_le_right
-        (affCoordYOnU2 k hf hg i)) = affWeierstrassY A fA gA := by
-      dsimp only [ev, RingHom.comp_apply]
-      rw [appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm _,
-        affLocMap_appLE_coord k hf hg i aW (affCoordY k f g i) htop2]
-      exact affChartAwayIso_coordY k f g i a
+        (affCoordYOnU2 k hf hg i)) = affWeierstrassY A fA gA :=
+      (congrArg (affChartAwayIso k f g i a)
+        ((appLE_restrict_eval (affLocMap k hf hg i aW) inf_le_right hV.symm
+          (affCoordYOnU2 k hf hg i)).trans
+          (affLocMap_appLE_coord k hf hg i aW (affCoordY k f g i) htop2))).trans
+        (affChartAwayIso_coordY k f g i a)
     exact hmono.trans (congrArg₂ (fun x y => weierstrassMonomial x y (poleOrder o)) hx hy)
 
 private theorem fwdTuple_p2Open_injective (d : ℕ) (n : ℤ) (i : Fin 3) (a : MvPolynomial (Fin 2) k) :
