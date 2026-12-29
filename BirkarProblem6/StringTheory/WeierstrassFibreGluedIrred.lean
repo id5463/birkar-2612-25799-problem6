@@ -197,12 +197,18 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
   refine ⟨weierstrassInfCurvePoly_not_isUnit K a b, fun p q hpq => ?_⟩
   let L1 := Localization.Away (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)
   let L2 := Localization.Away (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)
-  have hmul1 : IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) *
+  have hmul1 : IsLocalization.Away.invSelf (S := L1)
+      (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) *
       algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1) = 1 := by
-    rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
-  have hmul2 : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
+    rw [mul_comm]
+    exact IsLocalization.Away.mul_invSelf (S := L1)
+      (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)
+  have hmul2 : IsLocalization.Away.invSelf (S := L2)
+      (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K) *
       algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) = 1 := by
-    rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
+    rw [mul_comm]
+    exact IsLocalization.Away.mul_invSelf (S := L2)
+      (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)
   let ev12 : MvPolynomial (Fin 2) K →+* L2 :=
     MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L2).comp MvPolynomial.C)
       ![algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 1) *
@@ -1069,8 +1075,8 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     have hspec : w ∈ closure ({η2} : Set _) :=
       specializes_iff_mem_closure.mp ((PrimeSpectrum.le_iff_specializes η2 w).mp hle)
     have hcl := image_closure_subset_closure_image (D.ι (i, 2)).continuous ⟨w, hspec, rfl⟩
-    rw [show ⇑(D.ι (i, 2)) '' {η2} = {η} from Set.image_singleton] at hcl
-    exact hcl
+    convert hcl using 2
+    exact Set.image_singleton.symm
   have hmem_Q := fibre_mem_weierstrassU9_iff k hf hg
   have hsub : π.base ⁻¹' {p} ⊆ closure {η} := by
     intro x hx
@@ -1170,8 +1176,8 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
         specializes_iff_mem_closure.mp ((PrimeSpectrum.le_iff_specializes η1 w).mp hle)
       have hcl1 : D.ι (i, 1) w ∈ closure {D.ι (i, 1) η1} := by
         have h := image_closure_subset_closure_image (D.ι (i, 1)).continuous ⟨w, hspec, rfl⟩
-        rw [show ⇑(D.ι (i, 1)) '' {η1} = {D.ι (i, 1) η1} from Set.image_singleton] at h
-        exact h
+        convert h using 2
+        exact Set.image_singleton.symm
       exact closure_minimal (Set.singleton_subset_iff.mpr hη1_cl) isClosed_closure hcl1
     · exact hchart2_cl w hx
   exact isIrreducible_of_subset_closure_singleton hη2_pi hsub
