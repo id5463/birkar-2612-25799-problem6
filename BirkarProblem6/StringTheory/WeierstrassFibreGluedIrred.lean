@@ -365,10 +365,17 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     have hunit_inv : IsUnit
         ((IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) ^ 3) :=
       (isUnit_iff_exists_inv.mpr ⟨algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0), hmul2⟩).pow 3
-    have hp2 : Prime (φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b))) := by
+    have hp2 : Prime (e12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b))) := by
+      change Prime (φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b)))
       rw [hpoly_map]
       exact (associated_unit_mul_left _ _ hunit_inv).prime_iff.mpr haff_L2_prime
-    exact (MulEquiv.prime_iff e12.toMulEquiv).mpr hp2
+    refine ⟨fun hz => hp2.1 (by rw [hz, map_zero]), fun hu => hp2.2.1 (hu.map e12), ?_⟩
+    intro u v ⟨w, hw⟩
+    have hd : e12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b)) ∣
+        e12 u * e12 v := ⟨e12 w, by rw [← map_mul, ← map_mul, hw]⟩
+    rcases hp2.2.2 (e12 u) (e12 v) hd with ⟨t, ht⟩ | ⟨t, ht⟩
+    · left; refine ⟨e12.symm t, e12.injective ?_⟩; simpa [map_mul] using ht
+    · right; refine ⟨e12.symm t, e12.injective ?_⟩; simpa [map_mul] using ht
   have hfac_L1 : algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b) =
       algebraMap (MvPolynomial (Fin 2) K) L1 p * algebraMap (MvPolynomial (Fin 2) K) L1 q := by
     rw [← map_mul, ← hpq]
