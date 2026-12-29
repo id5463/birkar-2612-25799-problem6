@@ -375,6 +375,8 @@ abbrev planeCurveQuot (P : MvPolynomial (Fin 2) R) :=
 abbrev planeCurveJac (P : MvPolynomial (Fin 2) R) (j : Fin 2) : planeCurveQuot P :=
   Ideal.Quotient.mk (Ideal.span ({P} : Set (MvPolynomial (Fin 2) R))) (MvPolynomial.pderiv j P)
 
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 /-- Explicit invariant differential generator in `KaehlerDifferential R (Localization.Away f)`. -/
 private def planeCurveSmoothOmega (P : MvPolynomial (Fin 2) R) (j : Fin 2) :
     KaehlerDifferential R (Localization.Away (planeCurveJac P j)) :=
@@ -390,12 +392,15 @@ private def planeCurveSmoothOmega (P : MvPolynomial (Fin 2) R) (j : Fin 2) :
     -(u • KaehlerDifferential.D R S
       (algebraMap A S (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2)))))
 
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 set_option maxHeartbeats 1600000 in
 /-- Bijectivity of `r ↦ r • planeCurveSmoothOmega P j`, kept as a theorem so its proof stays
 opaque and never slows down callers via `whnf`. -/
 private theorem planeCurveSmooth_kaehlerEquiv_bijective (P : MvPolynomial (Fin 2) R) (j : Fin 2) :
     Function.Bijective
-      (LinearMap.toSpanSingleton (Localization.Away (planeCurveJac P j)) _
+      (LinearMap.toSpanSingleton (Localization.Away (planeCurveJac P j))
+        (KaehlerDifferential R (Localization.Away (planeCurveJac P j)))
         (planeCurveSmoothOmega P j)) := by
   let I : Ideal (MvPolynomial (Fin 2) R) := Ideal.span ({P} : Set (MvPolynomial (Fin 2) R))
   let A := planeCurveQuot P
@@ -531,6 +536,9 @@ private theorem planeCurveSmooth_kaehlerEquiv_bijective (P : MvPolynomial (Fin 2
     exact fun α => LinearMap.congr_fun h α
   exact ⟨Function.LeftInverse.injective hleft, Function.RightInverse.surjective hright⟩
 
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
+set_option maxHeartbeats 1600000 in
 /-- Unified invariant differential basis for any Jacobian localization of a plane curve
 `MvPolynomial (Fin 2) R ⧸ (P)` away from `pderiv j P` (`j = 0` or `j = 1`).
 The generator is `(pderiv 1 P)⁻¹ • d(X 0)` when `j = 1` and `-(pderiv 0 P)⁻¹ • d(X 1)` when `j = 0`. -/
@@ -538,10 +546,13 @@ def planeCurveSmooth_kaehlerEquiv (P : MvPolynomial (Fin 2) R) (j : Fin 2) :
     let S := Localization.Away (planeCurveJac P j)
     S ≃ₗ[S] KaehlerDifferential R S :=
   LinearEquiv.ofBijective
-    (LinearMap.toSpanSingleton (Localization.Away (planeCurveJac P j)) _
+    (LinearMap.toSpanSingleton (Localization.Away (planeCurveJac P j))
+      (KaehlerDifferential R (Localization.Away (planeCurveJac P j)))
       (planeCurveSmoothOmega P j))
     (planeCurveSmooth_kaehlerEquiv_bijective P j)
 
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 /-- Exact image of `1` under `planeCurveSmooth_kaehlerEquiv`, kept separate so callers never
 unfold the equivalence proof. -/
 theorem planeCurveSmooth_kaehlerEquiv_one (P : MvPolynomial (Fin 2) R) (j : Fin 2) :
@@ -718,8 +729,8 @@ def smoothChartInvariantSection (W : WeierstrassCurve R) (c : RelativeCanonicalC
   | ⟨.affineZero⟩ =>
     let e := (smoothAffSecIso W 0).hom
     let d := (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
-    (-(e (IsLocalization.Away.invSelf (affineJacobian W 0)))) •
-      d (e (algebraMap _ _ (affY W)))
+    -(e (IsLocalization.Away.invSelf (affineJacobian W 0)) •
+      d (e (algebraMap _ _ (affY W))))
   | ⟨.affineOne⟩ =>
     let e := (smoothAffSecIso W 1).hom
     let d := (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
@@ -1261,7 +1272,7 @@ private lemma smoothChart_d_pow3 (W : WeierstrassCurve R) {V : (smoothLocusSchem
           (relativeDifferentialDerivation (smoothLocusStructureMap W)).d (X := op V) a := by
         congr 1; ring
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
@@ -1350,18 +1361,17 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
   have hres : (-uX) • d y = uY • d x := by
     have := eq_neg_of_add_eq_zero_left hmul
     simpa only [neg_smul] using this
-  change Ω.val.map (homOfLE hV0).op ((-(e0 (IsLocalization.Away.invSelf (affineJacobian W 0)))) •
+  change Ω.val.map (homOfLE hV0).op (-((e0 (IsLocalization.Away.invSelf (affineJacobian W 0))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
-      (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W)))) =
+      (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) =
     Ω.val.map (homOfLE hV1).op ((e1 (IsLocalization.Away.invSelf (affineJacobian W 1))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
       (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W))))
-  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul]
+  rw [map_neg, PresheafOfModules.map_smul, PresheafOfModules.map_smul]
   rw [← relativeDifferentialDerivation_restrict,
     ← relativeDifferentialDerivation_restrict]
-  change (r0 (-(e0 (IsLocalization.Away.invSelf (affineJacobian W 0))))) •
-      d (φ0 (affY W)) = uY • d x
-  rw [map_neg, heq_aff (affY W)]
+  change -(uX • d (φ0 (affY W))) = uY • d x
+  rw [← neg_smul, heq_aff (affY W)]
   exact hres
 
 set_option maxHeartbeats 1600000 in
@@ -1431,13 +1441,23 @@ private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusSc
       (3 * u ^ 2) • d u + cR W.a₂ • (u ^ 2 • d v + v • ((2 * u) • d u)) +
       cR W.a₄ • (u • ((2 * v) • d v) + v ^ 2 • d u) + cR W.a₆ • ((3 * v ^ 2) • d v) -
       cR W.a₁ • (u • d v + v • d u) - cR W.a₃ • ((2 * v) • d v) - d v := by
-    simp only [add_smul, sub_smul, smul_add, smul_smul, one_smul]
-    abel_nf
-    congr 1 <;> ring
+    have hcoeff_u : (3 * u ^ 2 + 2 * cR W.a₂ * u * v + cR W.a₄ * v ^ 2 - cR W.a₁ * v) • d u =
+        (3 * u ^ 2) • d u + (cR W.a₂ * (v * (2 * u))) • d u + (cR W.a₄ * v ^ 2) • d u -
+        (cR W.a₁ * v) • d u := by
+      rw [← sub_smul, ← add_smul, ← add_smul]; congr 1; ring
+    have hcoeff_v : (cR W.a₂ * u ^ 2 + 2 * cR W.a₄ * u * v + 3 * cR W.a₆ * v ^ 2 -
+        cR W.a₁ * u - 2 * cR W.a₃ * v - 1) • d v =
+        (cR W.a₂ * u ^ 2) • d v + (cR W.a₄ * (u * (2 * v))) • d v +
+        (cR W.a₆ * (3 * v ^ 2)) • d v - (cR W.a₁ * u) • d v -
+        (cR W.a₃ * (2 * v)) • d v - (1 : Γ(X, V)) • d v := by
+      rw [← sub_smul, ← sub_smul, ← sub_smul, ← add_smul, ← add_smul]; congr 1; ring
+    rw [hcoeff_u, hcoeff_v, show (1 : Γ(X, V)) • d v = d v from one_smul _ _]
+    simp only [smul_add, smul_smul]
+    abel
   rw [hlhs]
   exact hd0
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
@@ -1526,20 +1546,20 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
   rw [h3, h4] at hmul
   have hres : (-uX) • d y = uV • d u := by
     rw [neg_smul]
-    have hneg : -(uX • d y) + -(uV • d u) = 0 := by
-      simpa only [neg_add_rev, add_comm] using congrArg Neg.neg hmul
-    exact (eq_neg_of_add_eq_zero_right hneg).symm
-  change Ω.val.map (homOfLE hV0).op ((-(e0 (IsLocalization.Away.invSelf (affineJacobian W 0)))) •
+    have h1 : -(uX • d y) = -(-(uV • d u)) := eq_neg_of_add_eq_zero_right hmul
+    rw [neg_neg] at h1
+    exact h1
+  change Ω.val.map (homOfLE hV0).op (-((e0 (IsLocalization.Away.invSelf (affineJacobian W 0))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
-      (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W)))) =
+      (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) =
     Ω.val.map (homOfLE hVinf).op ((e2 (IsLocalization.Away.invSelf (infinityJacobian W))) •
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
       (e2 (algebraMap (infinityEquationRing W) (infinitySmoothRing W) (infinityEquationU W))))
-  rw [PresheafOfModules.map_smul, PresheafOfModules.map_smul]
+  rw [map_neg, PresheafOfModules.map_smul, PresheafOfModules.map_smul]
   rw [← relativeDifferentialDerivation_restrict,
     ← relativeDifferentialDerivation_restrict]
-  change (r0 (-(e0 (IsLocalization.Away.invSelf (affineJacobian W 0))))) • d y = uV • d u
-  rw [map_neg]
+  change -(uX • d y) = uV • d u
+  rw [← neg_smul]
   exact hres
 
 set_option maxHeartbeats 1600000 in
@@ -1753,6 +1773,9 @@ def weierstrassInvariantDiffHom (W : WeierstrassCurve R) :
        rw [← PresheafOfModules.map_comp_apply]
        congr 1 }⟩
 
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
+set_option maxHeartbeats 1600000 in
 /-- Transport `planeCurveSmooth_kaehlerEquiv` across an `R`-algebra equivalence
 `A_eq ≃ₐ[R] A_chart` sending `mk (pderiv k P) ↦ f`, returning both the equivalence
 `S ≃ₗ[S] KaehlerDifferential R S` and the exact image of `1`. -/
@@ -2115,11 +2138,11 @@ private theorem chart_gen_eq {S : Type u} [CommRing S] [Algebra R S]
     have haff := relativeDifferentialAffineIso_hom_d τ (1 : B) c
     have hres_d := congrArg
       ((tilde (CommRingCat.KaehlerDifferential τ)).val.map (eqToHom htop_basic.symm).op) haff
-    have hnat_l := ConcreteCategory.congr_hom
-      ((relativeDifferentialAffineIso τ).hom.val.naturality (eqToHom htop_basic.symm).op)
+    have hnat_l := PresheafOfModules.naturality_apply
+      (relativeDifferentialAffineIso τ).hom.val (eqToHom htop_basic.symm).op
       ((relativeDifferentialDerivation (Spec.map τ)).d
         (algebraMap B Γ(Spec B, PrimeSpectrum.basicOpen (1 : B)) c))
-    rw [← ConcreteCategory.comp_apply, ← hnat_l, ConcreteCategory.comp_apply] at hres_d
+    have hres_d := hnat_l.trans hres_d
     change (relativeDifferentialAffineIso τ).hom.val.app (op ⊤)
         ((relativeDifferentialSheaf (Spec.map τ)).val.map (eqToHom htop_basic.symm).op
           ((relativeDifferentialDerivation (Spec.map τ)).d
@@ -2169,7 +2192,7 @@ private lemma eAffEq_pderiv (W : WeierstrassCurve R) (i : Fin 2) :
     · exact affineEquationToRing_v W
   exact AlgHom.congr_fun hcomp (MvPolynomial.pderiv i (affineEquation W))
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma smoothChart_isIso_aff0 (W : WeierstrassCurve R) :
@@ -2197,7 +2220,7 @@ private lemma smoothChart_isIso_aff0 (W : WeierstrassCurve R) :
         (smoothLocusChartHom_range_aff0 W) rfl
         (-IsLocalization.Away.invSelf (affineJacobian W 0))
         (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))
-        (by change _ • _ = _; simp only [map_neg, smoothChartInvariantSection])).trans
+        (by dsimp only [smoothChartInvariantSection]; rw [map_neg, neg_smul])).trans
         (by rw [hb']))
   let isoJ := IsOpenImmersion.isoOfRangeEq j (smoothLocusCover W ⟨.affineZero⟩).ι
     (smoothLocusChartHom_range_aff0 W)
@@ -2211,7 +2234,7 @@ private lemma smoothChart_isIso_aff0 (W : WeierstrassCurve R) :
       (smoothLocusCover W ⟨.affineZero⟩).ι) φ).mp inferInstance
   exact isIso_of_fully_faithful (Scheme.Modules.restrictFunctor isoJ.hom) _
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma smoothChart_isIso_aff1 (W : WeierstrassCurve R) :
@@ -2252,7 +2275,7 @@ private lemma smoothChart_isIso_aff1 (W : WeierstrassCurve R) :
       (smoothLocusCover W ⟨.affineOne⟩).ι) φ).mp inferInstance
   exact isIso_of_fully_faithful (Scheme.Modules.restrictFunctor isoJ.hom) _
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma smoothChart_isIso_inf (W : WeierstrassCurve R) :

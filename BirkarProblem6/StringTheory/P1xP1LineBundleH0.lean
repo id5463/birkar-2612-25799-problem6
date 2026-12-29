@@ -194,6 +194,9 @@ theorem affineGlue_restrict_left (i j : S.J)
     (affineGlue_opensRange_f_comp_ι S hcocycle i j)
     (algebraMap (S.R i) (Localization.Away (S.e i j))) (D.ι i) rfl
     (affineGlueCover S hcocycle i) rfl inf_le_left s
+  have hmap_id : (D.glued.presheaf.map (Iso.refl (Scheme.Hom.opensRange (D.ι i))).hom.op).hom s = s := by
+    rw [Iso.refl_hom, CategoryTheory.op_id, D.glued.presheaf.map_id]; rfl
+  rw [hmap_id] at h
   simpa only [affineGlueOverlapAppIso, affineGlueChartAppIso, Iso.trans_hom,
     CommRingCat.hom_comp, RingHom.comp_apply, Functor.mapIso_hom, eqToIso_refl,
     CategoryTheory.Iso.op_hom, eqToIso.hom,
@@ -223,6 +226,9 @@ theorem affineGlue_restrict_right (i j : S.J)
     (affineGlue_opensRange_f_comp_ι S hcocycle i j)
     ((S.φ i j).comp (algebraMap (S.R j) (Localization.Away (S.e j i)))) (D.ι j) hfac
     (affineGlueCover S hcocycle j) rfl inf_le_right s
+  have hmap_id : (D.glued.presheaf.map (Iso.refl (Scheme.Hom.opensRange (D.ι j))).hom.op).hom s = s := by
+    rw [Iso.refl_hom, CategoryTheory.op_id, D.glued.presheaf.map_id]; rfl
+  rw [hmap_id] at h
   simpa only [affineGlueOverlapAppIso, affineGlueChartAppIso, Iso.trans_hom,
     CommRingCat.hom_comp, RingHom.comp_apply, Functor.mapIso_hom, eqToIso_refl,
     CategoryTheory.Iso.op_hom, eqToIso.hom,
@@ -1328,7 +1334,8 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                     IsLocalization.Away.awayToAwayLeft_eq]
                 rw [if_neg hp0]
                 have hinv_p : rL (p1x1InvX k p p0 r) *
-                    rL (algebraMap _ _ (MvPolynomial.X r)) = 1 := by
+                    rL (algebraMap (MvPolynomial (Fin 2) k)
+                      (Localization.Away (p1x1Elem k p p0)) (MvPolynomial.X r)) = 1 := by
                   rw [← map_mul, p1x1InvX_mul k p p0 r hp0, map_one]
                 rw [hphiX] at hinv_t
                 exact eq_of_mul_eq_one (by rw [mul_comm]; exact hinv_t)
@@ -1742,8 +1749,8 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
               (p1x1OabUnitZ k p q a b : _)) = (p1x1OabUnitZ k p q a b : _) from
           Iso.inv_hom_id_apply (affineGlueOverlapAppIso S hc p q) _]
       exact hmatch p q
-    have hV := congrArg (sectionRestrict (p1x1Base k) (le_inf hp hq)) hpair
-    simp only [map_mul, sectionRestrict_comp, UnitCocycle.transitionOn,
+    have hV := congrArg (sectionRestrict (S.toGlueData hc).glued (le_inf hp hq)) hpair
+    simp only [map_mul, UnitCocycle.transitionOn,
       Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe] at hV ⊢
     exact hV
   have huniq : ∀ (s t : c.Sections ⊤), chartFun s ![0, 0] = chartFun t ![0, 0] → s = t := by
@@ -1951,7 +1958,7 @@ theorem p1x1Oab_h0_eq_zero (k : Type) [Field k] {a b : ℤ} (h : a < 0 ∨ b < 0
         have hinj : Function.Injective (algebraMap (MvPolynomial (Fin 2) k)
             (Localization.Away (p1x1Elem k p ![0, 0]))) := by
           haveI : IsDomain (MvPolynomial (Fin 2) k) := inferInstance
-          refine IsLocalization.injective _
+          refine IsLocalization.injective (M := Submonoid.powers (p1x1Elem k p ![0, 0])) _
             (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero (mul_ne_zero ?_ ?_))) <;>
             (unfold p1x1Fac; split_ifs; exact one_ne_zero; exact MvPolynomial.X_ne_zero _)
         apply hinj

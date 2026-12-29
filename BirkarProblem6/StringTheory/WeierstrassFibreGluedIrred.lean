@@ -233,19 +233,19 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
   let φ21 : L2 →+* L1 := Localization.awayLift ev21 (MvPolynomial.X (0 : Fin 2)) hev21_u
   have hφ12_X0 : φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X (0 : Fin 2))) =
       algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 1) *
-        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
+        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K) := by
     simp [φ12, ev12, IsLocalization.Away.lift_eq]
   have hφ12_X1 : φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X (1 : Fin 2))) =
-      IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
+      IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K) := by
     simp [φ12, ev12, IsLocalization.Away.lift_eq]
   have hφ21_X0 : φ21 (algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X (0 : Fin 2))) =
-      IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) := by
+      IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) := by
     simp [φ21, ev21, IsLocalization.Away.lift_eq]
   have hφ21_X1 : φ21 (algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X (1 : Fin 2))) =
       algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 0) *
-        IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) := by
+        IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) := by
     simp [φ21, ev21, IsLocalization.Away.lift_eq]
-  have hφ21_inv : φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) =
+  have hφ21_inv : φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) =
       algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1) := by
     have h0 := congrArg φ21 hmul2
     rw [map_mul, map_one, hφ21_X0] at h0
