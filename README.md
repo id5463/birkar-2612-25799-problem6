@@ -1,11 +1,11 @@
 # Birkar `arXiv:2612.25799` Problem (6) 总纲：弦论 × 算术张量几何
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 > **本文件是本仓库总纲。**
 > **论文稿（37 页 XeLaTeX，同步自 `birkar-problem6-paper` 本地提交 `d1df5dd`）**：[`paper30/main.pdf`](paper30/main.pdf) · [`paper30/main.tex`](paper30/main.tex) · [`paper30/refs.tex`](paper30/refs.tex) · 编译说明见 [`paper30/README.md`](paper30/README.md)。
 > 早期 `AGENTS.md` 与旧 `docs/*.md` 历史文本永久保留在 git 提交 `841f34bc8325bbb6c15335eea826182e66f8b03a` / `9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`；阶段性复核记录见 [`docs/FTheoryEllipticRuleAndLctAudit.md`](docs/FTheoryEllipticRuleAndLctAudit.md)。
-> 原创代码采用 **MIT + NO CLAUDE (`MITNC-1.0`)**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）；引入与移植的第三方代码保留各自 **Apache-2.0** 版权与许可（见 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)）。
+> 原创代码采用 **Apache-2.0 (`Apache-2.0`)**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）；引入与移植的第三方代码保留各自 **Apache-2.0** 版权与许可（见 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)）。
 
 - **当前 `main` 基线**：[`1e6c2f07`](https://github.com/id5463/birkar-2612-25799-problem6/commit/1e6c2f0743fe8e3512b9ff221b421c24378977bf)（PR #27–#76 已合并；早期 `d = 1` PR #18 已关闭）
 - **工具链**：`leanprover/lean4:v4.34.1` / Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612` / 唯一 Lake 依赖 `kangxyz/aglib`（`4f65be4eafa8964bd1f7a83682e99aa8165bd418`，CI 接入官方预编译原生缓存，全量构建约 `2.5–6 min`）
@@ -74,14 +74,14 @@
 | 目录 / 模块组 | 文件数 | 行数 | 定位 / 许可 |
 | --- | ---: | ---: | --- |
 | `Vendor/OAI/NumberTheory/` | 265 | 79,387 | `openai/math` **60/60** `ERH/Price` + `Angular/`、`Pressure/PL/`、`Transcendence/`（Apache-2.0） |
-| `StringTheory/`（含冻结 `d=1` flex 支线） | 39 | 30,505 | 引擎 A 核心、余维 2 碰撞、去标记、`I₀*` 双向边界与概形层 `X_{f,g}`（MITNC-1.0） |
-| `Rules/` | 23 | 9,748 | 除子规则框架、相对和、幂组件与 `I₀ ∪ I₁` 字面 A3 / 逐纤维 `slc`（MITNC-1.0） |
-| `TensorGeometry/` | 11 | 6,232 | 引擎 B 核心、`ColdPrice`/`Price.arch`/约化/`72m+60`、PR #75 锐紧/盲区 No-Go/`k(t)`（MITNC-1.0） |
-| `UsageB/` | 10 | 4,111 | 外部桥接与接口验证（MITNC-1.0） |
+| `StringTheory/`（含冻结 `d=1` flex 支线） | 39 | 30,505 | 引擎 A 核心、余维 2 碰撞、去标记、`I₀*` 双向边界与概形层 `X_{f,g}`（Apache-2.0） |
+| `Rules/` | 23 | 9,748 | 除子规则框架、相对和、幂组件与 `I₀ ∪ I₁` 字面 A3 / 逐纤维 `slc`（Apache-2.0） |
+| `TensorGeometry/` | 11 | 6,232 | 引擎 B 核心、`ColdPrice`/`Price.arch`/约化/`72m+60`、PR #75 锐紧/盲区 No-Go/`k(t)`（Apache-2.0） |
+| `UsageB/` | 10 | 4,111 | 外部桥接与接口验证（Apache-2.0） |
 | `Vendor/OAI/AlgebraicGeometry/` | 31 | 3,131 | `openai/math` P2 `Seesaw` / `IdealCoefficientBaseChange`（Apache-2.0） |
 | `Ports/` | 3 | 2,672 | `Adjunction`、`Intersection`、`Kodaira`（`AxiomMath/MMP` 改编，Apache-2.0） |
-| `Core/` | 5 | 1,666 | 基础结构与辅助工具（MITNC-1.0） |
-| 其他（`Vendor/*.lean`、`ExternalCitations`、`Problem6Instance`、根 `BirkarProblem6.lean` / `Audit.lean`） | 9 | 3,267 | 第三方辅助（Apache-2.0）与审计入口（MITNC-1.0） |
+| `Core/` | 5 | 1,666 | 基础结构与辅助工具（Apache-2.0） |
+| 其他（`Vendor/*.lean`、`ExternalCitations`、`Problem6Instance`、根 `BirkarProblem6.lean` / `Audit.lean`） | 9 | 3,267 | 第三方辅助（Apache-2.0）与审计入口（Apache-2.0） |
 
 ---
 

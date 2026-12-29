@@ -154,3 +154,4 @@ import BirkarProblem6.StringTheory.P1xP1LineBundleH0
 import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalSmooth
 import BirkarProblem6.StringTheory.WeierstrassFibreGluedIrred
 import BirkarProblem6.TensorGeometry.GaussianIntSplitting
+import BirkarProblem6.Ports.GlnGlobalSections

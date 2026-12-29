@@ -2557,3 +2557,12 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.gaussian_inert_of_mod_four_eq_three
 #print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_formula
 #print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_eq_norm_formula
+-- Ports.GlnGlobalSections (constantterm/gln affine-basis descent port; upstream
+-- AlgebraicGeometry.bijective_app_of_forall_isAffineOpen,
+-- AlgebraicGeometry.bijective_app_of_bijective_appTop_morphismRestrict)
+#print axioms BirkarProblem6.Ports.GlnGlobalSections.BasisStalkSurjective.stalkFunctor_map_surjective_of_isBasis
+#print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_of_forall_isAffineOpen
+#print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_of_isBasis
+#print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_appTop_of_forall_isAffineOpen
+#print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_congr
+#print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_of_bijective_appTop_morphismRestrict
