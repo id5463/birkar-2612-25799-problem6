@@ -275,7 +275,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
         rw [show φ12 (algebraMap _ L1 (MvPolynomial.X 0)) =
             algebraMap _ L2 (MvPolynomial.X 1) * IsLocalization.Away.invSelf (MvPolynomial.X 0) from by
           simp [φ12, IsLocalization.Away.lift_eq], hinv, mul_assoc, hmul2, mul_one]
-  let e12 : L1 ≃+* L2 := RingEquiv.ofHomInv φ12 φ21 h21_12 h12_21
+  let e12 : L1 ≃+* L2 := RingEquiv.ofRingHom φ12 φ21 h21_12 h12_21
   have hpoly_map : φ12 (algebraMap _ L1 (weierstrassInfCurvePoly K a b)) =
       (IsLocalization.Away.invSelf (MvPolynomial.X (0 : Fin 2))) ^ 3 *
         algebraMap _ L2 (weierstrassAffineCurvePoly K a b) := by
@@ -362,11 +362,13 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
       exact (associated_unit_mul_left _ _ hunit_inv).prime_iff.mpr haff_L2_prime
     exact (MulEquiv.prime_iff e12.toMulEquiv).mpr hp2
   -- From primality in `L1`, one of `p`, `q` is a unit in `L1`, hence of the form `c * X 1 ^ m`!
-  have hdiv_L1 := hinf_L1_prime.irreducible.isUnit_or_isUnit
-    (by rw [← map_mul, ← hpq] : algebraMap _ L1 (weierstrassInfCurvePoly K a b) =
-      algebraMap _ L1 p * algebraMap _ L1 q)
+  have hdiv_L1 : IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 p) ∨
+      IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 q) :=
+    hinf_L1_prime.irreducible.isUnit_or_isUnit
+      (by rw [← map_mul, ← hpq] : algebraMap _ L1 (weierstrassInfCurvePoly K a b) =
+        algebraMap _ L1 p * algebraMap _ L1 q)
   have hunit_in_L1 : ∀ r : MvPolynomial (Fin 2) K, r ∣ weierstrassInfCurvePoly K a b →
-      IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 r) → IsUnit r := by
+      IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 r) → IsUnit r := by {
     intro r hr huv
     obtain ⟨v, hv⟩ := huv.exists_right_inv
     obtain ⟨⟨num, ⟨_, m, rfl⟩⟩, hm⟩ := IsLocalization.surj (Submonoid.powers (MvPolynomial.X 1)) v
@@ -380,20 +382,19 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     have hr_assoc : ∃ n : ℕ, Associated r (MvPolynomial.X (1 : Fin 2) ^ n) :=
       (dvd_prime_pow hX1_prime m).mp hr_dvd
     obtain ⟨n, hn⟩ := hr_assoc
-    cases n with
-    | zero =>
-      rw [pow_zero] at hn
+    rcases n with _ | t
+    · rw [pow_zero] at hn
       exact associated_one_iff_isUnit.mp hn
-    | succ t =>
-      exfalso
+    · exfalso
       apply hnot_dvd
       have hX_dvd_r : MvPolynomial.X (1 : Fin 2) ∣ r := by
         rw [hn.dvd_iff_dvd_left]
         exact dvd_pow_self _ (Nat.succ_ne_zero t)
       exact hX_dvd_r.trans hr
-  exact hdiv_L1.elim
-    (fun h => Or.inl (hunit_in_L1 p ⟨q, hpq⟩ h))
-    (fun h => Or.inr (hunit_in_L1 q ⟨p, hpq.trans (mul_comm p q)⟩ h))
+  }
+  refine hdiv_L1.elim ?_ ?_
+  · intro h; exact Or.inl (hunit_in_L1 p ⟨q, hpq⟩ h)
+  · intro h; exact Or.inr (hunit_in_L1 q ⟨p, hpq.trans (mul_comm p q)⟩ h)
 
 /-- The infinity-chart fibre ring `K[x₀, x₁] / (x₁ - x₀³ - a·x₀·x₁² - b·x₁³)` is a domain over
 every field `K`. -/
@@ -543,8 +544,9 @@ private theorem baseFiber_extended_isPrime_of_monic (k : Type) [Field k]
   have hφ_comp : φK.comp φA = Polynomial.mapRingHom (Polynomial.mapRingHom πK) := by
     apply Polynomial.ringHom_ext'
     · apply Polynomial.ringHom_ext'
-      · ext x
-        simp [φK, φA, πK, aK, qHom, Polynomial.coe_mapRingHom, Polynomial.map_C]
+      · apply MvPolynomial.ringHom_ext
+        · intro c; simp [φK, φA, πK, aK, qHom, Polynomial.coe_mapRingHom]
+        · intro x; simp [φK, φA, πK, aK, qHom, Polynomial.coe_mapRingHom]
       · simp [φK, φA, πK, aK, qHom, Polynomial.coe_mapRingHom]
     · simp [φK, φA, Polynomial.coe_mapRingHom]
   let ev : MvPolynomial (Fin 4) k →+* Polynomial (Polynomial K) ⧸
@@ -559,8 +561,7 @@ private theorem baseFiber_extended_isPrime_of_monic (k : Type) [Field k]
       have hmemA :=
         mem_span_of_map_mem_span_monic (IsFractionRing.injective A K) hQ_monic hP
       obtain ⟨rA, hrA⟩ : φA (e Q) ∣ φA (e P) := by
-        have hmemA' : φA (e P) ∈ Ideal.span ({φA (e Q)} : Set (Polynomial (Polynomial A))) := hmemA
-        exact Ideal.mem_span_singleton.mp hmemA'
+        simpa only [Ideal.mem_span_singleton] using hmemA
       have hsurj : Function.Surjective φA :=
         Polynomial.map_surjective _ (Polynomial.map_surjective _ Ideal.Quotient.mk_surjective)
       obtain ⟨r, hr⟩ := hsurj rA
@@ -878,7 +879,7 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
           ((Ideal.Quotient.mk (weierstrassIdeal k f g (j, α))).comp (baseIncl k))) ≫
           P2D.ι j ≫ p2GlueToProjectiveSpace k := by
       dsimp only [weierstrassPiP2, P2D, D]
-      rw [weierstrassGlue_ι_pi k 3 hf hg (j, α), Category.assoc]
+      rw [← Category.assoc, weierstrassGlue_ι_pi, Category.assoc]
     exact congrArg (fun m => m.base w) hcomp
   have hcomap_ext : ∀ (α : Fin 3)
       (hP : (Ideal.map (baseIncl k) q.asIdeal ⊔
@@ -955,6 +956,8 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     have hdvd : weierstrassInfCurvePoly K a b ∣ MvPolynomial.X (1 : Fin 2) :=
       Ideal.mem_span_singleton.mp hX1_mem
     obtain ⟨r, hr⟩ := hdvd
+    have hX1_prime : Prime (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) :=
+      MvPolynomial.prime_X_of_isDomain _ _
     have hunit_or := hX1_prime.irreducible.isUnit_or_isUnit hr
     rcases hunit_or with hu | hru
     · exact weierstrassInfCurvePoly_not_isUnit K a b hu
@@ -1070,13 +1073,19 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
         rw [hzero]
         exact w.asIdeal.zero_mem
     have hspec : w ∈ closure ({η2} : Set _) :=
-      specializes_iff_mem_closure.mp (PrimeSpectrum.specializes_iff_le.mpr hle)
+      specializes_iff_mem_closure.mp (PrimeSpectrum.le_iff_specializes.mp hle)
     have hcl := image_closure_subset_closure_image (D.ι (i, 2)).continuous ⟨w, hspec, rfl⟩
-    simpa only [Set.image_singleton, η] using hcl
-  let QSpec := (bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
-    (weierstrassIdeal_compat k 3 hf hg)
-  have Qhc := (bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
-    (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)
+    rw [Set.image_singleton] at hcl
+    exact hcl
+  have hmem_Q : ∀ (p0 q0 : Fin 3 × Fin 3)
+      (y0 : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g q0)),
+      (weierstrassGlue k 3 hf hg).ι q0 y0 ∈ ((weierstrassGlue k 3 hf hg).ι p0).opensRange ↔
+        Ideal.Quotient.mk (weierstrassIdeal k f g q0) (bundleElem k q0 p0) ∉ y0.asIdeal :=
+    fun p0 q0 y0 =>
+      ((bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
+          (weierstrassIdeal_compat k 3 hf hg)).mem_opensRange_ι_iff
+        ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
+          (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)) p0 q0 y0
   have hsub : π.base ⁻¹' {p} ⊆ closure {η} := by
     intro x hx
     simp only [Set.mem_preimage, Set.mem_singleton_iff] at hx
@@ -1094,7 +1103,7 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
             (P2D.ι i).opensRange :=
           ⟨q, ((p2GlueToProjectiveSpace k).isOpenEmbedding.injective hpy).symm⟩
         exact ((p2GlueSpec k).mem_opensRange_ι_iff (p2GlueSpec_hcocycle k) i j _).mp hj_in_i
-      refine (QSpec.mem_opensRange_ι_iff Qhc (i, α) (j, α) y).mpr ?_
+      refine (hmem_Q (i, α) (j, α) y).mpr ?_
       change Ideal.Quotient.mk _ (baseIncl k (baseElem k j i) * fiberElem k α α) ∉ y.asIdeal
       rw [fiberElem_self, mul_one]
       exact hbase_mem
@@ -1125,7 +1134,7 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
           simpa [pow_succ] using this
         exact w.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
       have hin2 : D.ι (i, 0) w ∈ (D.ι (i, 2)).opensRange :=
-        (QSpec.mem_opensRange_ι_iff Qhc (i, 2) (i, 0) w).mpr (by
+        (hmem_Q (i, 2) (i, 0) w).mpr (by
           change Ideal.Quotient.mk _ (baseIncl k (baseElem k i i) * fiberElem k 0 2) ∉ w.asIdeal
           have hbe : baseElem k i i = 1 := by simp [baseElem]
           have hfe : fiberElem k 0 2 = MvPolynomial.X 3 := by
@@ -1137,7 +1146,7 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
       exact hchart2_cl w2 hx
     · -- Chart `(i, 1)`: `η1 ≤ w`, and `D.ι (i, 1) η1 ∈ closure {η}` via chart `(i, 2)`!
       have hin2 : D.ι (i, 1) η1 ∈ (D.ι (i, 2)).opensRange :=
-        (QSpec.mem_opensRange_ι_iff Qhc (i, 2) (i, 1) η1).mpr (by
+        (hmem_Q (i, 2) (i, 1) η1).mpr (by
           change Ideal.Quotient.mk _ (baseIncl k (baseElem k i i) * fiberElem k 1 2) ∉ η1.asIdeal
           have hbe : baseElem k i i = 1 := by simp [baseElem]
           have hfe : fiberElem k 1 2 = MvPolynomial.X 3 := by

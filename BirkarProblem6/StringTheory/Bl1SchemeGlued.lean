@@ -310,13 +310,15 @@ theorem blSub_elem_isUnit (k : Type) [CommRing k] (i j : Fin 4) :
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase i
     · simp [blBaseFac, hb]
-    · rw [show blBaseFac k j i = MvPolynomial.X 0 from by simp [blBaseFac, hb]]
-      change IsUnit (blCoord k i j 0)
+      exact isUnit_one
+    · rw [show blBaseFac k j i = MvPolynomial.X 0 from by simp [blBaseFac, hb],
+        show blSub k i j (MvPolynomial.X 0) = blCoord k i j 0 from MvPolynomial.eval₂Hom_X' _ _ 0]
       exact blCoord_isUnit_of_inverted k i j 0 (Or.inl ⟨rfl, Ne.symm hb⟩)
   · by_cases hf : blFib j = blFib i
     · simp [blFibFac, hf]
-    · rw [show blFibFac k j i = MvPolynomial.X 1 from by simp [blFibFac, hf]]
-      change IsUnit (blCoord k i j 1)
+      exact isUnit_one
+    · rw [show blFibFac k j i = MvPolynomial.X 1 from by simp [blFibFac, hf],
+        show blSub k i j (MvPolynomial.X 1) = blCoord k i j 1 from MvPolynomial.eval₂Hom_X' _ _ 1]
       exact blCoord_isUnit_of_inverted k i j 1 (Or.inr ⟨rfl, Ne.symm hf⟩)
 
 /-- **Ring-level chart transition of `Bl_1 ℙ²`**:
@@ -555,16 +557,19 @@ theorem blGlueSpec_hunit_e (k : Type) [CommRing k] (i j l : Fin 4) :
         rw [hmap]
         exact intPow_isUnit hu _
     exact (hpow_u 0).mul (hpow_u 1)
-  unfold blElem
-  erw [map_mul, map_mul (blPhi k i j), map_mul]
+  rw [show blElem k j l = blBaseFac k j l * blFibFac k j l from rfl,
+    map_mul (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k j i))),
+    map_mul (blPhi k i j), map_mul rR]
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase l
     · simp [blBaseFac, hb]
+      exact isUnit_one
     · rw [show blBaseFac k j l = MvPolynomial.X 0 from by simp [blBaseFac, hb],
         blPhi_algebraMap_X]
       exact hunitCoord 0 (Or.inl ⟨rfl, hb⟩)
   · by_cases hf : blFib j = blFib l
     · simp [blFibFac, hf]
+      exact isUnit_one
     · rw [show blFibFac k j l = MvPolynomial.X 1 from by simp [blFibFac, hf],
         blPhi_algebraMap_X]
       exact hunitCoord 1 (Or.inr ⟨rfl, hf⟩)
@@ -811,7 +816,7 @@ private theorem blBlowdown_coord_compat (k : Type) [CommRing k] (i j : Fin 4) (r
       · rw [blXPow, intPow_add (blInvX_mul k a b s (blRescaleChg_neg_only a b s hneg)),
           intPow_of_nonneg _ _ hf]
       · rw [blXPow, intPow_add_nonneg _ _ (le_of_not_gt hneg) hf, intPow_of_nonneg _ _ hf]
-    rw [hs_add 0 f₀ hf0, hs_add 1 f₁ hf1]
+    rw [hs_add 0 f₀ hf0, hs_add 1 f₁ hf1, map_mul, map_pow, map_pow]
     ring
   let bde0 : Fin 4 → Fin 3 → ℤ := fun a c =>
     match a, c with
@@ -1240,7 +1245,7 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
       have hconst : ((MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ e 2) =
           1 + MvPolynomial.X 2 * (∑ j ∈ Finset.range (e 2),
             (MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ j) := by
-        generalize hn : e 2 = n
+        generalize e 2 = n
         induction n with
         | zero => simp
         | succ n ih =>

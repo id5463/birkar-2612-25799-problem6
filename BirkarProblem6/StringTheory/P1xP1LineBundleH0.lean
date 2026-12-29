@@ -103,18 +103,18 @@ theorem affineGlue_opensRange_f_comp_ι (i j : S.J) :
 /-- Exact chart section ring isomorphism `Γ(glued, U i) ≅ S.R i`. -/
 def affineGlueChartAppIso (i : S.J) :
     Γ((S.toGlueData hcocycle).glued, affineGlueCover S hcocycle i) ≅ CommRingCat.of (S.R i) :=
-  @openImmersionSecIso _ _ _ _ ((S.toGlueData hcocycle).ι i)
-    (affineGlue_ι_isOpenImmersion S hcocycle i)
+  letI := affineGlue_ι_isOpenImmersion S hcocycle i
+  openImmersionSecIso ((S.toGlueData hcocycle).ι i)
 
 /-- Exact overlap section ring isomorphism `Γ(glued, U i ⊓ U j) ≅ Localization.Away (S.e i j)`. -/
 def affineGlueOverlapAppIso (i j : S.J) :
     Γ((S.toGlueData hcocycle).glued,
       affineGlueCover S hcocycle i ⊓ affineGlueCover S hcocycle j) ≅
       CommRingCat.of (Localization.Away (S.e i j)) :=
+  letI := affineGlue_f_comp_ι_isOpenImmersion S hcocycle i j
   (S.toGlueData hcocycle).glued.presheaf.mapIso
       (eqToIso (affineGlue_opensRange_f_comp_ι S hcocycle i j)).op ≪≫
-    @openImmersionSecIso _ _ _ _ ((S.toGlueData hcocycle).f i j ≫ (S.toGlueData hcocycle).ι i)
-      (affineGlue_f_comp_ι_isOpenImmersion S hcocycle i j)
+    openImmersionSecIso ((S.toGlueData hcocycle).f i j ≫ (S.toGlueData hcocycle).ι i)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -176,7 +176,7 @@ private theorem affineGlue_restrict_via_factor {i j : S.J} {A : Type} [CommRing 
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, openImmersionSecIso_hom]
     rw [← Category.assoc (D.glued.presheaf.map (eqToHom hg).op),
       ← Category.assoc (D.glued.presheaf.map (homOfLE hUV).op), h1, h2,
-      Category.assoc, Scheme.ΓSpecIso_naturality, Category.assoc]
+      Category.assoc, Scheme.ΓSpecIso_naturality]
   have hev := congrArg (fun m => m.hom s) htot
   simpa only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] using hev
 
@@ -249,11 +249,12 @@ private theorem p1x1Fac_isUnit' (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) 
 
 private theorem p1x1Sub_elem_isUnit_local (k : Type) [CommRing k] (p q : Fin 2 → Fin 2) :
     IsUnit (p1x1Sub k p q (p1x1Elem k q p)) := by
-  unfold p1x1Elem
-  rw [map_mul]
+  rw [show p1x1Elem k q p = p1x1Fac k q p 0 * p1x1Fac k q p 1 from rfl,
+    map_mul (p1x1Sub k p q)]
   refine IsUnit.mul ?_ ?_
   · by_cases h : q 0 = p 0
     · simp [p1x1Fac, h]
+      exact isUnit_one
     · rw [show p1x1Fac k q p 0 = X 0 from by simp [p1x1Fac, h]]
       have hne : p 0 ≠ q 0 := Ne.symm h
       change IsUnit (p1x1Coord k p q 0)
@@ -262,6 +263,7 @@ private theorem p1x1Sub_elem_isUnit_local (k : Type) [CommRing k] (p q : Fin 2 �
       rw [mul_comm]; exact p1x1InvX_mul k p q 0 hne
   · by_cases h : q 1 = p 1
     · simp [p1x1Fac, h]
+      exact isUnit_one
     · rw [show p1x1Fac k q p 1 = X 1 from by simp [p1x1Fac, h]]
       have hne : p 1 ≠ q 1 := Ne.symm h
       change IsUnit (p1x1Coord k p q 1)
@@ -350,8 +352,10 @@ theorem p1x1OabUnitZ_cocycle_ring (k : Type) [CommRing k] (p q s : Fin 2 → Fin
       · have hpq : p1x1Fac k p q r = 1 := by simp [p1x1Fac, h2]
         have hps : p1x1Fac k p s r = MvPolynomial.X r := by
           rw [p1x1Fac, if_neg (by rw [h2]; exact h1)]
-        have hphi : p1x1Phi k p q (algebraMap _ _ (MvPolynomial.X r)) =
-            algebraMap _ _ (MvPolynomial.X r) := by
+        have hphi : p1x1Phi k p q (algebraMap (MvPolynomial (Fin 2) k)
+              (Localization.Away (p1x1Elem k q p)) (MvPolynomial.X r)) =
+            algebraMap (MvPolynomial (Fin 2) k)
+              (Localization.Away (p1x1Elem k p q)) (MvPolynomial.X r) := by
           rw [p1x1Phi_algebraMap_X, p1x1Coord, if_pos h2]
         rw [hpq, hps, hphi, map_one, map_one, one_mul]
         simp only [rR, rL, IsLocalization.Away.awayToAwayRight_eq, IsLocalization.Away.awayToAwayLeft_eq]
@@ -387,63 +391,70 @@ theorem p1x1OabUnitZ_cocycle_ring (k : Type) [CommRing k] (p q s : Fin 2 → Fin
             rw [hfac_eq 0, hfac_eq 1]
   exact congrArg Units.val hunit
 
-/-- Lift a triple-overlap open `V ≤ U p ⊓ U q ⊓ U s` on `p1x1Base k` via the chart-`p` triple
-localization `Localization.Away (e p q * e p s)`. -/
-private theorem p1x1_triple_section_eq (k : Type) [CommRing k]
-    (p q s : Fin 2 → Fin 2) (V : (p1x1Base k).Opens)
-    (hp : V ≤ p1x1Cover k p) (hq : V ≤ p1x1Cover k q) (hs : V ≤ p1x1Cover k s)
-    (a b : ℤ) :
-    let iso := fun i j => affineGlueOverlapAppIso (p1x1GlueSpec k) (p1x1GlueSpec_hcocycle k) i j
-    sectionRestrict (p1x1Base k) (le_inf hp hq)
-      ((iso p q).inv.hom (p1x1OabUnitZ k p q a b : Localization.Away (p1x1Elem k p q))) *
-    sectionRestrict (p1x1Base k) (le_inf hq hs)
-      ((iso q s).inv.hom (p1x1OabUnitZ k q s a b : Localization.Away (p1x1Elem k q s))) =
-    sectionRestrict (p1x1Base k) (le_inf hp hs)
-      ((iso p s).inv.hom (p1x1OabUnitZ k p s a b : Localization.Away (p1x1Elem k p s))) := by
-  let S := p1x1GlueSpec k
-  have hc := p1x1GlueSpec_hcocycle k
+/-- Abstract triple-overlap cocycle identity on any `AffineGlueSpec`, avoiding concrete `abbrev`
+unfolding (`maxRecDepth`) during typeclass synthesis. -/
+theorem affineGlue_triple_section_eq (S : AffineGlueSpec)
+    (hc : ∀ i j k : S.J, ∀ r : S.R i,
+      S.tripleTrans i j k (S.tripleTrans j k i
+        (S.tripleTrans k i j (algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r))) =
+      algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r)
+    (u : ∀ i j : S.J, Localization.Away (S.e i j))
+    (hu : ∀ p q s : S.J,
+      IsLocalization.Away.awayToAwayRight (S := Localization.Away (S.e p q))
+          (P := Localization.Away (S.e p q * S.e p s)) (S.e p q) (S.e p s) (u p q) *
+        S.tripleTrans p q s
+          (IsLocalization.Away.awayToAwayRight (S := Localization.Away (S.e q s))
+            (P := Localization.Away (S.e q s * S.e q p)) (S.e q s) (S.e q p) (u q s)) =
+        IsLocalization.Away.awayToAwayLeft (S := Localization.Away (S.e p s))
+          (P := Localization.Away (S.e p q * S.e p s)) (S.e p s) (S.e p q) (u p s))
+    (p q s : S.J) (V : (S.toGlueData hc).glued.Opens)
+    (hp : V ≤ affineGlueCover S hc p) (hq : V ≤ affineGlueCover S hc q)
+    (hs : V ≤ affineGlueCover S hc s) :
+    let iso := fun i j => affineGlueOverlapAppIso S hc i j
+    sectionRestrict (S.toGlueData hc).glued (le_inf hp hq) ((iso p q).inv.hom (u p q)) *
+    sectionRestrict (S.toGlueData hc).glued (le_inf hq hs) ((iso q s).inv.hom (u q s)) =
+    sectionRestrict (S.toGlueData hc).glued (le_inf hp hs) ((iso p s).inv.hom (u p s)) := by
   let D := S.toGlueData hc
-  let B := Localization.Away (p1x1Elem k p q * p1x1Elem k p s)
-  let rR : Localization.Away (p1x1Elem k p q) →+* B :=
-    IsLocalization.Away.awayToAwayRight (S := Localization.Away (p1x1Elem k p q))
-      (P := B) (p1x1Elem k p q) (p1x1Elem k p s)
-  let rL : Localization.Away (p1x1Elem k p s) →+* B :=
-    IsLocalization.Away.awayToAwayLeft (S := Localization.Away (p1x1Elem k p s))
-      (P := B) (p1x1Elem k p s) (p1x1Elem k p q)
+  let B := Localization.Away (S.e p q * S.e p s)
+  let rR : Localization.Away (S.e p q) →+* B :=
+    IsLocalization.Away.awayToAwayRight (S := Localization.Away (S.e p q))
+      (P := B) (S.e p q) (S.e p s)
+  let rL : Localization.Away (S.e p s) →+* B :=
+    IsLocalization.Away.awayToAwayLeft (S := Localization.Away (S.e p s))
+      (P := B) (S.e p s) (S.e p q)
   let fT : Spec (CommRingCat.of B) ⟶ D.glued :=
-    (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv ≫
+    (specAwayPullbackIso (S.R p) (S.e p q) (S.e p s)).inv ≫
       pullback.fst (D.f p q) (D.f p s) ≫ D.f p q ≫ D.ι p
   haveI : IsOpenImmersion fT := inferInstance
-  have hrange : fT.opensRange = p1x1Cover k p ⊓ p1x1Cover k q ⊓ p1x1Cover k s := by
+  have hrange : fT.opensRange =
+      affineGlueCover S hc p ⊓ affineGlueCover S hc q ⊓ affineGlueCover S hc s := by
     ext x
     constructor
     · rintro ⟨w, rfl⟩
-      let u := (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv w
-      refine ⟨⟨⟨D.f p q (pullback.fst _ _ u), rfl⟩,
-        ⟨D.f q p (D.t p q (pullback.fst _ _ u)), by
+      let u0 := (specAwayPullbackIso (S.R p) (S.e p q) (S.e p s)).inv w
+      refine ⟨⟨⟨D.f p q (pullback.fst _ _ u0), rfl⟩,
+        ⟨D.f q p (D.t p q (pullback.fst _ _ u0)), by
           change (D.t p q ≫ D.f q p ≫ D.ι q) _ = (D.f p q ≫ D.ι p) _
           rw [D.glue_condition p q]⟩⟩,
-        ⟨D.f s p (D.t p s (pullback.snd _ _ u)), by
+        ⟨D.f s p (D.t p s (pullback.snd _ _ u0)), by
           change (D.t p s ≫ D.f s p ≫ D.ι s) _ = (D.f p q ≫ D.ι p) _
           rw [D.glue_condition p s]
-          change (pullback.snd (D.f p q) (D.f p s) ≫ D.f p s ≫ D.ι p) u = _
+          change (pullback.snd (D.f p q) (D.f p s) ≫ D.f p s ≫ D.ι p) u0 = _
           rw [← pullback.condition_assoc]⟩⟩
     · rintro ⟨⟨⟨y, rfl⟩, hyq⟩, hys⟩
-      have heq : p1x1Elem k p q ∉ y.asIdeal := (S.mem_opensRange_ι_iff hc q p y).mp hyq
-      have hes : p1x1Elem k p s ∉ y.asIdeal := (S.mem_opensRange_ι_iff hc s p y).mp hys
-      have hmul : p1x1Elem k p q * p1x1Elem k p s ∉ y.asIdeal :=
+      have heq : S.e p q ∉ y.asIdeal := (S.mem_opensRange_ι_iff hc q p y).mp hyq
+      have hes : S.e p s ∉ y.asIdeal := (S.mem_opensRange_ι_iff hc s p y).mp hys
+      have hmul : S.e p q * S.e p s ∉ y.asIdeal :=
         fun h => (y.isPrime.mem_or_mem h).elim heq hes
-      have hy : y ∈ Set.range (Spec.map (CommRingCat.ofHom
-          (algebraMap (MvPolynomial (Fin 2) k) B))) := by
-        rw [PrimeSpectrum.localization_away_comap_range B (p1x1Elem k p q * p1x1Elem k p s),
-          SetLike.mem_coe, PrimeSpectrum.mem_basicOpen]
+      have hy : y ∈ Set.range (Spec.map (CommRingCat.ofHom (algebraMap (S.R p) B))) := by
+        rw [PrimeSpectrum.localization_away_comap_range B (S.e p q * S.e p s)]
         exact hmul
       obtain ⟨w, hw⟩ := hy
       refine ⟨w, ?_⟩
       change ((specAwayPullbackIso _ _ _).inv ≫ pullback.fst _ _ ≫ D.f p q ≫ D.ι p) w = D.ι p y
-      have hcomp : (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q)
-          (p1x1Elem k p s)).inv ≫ pullback.fst (D.f p q) (D.f p s) ≫ D.f p q =
-          Spec.map (CommRingCat.ofHom (algebraMap (MvPolynomial (Fin 2) k) B)) := by
+      have hcomp : (specAwayPullbackIso (S.R p) (S.e p q) (S.e p s)).inv ≫
+          pullback.fst (D.f p q) (D.f p s) ≫ D.f p q =
+          Spec.map (CommRingCat.ofHom (algebraMap (S.R p) B)) := by
         rw [specAwayPullbackIso_inv_fst_assoc]
         exact (Spec.map_comp _ _).symm ▸ congrArg Spec.map (by
           ext r; simp [IsLocalization.Away.awayToAwayRight_eq])
@@ -451,30 +462,35 @@ private theorem p1x1_triple_section_eq (k : Type) [CommRing k]
       change D.ι p (Spec.map (CommRingCat.ofHom (algebraMap _ B)) w) = D.ι p y
       rw [hw]
   have htriple :
-      sectionRestrict D.glued (inf_le_left : p1x1Cover k p ⊓ p1x1Cover k q ⊓ p1x1Cover k s ≤ _)
-        ((affineGlueOverlapAppIso S hc p q).inv.hom (p1x1OabUnitZ k p q a b : _)) *
+      sectionRestrict D.glued (inf_le_left :
+        affineGlueCover S hc p ⊓ affineGlueCover S hc q ⊓ affineGlueCover S hc s ≤ _)
+        ((affineGlueOverlapAppIso S hc p q).inv.hom (u p q)) *
       sectionRestrict D.glued (le_inf (inf_le_left.trans inf_le_right) inf_le_right)
-        ((affineGlueOverlapAppIso S hc q s).inv.hom (p1x1OabUnitZ k q s a b : _)) =
+        ((affineGlueOverlapAppIso S hc q s).inv.hom (u q s)) =
       sectionRestrict D.glued (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
-        ((affineGlueOverlapAppIso S hc p s).inv.hom (p1x1OabUnitZ k p s a b : _)) := by
+        ((affineGlueOverlapAppIso S hc p s).inv.hom (u p s)) := by
     apply section_ext_of_openImmersion fT hrange
-    have hpull := fun (i j : Fin 2 → Fin 2) (hsub : fT.opensRange ≤ p1x1Cover k i ⊓ p1x1Cover k j)
-        (ψ : Localization.Away (p1x1Elem k i j) →+* B)
+    haveI := affineGlue_f_comp_ι_isOpenImmersion S hc
+    have hpull := fun (i j : S.J)
+        (hsub : fT.opensRange ≤ affineGlueCover S hc i ⊓ affineGlueCover S hc j)
+        (ψ : Localization.Away (S.e i j) →+* B)
         (hfac : Spec.map (CommRingCat.ofHom ψ) ≫ (D.f i j ≫ D.ι i) = fT)
-        (x : Localization.Away (p1x1Elem k i j)) =>
+        (x : Localization.Away (S.e i j)) =>
       show (Scheme.ΓSpecIso (CommRingCat.of B)).hom.hom
-          ((fT.appLE (p1x1Cover k p ⊓ p1x1Cover k q ⊓ p1x1Cover k s) ⊤
+          ((fT.appLE (affineGlueCover S hc p ⊓ affineGlueCover S hc q ⊓ affineGlueCover S hc s) ⊤
             (openImmersion_top_le fT hrange)).hom
-            (sectionRestrict D.glued (hrange ▸ hsub) ((affineGlueOverlapAppIso S hc i j).inv.hom x))) =
-        ψ x from by
+            (sectionRestrict D.glued (hrange ▸ hsub)
+              ((affineGlueOverlapAppIso S hc i j).inv.hom x))) = ψ x from by
         have hcomp := affineGlue_restrict_via_factor S hc
           (D.f i j ≫ D.ι i) inf_le_left fT hrange ψ (D.f i j ≫ D.ι i) hfac
-          (p1x1Cover k i ⊓ p1x1Cover k j) (affineGlue_opensRange_f_comp_ι S hc i j)
+          (affineGlueCover S hc i ⊓ affineGlueCover S hc j)
+          (affineGlue_opensRange_f_comp_ι S hc i j)
           (hrange ▸ hsub) ((affineGlueOverlapAppIso S hc i j).inv.hom x)
         have hinv : (openImmersionSecIso (D.f i j ≫ D.ι i)).hom.hom
             (D.glued.presheaf.map (eqToHom (affineGlue_opensRange_f_comp_ι S hc i j)).op
               ((affineGlueOverlapAppIso S hc i j).inv.hom x)) = x := by
-          change ((affineGlueOverlapAppIso S hc i j).inv ≫ (affineGlueOverlapAppIso S hc i j).hom).hom x = x
+          change ((affineGlueOverlapAppIso S hc i j).inv ≫
+            (affineGlueOverlapAppIso S hc i j).hom).hom x = x
           rw [Iso.inv_hom_id]; rfl
         rw [hinv] at hcomp
         exact hcomp
@@ -484,53 +500,167 @@ private theorem p1x1_triple_section_eq (k : Type) [CommRing k]
       change Spec.map (CommRingCat.ofHom rR) ≫ D.f p q ≫ D.ι p = fT
       simp only [fT, Category.assoc]
       congr 1
-      rw [← specAwayPullbackIso_inv_fst (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s),
-        Category.assoc]) (p1x1OabUnitZ k p q a b : _)
+      rw [← specAwayPullbackIso_inv_fst (S.R p) (S.e p q) (S.e p s), Category.assoc]) (u p q)
     have hL := hpull p s (by rw [hrange]; exact le_inf (inf_le_left.trans inf_le_left) inf_le_right) rL (by
       change Spec.map (CommRingCat.ofHom rL) ≫ D.f p s ≫ D.ι p = fT
       simp only [fT, Category.assoc]
-      rw [← specAwayPullbackIso_inv_snd (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s),
-        Category.assoc, pullback.condition_assoc])
-      (p1x1OabUnitZ k p s a b : _)
-    let t2 : Localization.Away (p1x1Elem k q s) →+* B :=
+      rw [← specAwayPullbackIso_inv_snd (S.R p) (S.e p q) (S.e p s),
+        Category.assoc, pullback.condition_assoc]) (u p s)
+    let t2 : Localization.Away (S.e q s) →+* B :=
       (S.tripleTrans p q s).comp
-        (IsLocalization.Away.awayToAwayRight (S := Localization.Away (p1x1Elem k q s))
-          (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p)) (p1x1Elem k q s) (p1x1Elem k q p))
+        (IsLocalization.Away.awayToAwayRight (S := Localization.Away (S.e q s))
+          (P := Localization.Away (S.e q s * S.e q p)) (S.e q s) (S.e q p))
     have hM := hpull q s (by rw [hrange]; exact le_inf (inf_le_left.trans inf_le_right) inf_le_right) t2 (by
       have hfst : Spec.map (CommRingCat.ofHom t2) ≫ D.f q s ≫ D.ι q = fT := by
         dsimp only [t2]
         rw [CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc,
-          ← specAwayPullbackIso_inv_fst (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p),
-          Category.assoc]
+          ← specAwayPullbackIso_inv_fst (S.R q) (S.e q s) (S.e q p), Category.assoc]
         have ht'_eq :
             Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
-              (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv =
-            (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv ≫
-              D.t' p q s := by
-          change _ = (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv ≫
-            (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).hom ≫
+              (specAwayPullbackIso (S.R q) (S.e q s) (S.e q p)).inv =
+            (specAwayPullbackIso (S.R p) (S.e p q) (S.e p s)).inv ≫ D.t' p q s := by
+          change _ = (specAwayPullbackIso (S.R p) (S.e p q) (S.e p s)).inv ≫
+            (specAwayPullbackIso (S.R p) (S.e p q) (S.e p s)).hom ≫
             Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
-            (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv
+            (specAwayPullbackIso (S.R q) (S.e q s) (S.e q p)).inv
           rw [Iso.inv_hom_id_assoc]
         rw [← Category.assoc, ht'_eq, Category.assoc, Category.assoc, pullback.condition_assoc,
           ← Category.assoc (D.t' p q s),
           show D.t' p q s ≫ pullback.snd (D.f q s) (D.f q p) =
             pullback.fst (D.f p q) (D.f p s) ≫ D.t p q from D.t_fac p q s,
           Category.assoc, Category.assoc, D.glue_condition p q]
-      exact hfst) (p1x1OabUnitZ k q s a b : _)
+      exact hfst) (u q s)
     rw [hR, hM, hL]
-    exact p1x1OabUnitZ_cocycle_ring k p q s a b
+    exact hu p q s
   have hV := congrArg (sectionRestrict D.glued (le_inf (le_inf hp hq) hs)) htriple
   simpa only [map_mul, sectionRestrict_comp] using hV
 
-/-- **Genuine `UnitCocycle` for `𝒪(a, b)` on `p1x1Base k`** (`a, b : ℤ`). -/
-def p1x1OabCocycle (k : Type) [CommRing k] (a b : ℤ) : UnitCocycle (p1x1Cover k) where
-  transition p q :=
-    Units.map (affineGlueOverlapAppIso (p1x1GlueSpec k) (p1x1GlueSpec_hcocycle k) p q).inv.hom.toMonoidHom
-      (p1x1OabUnitZ k p q a b)
+/-- Abstract helper lifting a unit from `Localization.Away (S.e i j)` to the overlap open. -/
+def affineGluePullUnit (S : AffineGlueSpec)
+    (hc : ∀ i j k : S.J, ∀ r : S.R i,
+      S.tripleTrans i j k (S.tripleTrans j k i
+        (S.tripleTrans k i j (algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r))) =
+      algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r)
+    (i j : S.J) (u : (Localization.Away (S.e i j))ˣ) :
+    Γ((S.toGlueData hc).glued, affineGlueCover S hc i ⊓ affineGlueCover S hc j)ˣ :=
+  Units.map (affineGlueOverlapAppIso S hc i j).inv.hom.toMonoidHom u
+
+/-- Abstract helper gluing compatible chart ring maps `k →+* S.R i` into `k →+* Γ(glued, ⊤)`. -/
+def affineGlueConstants (S : AffineGlueSpec)
+    (hc : ∀ i j k : S.J, ∀ r : S.R i,
+      S.tripleTrans i j k (S.tripleTrans j k i
+        (S.tripleTrans k i j (algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r))) =
+      algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r)
+    {k : Type} [CommRing k] (chartHom : ∀ i : S.J, k →+* S.R i)
+    (hcompat_ring : ∀ (i j : S.J) (c : k),
+      S.φ i j (algebraMap (S.R j) (Localization.Away (S.e j i)) (chartHom j c)) =
+        algebraMap (S.R i) (Localization.Away (S.e i j)) (chartHom i c)) :
+    k →+* Γ((S.toGlueData hc).glued, ⊤) :=
+  let D := S.toGlueData hc
+  let chartC (i : S.J) (c : k) : Γ(D.glued, affineGlueCover S hc i) :=
+    (affineGlueChartAppIso S hc i).inv.hom (chartHom i c)
+  have hcompat (c : k) : TopCat.Presheaf.IsCompatible D.glued.presheaf
+      (affineGlueCover S hc) (fun i => chartC i c) := by
+    intro i j
+    apply (affineGlueOverlapAppIso S hc i j).commRingCatIsoToRingEquiv.injective
+    have hL := affineGlue_restrict_left S hc i j (chartC i c)
+    have hR := affineGlue_restrict_right S hc i j (chartC j c)
+    have hi : (affineGlueChartAppIso S hc i).hom.hom (chartC i c) = chartHom i c := by
+      change ((affineGlueChartAppIso S hc i).inv ≫
+        (affineGlueChartAppIso S hc i).hom).hom _ = _
+      rw [Iso.inv_hom_id]; rfl
+    have hj : (affineGlueChartAppIso S hc j).hom.hom (chartC j c) = chartHom j c := by
+      change ((affineGlueChartAppIso S hc j).inv ≫
+        (affineGlueChartAppIso S hc j).hom).hom _ = _
+      rw [Iso.inv_hom_id]; rfl
+    rw [hi] at hL; rw [hj] at hR
+    change (affineGlueOverlapAppIso S hc i j).hom.hom
+        (sectionRestrict D.glued inf_le_left (chartC i c)) =
+      (affineGlueOverlapAppIso S hc i j).hom.hom
+        (sectionRestrict D.glued inf_le_right (chartC j c))
+    rw [hL, hR]
+    exact (hcompat_ring i j c).symm
+  let fn (c : k) : Γ(D.glued, ⊤) :=
+    Classical.choose (D.glued.sheaf.existsUnique_gluing' (affineGlueCover S hc) ⊤
+      (fun _ => homOfLE le_top) (affineGlueCover_iSup S hc).ge
+      (fun i => chartC i c) (hcompat c)).exists
+  have hfn (c : k) (i : S.J) :
+      sectionRestrict D.glued le_top (fn c) = chartC i c :=
+    Classical.choose_spec (D.glued.sheaf.existsUnique_gluing' (affineGlueCover S hc) ⊤
+      (fun _ => homOfLE le_top) (affineGlueCover_iSup S hc).ge
+      (fun i => chartC i c) (hcompat c)).exists i
+  have heq (x y : Γ(D.glued, ⊤))
+      (h : ∀ i, sectionRestrict D.glued le_top x = sectionRestrict D.glued le_top y) : x = y :=
+    D.glued.sheaf.eq_of_locally_eq' (affineGlueCover S hc) ⊤
+      (fun _ => homOfLE le_top) (affineGlueCover_iSup S hc).ge x y h
+  { toFun := fn
+    map_one' := heq _ _ fun i => by
+      rw [hfn 1 i, map_one]
+      change (affineGlueChartAppIso S hc i).inv.hom (chartHom i 1) = 1
+      rw [map_one, map_one]
+    map_mul' := fun c d => heq _ _ fun i => by
+      rw [hfn (c * d) i, map_mul, hfn c i, hfn d i]
+      change (affineGlueChartAppIso S hc i).inv.hom (chartHom i (c * d)) = _
+      rw [map_mul, map_mul]
+    map_zero' := heq _ _ fun i => by
+      rw [hfn 0 i, map_zero]
+      change (affineGlueChartAppIso S hc i).inv.hom (chartHom i 0) = 0
+      rw [map_zero, map_zero]
+    map_add' := fun c d => heq _ _ fun i => by
+      rw [hfn (c + d) i, map_add, hfn c i, hfn d i]
+      change (affineGlueChartAppIso S hc i).inv.hom (chartHom i (c + d)) = _
+      rw [map_add, map_add] }
+
+theorem affineGlueConstants_restrict (S : AffineGlueSpec)
+    (hc : ∀ i j k : S.J, ∀ r : S.R i,
+      S.tripleTrans i j k (S.tripleTrans j k i
+        (S.tripleTrans k i j (algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r))) =
+      algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r)
+    {k : Type} [CommRing k] (chartHom : ∀ i : S.J, k →+* S.R i)
+    (hcompat_ring : ∀ (i j : S.J) (c : k),
+      S.φ i j (algebraMap (S.R j) (Localization.Away (S.e j i)) (chartHom j c)) =
+        algebraMap (S.R i) (Localization.Away (S.e i j)) (chartHom i c))
+    (i : S.J) (c : k) :
+    (affineGlueChartAppIso S hc i).hom.hom
+      (sectionRestrict (S.toGlueData hc).glued le_top
+        (affineGlueConstants S hc chartHom hcompat_ring c)) = chartHom i c := by
+  have hfn := Classical.choose_spec
+    ((S.toGlueData hc).glued.sheaf.existsUnique_gluing' (affineGlueCover S hc) ⊤
+      (fun _ => homOfLE le_top) (affineGlueCover_iSup S hc).ge
+      (fun j => (affineGlueChartAppIso S hc j).inv.hom (chartHom j c)) _).exists i
+  change (affineGlueChartAppIso S hc i).hom.hom
+    (sectionRestrict (S.toGlueData hc).glued le_top _) = chartHom i c
+  rw [hfn]
+  change ((affineGlueChartAppIso S hc i).inv ≫
+    (affineGlueChartAppIso S hc i).hom).hom (chartHom i c) = chartHom i c
+  rw [Iso.inv_hom_id]; rfl
+
+/-- Abstract `UnitCocycle` built from ring-level overlap units on an `AffineGlueSpec`. -/
+def affineGlueUnitCocycle (S : AffineGlueSpec)
+    (hc : ∀ i j k : S.J, ∀ r : S.R i,
+      S.tripleTrans i j k (S.tripleTrans j k i
+        (S.tripleTrans k i j (algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r))) =
+      algebraMap (S.R i) (Localization.Away (S.e i j * S.e i k)) r)
+    (u : ∀ i j : S.J, (Localization.Away (S.e i j))ˣ)
+    (hu : ∀ p q s : S.J,
+      IsLocalization.Away.awayToAwayRight (S := Localization.Away (S.e p q))
+          (P := Localization.Away (S.e p q * S.e p s)) (S.e p q) (S.e p s) (u p q : _) *
+        S.tripleTrans p q s
+          (IsLocalization.Away.awayToAwayRight (S := Localization.Away (S.e q s))
+            (P := Localization.Away (S.e q s * S.e q p)) (S.e q s) (S.e q p) (u q s : _)) =
+        IsLocalization.Away.awayToAwayLeft (S := Localization.Away (S.e p s))
+          (P := Localization.Away (S.e p q * S.e p s)) (S.e p s) (S.e p q) (u p s : _)) :
+    UnitCocycle (affineGlueCover S hc) where
+  transition i j := affineGluePullUnit S hc i j (u i j)
   cocycle p q s V hp hq hs := by
     apply Units.ext
-    exact p1x1_triple_section_eq k p q s V hp hq hs a b
+    exact affineGlue_triple_section_eq S hc (fun i j => (u i j : _)) hu p q s V hp hq hs
+
+/-- **Genuine `UnitCocycle` for `𝒪(a, b)` on `p1x1Base k`** (`a, b : ℤ`). -/
+def p1x1OabCocycle (k : Type) [CommRing k] (a b : ℤ) : UnitCocycle (p1x1Cover k) :=
+  affineGlueUnitCocycle (p1x1GlueSpec k) (p1x1GlueSpec_hcocycle k)
+    (fun p q => p1x1OabUnitZ k p q a b)
+    (fun p q s => p1x1OabUnitZ_cocycle_ring k p q s a b)
 
 /-- **Genuine line bundle `𝒪(a, b)` on the glued scheme `p1x1Base k`** (`a, b : ℤ`). -/
 def p1x1OabLineBundle (k : Type) [CommRing k] (a b : ℤ) : LineBundle (p1x1Base k) :=
@@ -538,90 +668,14 @@ def p1x1OabLineBundle (k : Type) [CommRing k] (a b : ℤ) : LineBundle (p1x1Base
 
 /-- Structural `k`-algebra map `k →+* Γ(p1x1Base k, ⊤)` glued from `MvPolynomial.C` on each chart. -/
 def p1x1Constants (k : Type) [CommRing k] : k →+* Γ(p1x1Base k, ⊤) :=
-  let S := p1x1GlueSpec k
-  have hc := p1x1GlueSpec_hcocycle k
-  let D := S.toGlueData hc
-  let chartC (p : Fin 2 → Fin 2) (c : k) : Γ(p1x1Base k, p1x1Cover k p) :=
-    (affineGlueChartAppIso S hc p).inv.hom (MvPolynomial.C c)
-  have hcompat (c : k) : TopCat.Presheaf.IsCompatible (p1x1Base k).presheaf
-      (p1x1Cover k) (fun p => chartC p c) := by
-    intro p q
-    apply (affineGlueOverlapAppIso S hc p q).commRingCatIsoToRingEquiv.injective
-    have hL := affineGlue_restrict_left S hc p q (chartC p c)
-    have hR := affineGlue_restrict_right S hc p q (chartC q c)
-    have hp : (affineGlueChartAppIso S hc p).hom.hom (chartC p c) = MvPolynomial.C c := by
-      change ((affineGlueChartAppIso S hc p).inv ≫ (affineGlueChartAppIso S hc p).hom).hom _ = _
-      rw [Iso.inv_hom_id]; rfl
-    have hq : (affineGlueChartAppIso S hc q).hom.hom (chartC q c) = MvPolynomial.C c := by
-      change ((affineGlueChartAppIso S hc q).inv ≫ (affineGlueChartAppIso S hc q).hom).hom _ = _
-      rw [Iso.inv_hom_id]; rfl
-    rw [hp] at hL
-    rw [hq] at hR
-    change (affineGlueOverlapAppIso S hc p q).hom.hom (sectionRestrict D.glued inf_le_left (chartC p c)) =
-      (affineGlueOverlapAppIso S hc p q).hom.hom (sectionRestrict D.glued inf_le_right (chartC q c))
-    rw [hL, hR]
-    exact (p1x1Phi_algebraMap_C k p q c).symm
-  let fn (c : k) : Γ(p1x1Base k, ⊤) :=
-    Classical.choose ((p1x1Base k).sheaf.existsUnique_gluing' (p1x1Cover k) ⊤
-      (fun _ => homOfLE le_top) (p1x1Cover_iSup k).ge (fun p => chartC p c) (hcompat c)).exists
-  have hfn (c : k) (p : Fin 2 → Fin 2) :
-      sectionRestrict (p1x1Base k) le_top (fn c) = chartC p c :=
-    Classical.choose_spec ((p1x1Base k).sheaf.existsUnique_gluing' (p1x1Cover k) ⊤
-      (fun _ => homOfLE le_top) (p1x1Cover_iSup k).ge (fun p => chartC p c) (hcompat c)).exists p
-  have heq (x y : Γ(p1x1Base k, ⊤))
-      (h : ∀ p, sectionRestrict (p1x1Base k) le_top x = sectionRestrict (p1x1Base k) le_top y) :
-      x = y :=
-    (p1x1Base k).sheaf.eq_of_locally_eq' (p1x1Cover k) ⊤
-      (fun _ => homOfLE le_top) (p1x1Cover_iSup k).ge x y h
-  { toFun := fn
-    map_one' := heq _ _ fun p => by
-      rw [hfn 1 p, map_one]
-      change (affineGlueChartAppIso S hc p).inv.hom (MvPolynomial.C 1) = 1
-      rw [map_one, map_one]
-    map_mul' := fun c d => heq _ _ fun p => by
-      rw [hfn (c * d) p, map_mul, hfn c p, hfn d p]
-      change (affineGlueChartAppIso S hc p).inv.hom (MvPolynomial.C (c * d)) = _
-      rw [map_mul, map_mul]
-    map_zero' := heq _ _ fun p => by
-      rw [hfn 0 p, map_zero]
-      change (affineGlueChartAppIso S hc p).inv.hom (MvPolynomial.C 0) = 0
-      rw [map_zero, map_zero]
-    map_add' := fun c d => heq _ _ fun p => by
-      rw [hfn (c + d) p, map_add, hfn c p, hfn d p]
-      change (affineGlueChartAppIso S hc p).inv.hom (MvPolynomial.C (c + d)) = _
-      rw [map_add, map_add] }
+  affineGlueConstants (p1x1GlueSpec k) (p1x1GlueSpec_hcocycle k)
+    (fun _ => MvPolynomial.C) (fun p q c => p1x1Phi_algebraMap_C k p q c)
 
 theorem p1x1Constants_restrict (k : Type) [CommRing k] (p : Fin 2 → Fin 2) (c : k) :
     (affineGlueChartAppIso (p1x1GlueSpec k) (p1x1GlueSpec_hcocycle k) p).hom.hom
-      (sectionRestrict (p1x1Base k) le_top (p1x1Constants k c)) = MvPolynomial.C c := by
-  let S := p1x1GlueSpec k
-  have hc := p1x1GlueSpec_hcocycle k
-  have hfn := Classical.choose_spec ((p1x1Base k).sheaf.existsUnique_gluing' (p1x1Cover k) ⊤
-    (fun _ => homOfLE le_top) (p1x1Cover_iSup k).ge
-    (fun p => (affineGlueChartAppIso S hc p).inv.hom (MvPolynomial.C c)) (by
-      intro p' q'
-      apply (affineGlueOverlapAppIso S hc p' q').commRingCatIsoToRingEquiv.injective
-      have hL := affineGlue_restrict_left S hc p' q'
-        ((affineGlueChartAppIso S hc p').inv.hom (MvPolynomial.C c))
-      have hR := affineGlue_restrict_right S hc p' q'
-        ((affineGlueChartAppIso S hc q').inv.hom (MvPolynomial.C c))
-      have hp' : (affineGlueChartAppIso S hc p').hom.hom
-          ((affineGlueChartAppIso S hc p').inv.hom (MvPolynomial.C c)) = MvPolynomial.C c := by
-        change ((affineGlueChartAppIso S hc p').inv ≫ (affineGlueChartAppIso S hc p').hom).hom _ = _
-        rw [Iso.inv_hom_id]; rfl
-      have hq' : (affineGlueChartAppIso S hc q').hom.hom
-          ((affineGlueChartAppIso S hc q').inv.hom (MvPolynomial.C c)) = MvPolynomial.C c := by
-        change ((affineGlueChartAppIso S hc q').inv ≫ (affineGlueChartAppIso S hc q').hom).hom _ = _
-        rw [Iso.inv_hom_id]; rfl
-      rw [hp'] at hL; rw [hq'] at hR
-      change (affineGlueOverlapAppIso S hc p' q').hom.hom (sectionRestrict _ inf_le_left _) =
-        (affineGlueOverlapAppIso S hc p' q').hom.hom (sectionRestrict _ inf_le_right _)
-      rw [hL, hR]
-      exact (p1x1Phi_algebraMap_C k p' q' c).symm)).exists p
-  change (affineGlueChartAppIso S hc p).hom.hom (sectionRestrict (p1x1Base k) le_top _) = _
-  rw [hfn]
-  change ((affineGlueChartAppIso S hc p).inv ≫ (affineGlueChartAppIso S hc p).hom).hom _ = _
-  rw [Iso.inv_hom_id]; rfl
+      (sectionRestrict (p1x1Base k) le_top (p1x1Constants k c)) = MvPolynomial.C c :=
+  affineGlueConstants_restrict (p1x1GlueSpec k) (p1x1GlueSpec_hcocycle k)
+    (fun _ => MvPolynomial.C) (fun p q c => p1x1Phi_algebraMap_C k p q c) p c
 
 /-! ## 3. Bihomogeneous linear-system model and genuine `H⁰(ℙ¹ × ℙ¹, 𝒪(a, b))` -/
 
@@ -753,6 +807,7 @@ def bihomEquivBoundedBivar (k : Type) [CommRing k] (a b : ℕ) :
           intro S hsub
           refine Finset.sum_subset hsub fun d _ hnot => ?_
           have hz : (c • f).coeff d = 0 := MvPolynomial.notMem_support_iff.mp hnot
+          rw [MvPolynomial.coeff_smul, smul_eq_mul] at hz
           split_ifs <;> simp [hz]
         rw [hsum f.support (MvPolynomial.support_smul)]
         refine Finset.sum_congr rfl fun d _ => ?_
@@ -827,24 +882,23 @@ def bihomEquivBoundedBivar (k : Type) [CommRing k] (a b : ℕ) :
       rw [hterm_all e (F.val.coeff e)]
       dsimp only [homog, LinearMap.coe_mk, AddHom.coe_mk]
       have hne : F.val.coeff e ≠ 0 := MvPolynomial.mem_support_iff.mp he
-      have hsupp : (MvPolynomial.monomial
-          (Finsupp.single (0 : Fin 2) (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1)))
-          (F.val.coeff e)).support =
-          {Finsupp.single 0 (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1))} :=
-        MvPolynomial.support_monomial_of_ne_zero hne
+      let ed : Fin 2 →₀ ℕ :=
+        Finsupp.single (0 : Fin 2) (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1))
+      have hsupp : (MvPolynomial.monomial ed (F.val.coeff e)).support = {ed} := by
+        rw [MvPolynomial.support_monomial, if_neg hne]
       rw [hsupp, Finset.sum_singleton, MvPolynomial.coeff_monomial, if_pos rfl]
       obtain ⟨h0, h1, hpair⟩ := hde_hom e he
-      have hbd : (Finsupp.single (0 : Fin 2) (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1))) 0 ≤ a ∧
-          (Finsupp.single (0 : Fin 2) (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1))) 1 ≤ b := by
-        simp [Finsupp.single_eq_of_ne]; omega
+      have hbd : ed 0 ≤ a ∧ ed 1 ≤ b := by
+        simp only [ed, Finsupp.add_apply, Finsupp.single_eq_same,
+          Finsupp.single_eq_of_ne (show (0 : Fin 2) ≠ 1 by decide),
+          Finsupp.single_eq_of_ne (show (1 : Fin 2) ≠ 0 by decide), add_zero, zero_add]
+        omega
       rw [dif_pos hbd]
       congr 1
-      have hfst : (⟨(Finsupp.single (0 : Fin 2) (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1))) 0,
-            by omega⟩ : Fin (a + 1)) = ⟨e (Sum.inl 1), h0⟩ := by
-        ext; simp [Finsupp.single_eq_of_ne]
-      have hsnd : (⟨(Finsupp.single (0 : Fin 2) (e (Sum.inl 1)) + Finsupp.single 1 (e (Sum.inr 1))) 1,
-            by omega⟩ : Fin (b + 1)) = ⟨e (Sum.inr 1), h1⟩ := by
-        ext; simp [Finsupp.single_eq_of_ne]
+      have hfst : (⟨ed 0, by omega⟩ : Fin (a + 1)) = ⟨e (Sum.inl 1), h0⟩ := by
+        ext; simp [ed, Finsupp.single_eq_of_ne]
+      have hsnd : (⟨ed 1, by omega⟩ : Fin (b + 1)) = ⟨e (Sum.inr 1), h1⟩ := by
+        ext; simp [ed, Finsupp.single_eq_of_ne]
       simpa only [hfst, hsnd] using hpair
     right_inv := fun f => Subtype.ext <| by
       change dehom (homog f.val) = f.val
@@ -854,8 +908,8 @@ def bihomEquivBoundedBivar (k : Type) [CommRing k] (a b : ℕ) :
       refine Finset.sum_congr rfl fun d hd => ?_
       have hbd := f.property d (MvPolynomial.mem_support_iff.mp hd)
       rw [dif_pos hbd, hterm_all]
-      congr 1
-      exact Finsupp.ext fun i => by fin_cases i <;> simp [bihomExp_inl1, bihomExp_inr1, Finsupp.single_eq_of_ne] }
+      exact congrArg (fun m : Fin 2 →₀ ℕ => MvPolynomial.monomial m (f.val.coeff d))
+        (Finsupp.ext fun i => by fin_cases i <;> simp [bihomExp_inl1, bihomExp_inr1, Finsupp.single_eq_of_ne]) }
 
 /-- Explicit monomial basis of `boundedBivarSubmodule k a b`. -/
 def boundedBivarBasis (k : Type) [Field k] (a b : ℕ) :
@@ -980,17 +1034,20 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
         (S := Localization.Away (p1x1Elem k p q)) (P := B) (p1x1Elem k p q) (p1x1Elem k p p0)
       intro x y hxy
       have hsub : fR (x - y) = 0 := by rw [map_sub, hxy, sub_self]
-      obtain ⟨⟨num, ⟨_, m, rfl⟩⟩, hm⟩ := IsLocalization.surj (Submonoid.powers (p1x1Elem k p q)) (x - y)
+      obtain ⟨⟨num, den⟩, hm⟩ := IsLocalization.surj (Submonoid.powers (p1x1Elem k p q)) (x - y)
+      obtain ⟨m, hden⟩ := den.2
       have hnum_zero : algebraMap (MvPolynomial (Fin 2) k) B num = 0 := by
         have h1 := congrArg fR hm
+        dsimp only [fR] at h1
         rw [map_mul, hsub, zero_mul, IsLocalization.Away.awayToAwayRight_eq,
           IsLocalization.Away.awayToAwayRight_eq] at h1
         exact h1.symm
       have hnum0 : num = 0 := hinjB (by simpa using hnum_zero)
       have hxmy : x - y = 0 := by
         have hunit : IsUnit (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p q))
-            (p1x1Elem k p q ^ m)) := by
-          rw [map_pow]; exact (IsLocalization.Away.algebraMap_isUnit (p1x1Elem k p q)).pow m
+            den.1) := by
+          rw [← hden, map_pow]
+          exact (IsLocalization.Away.algebraMap_isUnit (p1x1Elem k p q)).pow m
         rw [hnum0, map_zero] at hm
         exact hunit.mul_right_eq_zero.mp (by rw [mul_comm]; exact hm)
       exact sub_eq_zero.mp hxmy
@@ -1107,16 +1164,16 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
           apply MvPolynomial.ringHom_ext
           · intro c
             simp only [RingHom.comp_apply, p1x1Phi_algebraMap_C]
-            rw [IsLocalization.Away.awayToAwayRight_eq, S.tripleTrans_algebraMap,
-              p1x1Phi_algebraMap_C]
-            simp only [rL, IsLocalization.Away.awayToAwayRight_eq,
+            dsimp only [S, rL]
+            rw [IsLocalization.Away.awayToAwayRight_eq, (p1x1GlueSpec k).tripleTrans_algebraMap,
+              p1x1Phi_algebraMap_C, IsLocalization.Away.awayToAwayRight_eq,
               IsLocalization.Away.awayToAwayLeft_eq]
           · intro r
             simp only [RingHom.comp_apply, p1x1Phi_algebraMap_X]
-            rw [IsLocalization.Away.awayToAwayRight_eq]
             dsimp only [p1x1Coord]
             by_cases hqp : q r = p0 r
-            · rw [if_pos hqp, S.tripleTrans_algebraMap, p1x1Phi_algebraMap_X]
+            · rw [if_pos hqp, IsLocalization.Away.awayToAwayRight_eq,
+                S.tripleTrans_algebraMap, p1x1Phi_algebraMap_X]
               simp only [p1x1Coord, rL, IsLocalization.Away.awayToAwayRight_eq,
                 IsLocalization.Away.awayToAwayLeft_eq]
               by_cases hpq : p r = q r
@@ -1186,7 +1243,10 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
       dsimp only [t2, rR]
       rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
         S.tripleTrans_algebraMap]
-    rw [hphi_fq, hq_eq, ← mul_assoc, p1x1OabUnitZ_cocycle_ring k p q p0 a b, ← hp_eq]
+    rw [hphi_fq, hq_eq, ← mul_assoc,
+      show rR (p1x1OabUnitZ k p q a b : _) * t2 (p1x1OabUnitZ k q p0 a b : _) =
+          rL (p1x1OabUnitZ k p p0 a b : _) from p1x1OabUnitZ_cocycle_ring k p q p0 a b,
+      ← hp_eq]
     simp [rR, rL, IsLocalization.Away.awayToAwayRight_eq, IsLocalization.Away.awayToAwayLeft_eq]
 
 /-- Clearing the denominator of `X r ^ n * φ_{0, p}(g)` when `p` flips only factor `r`. -/
@@ -1290,8 +1350,8 @@ private theorem p1x1_clear_denom (k : Type) [Field k] (r : Fin 2) (a b : ℤ)
   have hinj : Function.Injective (algebraMap (MvPolynomial (Fin 2) k)
       (Localization.Away (p1x1Elem k p0 p))) := by
     haveI : IsDomain (MvPolynomial (Fin 2) k) := inferInstance
-    refine IsLocalization.injective (Localization.Away (p1x1Elem k p0 p))
-      (Submonoid.powers_le.mpr ?_)
+    refine IsLocalization.injective (M := Submonoid.powers (p1x1Elem k p0 p))
+      (Localization.Away (p1x1Elem k p0 p)) (Submonoid.powers_le.mpr ?_)
     intro x hx; rcases hx with ⟨m, rfl⟩
     refine pow_ne_zero m (mul_ne_zero ?_ ?_) <;>
       (unfold p1x1Fac; split_ifs; exact one_ne_zero; exact MvPolynomial.X_ne_zero _)
@@ -1319,7 +1379,7 @@ private theorem p1x1_clear_denom (k : Type) [Field k] (r : Fin 2) (a b : ℤ)
     intro heq_exp
     have hr_eq := congrArg (fun g : Fin 2 →₀ ℕ => g r) heq_exp
     have hor_ne : p1x1Other r ≠ r := by fin_cases r <;> decide
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hor_ne,
+    simp only [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hor_ne.symm,
       zero_add] at hr_eq
     omega
   rw [hL, hR] at hcoeff
@@ -1368,23 +1428,36 @@ private theorem p1x1Oab_zero_cond_iff (k : Type) [Field k] (a b : ℕ)
           algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
             (MvPolynomial.X r ^ dr) := by
         intro r dr nr hle
+        have hp0r : p0 r = 0 := by fin_cases r <;> rfl
         by_cases hr : p r = 0
-        · rw [if_pos hr, show p1x1Fac k p0 p r = 1 from by fin_cases r <;> simp [p1x1Fac, p0, hr],
-            map_one, one_pow, one_mul, map_pow, map_pow, p1x1Phi_algebraMap_X]
-          simp [p1x1Coord, p0, hr, map_pow]
-        · rw [if_neg hr, show p1x1Fac k p0 p r = MvPolynomial.X r from by
-            fin_cases r <;> simp [p1x1Fac, p0, hr], map_pow, map_pow, map_pow,
-            p1x1Phi_algebraMap_X]
-          simp only [p1x1Coord, if_neg (show p0 r ≠ p r by fin_cases r <;> simp [p0, hr])]
+        · have heqr : p0 r = p r := hp0r.trans hr.symm
+          rw [if_pos hr, show p1x1Fac k p0 p r = 1 from by simp [p1x1Fac, heqr],
+            map_one, one_pow, one_mul, map_pow, map_pow, p1x1Phi_algebraMap_X,
+            p1x1Coord, if_pos heqr, ← map_pow]
+        · have hner : p0 r ≠ p r := by rw [hp0r]; exact Ne.symm hr
+          rw [if_neg hr, show p1x1Fac k p0 p r = MvPolynomial.X r from by simp [p1x1Fac, hner],
+            map_pow, map_pow, p1x1Phi_algebraMap_X, p1x1Coord, if_neg hner, map_pow]
           have hinv : p1x1InvX k p0 p r *
               algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
                 (MvPolynomial.X r) = 1 :=
-            p1x1InvX_mul k p0 p r (by fin_cases r <;> simp [p0, hr])
-          have hsplit : nr = dr + (nr - dr) := by omega
-          conv_lhs => rw [hsplit, pow_add, mul_assoc, ← mul_pow, mul_comm _ (p1x1InvX _ _ _ _),
-            hinv, one_pow, mul_one]
+            p1x1InvX_mul k p0 p r hner
+          calc algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                (MvPolynomial.X r) ^ nr * (p1x1InvX k p0 p r) ^ (nr - dr)
+              = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                  (MvPolynomial.X r) ^ (dr + (nr - dr)) * (p1x1InvX k p0 p r) ^ (nr - dr) := by
+                rw [Nat.add_sub_cancel' hle]
+            _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                  (MvPolynomial.X r) ^ dr *
+                (p1x1InvX k p0 p r *
+                  algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                    (MvPolynomial.X r)) ^ (nr - dr) := by
+                rw [pow_add, mul_assoc, mul_pow]; ring
+            _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                  (MvPolynomial.X r) ^ dr := by
+                rw [hinv, one_pow, mul_one]
       have h0 := hterm_fac 0 (d 0) a hd0
       have h1 := hterm_fac 1 (d 1) b hd1
+      rw [map_mul, map_mul]
       change algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
             (MvPolynomial.C (f0.coeff d)) *
           algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
@@ -1462,21 +1535,33 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
           algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
             (MvPolynomial.X r ^ dr) := by
         intro r dr nr hle
+        have hp0r : p0 r = 0 := by fin_cases r <;> rfl
         by_cases hr : p r = 0
-        · rw [if_pos hr, show p1x1Fac k p0 p r = 1 from by fin_cases r <;> simp [p1x1Fac, p0, hr],
-            map_one, one_pow, one_mul, map_pow, map_pow, p1x1Phi_algebraMap_X]
-          simp [p1x1Coord, p0, hr, map_pow]
-        · rw [if_neg hr, show p1x1Fac k p0 p r = MvPolynomial.X r from by
-            fin_cases r <;> simp [p1x1Fac, p0, hr], map_pow, map_pow, map_pow,
-            p1x1Phi_algebraMap_X]
-          simp only [p1x1Coord, if_neg (show p0 r ≠ p r by fin_cases r <;> simp [p0, hr])]
+        · have heqr : p0 r = p r := hp0r.trans hr.symm
+          rw [if_pos hr, show p1x1Fac k p0 p r = 1 from by simp [p1x1Fac, heqr],
+            map_one, one_pow, one_mul, map_pow, map_pow, p1x1Phi_algebraMap_X,
+            p1x1Coord, if_pos heqr, ← map_pow]
+        · have hner : p0 r ≠ p r := by rw [hp0r]; exact Ne.symm hr
+          rw [if_neg hr, show p1x1Fac k p0 p r = MvPolynomial.X r from by simp [p1x1Fac, hner],
+            map_pow, map_pow, p1x1Phi_algebraMap_X, p1x1Coord, if_neg hner, map_pow]
           have hinv : p1x1InvX k p0 p r *
               algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
                 (MvPolynomial.X r) = 1 :=
-            p1x1InvX_mul k p0 p r (by fin_cases r <;> simp [p0, hr])
-          have hsplit : nr = dr + (nr - dr) := by omega
-          conv_lhs => rw [hsplit, pow_add, mul_assoc, ← mul_pow,
-            mul_comm _ (p1x1InvX _ _ _ _), hinv, one_pow, mul_one]
+            p1x1InvX_mul k p0 p r hner
+          calc algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                (MvPolynomial.X r) ^ nr * (p1x1InvX k p0 p r) ^ (nr - dr)
+              = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                  (MvPolynomial.X r) ^ (dr + (nr - dr)) * (p1x1InvX k p0 p r) ^ (nr - dr) := by
+                rw [Nat.add_sub_cancel' hle]
+            _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                  (MvPolynomial.X r) ^ dr *
+                (p1x1InvX k p0 p r *
+                  algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                    (MvPolynomial.X r)) ^ (nr - dr) := by
+                rw [pow_add, mul_assoc, mul_pow]; ring
+            _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p0 p))
+                  (MvPolynomial.X r) ^ dr := by
+                rw [hinv, one_pow, mul_one]
       have h0 := hterm_fac 0 (d 0) a hd0
       have h1 := hterm_fac 1 (d 1) b hd1
       rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two,
@@ -1503,7 +1588,7 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
         change ((affineGlueOverlapAppIso S hc p q).inv ≫ (affineGlueOverlapAppIso S hc p q).hom).hom _ = _
         rw [Iso.inv_hom_id]; rfl
       rw [hp_id p, hp_id q]
-      simpa only [c, p1x1OabCocycle, hu_id] using hmatch p q
+      simpa only [c, p1x1OabCocycle, affineGlueUnitCocycle, affineGluePullUnit, hu_id] using hmatch p q
     have hV := congrArg (sectionRestrict (p1x1Base k) (le_inf hp hq)) hpair
     simpa only [map_mul, sectionRestrict_comp, UnitCocycle.transitionOn] using hV
   have huniq : ∀ (s t : c.Sections ⊤), chartFun s ![0, 0] = chartFun t ![0, 0] → s = t := by
@@ -1514,7 +1599,8 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
       have hinj_alg : Function.Injective (algebraMap (MvPolynomial (Fin 2) k)
           (Localization.Away (p1x1Elem k p ![0, 0]))) := by
         haveI : IsDomain (MvPolynomial (Fin 2) k) := inferInstance
-        refine IsLocalization.injective _ (Submonoid.powers_le.mpr ?_)
+        refine IsLocalization.injective (M := Submonoid.powers (p1x1Elem k p ![0, 0]))
+          (Localization.Away (p1x1Elem k p ![0, 0])) (Submonoid.powers_le.mpr ?_)
         intro x hx; rcases hx with ⟨m, rfl⟩
         refine pow_ne_zero m (mul_ne_zero ?_ ?_) <;>
           (unfold p1x1Fac; split_ifs; exact one_ne_zero; exact MvPolynomial.X_ne_zero _)
