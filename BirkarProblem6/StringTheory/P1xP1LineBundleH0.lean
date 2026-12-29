@@ -1,7 +1,7 @@
 import Mathlib
 import Aglib.AlgebraicGeometry.Modules.Invertible.Gluing.Sheaf
 import Aglib.AlgebraicGeometry.Modules.Invertible.Gluing.Morphisms
-import Aglib.AlgebraicGeometry.Modules.Invertible.Gluing.LineBundle
+import Aglib.AlgebraicGeometry.Modules.Invertible.Gluing
 import Aglib.AlgebraicGeometry.Cohomology.Functoriality.Modules
 import BirkarProblem6.StringTheory.P1xP1Scheme
 import BirkarProblem6.StringTheory.WeierstrassLineBundles
@@ -259,7 +259,7 @@ theorem p1x1OabUnitZ_cocycle_ring (k : Type) [CommRing k] (p q s : Fin 2 → Fin
       (P := B) (p1x1Elem k p s) (p1x1Elem k p q)
   let t2 : Localization.Away (p1x1Elem k q s) →+* B :=
     ((p1x1GlueSpec k).tripleTrans p q s).comp
-      (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (p1x1Elem k q s))
+      (IsLocalization.Away.awayToAwayRight (S := Localization.Away (p1x1Elem k q s))
         (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p)) (p1x1Elem k q s) (p1x1Elem k q p))
   have hfac_eq : ∀ r : Fin 2,
       (Units.map rR.toMonoidHom (IsUnit.unit (p1x1Fac_isUnit' k p q r)) *
@@ -273,7 +273,7 @@ theorem p1x1OabUnitZ_cocycle_ring (k : Type) [CommRing k] (p q s : Fin 2 → Fin
         t2 (algebraMap _ _ z) = rR (p1x1Phi k p q (algebraMap _ _ z)) := by
       intro z
       dsimp only [t2]
-      rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq,
+      rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
         (p1x1GlueSpec k).tripleTrans_algebraMap]
     rw [ht2_alg]
     by_cases h1 : q r = s r
@@ -353,14 +353,14 @@ private theorem p1x1_triple_section_eq (k : Type) [CommRing k]
     IsLocalization.Away.awayToAwayLeft (S := Localization.Away (p1x1Elem k p s))
       (P := B) (p1x1Elem k p s) (p1x1Elem k p q)
   let fT : Spec (CommRingCat.of B) ⟶ D.glued :=
-    (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).hom ≫
+    (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv ≫
       pullback.fst (D.f p q) (D.f p s) ≫ D.f p q ≫ D.ι p
   haveI : IsOpenImmersion fT := inferInstance
   have hrange : fT.opensRange = p1x1Cover k p ⊓ p1x1Cover k q ⊓ p1x1Cover k s := by
     ext x
     constructor
     · rintro ⟨w, rfl⟩
-      let u := (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).hom w
+      let u := (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv w
       refine ⟨⟨⟨D.f p q (pullback.fst _ _ u), rfl⟩,
         ⟨D.f q p (D.t p q (pullback.fst _ _ u)), by
           change (D.t p q ≫ D.f q p ≫ D.ι q) _ = (D.f p q ≫ D.ι p) _
@@ -382,11 +382,11 @@ private theorem p1x1_triple_section_eq (k : Type) [CommRing k]
         exact hmul
       obtain ⟨w, hw⟩ := hy
       refine ⟨w, ?_⟩
-      change (specAwayPullbackIso _ _ _ ≫ pullback.fst _ _ ≫ D.f p q ≫ D.ι p) w = D.ι p y
+      change (specAwayPullbackIso _ _ _ |>.inv ≫ pullback.fst _ _ ≫ D.f p q ≫ D.ι p) w = D.ι p y
       have hcomp : (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q)
-          (p1x1Elem k p s)).hom ≫ pullback.fst (D.f p q) (D.f p s) ≫ D.f p q =
+          (p1x1Elem k p s)).inv ≫ pullback.fst (D.f p q) (D.f p s) ≫ D.f p q =
           Spec.map (CommRingCat.ofHom (algebraMap (MvPolynomial (Fin 2) k) B)) := by
-        rw [specAwayPullbackIso_hom_left_assoc]
+        rw [specAwayPullbackIso_inv_fst_assoc]
         exact (Spec.map_comp _ _).symm ▸ congrArg Spec.map (by
           ext r; simp [IsLocalization.Away.awayToAwayRight_eq])
       rw [← Category.assoc, hcomp]
@@ -426,77 +426,39 @@ private theorem p1x1_triple_section_eq (k : Type) [CommRing k]
       change Spec.map (CommRingCat.ofHom rR) ≫ D.f p q ≫ D.ι p = fT
       simp only [fT, Category.assoc]
       congr 1
-      have := specAwayPullbackIso_hom_left (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)
-      exact this.symm) (p1x1OabUnitZ k p q a b : _)
+      rw [← specAwayPullbackIso_inv_fst (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s),
+        Category.assoc]) (p1x1OabUnitZ k p q a b : _)
     have hL := hpull p s (by rw [hrange]; exact le_inf (inf_le_left.trans inf_le_left) inf_le_right) rL (by
       change Spec.map (CommRingCat.ofHom rL) ≫ D.f p s ≫ D.ι p = fT
       simp only [fT, Category.assoc]
-      rw [← pullback.condition_assoc]
-      congr 1
-      exact (specAwayPullbackIso_hom_right (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).symm)
+      rw [← specAwayPullbackIso_inv_snd (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s),
+        Category.assoc, pullback.condition_assoc])
       (p1x1OabUnitZ k p s a b : _)
     let t2 : Localization.Away (p1x1Elem k q s) →+* B :=
       (S.tripleTrans p q s).comp
-        (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (p1x1Elem k q s))
+        (IsLocalization.Away.awayToAwayRight (S := Localization.Away (p1x1Elem k q s))
           (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p)) (p1x1Elem k q s) (p1x1Elem k q p))
     have hM := hpull q s (by rw [hrange]; exact le_inf (inf_le_left.trans inf_le_right) inf_le_right) t2 (by
-      have ht := D.t_fac p q s
       have hfst : Spec.map (CommRingCat.ofHom t2) ≫ D.f q s ≫ D.ι q = fT := by
         dsimp only [t2]
-        rw [CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
-        have hsq : Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
-            Spec.map (CommRingCat.ofHom (IsLocalization.Away.awayToAwayLeft
-              (S := Localization.Away (p1x1Elem k q s))
-              (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p))
-              (p1x1Elem k q s) (p1x1Elem k q p))) =
+        rw [CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc,
+          ← specAwayPullbackIso_inv_fst (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p),
+          Category.assoc]
+        have ht'_eq :
+            Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
+              (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv =
+            (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv ≫
+              D.t' p q s := by
+          change _ = (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).inv ≫
             (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).hom ≫
-              D.t' p q s ≫ pullback.fst (D.f q s) (D.f q p) := by
-          have h1 : Spec.map (CommRingCat.ofHom (IsLocalization.Away.awayToAwayLeft
-              (S := Localization.Away (p1x1Elem k q s))
-              (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p))
-              (p1x1Elem k q s) (p1x1Elem k q p))) =
-              (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv ≫
-                pullback.fst (D.f q s) (D.f q p) := by
-            rw [← Iso.eq_inv_comp]
-            exact (specAwayPullbackIso_hom_left (MvPolynomial (Fin 2) k)
-              (p1x1Elem k q s) (p1x1Elem k q p)).symm
-          rw [h1]
-          change _ = (specAwayPullbackIso _ _ _).hom ≫
-            ((specAwayPullbackIso _ _ _).hom ≫ Spec.map _ ≫ (specAwayPullbackIso _ _ _).inv) ≫ _
-          simp only [Category.assoc]
-          -- Wait: D.t' uses `(specAwayPullbackIso).hom` directly; cancel inv/hom
-          rfl
-        have hchain : (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).hom ≫
-            D.t' p q s ≫ pullback.fst (D.f q s) (D.f q p) ≫ D.f q s ≫ D.ι q = fT := by
-          rw [pullback.condition_assoc, ← Category.assoc (D.t' p q s),
-            show D.t' p q s ≫ pullback.snd (D.f q s) (D.f q p) =
-              pullback.fst (D.f p q) (D.f p s) ≫ D.t p q from D.t_fac p q s,
-            Category.assoc, Category.assoc, D.glue_condition p q]
-        -- Align with `specAwayPullbackIso_hom_left` of `D.t'`
-        have hkey : Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
-            Spec.map (CommRingCat.ofHom (IsLocalization.Away.awayToAwayLeft
-              (S := Localization.Away (p1x1Elem k q s))
-              (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p))
-              (p1x1Elem k q s) (p1x1Elem k q p))) ≫ D.f q s ≫ D.ι q = fT := by
-          rw [← hchain]
-          have hleft : Spec.map (CommRingCat.ofHom (IsLocalization.Away.awayToAwayLeft
-              (S := Localization.Away (p1x1Elem k q s))
-              (P := Localization.Away (p1x1Elem k q s * p1x1Elem k q p))
-              (p1x1Elem k q s) (p1x1Elem k q p))) =
-              (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv ≫
-                pullback.fst (D.f q s) (D.f q p) := by
-            apply (Iso.eq_inv_comp _).mp
-            exact (specAwayPullbackIso_hom_left (MvPolynomial (Fin 2) k)
-              (p1x1Elem k q s) (p1x1Elem k q p)).symm
-          have ht' : (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k p q) (p1x1Elem k p s)).hom ≫
-              D.t' p q s =
-              Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
-                (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv := by
-            -- Note: S.toGlueData defines D.t' := iso.hom ≫ Spec.map tripleTrans ≫ iso.inv
-            -- Wait: pullbacks swap `hom`/`inv`; let's use exact `D.t'` definition via `S.tripleTrans_comp_left`
-            rfl
-          rw [hleft, ← Category.assoc, ← Category.assoc, ht', Category.assoc]
-        exact hkey
+            Spec.map (CommRingCat.ofHom (S.tripleTrans p q s)) ≫
+            (specAwayPullbackIso (MvPolynomial (Fin 2) k) (p1x1Elem k q s) (p1x1Elem k q p)).inv
+          rw [Iso.inv_hom_id_assoc]
+        rw [← Category.assoc, ht'_eq, Category.assoc, Category.assoc, pullback.condition_assoc,
+          ← Category.assoc (D.t' p q s),
+          show D.t' p q s ≫ pullback.snd (D.f q s) (D.f q p) =
+            pullback.fst (D.f p q) (D.f p s) ≫ D.t p q from D.t_fac p q s,
+          Category.assoc, Category.assoc, D.glue_condition p q]
       exact hfst) (p1x1OabUnitZ k q s a b : _)
     rw [hR, hM, hL]
     exact p1x1OabUnitZ_cocycle_ring k p q s a b
@@ -969,7 +931,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
         (P := B) (p1x1Elem k p p0) (p1x1Elem k p q)
     let t2 : Localization.Away (p1x1Elem k q p0) →+* B :=
       (S.tripleTrans p q p0).comp
-        (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (p1x1Elem k q p0))
+        (IsLocalization.Away.awayToAwayRight (S := Localization.Away (p1x1Elem k q p0))
           (P := Localization.Away (p1x1Elem k q p0 * p1x1Elem k q p))
           (p1x1Elem k q p0) (p1x1Elem k q p))
     have h0p := h p
@@ -985,19 +947,6 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
         simpa only [RingHom.comp_apply, RingHom.id_apply] using this] at h1
       have hu_inv : (p1x1OabUnitZ k p p0 a b : Localization.Away (p1x1Elem k p p0)) *
           p1x1Phi k p p0 (p1x1OabUnitZ k p0 p a b : Localization.Away (p1x1Elem k p0 p)) = 1 := by
-        have hc := p1x1OabUnitZ_cocycle_ring k p p0 p a b
-        have hpp : p1x1OabUnitZ k p p a b = 1 := by
-          ext; simp [p1x1OabUnitZ, p1x1Fac, p1x1Elem]
-        rw [hpp, Units.val_one, map_one] at hc
-        have hinj_pp : Function.Injective (IsLocalization.Away.awayToAwayRight
-            (S := Localization.Away (p1x1Elem k p p0))
-            (P := Localization.Away (p1x1Elem k p p0 * p1x1Elem k p p))
-            (p1x1Elem k p p0) (p1x1Elem k p p)) := by
-          have : IsUnit (p1x1Elem k p p) := S.e_self p
-          exact (IsLocalization.awayToAwayRight_surjective _ _).2.1 |> fun _ => by
-            -- Actually p1x1Elem p p = 1, so we prove directly on each factor:
-            intro x y hxy
-            exact hxy
         have hfac : ∀ r : Fin 2,
             algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (p1x1Elem k p p0))
               (p1x1Fac k p p0 r) *
@@ -1075,7 +1024,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
         have hc := p1x1GlueSpec_hcocycle k p q p0
         have hcomp_ring :
             (S.tripleTrans p q p0).comp
-              ((IsLocalization.Away.awayToAwayLeft (S := Localization.Away (p1x1Elem k q p0))
+              ((IsLocalization.Away.awayToAwayRight (S := Localization.Away (p1x1Elem k q p0))
                 (P := Localization.Away (p1x1Elem k q p0 * p1x1Elem k q p))
                 (p1x1Elem k q p0) (p1x1Elem k q p)).comp
                 ((p1x1Phi k q p0).comp (algebraMap (MvPolynomial (Fin 2) k)
@@ -1085,20 +1034,13 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
           apply MvPolynomial.ringHom_ext
           · intro c
             simp only [RingHom.comp_apply, p1x1Phi_algebraMap_C]
-            rw [IsLocalization.Away.awayToAwayLeft_eq, S.tripleTrans_algebraMap,
+            rw [IsLocalization.Away.awayToAwayRight_eq, S.tripleTrans_algebraMap,
               p1x1Phi_algebraMap_C]
             simp only [rL, IsLocalization.Away.awayToAwayRight_eq,
               IsLocalization.Away.awayToAwayLeft_eq]
           · intro r
-            have hstep := RingHom.congr_fun
-              (by
-                apply IsLocalization.ringHom_ext (M := Submonoid.powers (p1x1Elem k p0 p))
-                exact RingHom.ext fun z => by
-                  -- verify directly on X r
-                  rfl)
-              (algebraMap _ _ (MvPolynomial.X r))
             simp only [RingHom.comp_apply, p1x1Phi_algebraMap_X]
-            rw [IsLocalization.Away.awayToAwayLeft_eq]
+            rw [IsLocalization.Away.awayToAwayRight_eq]
             dsimp only [p1x1Coord]
             by_cases hqp : q r = p0 r
             · rw [if_pos hqp, S.tripleTrans_algebraMap, p1x1Phi_algebraMap_X]
@@ -1120,7 +1062,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                 have hphiX : t2 (algebraMap _ _ (MvPolynomial.X r)) =
                     rL (algebraMap _ _ (MvPolynomial.X r)) := by
                   dsimp only [t2]
-                  rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq,
+                  rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
                     S.tripleTrans_algebraMap, p1x1Phi_algebraMap_X]
                   simp only [p1x1Coord, if_pos hpq, rL, IsLocalization.Away.awayToAwayRight_eq,
                     IsLocalization.Away.awayToAwayLeft_eq]
@@ -1143,7 +1085,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                       (S := Localization.Away (p1x1Elem k p q)) (P := B)
                       (p1x1Elem k p q) (p1x1Elem k p p0) (p1x1InvX k p q r) := by
                   dsimp only [t2]
-                  rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq,
+                  rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
                     S.tripleTrans_algebraMap, p1x1Phi_algebraMap_X]
                   simp only [p1x1Coord, if_neg hpq]
                 have hinv_p : IsLocalization.Away.awayToAwayRight
@@ -1169,7 +1111,7 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
     rw [map_mul]
     have hphi_fq : rR (p1x1Phi k p q (algebraMap _ _ (f q))) = t2 (algebraMap _ _ (f q)) := by
       dsimp only [t2, rR]
-      rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq,
+      rw [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
         S.tripleTrans_algebraMap]
     rw [hphi_fq, hq_eq, ← mul_assoc, p1x1OabUnitZ_cocycle_ring k p q p0 a b, ← hp_eq]
     simp [rR, rL, IsLocalization.Away.awayToAwayRight_eq, IsLocalization.Away.awayToAwayLeft_eq]

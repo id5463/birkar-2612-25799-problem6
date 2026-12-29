@@ -43,8 +43,8 @@ namespace BirkarProblem6.StringTheory.WeierstrassScheme
 theorem isIrreducible_of_subset_closure_singleton {X : Type*} [TopologicalSpace X]
     {S : Set X} {η : X} (hη : η ∈ S) (hsub : S ⊆ closure {η}) : IsIrreducible S := by
   refine ⟨⟨η, hη⟩, fun U V hU hV hUS hVS => ?_⟩
-  obtain ⟨x, hxU, hxS⟩ := hUS
-  obtain ⟨y, hyV, hyS⟩ := hVS
+  obtain ⟨x, hxS, hxU⟩ := hUS
+  obtain ⟨y, hyS, hyV⟩ := hVS
   have hηU : η ∈ U := by
     have := (mem_closure_iff.mp (hsub hxS)) U hU hxU
     obtain ⟨z, hzU, hz⟩ := this
@@ -99,7 +99,37 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     Irreducible (weierstrassInfCurvePoly K a b) := by
   have hnot_dvd := X_one_not_dvd_weierstrassInfCurvePoly K a b
   have hX1_prime : Prime (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) := by
-    refine MvPolynomial.prime_X_of_isDomain _ _
+    rw [← Ideal.span_singleton_prime (MvPolynomial.X_ne_zero (1 : Fin 2))]
+    let ev0 : MvPolynomial (Fin 2) K →+* Polynomial K :=
+      MvPolynomial.eval₂Hom Polynomial.C ![Polynomial.X, 0]
+    have hker : RingHom.ker ev0 = Ideal.span {MvPolynomial.X (1 : Fin 2)} := by
+      apply le_antisymm
+      · intro p hp
+        rw [RingHom.mem_ker] at hp
+        let e : MvPolynomial (Fin 2) K ≃+* Polynomial (Polynomial K) :=
+          (MvPolynomial.finSuccEquiv K 1).toRingEquiv.trans
+            (Polynomial.mapEquiv
+              ((MvPolynomial.renameEquiv K finOneEquiv).toRingEquiv.trans
+                (MvPolynomial.uniqueAlgEquiv K Unit).toRingEquiv))
+        have he_eval : ∀ q : MvPolynomial (Fin 2) K, (e q).coeff 0 = ev0 q := by
+          intro q
+          have hh : ((Polynomial.evalRingHom 0).comp e.toRingHom) = ev0 := by
+            apply MvPolynomial.ringHom_ext
+            · intro c; simp [e, ev0]
+            · intro idx; fin_cases idx <;> simp [e, ev0]
+          simpa [Polynomial.coeff_zero_eq_eval_zero] using RingHom.congr_fun hh q
+        have hX_div : Polynomial.X ∣ e p :=
+          Polynomial.X_dvd_iff.mpr (by rw [he_eval, hp])
+        obtain ⟨r, hr⟩ := hX_div
+        have hswap : e (MvPolynomial.X 1) = Polynomial.X := by simp [e]
+        have he_eq : e p = e (MvPolynomial.X 1 * e.symm r) := by
+          rw [map_mul, RingEquiv.apply_symm_apply, hswap, hr]
+        rw [Ideal.mem_span_singleton]
+        exact ⟨e.symm r, e.injective he_eq⟩
+      · rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
+        simp [ev0]
+    rw [← hker]
+    exact RingHom.ker_isPrime ev0
   refine ⟨weierstrassInfCurvePoly_not_isUnit K a b, fun p q hpq => ?_⟩
   -- Map to `Localization.Away (X 1)` where `x₀ = u/v, x₁ = 1/v` gives `v³ * (v² - u³ - a*u - b)`!
   let L1 := Localization.Away (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)
@@ -108,30 +138,34 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     IsLocalization.Away.algebraMap_isUnit _
   have hu0 : IsUnit (algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0)) :=
     IsLocalization.Away.algebraMap_isUnit _
+  have hmul1 : IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) *
+      algebraMap _ L1 (MvPolynomial.X 1) = 1 := by
+    rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
+  have hmul2 : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
+      algebraMap _ L2 (MvPolynomial.X 0) = 1 := by
+    rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
   let φ12 : L1 →+* L2 :=
     Localization.awayLift
-      (MvPolynomial.eval₂Hom ((algebraMap _ L2).comp MvPolynomial.C)
-        ![algebraMap _ L2 (MvPolynomial.X 1) * IsLocalization.Away.invSelf (MvPolynomial.X 0),
-          IsLocalization.Away.invSelf (MvPolynomial.X 0)])
+      (MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L2).comp MvPolynomial.C)
+        ![algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 1) *
+            IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)),
+          IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))])
       (MvPolynomial.X 1)
       (by
         simp only [MvPolynomial.eval₂Hom_X', Matrix.cons_val_one, Matrix.head_cons]
-        exact IsLocalization.Away.invSelf_isUnit _)
+        exact isUnit_iff_exists_inv.mpr ⟨algebraMap _ L2 (MvPolynomial.X 0),
+          by rw [mul_comm]; exact hmul2⟩)
   let φ21 : L2 →+* L1 :=
     Localization.awayLift
-      (MvPolynomial.eval₂Hom ((algebraMap _ L1).comp MvPolynomial.C)
-        ![IsLocalization.Away.invSelf (MvPolynomial.X 1),
-          algebraMap _ L1 (MvPolynomial.X 0) * IsLocalization.Away.invSelf (MvPolynomial.X 1)])
+      (MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L1).comp MvPolynomial.C)
+        ![IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)),
+          algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 0) *
+            IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))])
       (MvPolynomial.X 0)
       (by
         simp only [MvPolynomial.eval₂Hom_X', Matrix.cons_val_zero]
-        exact IsLocalization.Away.invSelf_isUnit _)
-  have hmul1 : IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X 1) *
-      algebraMap _ L1 (MvPolynomial.X 1) = 1 := by
-    rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
-  have hmul2 : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X 0) *
-      algebraMap _ L2 (MvPolynomial.X 0) = 1 := by
-    rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
+        exact isUnit_iff_exists_inv.mpr ⟨algebraMap _ L1 (MvPolynomial.X 1),
+          by rw [mul_comm]; exact hmul1⟩)
   have h12_21 : φ21.comp φ12 = RingHom.id L1 := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (1 : Fin 2)))
     apply MvPolynomial.ringHom_ext
@@ -406,7 +440,7 @@ private theorem mem_span_of_map_mem_span_monic {A K : Type} [CommRing A] [IsDoma
     Polynomial.mapRingHom (Polynomial.mapRingHom (algebraMap A K))
   have hφ_inj : Function.Injective φ :=
     Polynomial.map_injective _ (Polynomial.map_injective _ hinj)
-  have hsplit : h = h %ₘ P + P * (h /ₘ P) := (Polynomial.modByMonic_add_div h hP).symm
+  have hsplit : h = h %ₘ P + P * (h /ₘ P) := (Polynomial.modByMonic_add_div h P).symm
   have hmod_div : φ P ∣ φ (h %ₘ P) := by
     have h1 := congrArg φ hsplit
     rw [map_add, map_mul] at h1
@@ -420,8 +454,10 @@ private theorem mem_span_of_map_mem_span_monic {A K : Type} [CommRing A] [IsDoma
     have hdeg_le : (φ P).natDegree ≤ (φ (h %ₘ P)).natDegree :=
       Polynomial.natDegree_le_of_dvd hmod_div hφ_ne
     have hdeg_lt : (h %ₘ P).natDegree < P.natDegree := by
-      have := Polynomial.degree_modByMonic_lt h hP
-      exact (Polynomial.degree_lt_iff_natDegree_lt hne).mp this |>.resolve_left (by omega)
+      have hlt := Polynomial.degree_modByMonic_lt h hP
+      have hPne : P ≠ 0 := hP.ne_zero
+      rw [Polynomial.degree_eq_natDegree hne, Polynomial.degree_eq_natDegree hPne] at hlt
+      exact WithBot.coe_lt_coe.mp hlt
     have hP_deg : (φ P).natDegree = P.natDegree := by
       exact hP.natDegree_map _
     have hr_deg : (φ (h %ₘ P)).natDegree ≤ (h %ₘ P).natDegree :=
@@ -435,7 +471,7 @@ def baseFiberPolyEquiv (k : Type) [CommRing k] :
     MvPolynomial (Fin 4) k ≃+* Polynomial (Polynomial (MvPolynomial (Fin 2) k)) :=
   (baseFiberSplitEquiv k).toRingEquiv.trans
     ((MvPolynomial.finSuccEquiv (MvPolynomial (Fin 2) k) 1).toRingEquiv.trans
-      (Polynomial.mapRingEquiv
+      (Polynomial.mapEquiv
         ((MvPolynomial.renameEquiv (MvPolynomial (Fin 2) k) finOneEquiv).toRingEquiv.trans
           (MvPolynomial.uniqueAlgEquiv (MvPolynomial (Fin 2) k) Unit).toRingEquiv)))
 
@@ -464,7 +500,11 @@ private theorem baseFiber_extended_isPrime_of_monic (k : Type) [Field k]
   let φK : Polynomial (Polynomial A) →+* Polynomial (Polynomial K) :=
     Polynomial.mapRingHom (Polynomial.mapRingHom aK)
   have hφ_comp : φK.comp φA = Polynomial.mapRingHom (Polynomial.mapRingHom πK) := by
-    ext x <;> rfl
+    apply Polynomial.ringHom_ext'
+    · apply Polynomial.ringHom_ext'
+      · ext x; rfl
+      · simp [φK, φA, πK, aK, qHom]
+    · simp [φK, φA]
   let ev : MvPolynomial (Fin 4) k →+* Polynomial (Polynomial K) ⧸
       Ideal.span {φK (φA (e Q))} :=
     (Ideal.Quotient.mk _).comp (φK.comp (φA.comp e.toRingHom))
@@ -476,8 +516,7 @@ private theorem baseFiber_extended_isPrime_of_monic (k : Type) [Field k]
       rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at hP
       have hmemA : φA (e P) ∈ Ideal.span ({φA (e Q)} : Set (Polynomial (Polynomial A))) :=
         mem_span_of_map_mem_span_monic (IsFractionRing.injective A K) hQ_monic hP
-      rw [Ideal.mem_span_singleton] at hmemA
-      obtain ⟨rA, hrA⟩ := hmemA
+      obtain ⟨rA, hrA⟩ := Ideal.mem_span_singleton.mp hmemA
       have hsurj : Function.Surjective φA :=
         Polynomial.map_surjective _ (Polynomial.map_surjective _ Ideal.Quotient.mk_surjective)
       obtain ⟨r, hr⟩ := hsurj rA
@@ -540,12 +579,12 @@ private theorem baseFiber_extended_isPrime_of_monic (k : Type) [Field k]
 /-- Swap outer and inner variables in `Polynomial (Polynomial R)`. -/
 def polySwapEquiv (R : Type) [CommRing R] :
     Polynomial (Polynomial R) ≃+* Polynomial (Polynomial R) :=
-  (Polynomial.mapRingEquiv (MvPolynomial.uniqueAlgEquiv R Unit).symm.toRingEquiv).trans
-    ((Polynomial.mapRingEquiv (MvPolynomial.renameEquiv R finOneEquiv.symm).toRingEquiv).trans
+  (Polynomial.mapEquiv (MvPolynomial.uniqueAlgEquiv R Unit).symm.toRingEquiv).trans
+    ((Polynomial.mapEquiv (MvPolynomial.renameEquiv R finOneEquiv.symm).toRingEquiv).trans
       ((MvPolynomial.finSuccEquiv R 1).symm.toRingEquiv.trans
         ((MvPolynomial.renameEquiv R (Equiv.swap (0 : Fin 2) 1)).toRingEquiv.trans
           ((MvPolynomial.finSuccEquiv R 1).toRingEquiv.trans
-            (Polynomial.mapRingEquiv
+            (Polynomial.mapEquiv
               ((MvPolynomial.renameEquiv R finOneEquiv).toRingEquiv.trans
                 (MvPolynomial.uniqueAlgEquiv R Unit).toRingEquiv))))))
 
@@ -562,6 +601,48 @@ theorem weierstrass_fibreIntegralAt_residueField (k : Type) [Field k]
     IsDomain (weierstrassAffineFibreRing K (πK (dehomP2 k i f)) (πK (dehomP2 k i g))) :=
   weierstrassAffineFibreRing_isDomain _ _ _
 
+private theorem baseFiberSplitEquiv_baseIncl (k : Type) [CommRing k]
+    (r : MvPolynomial (Fin 2) k) :
+    baseFiberSplitEquiv k (baseIncl k r) = MvPolynomial.C r := by
+  have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
+    apply MvPolynomial.ringHom_ext
+    · intro c
+      change (MvPolynomial.sumAlgEquiv k (Fin 2) (Fin 2))
+        (MvPolynomial.renameEquiv k _ (baseIncl k (MvPolynomial.C c))) = MvPolynomial.C (MvPolynomial.C c)
+      simp [baseIncl]
+    · intro s
+      fin_cases s <;>
+        simp [baseFiberSplitEquiv, baseIncl, MvPolynomial.sumAlgEquiv]
+  exact RingHom.congr_fun hh r
+
+private theorem baseFiberSplitEquiv_X2 (k : Type) [CommRing k] :
+    baseFiberSplitEquiv k (MvPolynomial.X 2) = MvPolynomial.X 0 := by
+  simp [baseFiberSplitEquiv, MvPolynomial.sumAlgEquiv]
+
+private theorem baseFiberSplitEquiv_X3 (k : Type) [CommRing k] :
+    baseFiberSplitEquiv k (MvPolynomial.X 3) = MvPolynomial.X 1 := by
+  simp [baseFiberSplitEquiv, MvPolynomial.sumAlgEquiv]
+
+private theorem baseFiberPolyEquiv_baseIncl (k : Type) [CommRing k]
+    (r : MvPolynomial (Fin 2) k) :
+    baseFiberPolyEquiv k (baseIncl k r) = Polynomial.C (Polynomial.C r) := by
+  dsimp only [baseFiberPolyEquiv, RingEquiv.trans_apply, AlgEquiv.toRingEquiv_eq_coe,
+    RingEquiv.coe_toRingHom]
+  rw [baseFiberSplitEquiv_baseIncl]
+  simp [Polynomial.mapEquiv]
+
+private theorem baseFiberPolyEquiv_X2 (k : Type) [CommRing k] :
+    baseFiberPolyEquiv k (MvPolynomial.X 2) = Polynomial.C Polynomial.X := by
+  dsimp only [baseFiberPolyEquiv, RingEquiv.trans_apply, AlgEquiv.toRingEquiv_eq_coe]
+  rw [baseFiberSplitEquiv_X2]
+  simp [Polynomial.mapEquiv, finOneEquiv]
+
+private theorem baseFiberPolyEquiv_X3 (k : Type) [CommRing k] :
+    baseFiberPolyEquiv k (MvPolynomial.X 3) = Polynomial.X := by
+  dsimp only [baseFiberPolyEquiv, RingEquiv.trans_apply, AlgEquiv.toRingEquiv_eq_coe]
+  rw [baseFiberSplitEquiv_X3]
+  simp [Polynomial.mapEquiv]
+
 /-- **Main theorem: topological irreducibility of EVERY fibre of `weierstrassCY3` inside the
 nine-chart glued threefold `X_{f,g}`.** Holds for every field `k` (arbitrary characteristic),
 every homogeneous `f` (deg 12), `g` (deg 18) (smooth, nodal, and cuspidal fibres alike), and every
@@ -573,11 +654,14 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
   let π := weierstrassPiP2 k 3 hf hg
   let X := weierstrassCY3 k hf hg
   let D := weierstrassGlue k 3 hf hg
+  let P2D := p2Glue k
+  haveI : ∀ i : Fin 3, IsOpenImmersion (P2D.ι i) := fun i => inferInstance
+  haveI : ∀ c : Fin 3 × Fin 3, IsOpenImmersion (D.ι c) := fun c => inferInstance
   -- Find a base chart `i` containing `p`:
   obtain ⟨i, q, hq⟩ : ∃ (i : Fin 3) (q : PrimeSpectrum (MvPolynomial (Fin 2) k)),
-      p = (p2GlueToProjectiveSpace k).base ((p2Glue k).ι i q) := by
+      p = (p2GlueToProjectiveSpace k).base (P2D.ι i q) := by
     obtain ⟨p', rfl⟩ := (p2GlueToProjectiveSpace k).surjective p
-    obtain ⟨i, q, rfl⟩ := (p2Glue k).ι_jointly_surjective p'
+    obtain ⟨i, q, rfl⟩ := P2D.ι_jointly_surjective p'
     exact ⟨i, q, rfl⟩
   let A := MvPolynomial (Fin 2) k ⧸ q.asIdeal
   haveI : IsDomain A := Ideal.Quotient.isDomain q.asIdeal
@@ -588,18 +672,9 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
   let b := πK (dehomP2 k i g)
   let e2 := baseFiberPolyEquiv k
   have he2_base : ∀ r : MvPolynomial (Fin 2) k,
-      e2 (baseIncl k r) = Polynomial.C (Polynomial.C r) := by
-    intro r
-    have hhom : e2.toRingHom.comp (baseIncl k) =
-        Polynomial.C.comp Polynomial.C := by
-      apply MvPolynomial.ringHom_ext
-      · intro c; simp [e2, baseFiberPolyEquiv, baseFiberSplitEquiv, baseIncl]
-      · intro s; fin_cases s <;> simp [e2, baseFiberPolyEquiv, baseFiberSplitEquiv, baseIncl]
-    exact RingHom.congr_fun hhom r
-  have he2_X2 : e2 (MvPolynomial.X 2) = Polynomial.C Polynomial.X := by
-    simp [e2, baseFiberPolyEquiv, baseFiberSplitEquiv]
-  have he2_X3 : e2 (MvPolynomial.X 3) = Polynomial.X := by
-    simp [e2, baseFiberPolyEquiv, baseFiberSplitEquiv]
+      e2 (baseIncl k r) = Polynomial.C (Polynomial.C r) := baseFiberPolyEquiv_baseIncl k
+  have he2_X2 : e2 (MvPolynomial.X 2) = Polynomial.C Polynomial.X := baseFiberPolyEquiv_X2 k
+  have he2_X3 : e2 (MvPolynomial.X 3) = Polynomial.X := baseFiberPolyEquiv_X3 k
   have hQ2_eq : e2 (weierstrassChartPoly k f g (i, 2)) =
       Polynomial.X ^ 2 - Polynomial.C (Polynomial.X ^ 3 +
         Polynomial.C (dehomP2 k i f) * Polynomial.X + Polynomial.C (dehomP2 k i g)) := by
@@ -627,15 +702,22 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
   let e1 := e2.trans (polySwapEquiv (MvPolynomial (Fin 2) k))
   have he1_base : ∀ r : MvPolynomial (Fin 2) k,
       e1 (baseIncl k r) = Polynomial.C (Polynomial.C r) := by
-    intro r; simp [e1, he2_base, polySwapEquiv]
+    intro r
+    dsimp only [e1, RingEquiv.trans_apply]
+    rw [he2_base]
+    simp [polySwapEquiv, Polynomial.mapEquiv]
   have he1_X2 : e1 (MvPolynomial.X 2) = Polynomial.X := by
-    simp [e1, he2_X2, polySwapEquiv]
+    dsimp only [e1, RingEquiv.trans_apply]
+    rw [he2_X2]
+    simp [polySwapEquiv, Polynomial.mapEquiv, finOneEquiv]
   have he1_X3 : e1 (MvPolynomial.X 3) = Polynomial.C Polynomial.X := by
-    simp [e1, he2_X3, polySwapEquiv]
+    dsimp only [e1, RingEquiv.trans_apply]
+    rw [he2_X3]
+    simp [polySwapEquiv, Polynomial.mapEquiv, finOneEquiv]
   have hQ1_eq : e1 (-weierstrassChartPoly k f g (i, 1)) =
-      Polynomial.X ^ 3 + Polynomial.C (Polynomial.C (dehomP2 k i f) * Polynomial.X ^ 2) *
+      Polynomial.X ^ 3 + (Polynomial.C (Polynomial.C (dehomP2 k i f) * Polynomial.X ^ 2) *
         Polynomial.X +
-      Polynomial.C (Polynomial.C (dehomP2 k i g) * Polynomial.X ^ 3 - Polynomial.X) := by
+      Polynomial.C (Polynomial.C (dehomP2 k i g) * Polynomial.X ^ 3 - Polynomial.X)) := by
     rw [map_neg, weierstrassChartPoly_one]
     simp only [map_sub, map_mul, map_pow, map_neg, he1_X2, he1_X3, he1_base,
       Polynomial.C_sub, Polynomial.C_mul, Polynomial.C_pow]
@@ -649,10 +731,8 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     refine baseFiber_extended_isPrime_of_monic k q.asIdeal e1 he1_base
       (-weierstrassChartPoly k f g (i, 1)) ?_ ?_
     · rw [hQ1_eq]
-      change (Polynomial.X ^ 3 +
-        (Polynomial.C (Polynomial.C (qHom (dehomP2 k i f)) * Polynomial.X ^ 2) * Polynomial.X +
-          Polynomial.C (Polynomial.C (qHom (dehomP2 k i g)) * Polynomial.X ^ 3 -
-            Polynomial.X))).Monic
+      simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
+        Polynomial.map_X, Polynomial.map_C]
       exact Polynomial.monic_X_pow_add (by
         refine lt_of_le_of_lt (Polynomial.degree_add_le _ _) (max_lt ?_ ?_)
         · exact lt_of_le_of_lt (Polynomial.degree_C_mul_X_le _) (by decide)
@@ -662,18 +742,18 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
             (e1 (-weierstrassChartPoly k f g (i, 1)))} ≃+*
           MvPolynomial (Fin 2) K ⧸ Ideal.span {weierstrassInfCurvePoly K a b} := by
         let eqv : Polynomial (Polynomial K) ≃+* MvPolynomial (Fin 2) K :=
-          (Polynomial.mapRingEquiv
+          (Polynomial.mapEquiv
             ((MvPolynomial.renameEquiv K finOneEquiv).toRingEquiv.trans
               (MvPolynomial.uniqueAlgEquiv K Unit).toRingEquiv).symm).trans
             (MvPolynomial.finSuccEquiv K 1).symm.toRingEquiv
-        refine Ideal.quotEquivOfEq ?_ |> fun _ =>
-          Ideal.quotientEquiv _ _ eqv (by
-            rw [Ideal.map_span, Set.image_singleton]
-            rw [show Ideal.span {eqv _} = Ideal.span {-eqv _} from (Ideal.span_singleton_neg _).symm]
-            congr 1; ext1
-            rw [hQ1_eq]
-            simp [eqv, weierstrassInfCurvePoly, a, b]
-            ring)
+        refine Ideal.quotientEquiv _ _ eqv ?_
+        rw [Ideal.map_span, Set.image_singleton]
+        have hval : eqv (Polynomial.map (Polynomial.mapRingHom πK)
+            (e1 (-weierstrassChartPoly k f g (i, 1)))) = -weierstrassInfCurvePoly K a b := by
+          rw [hQ1_eq]
+          simp [eqv, Polynomial.mapEquiv, finOneEquiv, weierstrassInfCurvePoly, a, b]
+          ring
+        rw [hval, Ideal.span_singleton_neg]
       haveI := weierstrassInfCurveRing_isDomain K a b
       exact hring.isDomain_iff.mpr inferInstance
   -- Define the quotient prime ideals `η2` and `η1` inside charts `(i, 2)` and `(i, 1)`.
@@ -687,44 +767,67 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
         (Ideal.map (baseIncl k) q.asIdeal ⊔ Ideal.span {weierstrassChartPoly k f g (i, 1)}),
       Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective (by
         rw [Ideal.mk_ker]; exact le_sup_right)⟩
-  -- Helper: a chart `(i, α)` point maps to `p` iff its base comap equals `q`.
-  have hpi_chart : ∀ (α : Fin 3)
-      (w : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (i, α))),
-      π.base (D.ι (i, α) w) =
-        (p2GlueToProjectiveSpace k).base ((p2Glue k).ι i
-          (PrimeSpectrum.comap ((Ideal.Quotient.mk (weierstrassIdeal k f g (i, α))).comp
+  -- Helper: a chart `(j, α)` point maps to `p` iff its base comap equals `q` (in chart `j`).
+  have hpi_chart : ∀ (j α : Fin 3)
+      (w : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (j, α))),
+      π.base (D.ι (j, α) w) =
+        (p2GlueToProjectiveSpace k).base (P2D.ι j
+          (PrimeSpectrum.comap ((Ideal.Quotient.mk (weierstrassIdeal k f g (j, α))).comp
             (baseIncl k)) w)) := by
-    intro α w
-    change (D.ι (i, α) ≫ weierstrassPiP2 k 3 hf hg).base w = _
-    have hcomp := weierstrassPiP2_chart k 3 hf hg (i, α)
-    exact congrArg (fun m => m.base w) hcomp
+    intro j α w
+    change (D.ι (j, α) ≫ weierstrassPi k 3 hf hg ≫ p2GlueToProjectiveSpace k).base w = _
+    rw [← Category.assoc, weierstrassGlue_ι_pi k 3 hf hg (j, α), Category.assoc]
+    rfl
   have hcomap_ext : ∀ (α : Fin 3)
       (hP : (Ideal.map (baseIncl k) q.asIdeal ⊔
         Ideal.span {weierstrassChartPoly k f g (i, α)}).IsPrime)
-      (hdisj : ∀ a : MvPolynomial (Fin 2) k,
-        baseIncl k a ∈ Ideal.map (baseIncl k) q.asIdeal ⊔
-          Ideal.span {weierstrassChartPoly k f g (i, α)} → a ∈ q.asIdeal),
+      (hdisj : ∀ r : MvPolynomial (Fin 2) k,
+        baseIncl k r ∈ Ideal.map (baseIncl k) q.asIdeal ⊔
+          Ideal.span {weierstrassChartPoly k f g (i, α)} → r ∈ q.asIdeal),
       PrimeSpectrum.comap ((Ideal.Quotient.mk (weierstrassIdeal k f g (i, α))).comp (baseIncl k))
         ⟨Ideal.map (Ideal.Quotient.mk (weierstrassIdeal k f g (i, α)))
           (Ideal.map (baseIncl k) q.asIdeal ⊔ Ideal.span {weierstrassChartPoly k f g (i, α)}),
           Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective (by
             rw [Ideal.mk_ker]; exact le_sup_right)⟩ = q := by
     intro α hP hdisj
-    ext a
-    change Ideal.Quotient.mk _ (baseIncl k a) ∈
-      Ideal.map (Ideal.Quotient.mk _) (Ideal.map (baseIncl k) q.asIdeal ⊔ _) ↔ a ∈ q.asIdeal
+    ext r
+    change Ideal.Quotient.mk _ (baseIncl k r) ∈
+      Ideal.map (Ideal.Quotient.mk _) (Ideal.map (baseIncl k) q.asIdeal ⊔ _) ↔ r ∈ q.asIdeal
     rw [Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective]
     constructor
     · rintro ⟨x, hx, heqx⟩
-      have hdiff : x - baseIncl k a ∈ weierstrassIdeal k f g (i, α) :=
+      have hdiff : x - baseIncl k r ∈ weierstrassIdeal k f g (i, α) :=
         Ideal.Quotient.eq.mp heqx
-      have hba : baseIncl k a ∈ Ideal.map (baseIncl k) q.asIdeal ⊔
+      have hba : baseIncl k r ∈ Ideal.map (baseIncl k) q.asIdeal ⊔
           Ideal.span {weierstrassChartPoly k f g (i, α)} := by
-        have := Submodule.sub_mem _ hx (le_sup_right hdiff)
-        simpa using this
-      exact hdisj a hba
-    · intro ha
-      exact ⟨baseIncl k a, Ideal.mem_sup_left (Ideal.mem_map_of_mem _ ha), rfl⟩
+        have hdiff' : x - baseIncl k r ∈ Ideal.map (baseIncl k) q.asIdeal ⊔
+            Ideal.span {weierstrassChartPoly k f g (i, α)} :=
+          Ideal.mem_sup_right hdiff
+        simpa using Submodule.sub_mem _ hx hdiff'
+      exact hdisj r hba
+    · intro hr
+      exact ⟨baseIncl k r, Ideal.mem_sup_left (Ideal.mem_map_of_mem _ hr), rfl⟩
+  let ev1 : MvPolynomial (Fin 4) k →+* MvPolynomial (Fin 2) K ⧸
+      Ideal.span {weierstrassInfCurvePoly K a b} :=
+    (Ideal.Quotient.mk _).comp ((MvPolynomial.map πK).comp (baseFiberSplitEquiv k).toRingHom)
+  have hker1 : Ideal.map (baseIncl k) q.asIdeal ⊔
+      Ideal.span {weierstrassChartPoly k f g (i, 1)} ≤ RingHom.ker ev1 := by
+    refine sup_le ?_ ?_
+    · rw [Ideal.map_le_iff_le_comap]; intro s hs
+      change ev1 (baseIncl k s) = 0
+      have hs0 : πK s = 0 := by
+        change algebraMap A K (Ideal.Quotient.mk q.asIdeal s) = 0
+        rw [Ideal.Quotient.eq_zero_iff_mem.mpr hs, map_zero]
+      dsimp only [ev1, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+      rw [baseFiberSplitEquiv_baseIncl, MvPolynomial.map_C, hs0, map_zero, map_zero]
+    · rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
+      dsimp only [ev1, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+      rw [weierstrassChartPoly_one]
+      refine Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ?_)
+      rw [Set.mem_singleton_iff]
+      simp only [map_sub, map_mul, map_pow, baseFiberSplitEquiv_X2, baseFiberSplitEquiv_X3,
+        baseFiberSplitEquiv_baseIncl, MvPolynomial.map_X, MvPolynomial.map_C]
+      rfl
   -- `X 3 ∉ η1.asIdeal` because `X 3` is nonzero in the domain `K[x, z] / (weierstrassInfCurvePoly)`.
   have hX3_not_η1 : Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1)) (MvPolynomial.X 3) ∉
       η1.asIdeal := by
@@ -733,51 +836,23 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     obtain ⟨x, hx, heqx⟩ := hmem
     have hX3_mem : (MvPolynomial.X 3 : MvPolynomial (Fin 4) k) ∈
         Ideal.map (baseIncl k) q.asIdeal ⊔ Ideal.span {weierstrassChartPoly k f g (i, 1)} := by
-      have hdiff := Ideal.Quotient.eq.mp heqx
-      simpa using Submodule.sub_mem _ hx (le_sup_right hdiff)
-    -- Evaluate at `MvPolynomial.eval₂Hom πK ![0, 0]`? Even better: map to `K[x, z] / (Q1)`!
-    let ev1 : MvPolynomial (Fin 4) k →+* MvPolynomial (Fin 2) K ⧸
-        Ideal.span {weierstrassInfCurvePoly K a b} :=
-      (Ideal.Quotient.mk _).comp ((MvPolynomial.map πK).comp (baseFiberSplitEquiv k).toRingHom)
-    have hzero : ev1 (MvPolynomial.X 3) = 0 := by
-      have hle : Ideal.map (baseIncl k) q.asIdeal ⊔ Ideal.span {weierstrassChartPoly k f g (i, 1)} ≤
-          RingHom.ker ev1 := by
-        refine sup_le ?_ ?_
-        · rw [Ideal.map_le_iff_le_comap]; intro r hr
-          change ev1 (baseIncl k r) = 0
-          have hba : baseFiberSplitEquiv k (baseIncl k r) = MvPolynomial.C r := by
-            have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-              apply MvPolynomial.ringHom_ext
-              · intro c; simp [baseFiberSplitEquiv, baseIncl]
-              · intro s; fin_cases s <;> simp [baseFiberSplitEquiv, baseIncl]
-            exact RingHom.congr_fun hh r
-          have hr0 : πK r = 0 := by
-            change algebraMap A K (Ideal.Quotient.mk q.asIdeal r) = 0
-            rw [Ideal.Quotient.eq_zero_iff_mem.mpr hr, map_zero]
-          change Ideal.Quotient.mk _ (MvPolynomial.map πK (baseFiberSplitEquiv k (baseIncl k r))) = 0
-          rw [hba, MvPolynomial.map_C, hr0, map_zero, map_zero]
-        · rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
-          change Ideal.Quotient.mk _ (MvPolynomial.map πK
-            (baseFiberSplitEquiv k (weierstrassChartPoly k f g (i, 1)))) = 0
-          rw [weierstrassChartPoly_one]
-          refine Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ?_)
-          rw [Set.mem_singleton_iff]
-          have hba : ∀ r : MvPolynomial (Fin 2) k,
-              baseFiberSplitEquiv k (baseIncl k r) = MvPolynomial.C r := fun r => by
-            have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-              apply MvPolynomial.ringHom_ext
-              · intro c; simp [baseFiberSplitEquiv, baseIncl]
-              · intro s; fin_cases s <;> simp [baseFiberSplitEquiv, baseIncl]
-            exact RingHom.congr_fun hh r
-          simp [weierstrassInfCurvePoly, baseFiberSplitEquiv, hba, a, b]
-      exact hle hX3_mem
+      have hdiff : x - MvPolynomial.X 3 ∈ Ideal.map (baseIncl k) q.asIdeal ⊔
+          Ideal.span {weierstrassChartPoly k f g (i, 1)} :=
+        Ideal.mem_sup_right (Ideal.Quotient.eq.mp heqx)
+      simpa using Submodule.sub_mem _ hx hdiff
+    have hzero : ev1 (MvPolynomial.X 3) = 0 := hker1 hX3_mem
     have hX1_mem : MvPolynomial.X (1 : Fin 2) ∈ Ideal.span {weierstrassInfCurvePoly K a b} := by
       rw [← Ideal.Quotient.eq_zero_iff_mem]
-      simpa [ev1, baseFiberSplitEquiv] using hzero
+      have hval : ev1 (MvPolynomial.X 3) =
+          Ideal.Quotient.mk (Ideal.span {weierstrassInfCurvePoly K a b}) (MvPolynomial.X 1) := by
+        dsimp only [ev1, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+        rw [baseFiberSplitEquiv_X3, MvPolynomial.map_X]
+      rw [← hval]
+      exact hzero
     exact X_one_not_dvd_weierstrassInfCurvePoly K a b (Ideal.mem_span_singleton.mp hX1_mem)
   -- `π (D.ι (i, 2) η2) = p` and `π (D.ι (i, 1) η1) = p`.
   have hη2_pi : π.base (D.ι (i, 2) η2) = p := by
-    rw [hpi_chart 2 η2, hq]; congr 2
+    rw [hpi_chart i 2 η2, hq]; congr 2
     exact hcomap_ext 2 hη2_prime (fun r hr => by
       by_contra hnot
       have hne : πK r ≠ 0 := fun hz => hnot (by
@@ -792,40 +867,32 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
           Ideal.span {weierstrassChartPoly k f g (i, 2)} ≤ RingHom.ker ev2 := by
         refine sup_le ?_ ?_
         · rw [Ideal.map_le_iff_le_comap]; intro s hs
-          have hba : baseFiberSplitEquiv k (baseIncl k s) = MvPolynomial.C s := by
-            have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-              apply MvPolynomial.ringHom_ext
-              · intro c; simp [baseFiberSplitEquiv, baseIncl]
-              · intro t; fin_cases t <;> simp [baseFiberSplitEquiv, baseIncl]
-            exact RingHom.congr_fun hh s
+          change ev2 (baseIncl k s) = 0
           have hs0 : πK s = 0 := by
             change algebraMap A K (Ideal.Quotient.mk q.asIdeal s) = 0
             rw [Ideal.Quotient.eq_zero_iff_mem.mpr hs, map_zero]
-          change Ideal.Quotient.mk _ _ = 0
-          simp [hba, hs0]
+          dsimp only [ev2, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+          rw [baseFiberSplitEquiv_baseIncl, MvPolynomial.map_C, hs0, map_zero, map_zero, map_zero]
         · rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
-          change Ideal.Quotient.mk _ _ = 0
+          dsimp only [ev2, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
           rw [weierstrassChartPoly_two]
           refine Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ?_)
           rw [Set.mem_singleton_iff]
-          have hba : ∀ s : MvPolynomial (Fin 2) k,
-              baseFiberSplitEquiv k (baseIncl k s) = MvPolynomial.C s := fun s => by
-            have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-              apply MvPolynomial.ringHom_ext
-              · intro c; simp [baseFiberSplitEquiv, baseIncl]
-              · intro t; fin_cases t <;> simp [baseFiberSplitEquiv, baseIncl]
-            exact RingHom.congr_fun hh s
-          simp [weierstrassAffineCurvePoly, baseFiberSplitEquiv, hba, a, b]; ring
+          simp only [map_sub, map_mul, map_pow, baseFiberSplitEquiv_X2, baseFiberSplitEquiv_X3,
+            baseFiberSplitEquiv_baseIncl, MvPolynomial.map_X, MvPolynomial.map_C,
+            MvPolynomial.renameEquiv_apply, MvPolynomial.rename_X, MvPolynomial.rename_C,
+            Equiv.swap_apply_left, Equiv.swap_apply_right, weierstrassAffineCurvePoly, a, b]
+          ring
       have h0 : ev2 (baseIncl k r) = 0 := hker2 hr
-      have hba : baseFiberSplitEquiv k (baseIncl k r) = MvPolynomial.C r := by
-        have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-          apply MvPolynomial.ringHom_ext
-          · intro c; simp [baseFiberSplitEquiv, baseIncl]
-          · intro t; fin_cases t <;> simp [baseFiberSplitEquiv, baseIncl]
-        exact RingHom.congr_fun hh r
       have hC_mem : MvPolynomial.C (πK r) ∈ Ideal.span {weierstrassAffineCurvePoly K a b} := by
         rw [← Ideal.Quotient.eq_zero_iff_mem]
-        simpa [ev2, hba] using h0
+        have hval : ev2 (baseIncl k r) =
+            Ideal.Quotient.mk (Ideal.span {weierstrassAffineCurvePoly K a b})
+              (MvPolynomial.C (πK r)) := by
+          dsimp only [ev2, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+          rw [baseFiberSplitEquiv_baseIncl, MvPolynomial.map_C]
+          simp
+        rw [← hval]; exact h0
       have hunit : IsUnit (MvPolynomial.C (πK r) : MvPolynomial (Fin 2) K) :=
         (isUnit_iff_ne_zero.mpr hne).map MvPolynomial.C
       have htop : Ideal.span {weierstrassAffineCurvePoly K a b} = ⊤ :=
@@ -834,53 +901,21 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
         (UniqueFactorizationMonoid.irreducible_iff_prime.mp
           (weierstrassAffineCurvePoly_irreducible K a b))).ne_top htop)
   have hη1_pi : π.base (D.ι (i, 1) η1) = p := by
-    rw [hpi_chart 1 η1, hq]; congr 2
+    rw [hpi_chart i 1 η1, hq]; congr 2
     exact hcomap_ext 1 hη1_prime (fun r hr => by
       by_contra hnot
       have hne : πK r ≠ 0 := fun hz => hnot (by
         have h1 : qHom r = 0 := IsFractionRing.injective A K (by simpa [πK] using hz)
         exact Ideal.Quotient.eq_zero_iff_mem.mp h1)
-      let ev1 : MvPolynomial (Fin 4) k →+* MvPolynomial (Fin 2) K ⧸
-          Ideal.span {weierstrassInfCurvePoly K a b} :=
-        (Ideal.Quotient.mk _).comp ((MvPolynomial.map πK).comp (baseFiberSplitEquiv k).toRingHom)
-      have hker1 : Ideal.map (baseIncl k) q.asIdeal ⊔
-          Ideal.span {weierstrassChartPoly k f g (i, 1)} ≤ RingHom.ker ev1 := by
-        refine sup_le ?_ ?_
-        · rw [Ideal.map_le_iff_le_comap]; intro s hs
-          have hba : baseFiberSplitEquiv k (baseIncl k s) = MvPolynomial.C s := by
-            have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-              apply MvPolynomial.ringHom_ext
-              · intro c; simp [baseFiberSplitEquiv, baseIncl]
-              · intro t; fin_cases t <;> simp [baseFiberSplitEquiv, baseIncl]
-            exact RingHom.congr_fun hh s
-          have hs0 : πK s = 0 := by
-            change algebraMap A K (Ideal.Quotient.mk q.asIdeal s) = 0
-            rw [Ideal.Quotient.eq_zero_iff_mem.mpr hs, map_zero]
-          change Ideal.Quotient.mk _ _ = 0
-          simp [hba, hs0]
-        · rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
-          change Ideal.Quotient.mk _ _ = 0
-          rw [weierstrassChartPoly_one]
-          refine Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ?_)
-          rw [Set.mem_singleton_iff]
-          have hba : ∀ s : MvPolynomial (Fin 2) k,
-              baseFiberSplitEquiv k (baseIncl k s) = MvPolynomial.C s := fun s => by
-            have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-              apply MvPolynomial.ringHom_ext
-              · intro c; simp [baseFiberSplitEquiv, baseIncl]
-              · intro t; fin_cases t <;> simp [baseFiberSplitEquiv, baseIncl]
-            exact RingHom.congr_fun hh s
-          simp [weierstrassInfCurvePoly, baseFiberSplitEquiv, hba, a, b]
       have h0 : ev1 (baseIncl k r) = 0 := hker1 hr
-      have hba : baseFiberSplitEquiv k (baseIncl k r) = MvPolynomial.C r := by
-        have hh : (baseFiberSplitEquiv k).toRingHom.comp (baseIncl k) = MvPolynomial.C := by
-          apply MvPolynomial.ringHom_ext
-          · intro c; simp [baseFiberSplitEquiv, baseIncl]
-          · intro t; fin_cases t <;> simp [baseFiberSplitEquiv, baseIncl]
-        exact RingHom.congr_fun hh r
       have hC_mem : MvPolynomial.C (πK r) ∈ Ideal.span {weierstrassInfCurvePoly K a b} := by
         rw [← Ideal.Quotient.eq_zero_iff_mem]
-        simpa [ev1, hba] using h0
+        have hval : ev1 (baseIncl k r) =
+            Ideal.Quotient.mk (Ideal.span {weierstrassInfCurvePoly K a b})
+              (MvPolynomial.C (πK r)) := by
+          dsimp only [ev1, RingHom.comp_apply, AlgEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+          rw [baseFiberSplitEquiv_baseIncl, MvPolynomial.map_C]
+        rw [← hval]; exact h0
       have hunit : IsUnit (MvPolynomial.C (πK r) : MvPolynomial (Fin 2) K) :=
         (isUnit_iff_ne_zero.mpr hne).map MvPolynomial.C
       have htop : Ideal.span {weierstrassInfCurvePoly K a b} = ⊤ :=
@@ -893,10 +928,10 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
   have hchart2_cl : ∀ w : PrimeSpectrum (MvPolynomial (Fin 4) k ⧸ weierstrassIdeal k f g (i, 2)),
       π.base (D.ι (i, 2) w) = p → D.ι (i, 2) w ∈ closure {η} := by
     intro w hw
-    rw [hpi_chart 2 w, hq] at hw
+    rw [hpi_chart i 2 w, hq] at hw
     haveI : IsIso (p2GlueToProjectiveSpace k) := inferInstance
     have hw_q : PrimeSpectrum.comap ((Ideal.Quotient.mk _).comp (baseIncl k)) w = q :=
-      ((p2Glue k).ι i).isOpenEmbedding.injective
+      (P2D.ι i).isOpenEmbedding.injective
         ((p2GlueToProjectiveSpace k).isOpenEmbedding.injective hw)
     have hle : η2.asIdeal ≤ w.asIdeal := by
       rw [Ideal.map_le_iff_le_comap]
@@ -909,11 +944,19 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
       · rw [Ideal.span_singleton_le_iff_mem]
         change Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2))
           (weierstrassChartPoly k f g (i, 2)) ∈ w.asIdeal
-        rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))]
+        have hzero : Ideal.Quotient.mk (weierstrassIdeal k f g (i, 2))
+            (weierstrassChartPoly k f g (i, 2)) = 0 :=
+          Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
+        rw [hzero]
         exact w.asIdeal.zero_mem
     have hspec : w ∈ closure ({η2} : Set _) :=
-      specializes_iff_mem_closure.mp (PrimeSpectrum.specializes_iff_le.mpr hle)
-    exact image_closure_subset_closure_image (D.ι (i, 2)).continuous ⟨w, hspec, rfl⟩
+      specializes_iff_mem_closure.mp (PrimeSpectrum.le_iff_specializes.mp hle)
+    simpa only [Set.image_singleton] using
+      image_closure_subset_closure_image (D.ι (i, 2)).continuous ⟨w, hspec, rfl⟩
+  let QSpec := (bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
+    (weierstrassIdeal_compat k 3 hf hg)
+  let Qhc := (bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
+    (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)
   have hsub : π.base ⁻¹' {p} ⊆ closure {η} := by
     intro x hx
     simp only [Set.mem_preimage, Set.mem_singleton_iff] at hx
@@ -921,21 +964,17 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     have hmem_i : D.ι (j, α) y ∈ (D.ι (i, α)).opensRange := by
       have hbase_mem : baseElem k j i ∉ y.asIdeal.comap
           ((Ideal.Quotient.mk _).comp (baseIncl k)) := by
-        have hpi := weierstrassPiP2_chart k 3 hf hg (j, α)
-        have hpy : (p2GlueToProjectiveSpace k).base ((p2Glue k).ι j
+        have hpy : (p2GlueToProjectiveSpace k).base (P2D.ι j
             (PrimeSpectrum.comap ((Ideal.Quotient.mk _).comp (baseIncl k)) y)) = p := by
-          rw [← hx]; exact (congrArg (fun m => m.base y) hpi).symm
+          rw [← hx]; exact (hpi_chart j α y).symm
         rw [hq] at hpy
         haveI : IsIso (p2GlueToProjectiveSpace k) := inferInstance
-        have hj_in_i : (p2Glue k).ι j
+        have hj_in_i : P2D.ι j
             (PrimeSpectrum.comap ((Ideal.Quotient.mk _).comp (baseIncl k)) y) ∈
-            ((p2Glue k).ι i).opensRange :=
+            (P2D.ι i).opensRange :=
           ⟨q, ((p2GlueToProjectiveSpace k).isOpenEmbedding.injective hpy).symm⟩
         exact ((p2GlueSpec k).mem_opensRange_ι_iff (p2GlueSpec_hcocycle k) i j _).mp hj_in_i
-      refine ((bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
-          (weierstrassIdeal_compat k 3 hf hg)).mem_opensRange_ι_iff
-        ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
-          (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)) (i, α) (j, α) y |>.mpr ?_
+      refine (QSpec.mem_opensRange_ι_iff Qhc (i, α) (j, α) y).mpr ?_
       change Ideal.Quotient.mk _ (baseIncl k (baseElem k j i) * fiberElem k α α) ∉ y.asIdeal
       rw [fiberElem_self, mul_one]
       exact hbase_mem
@@ -966,10 +1005,7 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
           simpa [pow_succ] using this
         exact w.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
       have hin2 : D.ι (i, 0) w ∈ (D.ι (i, 2)).opensRange :=
-        ((bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
-            (weierstrassIdeal_compat k 3 hf hg)).mem_opensRange_ι_iff
-          ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
-            (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)) (i, 2) (i, 0) w |>.mpr (by
+        (QSpec.mem_opensRange_ι_iff Qhc (i, 2) (i, 0) w).mpr (by
           change Ideal.Quotient.mk _ (baseIncl k (baseElem k i i) * fiberElem k 0 2) ∉ w.asIdeal
           have hbe : baseElem k i i = 1 := by simp [baseElem]
           have hfe : fiberElem k 0 2 = MvPolynomial.X 3 := by
@@ -981,10 +1017,7 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
       exact hchart2_cl w2 hx
     · -- Chart `(i, 1)`: `η1 ≤ w`, and `D.ι (i, 1) η1 ∈ closure {η}` via chart `(i, 2)`!
       have hin2 : D.ι (i, 1) η1 ∈ (D.ι (i, 2)).opensRange :=
-        ((bundleGlueSpec k 3).quotient (weierstrassIdeal k f g)
-            (weierstrassIdeal_compat k 3 hf hg)).mem_opensRange_ι_iff
-          ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
-            (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)) (i, 2) (i, 1) η1 |>.mpr (by
+        (QSpec.mem_opensRange_ι_iff Qhc (i, 2) (i, 1) η1).mpr (by
           change Ideal.Quotient.mk _ (baseIncl k (baseElem k i i) * fiberElem k 1 2) ∉ η1.asIdeal
           have hbe : baseElem k i i = 1 := by simp [baseElem]
           have hfe : fiberElem k 1 2 = MvPolynomial.X 3 := by
@@ -994,10 +1027,10 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
       have hη1_cl : D.ι (i, 1) η1 ∈ closure {η} := by
         rw [← hη1_eq]
         exact hchart2_cl η1_in2 (by rw [hη1_eq]; exact hη1_pi)
-      rw [hpi_chart 1 w, hq] at hx
+      rw [hpi_chart i 1 w, hq] at hx
       haveI : IsIso (p2GlueToProjectiveSpace k) := inferInstance
       have hw_q : PrimeSpectrum.comap ((Ideal.Quotient.mk _).comp (baseIncl k)) w = q :=
-        ((p2Glue k).ι i).isOpenEmbedding.injective
+        (P2D.ι i).isOpenEmbedding.injective
           ((p2GlueToProjectiveSpace k).isOpenEmbedding.injective hx)
       have hle : η1.asIdeal ≤ w.asIdeal := by
         rw [Ideal.map_le_iff_le_comap]
@@ -1010,12 +1043,16 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
         · rw [Ideal.span_singleton_le_iff_mem]
           change Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
             (weierstrassChartPoly k f g (i, 1)) ∈ w.asIdeal
-          rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))]
+          have hzero : Ideal.Quotient.mk (weierstrassIdeal k f g (i, 1))
+              (weierstrassChartPoly k f g (i, 1)) = 0 :=
+            Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
+          rw [hzero]
           exact w.asIdeal.zero_mem
       have hspec : w ∈ closure ({η1} : Set _) :=
-        specializes_iff_mem_closure.mp (PrimeSpectrum.specializes_iff_le.mpr hle)
-      have hcl1 : D.ι (i, 1) w ∈ closure {D.ι (i, 1) η1} :=
-        image_closure_subset_closure_image (D.ι (i, 1)).continuous ⟨w, hspec, rfl⟩
+        specializes_iff_mem_closure.mp (PrimeSpectrum.le_iff_specializes.mp hle)
+      have hcl1 : D.ι (i, 1) w ∈ closure {D.ι (i, 1) η1} := by
+        simpa only [Set.image_singleton] using
+          image_closure_subset_closure_image (D.ι (i, 1)).continuous ⟨w, hspec, rfl⟩
       exact closure_minimal (Set.singleton_subset_iff.mpr hη1_cl) isClosed_closure hcl1
     · exact hchart2_cl w hx
   exact isIrreducible_of_subset_closure_singleton hη2_pi hsub

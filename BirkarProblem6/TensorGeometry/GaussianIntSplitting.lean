@@ -56,7 +56,7 @@ theorem gaussianIntNormNat_eq_normSq (a b : ℤ) :
   have h2 : (b.natAbs : ℤ) ^ 2 = b ^ 2 := by
     rw [Int.natCast_natAbs, sq_abs]
   have hcast : ((a.natAbs ^ 2 + b.natAbs ^ 2 : ℕ) : ℤ) = a ^ 2 + b ^ 2 := by
-    push_cast; rw [h1, h2]
+    rw [Nat.cast_add, Nat.cast_pow, Nat.cast_pow, h1, h2]
   exact Int.natAbs_eq_iff.mpr (Or.inl hcast.symm)
 
 theorem gaussianIntNormNat_cast_int (α : GaussianInt) :
@@ -70,8 +70,12 @@ theorem gaussianIntNormNat_mul (α β : GaussianInt) :
 
 theorem gaussianIntNormNat_pos {α : GaussianInt} (hα : α ≠ 0) :
     0 < gaussianIntNormNat α := by
-  unfold gaussianIntNormNat
-  exact Int.natAbs_pos.mpr (mt Zsqrtd.norm_eq_zero_iff.mp hα)
+  refine Int.natAbs_pos.mpr fun hn => hα ?_
+  have h1 : α.re ^ 2 + α.im ^ 2 = 0 := by
+    rw [← gaussianIntNorm_eq_normSq]; exact hn
+  ext
+  · nlinarith [sq_nonneg α.re, sq_nonneg α.im]
+  · nlinarith [sq_nonneg α.re, sq_nonneg α.im]
 
 theorem gaussianInt_isUnit_iff_normNat_eq_one (α : GaussianInt) :
     IsUnit α ↔ gaussianIntNormNat α = 1 := by
@@ -145,8 +149,7 @@ theorem gaussian_two_ramified :
       rw [gaussianInt_isUnit_iff_normNat_eq_one, gaussianIntNormNat_eq_normSq]; decide
     have hfac : (2 : GaussianInt) = ⟨0, -1⟩ * (⟨1, 1⟩ : GaussianInt) ^ 2 := by
       ext <;> simp [pow_two]
-    rw [hfac, Ideal.span_singleton_mul_left_unit hu, pow_two,
-      Ideal.span_singleton_mul_span_singleton, pow_two]
+    rw [hfac, Ideal.span_singleton_mul_left_unit hu, Ideal.span_singleton_pow]
 
 /-- **`p ≡ 1 [MOD 4]` splits in `ℤ[i]`**: `p = π * π̄` with `π = a + bi`, `π̄ = a - bi`
 non-associate Gaussian primes of norm `p`, and `(p) = (π)(π̄)` with `(π) ≠ (π̄)`. -/
@@ -172,7 +175,7 @@ theorem gaussian_split_of_mod_four_eq_one {p : ℕ} (hp : p.Prime) (hmod : p % 4
     simpa [Int.natAbs_neg, Int.natAbs_natCast] using hab
   have hprod : (p : GaussianInt) = π * π' := by
     ext
-    · simp only [π, π', Zsqrtd.re_mul, Zsqrtd.natCast_re, mul_neg, sub_neg_eq_add]
+    · change (p : ℤ) = (a : ℤ) * (a : ℤ) + (-1) * (b : ℤ) * (-(b : ℤ))
       have : ((a ^ 2 + b ^ 2 : ℕ) : ℤ) = (p : ℤ) := by exact_mod_cast hab
       linarith
     · simp [π, π']; ring
@@ -236,12 +239,15 @@ theorem gaussian_inert_of_mod_four_eq_three {p : ℕ} (hp : p.Prime) (hmod : p %
       have hsq : z.re.natAbs ^ 2 + z.im.natAbs ^ 2 = p := by
         rw [← gaussianNormSq, ← gaussianIntNormNat_eq_normSq]; exact hz
       have hmod4 : ∀ n : ℕ, (n ^ 2) % 4 = 0 ∨ (n ^ 2) % 4 = 1 := fun n => by
-        have := Nat.div_add_mod n 2
-        have hlt := Nat.mod_lt n (by decide : 0 < 2)
+        have hlt : n % 2 < 2 := Nat.mod_lt n (by decide)
         have hc : n % 2 = 0 ∨ n % 2 = 1 := by omega
         rcases hc with h | h
-        · left; rw [← this, h, add_zero, mul_pow]; omega
-        · right; rw [← this, h, add_sq]; omega
+        · left
+          have hn2 : n = 2 * (n / 2) := by omega
+          rw [hn2, show (2 * (n / 2)) ^ 2 = 4 * (n / 2) ^ 2 by ring]; omega
+        · right
+          have hn2 : n = 2 * (n / 2) + 1 := by omega
+          rw [hn2, show (2 * (n / 2) + 1) ^ 2 = 4 * ((n / 2) ^ 2 + n / 2) + 1 by ring]; omega
       rcases hmod4 z.re.natAbs with h1 | h1 <;> rcases hmod4 z.im.natAbs with h2 | h2 <;> omega
     have hcases : gaussianIntNormNat x = 1 ∨ gaussianIntNormNat x = p ∨
         gaussianIntNormNat x = p ^ 2 := by
@@ -263,21 +269,19 @@ theorem gaussian_inert_of_mod_four_eq_three {p : ℕ} (hp : p.Prime) (hmod : p %
 /-! ## 3. Residue-field-weighted Gaussian-prime product formula -/
 
 /-- **Gaussian-prime product formula with residue-field norm weights**:
-for every nonzero `α : GaussianInt`,
-`∑_{π ∈ normalizedFactors α} v_π(α) · log N(π) = log N(α)`,
+for any prime factorization `F` of a nonzero `α : GaussianInt`,
+`∑_{π ∈ F} count π F · log N(π) = log N(α)`,
 where `N(π) = |N_{ℚ(i)/ℚ}(π)| = p^{f(π)}` is the size of the residue field `ℤ[i] / (π)`. -/
-theorem gaussian_prime_product_formula {α : GaussianInt} (hα : α ≠ 0) :
-    let F := UniqueFactorizationMonoid.normalizedFactors α
+theorem gaussian_prime_product_formula_of_factors {α : GaussianInt} {F : Multiset GaussianInt}
+    (hprime : ∀ π ∈ F, Prime π) (hprod_assoc : Associated F.prod α) :
+    letI := Classical.decEq GaussianInt
     ∑ π ∈ F.toFinset, (F.count π : ℝ) * Real.log (gaussianIntNormNat π : ℝ) =
       Real.log (gaussianIntNormNat α : ℝ) := by
   classical
-  let F := UniqueFactorizationMonoid.normalizedFactors α
-  have hprod_assoc : Associated F.prod α :=
-    UniqueFactorizationMonoid.normalizedFactors_prod hα
   have hnorm_prod : gaussianIntNormNat α = (F.map gaussianIntNormNat).prod := by
     rw [← gaussianIntNormNat_eq_of_associated hprod_assoc]
-    clear hprod_assoc hα F
-    induction (UniqueFactorizationMonoid.normalizedFactors α) using Multiset.induction_on with
+    clear hprod_assoc hprime
+    induction F using Multiset.induction_on with
     | empty =>
       simp [gaussianIntNormNat, Zsqrtd.norm_def]
     | cons π s ih =>
@@ -330,24 +334,42 @@ theorem gaussian_prime_product_formula {α : GaussianInt} (hα : α ≠ 0) :
           rw [Multiset.count_cons_of_ne hne_x]
         rw [hcount, hrest, Nat.cast_one, one_mul]
   rw [hnorm_prod]
-  exact (hlog_prod F fun π hπ =>
-    (UniqueFactorizationMonoid.prime_of_normalized_factor π hπ).ne_zero).symm
+  exact (hlog_prod F fun π hπ => (hprime π hπ).ne_zero).symm
+
+/-- **Existential Gaussian-prime product formula** (needs no `NormalizationMonoid` instance):
+every nonzero `α : GaussianInt` admits a prime factorization `F` whose residue-field-weighted
+log sum equals `log N(α)`. -/
+theorem gaussian_prime_product_formula {α : GaussianInt} (hα : α ≠ 0) :
+    letI := Classical.decEq GaussianInt
+    ∃ F : Multiset GaussianInt,
+      (∀ π ∈ F, Prime π) ∧ Associated F.prod α ∧
+      ∑ π ∈ F.toFinset, (F.count π : ℝ) * Real.log (gaussianIntNormNat π : ℝ) =
+        Real.log (gaussianIntNormNat α : ℝ) := by
+  classical
+  obtain ⟨F, hprime, hprod⟩ := UniqueFactorizationMonoid.exists_prime_factors α hα
+  refine ⟨F, fun π hπ => UniqueFactorizationMonoid.irreducible_iff_prime.mp (hprime π hπ), hprod, ?_⟩
+  exact gaussian_prime_product_formula_of_factors
+    (fun π hπ => UniqueFactorizationMonoid.irreducible_iff_prime.mp (hprime π hπ)) hprod
 
 /-- **Agreement between the Gaussian-prime product formula and `HMTCNumberFieldInstances.gaussian_norm_product_formula`**:
-for every nonzero `α = a + bi ∈ ℤ[i]`, the residue-field-weighted sum over Gaussian primes
-dividing `α` equals the rational-prime sum `∑_{p ∣ N(α)} v_p(N(α)) log p`. -/
+for every nonzero `α = a + bi ∈ ℤ[i]`, any prime factorization `F` of `α` satisfies that the
+residue-field-weighted sum over Gaussian primes equals `∑_{p ∣ N(α)} v_p(N(α)) log p`. -/
 theorem gaussian_prime_product_eq_norm_formula (a b : ℤ)
     (h : gaussianNormSq a b ≠ 0) :
+    letI := Classical.decEq GaussianInt
     let α : GaussianInt := ⟨a, b⟩
-    let F := UniqueFactorizationMonoid.normalizedFactors α
-    ∑ π ∈ F.toFinset, (F.count π : ℝ) * Real.log (gaussianIntNormNat π : ℝ) =
-      ∑ p ∈ gaussianNormPlaces a b, gaussianPlaceExp a b p := by
+    ∃ F : Multiset GaussianInt,
+      (∀ π ∈ F, Prime π) ∧ Associated F.prod α ∧
+      ∑ π ∈ F.toFinset, (F.count π : ℝ) * Real.log (gaussianIntNormNat π : ℝ) =
+        ∑ p ∈ gaussianNormPlaces a b, gaussianPlaceExp a b p := by
+  classical
   have hα : (⟨a, b⟩ : GaussianInt) ≠ 0 := by
     intro hz
     have hre : a = 0 := congrArg Zsqrtd.re hz
     have him : b = 0 := congrArg Zsqrtd.im hz
     exact h ((gaussianNormSq_eq_zero_iff a b).mpr ⟨hre, him⟩)
-  rw [gaussian_prime_product_formula hα, gaussian_norm_product_formula h,
-    gaussianIntNormNat_eq_normSq]
+  obtain ⟨F, hprime, hprod, hsum⟩ := gaussian_prime_product_formula hα
+  refine ⟨F, hprime, hprod, ?_⟩
+  rw [hsum, gaussian_norm_product_formula h, gaussianIntNormNat_eq_normSq]
 
 end BirkarProblem6.TensorGeometry

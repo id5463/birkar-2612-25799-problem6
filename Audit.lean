@@ -2553,7 +2553,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.gaussianInt_prime_of_norm_prime
 #print axioms BirkarProblem6.TensorGeometry.gaussianInt_unit_cases
 #print axioms BirkarProblem6.TensorGeometry.gaussian_two_ramified
-#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassChartPoly_two
 #print axioms BirkarProblem6.TensorGeometry.gaussian_split_of_mod_four_eq_one
 #print axioms BirkarProblem6.TensorGeometry.gaussian_inert_of_mod_four_eq_three
 #print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_formula

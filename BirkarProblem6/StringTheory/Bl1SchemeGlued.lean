@@ -8,12 +8,12 @@ import BirkarProblem6.StringTheory.WeierstrassSchemeDemarkingModel
 This module closes the remaining `Bl_1 ℙ²` items from `docs/FutureWork.md` (Tier 1 backlog T1-c),
 building directly on `BirkarProblem6.StringTheory.BlrScheme`:
 
-1. **Ring-level chart transitions and glued scheme `blBase k`:**
+1. **Ring-level chart transitions and glued scheme `bl1Scheme k`:**
    `blPhi k i j : Localization.Away (blElem k j i) →+* Localization.Away (blElem k i j)` lifts
    the exponent-level transition matrices `BlrScheme.blChg` to the localization rings via a uniform
    integer-power helper `intPow`. We prove `blPhi_self`, `blPhi_inv`, `blGlueSpec_hunit_e`, and the
    triple-overlap cocycle `blGlueSpec_hcocycle`, assembling the Mathlib `Scheme.GlueData`
-   (`blGlue k`), the scheme `blBase k : Scheme.{0}`, and the chart-membership criterion
+   (`blGlue k`), the scheme `bl1Scheme k : Scheme.{0}`, and the chart-membership criterion
    `bl_mem_opensRange_ι_iff` (`AffineGlueSpec.mem_opensRange_ι_iff`).
 2. **Chart-level blowdown compatibility:**
    `blBlowdown_comp_blPhi` proves that the four blowdown homomorphisms `blBlowdown k i` agree on
@@ -37,7 +37,7 @@ building directly on `BirkarProblem6.StringTheory.BlrScheme`:
 
 Honest scope note: `Bl_r ℙ²` for `r ≥ 2` is non-toric and remains at the linear-system level of
 `ScalarDiscConverseDelPezzo.lean` / `BlrScheme.lean`; identifying the geometric global sections
-`H⁰(blBase k, L^m)` with `blSectionSubmodule ![ ![0,0,1] ] m` is recorded as a follow-up item.
+`H⁰(bl1Scheme k, L^m)` with `blSectionSubmodule ![ ![0,0,1] ] m` is recorded as a follow-up item.
 -/
 
 noncomputable section
@@ -80,7 +80,7 @@ theorem intPow_map {A B : Type} [CommRing A] [CommRing B] (f : A →+* B) (x u :
 
 /-- If `u * x = 1`, `intPow x u n` coincides with `((Units.mk ...)^n : A)`. -/
 theorem intPow_eq_zpow {A : Type} [CommRing A] {x u : A} (hux : u * x = 1) (n : ℤ) :
-    intPow x u n = ((⟨x, u, by rw [mul_comm]; exact hux, hux⟩ : Aˣ) ^ n : A) := by
+    intPow x u n = (((⟨x, u, by rw [mul_comm]; exact hux, hux⟩ : Aˣ) ^ n : Aˣ) : A) := by
   let ux : Aˣ := ⟨x, u, by rw [mul_comm]; exact hux, hux⟩
   unfold intPow
   split_ifs with hn
@@ -116,15 +116,14 @@ theorem intPow_zpow_mul {A : Type} [CommRing A] {x u : A} (hux : u * x = 1) (m n
   have hinv : intPow x u (-m) * intPow x u m = 1 := by
     rw [h1, h2, ← Units.val_mul, ← zpow_add, neg_add_cancel, zpow_zero, Units.val_one]
   rw [intPow_eq_zpow hux (m * n), intPow_eq_zpow hinv n]
-  have hu : (⟨intPow x u m, intPow x u (-m), by rw [mul_comm]; exact hinv, hinv⟩ : Aˣ) = ux ^ m := by
-    ext
-    exact h1
+  have hu : (⟨intPow x u m, intPow x u (-m), by rw [mul_comm]; exact hinv, hinv⟩ : Aˣ) = ux ^ m :=
+    Units.ext h1
   rw [hu, ← zpow_mul]
 
 theorem intPow_isUnit {A : Type} [CommRing A] {x u : A} (hux : u * x = 1) (n : ℤ) :
     IsUnit (intPow x u n) := by
   rw [intPow_eq_zpow hux]
-  exact Units.isUnit _
+  exact Units.isUnit ((⟨x, u, by rw [mul_comm]; exact hux, hux⟩ : Aˣ) ^ n)
 
 private theorem eq_of_mul_eq_one {A : Type} [CommRing A] {x y z : A}
     (hxy : x * y = 1) (hxz : x * z = 1) : y = z := by
@@ -151,9 +150,10 @@ private theorem intPow_pair_eq {A : Type} [CommRing A] {x₀ u₀ x₁ u₁ y : 
           ← pow_mul, mul_comm e.toNat k.toNat, ← Int.toNat_mul hk hee]
       · have heneg : e < 0 := lt_of_not_ge hee
         have hux := he heneg
-        rw [intPow_eq_zpow hux e, intPow_eq_zpow hux (k * e)]
-        lift k to ℕ using hk
-        simp only [Int.toNat_natCast, ← Units.val_pow_eq_pow_val, ← zpow_natCast, ← zpow_mul]
+        rw [intPow_eq_zpow hux e, intPow_eq_zpow hux (k * e),
+          ← Units.val_pow_eq_pow_val, ← zpow_natCast, ← zpow_mul,
+          Int.toNat_of_nonneg hk]
+        congr 2; ring
     rw [hpow x₀ u₀ a ha, hpow x₁ u₁ b hb]
   · have hkneg : k < 0 := lt_of_not_ge hk
     have hu0 := h0 hkneg
@@ -305,7 +305,7 @@ theorem blCoord_isUnit_of_inverted (k : Type) [CommRing k] (i j : Fin 4) (r : Fi
 /-- `blElem k j i` becomes a unit under `blSub k i j`. -/
 theorem blSub_elem_isUnit (k : Type) [CommRing k] (i j : Fin 4) :
     IsUnit (blSub k i j (blElem k j i)) := by
-  rw [blElem, map_mul]
+  unfold blElem; rw [map_mul]
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase i
     · simp [blBaseFac, hb]
@@ -362,18 +362,6 @@ private theorem blPhi_comp_coord_general {k : Type} [CommRing k] {B : Type} [Com
       f (blXPow k j l r e) =
         intPow (x 0) (u 0) (e * blChg i j r 0) * intPow (x 1) (u 1) (e * blChg i j r 1) := by
     intro r e he
-    have haux : ∀ (s : Fin 2), blChg i j r s ≠ 0 → blInverted i j s ∨ blInverted j l s := by
-      intro s hs
-      by_cases hr : r = s
-      · subst hr; by_cases hinv : blInverted j l r
-        · exact Or.inr hinv
-        · exact Or.inl (by
-            fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;> simp_all [blInverted, blChg, blBase, blFib])
-      · fin_cases r <;> fin_cases s
-        · exact absurd rfl hr
-        · exact absurd (blChg_zero_one_eq_zero i j) hs
-        · exact Or.inl (Or.inl ⟨rfl, blChg_one_zero_ne_imp_base_ne i j hs⟩)
-        · exact absurd rfl hr
     unfold blXPow
     rw [intPow_map, hfX r]
     by_cases he_nn : 0 ≤ e
@@ -452,11 +440,9 @@ private theorem blPhi_comp_coord_general {k : Type} [CommRing k] {B : Type} [Com
         by_contra hc; exact h0 (Or.inl (blChg_neg_only i j 1 0 (lt_of_not_ge hc)))
       have he0n : 0 ≤ e₀ := by
         by_contra hc; exact h0 (Or.inr (he₀ (lt_of_not_ge hc)))
-      have he1n : 0 ≤ e₁ := by
-        by_cases hz : blChg i j 1 0 = 0
-        · simp [hz]
-        · exact absurd (Or.inl (Or.inl ⟨rfl, blChg_one_zero_ne_imp_base_ne i j hz⟩)) h0
-      exact (intPow_add_nonneg (x 0) (u 0) (mul_nonneg he0n ha0) (mul_nonneg he1n ha1)).symm
+      by_cases hz : blChg i j 1 0 = 0
+      · simp [hz]
+      · exact absurd (Or.inl (Or.inl ⟨rfl, blChg_one_zero_ne_imp_base_ne i j hz⟩)) h0
   · by_cases h1 : blInverted i j 1 ∨ blInverted j l 1
     · exact (intPow_add (hux 1 h1) _ _).symm
     · have hb1 : 0 ≤ blChg i j 1 1 := by
@@ -533,12 +519,6 @@ theorem blGlueSpec_hunit_e (k : Type) [CommRing k] (i j l : Fin 4) :
   let rR := IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k i j))
     (P := Localization.Away (blElem k i j * blElem k i l)) (blElem k i j) (blElem k i l)
   let alg := algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k i j * blElem k i l))
-  have hunitX : ∀ s : Fin 2, blInverted i j s ∨ blInverted j l s → IsUnit (alg (MvPolynomial.X s)) := by
-    intro s hs
-    have hs' : blInverted i j s ∨ blInverted i l s :=
-      hs.elim Or.inl blInverted_trans
-    obtain ⟨u, hu⟩ := blTriple_invX_exists k i j l s hs'
-    exact isUnit_iff_exists_inv.mpr ⟨u, by rw [mul_comm]; exact hu⟩
   have hunitCoord : ∀ r : Fin 2, blInverted j l r → IsUnit (rR (blCoord k i j r)) := by
     intro r hr
     change IsUnit (rR (blXPow k i j 0 (blChg i j r 0) * blXPow k i j 1 (blChg i j r 1)))
@@ -568,12 +548,13 @@ theorem blGlueSpec_hunit_e (k : Type) [CommRing k] (i j l : Fin 4) :
           · have hinv_ij : blInverted i j s := blChg_neg_only i j r s (lt_of_not_ge hpos)
             have h0 := congrArg rR (blInvX_mul k i j s hinv_ij)
             rw [map_mul, map_one, hx] at h0
-            have heq := eq_of_mul_eq_one (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu)
+            have heq := eq_of_mul_eq_one (x := alg (MvPolynomial.X s))
+              (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu)
             rw [heq]
         rw [hmap]
         exact intPow_isUnit hu _
     exact (hpow_u 0).mul (hpow_u 1)
-  rw [blElem, map_mul, map_mul]
+  unfold blElem; rw [map_mul, map_mul]
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase l
     · simp [blBaseFac, hb]
@@ -619,11 +600,11 @@ theorem blGlueSpec_hcocycle (k : Type) [CommRing k]
       (P := B) (blElem k i j) (blElem k i l)
   let t1 : Localization.Away (blElem k l i) →+* B :=
     (S.tripleTrans i j l).comp ((S.tripleTrans j l i).comp
-      (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (blElem k l i))
+      (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k l i))
         (P := Localization.Away (blElem k l i * blElem k l j)) (blElem k l i) (blElem k l j)))
   let t2 : Localization.Away (blElem k j l) →+* B :=
     (S.tripleTrans i j l).comp
-      (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (blElem k j l))
+      (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k j l))
         (P := Localization.Away (blElem k j l * blElem k j i)) (blElem k j l) (blElem k j i))
   let u : Fin 2 → B := fun s =>
     if h : blInverted i j s ∨ blInverted i l s then
@@ -639,7 +620,7 @@ theorem blGlueSpec_hcocycle (k : Type) [CommRing k]
           intPow (alg (MvPolynomial.X 1)) (u 1) (blChg i j r 1) := by
     intro r
     dsimp only [t2]
-    simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq]
+    simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq]
     rw [S.tripleTrans_algebraMap i j l (MvPolynomial.X r)]
     change rR (blPhi k i j (algebraMap _ _ (MvPolynomial.X r))) = _
     rw [blPhi_algebraMap_X, blCoord, map_mul]
@@ -657,8 +638,8 @@ theorem blGlueSpec_hcocycle (k : Type) [CommRing k]
       · have hinv : blInverted i j s := blChg_neg_only i j r s (lt_of_not_ge hpos)
         have h0 := congrArg rR (blInvX_mul k i j s hinv)
         rw [map_mul, map_one, hx] at h0
-        have heq := eq_of_mul_eq_one (by rw [mul_comm]; exact h0)
-          (by rw [mul_comm]; exact hu s (Or.inl hinv))
+        have heq := eq_of_mul_eq_one (x := alg (MvPolynomial.X s))
+          (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu s (Or.inl hinv))
         rw [heq]
     rw [hp 0, hp 1]
   have ht1_X : ∀ r : Fin 2,
@@ -667,26 +648,10 @@ theorem blGlueSpec_hcocycle (k : Type) [CommRing k]
           intPow (alg (MvPolynomial.X 1)) (u 1) (blChg i l r 1) := by
     intro r
     dsimp only [t1]
-    simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq]
+    simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq]
     rw [S.tripleTrans_algebraMap j l i (MvPolynomial.X r)]
-    change (S.tripleTrans i j l)
-      (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k j l))
-        (P := Localization.Away (blElem k j l * blElem k j i)) (blElem k j l) (blElem k j i)
-        (blPhi k j l (algebraMap _ _ (MvPolynomial.X r)))) = _
-    -- rewrite using tripleTrans_comp_left? Here we use awayToAwayRight directly via blPhi_comp_coord_general
-    have hcomp : ((S.tripleTrans i j l).comp
-        (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k j l))
-          (P := Localization.Away (blElem k j l * blElem k j i)) (blElem k j l) (blElem k j i))) =
-        t2 := by
-      apply IsLocalization.ringHom_ext (M := Submonoid.powers (blElem k j l))
-      ext a
-      dsimp only [t2]
-      simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
-        IsLocalization.Away.awayToAwayLeft_eq]
-    have hstep := RingHom.congr_fun hcomp
-      (blPhi k j l (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X r)))
-    change ((S.tripleTrans i j l).comp _) _ = t2 (blPhi k j l (algebraMap _ _ (MvPolynomial.X r))) at hstep
-    rw [hstep, blPhi_algebraMap_X]
+    change t2 (blPhi k j l (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X r))) = _
+    rw [blPhi_algebraMap_X]
     change t2 (blXPow k j l 0 (blChg j l r 0) * blXPow k j l 1 (blChg j l r 1)) = _
     rw [blPhi_comp_coord_general i j l t2 (fun s => alg (MvPolynomial.X s)) u
       (fun s hs => hu s (hs.elim Or.inl blInverted_trans))
@@ -717,20 +682,8 @@ theorem blGlueSpec_hcocycle (k : Type) [CommRing k]
     · intro r
       simp only [RingHom.comp_apply]
       rw [S.tripleTrans_algebraMap l i j (MvPolynomial.X r)]
-      have hcomp1 : ((S.tripleTrans i j l).comp ((S.tripleTrans j l i).comp
-          (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k l i))
-            (P := Localization.Away (blElem k l i * blElem k l j)) (blElem k l i) (blElem k l j)))) =
-          t1 := by
-        apply IsLocalization.ringHom_ext (M := Submonoid.powers (blElem k l i))
-        ext a
-        dsimp only [t1]
-        simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq,
-          IsLocalization.Away.awayToAwayLeft_eq]
-      have hstep := RingHom.congr_fun hcomp1
-        (blPhi k l i (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X r)))
-      change (S.tripleTrans i j l) ((S.tripleTrans j l i) (_ _)) =
-        t1 (blPhi k l i (algebraMap _ _ (MvPolynomial.X r))) at hstep
-      rw [hstep, blPhi_algebraMap_X]
+      change t1 (blPhi k l i (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X r))) = _
+      rw [blPhi_algebraMap_X]
       change t1 (blXPow k l i 0 (blChg l i r 0) * blXPow k l i 1 (blChg l i r 1)) = _
       rw [blPhi_comp_coord_general i l i t1 (fun s => alg (MvPolynomial.X s)) u
         (fun s hs => hu s (hs.elim Or.inr (fun h => Or.inr (blInverted_symm h))))
@@ -746,13 +699,16 @@ abbrev blGlue (k : Type) [CommRing k] : Scheme.GlueData.{0} :=
   (blGlueSpec k).toGlueData (blGlueSpec_hcocycle k)
 
 /-- **The scheme `Bl_1 ℙ² = 𝔽₁` over `k`**, glued from the four affine charts of `blGlue`. -/
-abbrev blBase (k : Type) [CommRing k] : Scheme.{0} := (blGlue k).glued
+abbrev bl1Scheme (k : Type) [CommRing k] : Scheme.{0} := (blGlue k).glued
 
 /-- **Chart membership criterion for `Bl_1 ℙ²`**: a point `y` of chart `q` lies in chart `p` iff
 the overlap generator `blElem k q p` does not vanish at `y`. -/
 theorem bl_mem_opensRange_ι_iff (k : Type) [CommRing k] (p q : Fin 4)
     (y : PrimeSpectrum (MvPolynomial (Fin 2) k)) :
-    (blGlue k).ι q y ∈ ((blGlue k).ι p).opensRange ↔ blElem k q p ∉ y.asIdeal :=
+    haveI : IsOpenImmersion ((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k) |>.ι p) := inferInstance
+    ((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k)).ι q y ∈
+      (((blGlueSpec k).toGlueData (blGlueSpec_hcocycle k)).ι p).opensRange ↔
+      blElem k q p ∉ y.asIdeal :=
   (blGlueSpec k).mem_opensRange_ι_iff (blGlueSpec_hcocycle k) p q y
 
 /-! ## 3. Blowdown compatibility on overlaps -/
@@ -798,7 +754,7 @@ noncomputable def blRescaleUnit (k : Type) [CommRing k] (i j : Fin 4) :
         · have hinv : blInverted i j s := by
             fin_cases i <;> fin_cases j <;> fin_cases s <;>
               first | decide | exact absurd rfl hsz
-          rw [blXPow, ← intPow_add (blInvX_mul k i j s hinv), add_neg_cancel, intPow_zero]
+          rw [blXPow, blXPow, ← intPow_add (blInvX_mul k i j s hinv), add_neg_cancel, intPow_zero]
       calc _ = (blXPow k i j 0 (blRescaleChg i j 0) * blXPow k i j 0 (-blRescaleChg i j 0)) *
                (blXPow k i j 1 (blRescaleChg i j 1) * blXPow k i j 1 (-blRescaleChg i j 1)) := by ring
         _ = 1 := by rw [hstep 0, hstep 1, mul_one])
@@ -821,21 +777,15 @@ private theorem blBlowdown_coord_compat (k : Type) [CommRing k] (i j : Fin 4) (r
           algebraMap (MvPolynomial (Fin 2) k) _ (blBlowdownCoord k a c) := by
     intro a b c e₀ e₁ f₀ f₁ hb ha he0 he1 hf0 hf1 h0 h1
     rw [hb, ha, map_mul, map_pow, map_pow, map_mul, map_pow, map_pow]
-    have hL : blPhi k a b (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X 0) ^ e₀.toNat *
-        algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X 1) ^ e₁.toNat) =
-        blPhi k a b (blXPow k b a 0 e₀ * blXPow k b a 1 e₁) := by
-      simp only [blXPow, intPow_of_nonneg _ _ he0, intPow_of_nonneg _ _ he1]
-    rw [map_mul, map_pow, map_pow, ← hL]
-    -- use blPhi_comp_coord_general directly
     have hstep := blPhi_comp_coord_general a b a (blPhi k a b)
       (fun s => algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X s))
       (fun s => blInvX k a b s)
       (fun s hs => blInvX_mul k a b s (hs.elim id blInverted_symm))
       (fun r' => blPhi_algebraMap_X k a b r')
       e₀ e₁ (fun h => absurd he0 (not_le.mpr h)) (fun h => absurd he1 (not_le.mpr h))
-    rw [show blPhi k a b (algebraMap _ _ (MvPolynomial.X 0) ^ e₀.toNat *
-        algebraMap _ _ (MvPolynomial.X 1) ^ e₁.toNat) =
-        blPhi k a b (blXPow k b a 0 e₀ * blXPow k b a 1 e₁) from by
+    rw [show algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k b a)) (MvPolynomial.X 0) ^ e₀.toNat *
+        algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k b a)) (MvPolynomial.X 1) ^ e₁.toNat =
+        blXPow k b a 0 e₀ * blXPow k b a 1 e₁ from by
       simp only [blXPow, intPow_of_nonneg _ _ he0, intPow_of_nonneg _ _ he1]]
     rw [hstep, h0, h1]
     change _ = (blXPow k a b 0 (blRescaleChg a b 0) * blXPow k a b 1 (blRescaleChg a b 1)) * _
@@ -878,6 +828,10 @@ private theorem blBlowdown_coord_compat (k : Type) [CommRing k] (i j : Fin 4) (r
     (hform j r) (hform i r) (he0_nn j r) (he1_nn j r) (he0_nn i r) (he1_nn i r)
     (hrel0 i j r) (hrel1 i j r)
 
+private theorem finsupp_degree_fin3 (m : Fin 3 →₀ ℕ) :
+    Finsupp.degree m = m 0 + m 1 + m 2 := by
+  simp [Finsupp.degree_apply, Finsupp.sum_fintype, Fin.sum_univ_three]
+
 /-- **Blowdown compatibility on overlaps**: for every homogeneous polynomial `F` of degree `d`,
 the pullback of `blBlowdown k j F` along `blPhi k i j` equals `blRescaleUnit k i j ^ d` times
 `blBlowdown k i F`. -/
@@ -899,7 +853,7 @@ theorem blBlowdown_comp_blPhi (k : Type) [CommRing k] (i j : Fin 4) {d : ℕ}
   simp only [map_sum]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hdeg : Finsupp.degree m = d := hF (MvPolynomial.mem_support_iff.mp hm)
+  have hdeg : Finsupp.weight 1 m = d := hF (MvPolynomial.mem_support_iff.mp hm)
   have hmon : ∀ (f : MvPolynomial (Fin 3) k →+* Localization.Away (blElem k i j)),
       f (MvPolynomial.monomial m (F.coeff m)) =
         f (MvPolynomial.C (F.coeff m)) * ∏ r : Fin 3, f (MvPolynomial.X r) ^ m r := by
@@ -924,7 +878,8 @@ theorem blBlowdown_comp_blPhi (k : Type) [CommRing k] (i j : Fin 4) {d : ℕ}
       _ = u ^ (∑ r : Fin 3, m r) * ∏ r : Fin 3, R0 (MvPolynomial.X r) ^ m r := by
             rw [Finset.prod_pow_eq_pow_sum]
   have hsum : ∑ r : Fin 3, m r = d := by
-    rw [← hdeg, Finsupp.degree, Finsupp.sum_fintype _ _ (by simp)]
+    rw [← hdeg, Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)]
+    simp
   rw [hC, hprod, hsum]
   ring
 
@@ -977,7 +932,7 @@ noncomputable def blLmUnit (k : Type) [CommRing k] (i j : Fin 4) (m : ℤ) :
         intro s
         by_cases hsz : blLChg i j s = 0
         · simp [blXPow, hsz]
-        · rw [blXPow, ← intPow_add (blInvX_mul k i j s (blLChg_ne_imp_inverted i j s hsz)),
+        · rw [blXPow, blXPow, ← intPow_add (blInvX_mul k i j s (blLChg_ne_imp_inverted i j s hsz)),
             add_neg_cancel, intPow_zero]
       calc _ = (blXPow k i j 0 (m * blLChg i j 0) * blXPow k i j 0 (-(m * blLChg i j 0))) *
                (blXPow k i j 1 (m * blLChg i j 1) * blXPow k i j 1 (-(m * blLChg i j 1))) := by ring
@@ -991,7 +946,7 @@ theorem blLmUnit_coe (k : Type) [CommRing k] (i j : Fin 4) (m : ℤ) :
 theorem blLmUnit_self (k : Type) [CommRing k] (i : Fin 4) (m : ℤ) :
     blLmUnit k i i m = 1 := by
   ext
-  simp [blLmUnit_coe, blLChg_self]
+  simp [blLmUnit_coe, blLChg_self, blXPow]
 
 /-- **Triple-overlap Čech 1-cocycle law for `L^m`** on `Bl_1 ℙ²`:
 `g_{ij} · φ_{ij}(g_{jl}) = g_{il}` in `Localization.Away (blElem k i j * blElem k i l)`. -/
@@ -1000,7 +955,7 @@ theorem blLmUnit_cocycle (k : Type) [CommRing k] (i j l : Fin 4) (m : ℤ) :
         (P := Localization.Away (blElem k i j * blElem k i l)) (blElem k i j) (blElem k i l)
         (blLmUnit k i j m : Localization.Away (blElem k i j)) *
       (blGlueSpec k).tripleTrans i j l
-        (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (blElem k j l))
+        (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k j l))
           (P := Localization.Away (blElem k j l * blElem k j i)) (blElem k j l) (blElem k j i)
           (blLmUnit k j l m : Localization.Away (blElem k j l))) =
       IsLocalization.Away.awayToAwayLeft (S := Localization.Away (blElem k i l))
@@ -1017,7 +972,7 @@ theorem blLmUnit_cocycle (k : Type) [CommRing k] (i j l : Fin 4) (m : ℤ) :
       (P := B) (blElem k i l) (blElem k i j)
   let t2 : Localization.Away (blElem k j l) →+* B :=
     (S.tripleTrans i j l).comp
-      (IsLocalization.Away.awayToAwayLeft (S := Localization.Away (blElem k j l))
+      (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k j l))
         (P := Localization.Away (blElem k j l * blElem k j i)) (blElem k j l) (blElem k j i))
   let u : Fin 2 → B := fun s =>
     if h : blInverted i j s ∨ blInverted i l s then
@@ -1038,7 +993,7 @@ theorem blLmUnit_cocycle (k : Type) [CommRing k] (i j l : Fin 4) (m : ℤ) :
       rw [hx]
       have h0 := congrArg rR (blInvX_mul k i j s (he hez))
       rw [map_mul, map_one, hx] at h0
-      rw [eq_of_mul_eq_one (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu s (Or.inl (he hez)))]
+      rw [eq_of_mul_eq_one (x := alg (MvPolynomial.X s)) (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu s (Or.inl (he hez)))]
   have hmapL : ∀ s e, (e ≠ 0 → blInverted i l s) →
       rL (blXPow k i l s e) = intPow (alg (MvPolynomial.X s)) (u s) e := by
     intro s e he
@@ -1048,16 +1003,16 @@ theorem blLmUnit_cocycle (k : Type) [CommRing k] (i j l : Fin 4) (m : ℤ) :
       have hx : rL (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X s)) = alg (MvPolynomial.X s) :=
         IsLocalization.Away.awayToAwayLeft_eq _ _ _
       rw [hx]
-      have h0 := congrArg rL (blInvX_mul k i l s (he hez))
-      rw [map_mul, map_one, hx] at h0
-      rw [eq_of_mul_eq_one (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu s (Or.inr (he hez)))]
+      have h0' := congrArg rL (blInvX_mul k i l s (he hez))
+      rw [map_mul, map_one, hx] at h0'
+      rw [eq_of_mul_eq_one (x := alg (MvPolynomial.X s)) (by rw [mul_comm]; exact h0') (by rw [mul_comm]; exact hu s (Or.inr (he hez)))]
   have ht2_X : ∀ r : Fin 2,
       t2 (algebraMap (MvPolynomial (Fin 2) k) _ (MvPolynomial.X r)) =
         intPow (alg (MvPolynomial.X 0)) (u 0) (blChg i j r 0) *
           intPow (alg (MvPolynomial.X 1)) (u 1) (blChg i j r 1) := by
     intro r
     dsimp only [t2]
-    simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayLeft_eq]
+    simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq]
     rw [S.tripleTrans_algebraMap i j l (MvPolynomial.X r)]
     change rR (blPhi k i j (algebraMap _ _ (MvPolynomial.X r))) = _
     rw [blPhi_algebraMap_X, blCoord, map_mul]
@@ -1074,7 +1029,7 @@ theorem blLmUnit_cocycle (k : Type) [CommRing k] (i j l : Fin 4) (m : ℤ) :
       · have hinv := blChg_neg_only i j r s (lt_of_not_ge hpos)
         have h0 := congrArg rR (blInvX_mul k i j s hinv)
         rw [map_mul, map_one, hx] at h0
-        rw [eq_of_mul_eq_one (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu s (Or.inl hinv))]
+        rw [eq_of_mul_eq_one (x := alg (MvPolynomial.X s)) (by rw [mul_comm]; exact h0) (by rw [mul_comm]; exact hu s (Or.inl hinv))]
     rw [hp 0, hp 1]
   have h1 : rR (blLmUnit k i j m : Localization.Away (blElem k i j)) =
       intPow (alg (MvPolynomial.X 0)) (u 0) (m * blLChg i j 0) *
@@ -1179,8 +1134,7 @@ theorem coeff_eq_zero_of_mem_blCentre_pow (k : Type) [CommRing k] :
         · rw [MvPolynomial.coeff_X_mul']
           split_ifs with h0
           · refine ih hb (d' - Finsupp.single 0 1) ?_
-            have h0pos : 1 ≤ d' 0 := by
-              have := h0 (0 : Fin 3); simp at this; omega
+            have h0pos : 1 ≤ d' 0 := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp h0)
             simp only [Finsupp.sub_apply, Finsupp.single_eq_same,
               Finsupp.single_eq_of_ne (by decide : (1 : Fin 3) ≠ 0)]
             omega
@@ -1188,24 +1142,23 @@ theorem coeff_eq_zero_of_mem_blCentre_pow (k : Type) [CommRing k] :
         · rw [MvPolynomial.coeff_X_mul']
           split_ifs with h1
           · refine ih hb (d' - Finsupp.single 1 1) ?_
-            have h1pos : 1 ≤ d' 1 := by
-              have := h1 (1 : Fin 3); simp at this; omega
+            have h1pos : 1 ≤ d' 1 := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp h1)
             simp only [Finsupp.sub_apply, Finsupp.single_eq_same,
               Finsupp.single_eq_of_ne (by decide : (0 : Fin 3) ≠ 1)]
             omega
           · rfl
       · intro _ _; simp
-      · intro x y _ _ hx hy d' hd'; rw [add_mul, map_add]; simp [hx d' hd', hy d' hd']
+      · intro x y _ _ hx hy d' hd'; rw [add_mul, MvPolynomial.coeff_add]; simp [hx d' hd', hy d' hd']
       · intro r x _ hx d' hd'
         rw [smul_eq_mul, mul_assoc, MvPolynomial.coeff_mul]
         refine Finset.sum_eq_zero fun p hp => ?_
-        have hp_eq := Finset.mem_antidiagonal.mp hp
+        have hp_eq : p.1 + p.2 = d' := Finset.mem_antidiagonal.mp hp
         have hle : p.2 0 + p.2 1 ≤ d' 0 + d' 1 := by
           have h0 : p.1 0 + p.2 0 = d' 0 := congrArg (fun f : Fin 3 →₀ ℕ => f 0) hp_eq
           have h1 : p.1 1 + p.2 1 = d' 1 := congrArg (fun f : Fin 3 →₀ ℕ => f 1) hp_eq
           omega
         rw [hx p.2 (lt_of_le_of_lt hle hd'), mul_zero]
-    · intro x y hx hy d hd; rw [map_add]; simp [hx d hd, hy d hd]
+    · intro x y hx hy d hd; rw [MvPolynomial.coeff_add]; simp [hx d hd, hy d hd]
 
 /-- Membership in `blCentre k ^ m = (X 0, X 1)^m` is equivalent to vanishing of every monomial
 coefficient with `d 0 + d 1 < m`. -/
@@ -1273,7 +1226,7 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
         induction e 2 with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ, ih, Finset.sum_range_succ, pow_succ]
+          rw [pow_succ _ n, ih, Finset.sum_range_succ, pow_succ]
           ring
       have hlin : (MvPolynomial.C (F.coeff e) * MvPolynomial.X 0 ^ e 0 *
             MvPolynomial.X 1 ^ e 1 * (MvPolynomial.X 2 + 1) ^ e 2) =
@@ -1289,11 +1242,9 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
           simp [Finsupp.single_eq_of_ne]
         rw [hprod]
         ring
-      rw [hlin, map_add, MvPolynomial.coeff_X_mul']
-      have hnot2 : ¬ (∀ i : Fin 3, (Finsupp.single (2 : Fin 3) 1) i ≤ d i) := by
-        intro hall
-        have := hall 2
-        simp [hd2] at this
+      rw [hlin, MvPolynomial.coeff_add, MvPolynomial.coeff_X_mul']
+      have hnot2 : ¬ (2 : Fin 3) ∈ d.support := by
+        simp [Finsupp.mem_support_iff, hd2]
       rw [if_neg hnot2, add_zero, MvPolynomial.coeff_monomial]
       have heq_iff : (Finsupp.single (0 : Fin 3) (e 0) + Finsupp.single 1 (e 1) = d) ↔
           (e 0 = d 0 ∧ e 1 = d 1) := by
@@ -1308,7 +1259,7 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
       · rw [if_pos (heq_iff.mpr hc), if_pos hc]
       · rw [if_neg (fun heq => hc (heq_iff.mp heq)), if_neg hc]
     rw [show F = ∑ e ∈ F.support, MvPolynomial.monomial e (F.coeff e) from
-      (MvPolynomial.support_sum_monomial_coeff F).symm, map_sum, map_sum]
+      (MvPolynomial.support_sum_monomial_coeff F).symm, map_sum, MvPolynomial.coeff_sum]
     have hsum : ∑ e ∈ F.support, (shiftAtPoint p0 (MvPolynomial.monomial e (F.coeff e))).coeff d =
         ∑ e ∈ F.support, if e 0 = d 0 ∧ e 1 = d 1 then F.coeff e else 0 :=
       Finset.sum_congr rfl hcoeff_term
@@ -1319,8 +1270,8 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
         intro e he ⟨h0, h1⟩
         have hdeg : e 0 + e 1 + e 2 = D := by
           have := hF (MvPolynomial.mem_support_iff.mp he)
-          rw [Finsupp.degree, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at this
-          exact this
+          rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at this
+          simpa using this
         ext i
         fin_cases i
         · simp [target, Finsupp.single_eq_of_ne, h0]
@@ -1341,14 +1292,15 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
     · have hz : F.coeff target = 0 := by
         by_contra hne
         have hdeg := hF hne
-        rw [Finsupp.degree, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at hdeg
+        rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at hdeg
         simp [target, Finsupp.single_eq_of_ne, hd2] at hdeg
         omega
       rw [hz]
       refine Finset.sum_eq_zero fun e he => ?_
       refine if_neg fun ⟨h0, h1⟩ => hle ?_
       have hdeg := hF (MvPolynomial.mem_support_iff.mp he)
-      rw [Finsupp.degree, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at hdeg
+      rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at hdeg
+      simp at hdeg
       omega
   constructor
   · intro hvan
@@ -1357,13 +1309,13 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
     refine Submodule.sum_mem _ fun d hd => ?_
     have hdeg : d 0 + d 1 + d 2 = D := by
       have := hF (MvPolynomial.mem_support_iff.mp hd)
-      rw [Finsupp.degree, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at this
-      exact this
+      rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at this
+      simpa using this
     have hge : m ≤ d 0 + d 1 := by
       by_contra hlt
       let d' : Fin 3 →₀ ℕ := Finsupp.single 0 (d 0) + Finsupp.single 1 (d 1)
       have hd'_deg : Finsupp.degree d' < m := by
-        rw [Finsupp.degree, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three]
+        rw [finsupp_degree_fin3]
         simp [d', Finsupp.single_eq_of_ne]
         omega
       have h0 : (shiftAtPoint p0 F).coeff d' = 0 := hvan d' hd'_deg
@@ -1385,7 +1337,7 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
     exact Ideal.mul_mem_left _ _ (Ideal.mul_mem_right _ _ (Ideal.pow_le_pow_right hge hmul))
   · intro hmem d hd
     rw [show F = ∑ e ∈ F.support, MvPolynomial.monomial e (F.coeff e) from
-      (MvPolynomial.support_sum_monomial_coeff F).symm, map_sum, map_sum]
+      (MvPolynomial.support_sum_monomial_coeff F).symm, map_sum, MvPolynomial.coeff_sum]
     refine Finset.sum_eq_zero fun e he => ?_
     have he_ge : m ≤ e 0 + e 1 := by
       by_contra hlt
@@ -1403,8 +1355,7 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
     · exfalso
       have h0 : e 0 ≤ d 0 := by simpa [Finsupp.single_eq_of_ne] using hle 0
       have h1 : e 1 ≤ d 1 := by simpa [Finsupp.single_eq_of_ne] using hle 1
-      have hdeg : Finsupp.degree d = d 0 + d 1 + d 2 := by
-        rw [Finsupp.degree, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three]
+      have hdeg : Finsupp.degree d = d 0 + d 1 + d 2 := finsupp_degree_fin3 d
       omega
     · rfl
 
@@ -1432,8 +1383,19 @@ theorem shiftAtPoint_coeff_zero (k : Type) [Field k] (p : Fin 3 → k)
     apply MvPolynomial.ringHom_ext
     · intro c; simp
     · intro i; simp
-  have h0 : (shiftAtPoint p F).coeff 0 = MvPolynomial.eval (0 : Fin 3 → k) (shiftAtPoint p F) :=
-    (MvPolynomial.coeff_zero_eq_eval_zero _).symm
+  have h0 : (shiftAtPoint p F).coeff 0 = MvPolynomial.eval (0 : Fin 3 → k) (shiftAtPoint p F) := by
+    rw [MvPolynomial.eval_eq']
+    rw [Finset.sum_eq_single (0 : Fin 3 →₀ ℕ)]
+    · simp
+    · intro b hb hne
+      have hex : ∃ i : Fin 3, b i ≠ 0 := by
+        by_contra hall; push Not at hall; exact hne (Finsupp.ext hall)
+      obtain ⟨i, hi⟩ := hex
+      have hzero : ∏ j : Fin 3, (0 : k) ^ b j = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ i) (zero_pow hi)
+      rw [hzero, mul_zero]
+    · intro hnot
+      simp [MvPolynomial.notMem_support_iff.mp hnot]
   rw [h0]
   exact RingHom.congr_fun heq F
 
@@ -1448,11 +1410,9 @@ theorem vanishesAtPoint_one_iff_eval_eq_zero (k : Type) [Field k] (p : Fin 3 →
   · intro h d hd
     have hd0 : d = 0 := by
       have hdeg : Finsupp.degree d = 0 := Nat.lt_one_iff.mp hd
+      rw [finsupp_degree_fin3] at hdeg
       ext i
-      have hle : d i ≤ Finsupp.degree d := by
-        rw [Finsupp.degree]
-        exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (by simp)
-      omega
+      fin_cases i <;> simp <;> omega
     rw [hd0, shiftAtPoint_coeff_zero]
     exact h
 
