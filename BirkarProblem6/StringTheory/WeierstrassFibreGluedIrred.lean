@@ -182,11 +182,11 @@ private theorem infCurve_unit_of_locAway (K : Type*) [Field K] (a b : K)
   obtain ⟨n, hn⟩ := (dvd_prime_pow (mvPoly_prime_X1 K) m).mp hr_dvd
   rcases n with _ | t
   · rw [pow_zero] at hn
-    exact associated_one_iff_isUnit.mp hn
+    exact associated_one_iff_isUnit.mp hn.2
   · exfalso
     apply X_one_not_dvd_weierstrassInfCurvePoly K a b
     have hX_dvd_r : MvPolynomial.X (1 : Fin 2) ∣ r := by
-      rw [hn.dvd_iff_dvd_left]
+      rw [hn.2.dvd_iff_dvd_left]
       exact dvd_pow_self _ (Nat.succ_ne_zero t)
     exact hX_dvd_r.trans hr
 
@@ -194,149 +194,110 @@ private theorem infCurve_unit_of_locAway (K : Type*) [Field K] (a b : K)
 inverting `X 1` and comparing with `weierstrassAffineCurvePoly`. -/
 theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     Irreducible (weierstrassInfCurvePoly K a b) := by
-  have hnot_dvd := X_one_not_dvd_weierstrassInfCurvePoly K a b
-  have hX1_prime : Prime (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K) :=
-    mvPoly_prime_X1 K
   refine ⟨weierstrassInfCurvePoly_not_isUnit K a b, fun p q hpq => ?_⟩
-  -- Map to `Localization.Away (X 1)` where `x₀ = u/v, x₁ = 1/v` gives `v³ * (v² - u³ - a*u - b)`!
   let L1 := Localization.Away (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K)
   let L2 := Localization.Away (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)
-  have hu1 : IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 1)) :=
-    IsLocalization.Away.algebraMap_isUnit _
-  have hu0 : IsUnit (algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0)) :=
-    IsLocalization.Away.algebraMap_isUnit _
   have hmul1 : IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) *
       algebraMap _ L1 (MvPolynomial.X 1) = 1 := by
     rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
   have hmul2 : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
       algebraMap _ L2 (MvPolynomial.X 0) = 1 := by
     rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _
-  let φ12 : L1 →+* L2 :=
-    Localization.awayLift
-      (MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L2).comp MvPolynomial.C)
-        ![algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 1) *
-            IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)),
-          IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))])
-      (MvPolynomial.X 1)
-      (by
-        simp only [MvPolynomial.eval₂Hom_X', Matrix.cons_val_one, Matrix.head_cons]
-        exact isUnit_iff_exists_inv.mpr ⟨algebraMap _ L2 (MvPolynomial.X 0),
-          by rw [mul_comm]; exact hmul2⟩)
-  let φ21 : L2 →+* L1 :=
-    Localization.awayLift
-      (MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L1).comp MvPolynomial.C)
-        ![IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)),
-          algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 0) *
-            IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))])
-      (MvPolynomial.X 0)
-      (by
-        simp only [MvPolynomial.eval₂Hom_X', Matrix.cons_val_zero]
-        exact isUnit_iff_exists_inv.mpr ⟨algebraMap _ L1 (MvPolynomial.X 1),
-          by rw [mul_comm]; exact hmul1⟩)
+  let ev12 : MvPolynomial (Fin 2) K →+* L2 :=
+    MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L2).comp MvPolynomial.C)
+      ![algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 1) *
+          IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)),
+        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))]
+  have hev12_u : IsUnit (ev12 (MvPolynomial.X (1 : Fin 2))) := by
+    change IsUnit (MvPolynomial.eval₂Hom _ _ (MvPolynomial.X (1 : Fin 2)))
+    rw [MvPolynomial.eval₂Hom_X']
+    exact isUnit_iff_exists_inv.mpr ⟨algebraMap _ L2 (MvPolynomial.X 0), by
+      simpa [mul_comm] using hmul2⟩
+  let φ12 : L1 →+* L2 := Localization.awayLift ev12 (MvPolynomial.X (1 : Fin 2)) hev12_u
+  let ev21 : MvPolynomial (Fin 2) K →+* L1 :=
+    MvPolynomial.eval₂Hom ((algebraMap (MvPolynomial (Fin 2) K) L1).comp MvPolynomial.C)
+      ![IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)),
+        algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X 0) *
+          IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))]
+  have hev21_u : IsUnit (ev21 (MvPolynomial.X (0 : Fin 2))) := by
+    change IsUnit (MvPolynomial.eval₂Hom _ _ (MvPolynomial.X (0 : Fin 2)))
+    rw [MvPolynomial.eval₂Hom_X']
+    exact isUnit_iff_exists_inv.mpr ⟨algebraMap _ L1 (MvPolynomial.X 1), by
+      simpa [mul_comm] using hmul1⟩
+  let φ21 : L2 →+* L1 := Localization.awayLift ev21 (MvPolynomial.X (0 : Fin 2)) hev21_u
+  have hφ12_X0 : φ12 (algebraMap _ L1 (MvPolynomial.X (0 : Fin 2))) =
+      algebraMap _ L2 (MvPolynomial.X 1) *
+        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
+    simp [φ12, ev12, IsLocalization.Away.lift_eq]
+  have hφ12_X1 : φ12 (algebraMap _ L1 (MvPolynomial.X (1 : Fin 2))) =
+      IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
+    simp [φ12, ev12, IsLocalization.Away.lift_eq]
+  have hφ21_X0 : φ21 (algebraMap _ L2 (MvPolynomial.X (0 : Fin 2))) =
+      IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) := by
+    simp [φ21, ev21, IsLocalization.Away.lift_eq]
+  have hφ21_X1 : φ21 (algebraMap _ L2 (MvPolynomial.X (1 : Fin 2))) =
+      algebraMap _ L1 (MvPolynomial.X 0) *
+        IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) := by
+    simp [φ21, ev21, IsLocalization.Away.lift_eq]
+  have hφ21_inv : φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) =
+      algebraMap _ L1 (MvPolynomial.X 1) := by
+    have h0 := congrArg φ21 hmul2
+    rw [map_mul, map_one, hφ21_X0] at h0
+    calc φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)))
+        = φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) *
+            (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)) *
+              algebraMap _ L1 (MvPolynomial.X 1)) := by rw [hmul1, mul_one]
+      _ = (φ21 (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) *
+            IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) *
+            algebraMap _ L1 (MvPolynomial.X 1) := by ring
+      _ = algebraMap _ L1 (MvPolynomial.X 1) := by rw [h0, one_mul]
+  have hφ12_inv : φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) =
+      algebraMap _ L2 (MvPolynomial.X 0) := by
+    have h0 := congrArg φ12 hmul1
+    rw [map_mul, map_one, hφ12_X1] at h0
+    calc φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2)))
+        = φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) *
+            (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
+              algebraMap _ L2 (MvPolynomial.X 0)) := by rw [hmul2, mul_one]
+      _ = (φ12 (IsLocalization.Away.invSelf (S := L1) (MvPolynomial.X (1 : Fin 2))) *
+            IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) *
+            algebraMap _ L2 (MvPolynomial.X 0) := by ring
+      _ = algebraMap _ L2 (MvPolynomial.X 0) := by rw [h0, one_mul]
   have h12_21 : φ21.comp φ12 = RingHom.id L1 := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (1 : Fin 2)))
     apply MvPolynomial.ringHom_ext
-    · intro c; simp [φ12, φ21, IsLocalization.Away.lift_eq]
+    · intro c; simp [φ12, φ21, ev12, ev21, IsLocalization.Away.lift_eq]
     · intro r; fin_cases r
-      · simp only [RingHom.comp_apply, RingHom.id_apply, φ12, IsLocalization.Away.lift_eq,
-          MvPolynomial.eval₂Hom_X', Matrix.cons_val_zero, map_mul]
-        have hinv : φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0)) =
-            algebraMap _ L1 (MvPolynomial.X 1) := by
-          have h0 := congrArg φ21 hmul2
-          rw [map_mul, map_one, show φ21 (algebraMap _ L2 (MvPolynomial.X 0)) =
-              IsLocalization.Away.invSelf (MvPolynomial.X 1) from by
-            simp [φ21, IsLocalization.Away.lift_eq]] at h0
-          calc φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0))
-              = φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-                  (IsLocalization.Away.invSelf (MvPolynomial.X 1) *
-                    algebraMap _ L1 (MvPolynomial.X 1)) := by rw [hmul1, mul_one]
-            _ = (φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-                  IsLocalization.Away.invSelf (MvPolynomial.X 1)) *
-                  algebraMap _ L1 (MvPolynomial.X 1) := by ring
-            _ = algebraMap _ L1 (MvPolynomial.X 1) := by rw [h0, one_mul]
-        rw [show φ21 (algebraMap _ L2 (MvPolynomial.X 1)) =
-            algebraMap _ L1 (MvPolynomial.X 0) * IsLocalization.Away.invSelf (MvPolynomial.X 1) from by
-          simp [φ21, IsLocalization.Away.lift_eq], hinv, mul_assoc, hmul1, mul_one]
-      · simp only [RingHom.comp_apply, RingHom.id_apply, φ12, IsLocalization.Away.lift_eq,
-          MvPolynomial.eval₂Hom_X', Matrix.cons_val_one, Matrix.head_cons]
-        have h0 := congrArg φ21 hmul2
-        rw [map_mul, map_one, show φ21 (algebraMap _ L2 (MvPolynomial.X 0)) =
-            IsLocalization.Away.invSelf (MvPolynomial.X 1) from by
-          simp [φ21, IsLocalization.Away.lift_eq]] at h0
-        calc φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0))
-            = φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-                (IsLocalization.Away.invSelf (MvPolynomial.X 1) *
-                  algebraMap _ L1 (MvPolynomial.X 1)) := by rw [hmul1, mul_one]
-          _ = (φ21 (IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-                IsLocalization.Away.invSelf (MvPolynomial.X 1)) *
-                algebraMap _ L1 (MvPolynomial.X 1) := by ring
-          _ = algebraMap _ L1 (MvPolynomial.X 1) := by rw [h0, one_mul]
+      · change φ21 (φ12 (algebraMap _ L1 (MvPolynomial.X (0 : Fin 2)))) = _
+        rw [hφ12_X0, map_mul, hφ21_X1, hφ21_inv, mul_assoc, hmul1, mul_one]
+      · change φ21 (φ12 (algebraMap _ L1 (MvPolynomial.X (1 : Fin 2)))) = _
+        rw [hφ12_X1, hφ21_inv]
   have h21_12 : φ12.comp φ21 = RingHom.id L2 := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (0 : Fin 2)))
     apply MvPolynomial.ringHom_ext
-    · intro c; simp [φ12, φ21, IsLocalization.Away.lift_eq]
+    · intro c; simp [φ12, φ21, ev12, ev21, IsLocalization.Away.lift_eq]
     · intro r; fin_cases r
-      · simp only [RingHom.comp_apply, RingHom.id_apply, φ21, IsLocalization.Away.lift_eq,
-          MvPolynomial.eval₂Hom_X', Matrix.cons_val_zero]
-        have h0 := congrArg φ12 hmul1
-        rw [map_mul, map_one, show φ12 (algebraMap _ L1 (MvPolynomial.X 1)) =
-            IsLocalization.Away.invSelf (MvPolynomial.X 0) from by
-          simp [φ12, IsLocalization.Away.lift_eq]] at h0
-        calc φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1))
-            = φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1)) *
-                (IsLocalization.Away.invSelf (MvPolynomial.X 0) *
-                  algebraMap _ L2 (MvPolynomial.X 0)) := by rw [hmul2, mul_one]
-          _ = (φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1)) *
-                IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-                algebraMap _ L2 (MvPolynomial.X 0) := by ring
-          _ = algebraMap _ L2 (MvPolynomial.X 0) := by rw [h0, one_mul]
-      · simp only [RingHom.comp_apply, RingHom.id_apply, φ21, IsLocalization.Away.lift_eq,
-          MvPolynomial.eval₂Hom_X', Matrix.cons_val_one, Matrix.head_cons, map_mul]
-        have hinv : φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1)) =
-            algebraMap _ L2 (MvPolynomial.X 0) := by
-          have h0 := congrArg φ12 hmul1
-          rw [map_mul, map_one, show φ12 (algebraMap _ L1 (MvPolynomial.X 1)) =
-              IsLocalization.Away.invSelf (MvPolynomial.X 0) from by
-            simp [φ12, IsLocalization.Away.lift_eq]] at h0
-          calc φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1))
-              = φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1)) *
-                  (IsLocalization.Away.invSelf (MvPolynomial.X 0) *
-                    algebraMap _ L2 (MvPolynomial.X 0)) := by rw [hmul2, mul_one]
-            _ = (φ12 (IsLocalization.Away.invSelf (MvPolynomial.X 1)) *
-                  IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-                  algebraMap _ L2 (MvPolynomial.X 0) := by ring
-            _ = algebraMap _ L2 (MvPolynomial.X 0) := by rw [h0, one_mul]
-        rw [show φ12 (algebraMap _ L1 (MvPolynomial.X 0)) =
-            algebraMap _ L2 (MvPolynomial.X 1) * IsLocalization.Away.invSelf (MvPolynomial.X 0) from by
-          simp [φ12, IsLocalization.Away.lift_eq], hinv, mul_assoc, hmul2, mul_one]
+      · change φ12 (φ21 (algebraMap _ L2 (MvPolynomial.X (0 : Fin 2)))) = _
+        rw [hφ21_X0, hφ12_inv]
+      · change φ12 (φ21 (algebraMap _ L2 (MvPolynomial.X (1 : Fin 2)))) = _
+        rw [hφ21_X1, map_mul, hφ12_X0, hφ12_inv, mul_assoc, hmul2, mul_one]
   let e12 : L1 ≃+* L2 := RingEquiv.ofRingHom φ12 φ21 h21_12 h12_21
   have hpoly_map : φ12 (algebraMap _ L1 (weierstrassInfCurvePoly K a b)) =
-      (IsLocalization.Away.invSelf (MvPolynomial.X (0 : Fin 2))) ^ 3 *
+      (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) ^ 3 *
         algebraMap _ L2 (weierstrassAffineCurvePoly K a b) := by
-    simp only [weierstrassInfCurvePoly, weierstrassAffineCurvePoly, φ12,
+    simp only [weierstrassInfCurvePoly, weierstrassAffineCurvePoly, φ12, ev12,
       IsLocalization.Away.lift_eq, map_sub, map_add, map_mul, map_pow,
       MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_C,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-    calc IsLocalization.Away.invSelf (MvPolynomial.X 0) -
-          (algebraMap _ L2 (MvPolynomial.X 1) * IsLocalization.Away.invSelf (MvPolynomial.X 0)) ^ 3 -
-          algebraMap _ L2 (MvPolynomial.C a) *
-            (algebraMap _ L2 (MvPolynomial.X 1) * IsLocalization.Away.invSelf (MvPolynomial.X 0)) *
-            IsLocalization.Away.invSelf (MvPolynomial.X 0) ^ 2 -
-          algebraMap _ L2 (MvPolynomial.C b) * IsLocalization.Away.invSelf (MvPolynomial.X 0) ^ 3
-        = IsLocalization.Away.invSelf (MvPolynomial.X 0) ^ 3 *
-            ((algebraMap _ L2 (MvPolynomial.X 0)) ^ 2 -
-              (algebraMap _ L2 (MvPolynomial.X 1) ^ 3 +
-                algebraMap _ L2 (MvPolynomial.C a) * algebraMap _ L2 (MvPolynomial.X 1) +
-                algebraMap _ L2 (MvPolynomial.C b))) := by
-          have hsq : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X 0) ^ 3 *
-              algebraMap _ L2 (MvPolynomial.X 0) ^ 2 =
-              IsLocalization.Away.invSelf (MvPolynomial.X 0) := by
-            calc _ = IsLocalization.Away.invSelf (MvPolynomial.X 0) *
-                  (IsLocalization.Away.invSelf (MvPolynomial.X 0) *
-                    algebraMap _ L2 (MvPolynomial.X 0)) ^ 2 := by ring
-              _ = IsLocalization.Away.invSelf (MvPolynomial.X 0) := by rw [hmul2]; ring
-          linear_combination -hsq
-  -- `weierstrassAffineCurvePoly` is prime in `K[x₀, x₁]`, and does not divide `X 0`.
+    have hsq : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) ^ 3 *
+        algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) ^ 2 =
+        IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
+      calc _ = IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
+            (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) *
+              algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0)) ^ 2 := by ring
+        _ = IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
+          rw [hmul2]; ring
+    linear_combination -hsq
   have haff_prime : Prime (weierstrassAffineCurvePoly K a b) :=
     UniqueFactorizationMonoid.irreducible_iff_prime.mp
       (weierstrassAffineCurvePoly_irreducible K a b)
@@ -344,30 +305,30 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     rintro ⟨r, hr⟩
     have hX0_prime : Prime (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K) :=
       mvPoly_prime_X0 K
-    have hdiv := hX0_prime.dvd_or_dvd (⟨r, hr⟩ : MvPolynomial.X 0 ∣ _)
-    -- Check: X 0 is irreducible, so either `weierstrassAffineCurvePoly` is a unit or associated to X 0.
-    have hunit_or : IsUnit (weierstrassAffineCurvePoly K a b) ∨ IsUnit r :=
-      hX0_prime.irreducible.isUnit_or_isUnit hr
-    rcases hunit_or with hu | hr_u
+    rcases hX0_prime.irreducible.isUnit_or_isUnit hr with hu | hr_u
     · exact haff_prime.not_isUnit hu
-    · have h0' := congrArg (MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X]) hr
+    · have h0' := congrArg
+        (MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X]) hr
       simp [weierstrassAffineCurvePoly] at h0'
       have hd1 : (-(Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b :
           Polynomial K)).natDegree = 3 := by
         rw [Polynomial.natDegree_neg]
         compute_degree!
-      have hr0 : MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X] r = 0 := by
-        have hnz : (-(Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b :
-            Polynomial K)) ≠ 0 := fun hz => by
-          have := congrArg Polynomial.natDegree hz
-          rw [hd1, Polynomial.natDegree_zero] at this; omega
-        exact (mul_eq_zero.mp h0'.symm).resolve_left hnz
-      have hru := hr_u.map (MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X])
+      have hnz : (-(Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b :
+          Polynomial K)) ≠ 0 := fun hz => by
+        have := congrArg Polynomial.natDegree hz
+        rw [hd1, Polynomial.natDegree_zero] at this
+        omega
+      have hr0 : MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X] r = 0 :=
+        (mul_eq_zero.mp h0'.symm).resolve_left hnz
+      have hru := hr_u.map
+        (MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X])
       rw [hr0] at hru
       exact not_isUnit_zero hru
   have haff_L2_prime : Prime (algebraMap (MvPolynomial (Fin 2) K) L2
       (weierstrassAffineCurvePoly K a b)) := by
-    have hP := IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers (MvPolynomial.X 0)) L2
+    have hP := IsLocalization.isPrime_of_isPrime_disjoint
+      (Submonoid.powers (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) L2
       (Ideal.span {weierstrassAffineCurvePoly K a b})
       (Ideal.isPrime_span_singleton_of_prime haff_prime)
       (by
@@ -389,22 +350,19 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     exact (Ideal.span_singleton_prime hne).mp hP
   have hinf_L1_prime : Prime (algebraMap (MvPolynomial (Fin 2) K) L1
       (weierstrassInfCurvePoly K a b)) := by
-    have hunit_inv : IsUnit ((IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X 0)) ^ 3) :=
+    have hunit_inv : IsUnit
+        ((IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) ^ 3) :=
       (IsLocalization.Away.invSelf_isUnit _).pow 3
     have hp2 : Prime (φ12 (algebraMap _ L1 (weierstrassInfCurvePoly K a b))) := by
       rw [hpoly_map]
       exact (associated_unit_mul_left _ _ hunit_inv).prime_iff.mpr haff_L2_prime
     exact (MulEquiv.prime_iff e12.toMulEquiv).mpr hp2
-  -- From primality in `L1`, one of `p`, `q` is a unit in `L1`, hence a unit in `K[x₀, x₁]`.
   have hfac_L1 : algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b) =
       algebraMap (MvPolynomial (Fin 2) K) L1 p * algebraMap (MvPolynomial (Fin 2) K) L1 q := by
     rw [← map_mul, ← hpq]
-  have hdiv_L1 : IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 p) ∨
-      IsUnit (algebraMap (MvPolynomial (Fin 2) K) L1 q) :=
-    hinf_L1_prime.irreducible.isUnit_or_isUnit hfac_L1
-  exact hdiv_L1.elim
-    (fun h => Or.inl (infCurve_unit_of_locAway K a b ⟨q, hpq⟩ h))
-    (fun h => Or.inr (infCurve_unit_of_locAway K a b ⟨p, hpq.trans (mul_comm p q)⟩ h))
+  rcases hinf_L1_prime.irreducible.isUnit_or_isUnit hfac_L1 with h | h
+  · exact Or.inl (infCurve_unit_of_locAway K a b ⟨q, hpq⟩ h)
+  · exact Or.inr (infCurve_unit_of_locAway K a b ⟨p, hpq.trans (mul_comm p q)⟩ h)
 
 /-- The infinity-chart fibre ring `K[x₀, x₁] / (x₁ - x₀³ - a·x₀·x₁² - b·x₁³)` is a domain over
 every field `K`. -/
@@ -725,6 +683,7 @@ private local instance wf_weierstrassGlue_ι_isOpenImmersion (k : Type) [Field k
     IsOpenImmersion ((weierstrassGlue k 3 hf hg).ι p) :=
   wf_glueData_ι_isOpenImmersion (weierstrassGlue k 3 hf hg) p
 
+set_option maxRecDepth 4000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem fibre_mem_weierstrassU9_iff (k : Type) [Field k]
@@ -738,6 +697,7 @@ private theorem fibre_mem_weierstrassU9_iff (k : Type) [Field k]
     ((bundleGlueSpec k 3).quotient_hcocycle (bundleGlueSpec_hcocycle k 3)
       (weierstrassIdeal k f g) (weierstrassIdeal_compat k 3 hf hg)) p0 q0 y0
 
+set_option maxRecDepth 4000 in
 /-- **Main theorem: topological irreducibility of EVERY fibre of `weierstrassCY3` inside the
 nine-chart glued threefold `X_{f,g}`.** Holds for every field `k` (arbitrary characteristic),
 every homogeneous `f` (deg 12), `g` (deg 18) (smooth, nodal, and cuspidal fibres alike), and every
@@ -1109,7 +1069,8 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
     have hspec : w ∈ closure ({η2} : Set _) :=
       specializes_iff_mem_closure.mp ((PrimeSpectrum.le_iff_specializes η2 w).mp hle)
     have hcl := image_closure_subset_closure_image (D.ι (i, 2)).continuous ⟨w, hspec, rfl⟩
-    simpa only [Set.image_singleton, η] using hcl
+    rw [Set.image_singleton] at hcl
+    exact hcl
   have hmem_Q := fibre_mem_weierstrassU9_iff k hf hg
   have hsub : π.base ⁻¹' {p} ⊆ closure {η} := by
     intro x hx
@@ -1208,8 +1169,9 @@ theorem weierstrass_fibre_isIrreducible (k : Type) [Field k]
       have hspec : w ∈ closure ({η1} : Set _) :=
         specializes_iff_mem_closure.mp ((PrimeSpectrum.le_iff_specializes η1 w).mp hle)
       have hcl1 : D.ι (i, 1) w ∈ closure {D.ι (i, 1) η1} := by
-        simpa only [Set.image_singleton] using
-          image_closure_subset_closure_image (D.ι (i, 1)).continuous ⟨w, hspec, rfl⟩
+        have h := image_closure_subset_closure_image (D.ι (i, 1)).continuous ⟨w, hspec, rfl⟩
+        rw [Set.image_singleton] at h
+        exact h
       exact closure_minimal (Set.singleton_subset_iff.mpr hη1_cl) isClosed_closure hcl1
     · exact hchart2_cl w hx
   exact isIrreducible_of_subset_closure_singleton hη2_pi hsub
