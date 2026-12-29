@@ -563,13 +563,11 @@ theorem blGlueSpec_hunit_e (k : Type) [CommRing k] (i j l : Fin 4) :
   refine IsUnit.mul ?_ ?_
   · by_cases hb : blBase j = blBase l
     · simp [blBaseFac, hb]
-      exact isUnit_one
     · rw [show blBaseFac k j l = MvPolynomial.X 0 from by simp [blBaseFac, hb],
         blPhi_algebraMap_X]
       exact hunitCoord 0 (Or.inl ⟨rfl, hb⟩)
   · by_cases hf : blFib j = blFib l
     · simp [blFibFac, hf]
-      exact isUnit_one
     · rw [show blFibFac k j l = MvPolynomial.X 1 from by simp [blFibFac, hf],
         blPhi_algebraMap_X]
       exact hunitCoord 1 (Or.inr ⟨rfl, hf⟩)
@@ -1249,8 +1247,15 @@ theorem vanishesAtPoint_001_iff_mem_blCentre_pow (k : Type) [Field k] {D : ℕ}
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ _ n, ih, Finset.sum_range_succ]
-          ring
+          calc (MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ (n + 1)
+              = (MvPolynomial.X 2 + 1) ^ n + MvPolynomial.X 2 * (MvPolynomial.X 2 + 1) ^ n := by
+                rw [pow_succ]; ring
+            _ = 1 + MvPolynomial.X 2 * (∑ j ∈ Finset.range n,
+                  (MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ j) +
+                MvPolynomial.X 2 * (MvPolynomial.X 2 + 1) ^ n := by rw [ih]
+            _ = 1 + MvPolynomial.X 2 * (∑ j ∈ Finset.range (n + 1),
+                  (MvPolynomial.X 2 + 1 : MvPolynomial (Fin 3) k) ^ j) := by
+                rw [Finset.sum_range_succ]; ring
       have hlin : (MvPolynomial.C (F.coeff e) * MvPolynomial.X 0 ^ e 0 *
             MvPolynomial.X 1 ^ e 1 * (MvPolynomial.X 2 + 1) ^ e 2) =
           MvPolynomial.monomial (Finsupp.single 0 (e 0) + Finsupp.single 1 (e 1)) (F.coeff e) +
