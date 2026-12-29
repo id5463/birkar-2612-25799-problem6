@@ -36,6 +36,11 @@ This repository uses or adapts material from:
   historical note preserved at git commit 841f34b under docs/LogPairsPort.md).
   https://github.com/facebookresearch/atlas-lean
 
+* constantterm/gln, copyright Levent Alpöge (Apache License 2.0), for the affine-basis descent
+  material ported in BirkarProblem6/Ports/GlnGlobalSections.lean; see the dedicated third-party
+  notice below.
+  https://github.com/constantterm/gln
+
 * Alpöge / anonymous Claude formalization archive (see upstream per-file
   notices), referenced as external formalization evidence and lookup guidance.
   https://github.com/AndrewVSutherland/alpoge-anon-claude
@@ -213,3 +218,35 @@ vendored verbatim (import paths rewritten to `BirkarProblem6.Vendor.OAI.*` only)
 `25d68c071b4859f800ddbe07a3d51f37830104d2` (Apache License 2.0, Copyright (c)
 2026 OpenAI). All upstream Apache-2.0 files retain their original license and
 notices.
+
+
+Additional third-party notice: constantterm/gln affine-basis descent port (Apache License 2.0)
+----------------------------------------------------------------------------------
+The module below is ported from `constantterm/gln` and retains its upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Author:              Levent Alpöge
+  Local file:          BirkarProblem6/Ports/GlnGlobalSections.lean
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/GlobalSections/BijectiveOfAffineOpens.lean
+      -> BirkarProblem6/Ports/GlnGlobalSections.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/GlobalSections/BijectiveOfRestriction.lean
+      -> BirkarProblem6/Ports/GlnGlobalSections.lean
+
+Only the porting layer was rewritten: the upstream `FermatProofs.S_*` wrapper namespaces and
+the `p2m_exact_reverting` / `p2m_open` macros of the upstream `Proofs/OpenCommand.lean`
+module (a proof-carrying elaboration layer that is not ported) were removed, every
+declaration was moved into `BirkarProblem6.Ports.GlnGlobalSections`, and the upstream
+`AlgebraicGeometry.*` aliases became plain theorems of the same statement in that namespace.
+The mathlib-only imports (`import Mathlib`) are unchanged. Statements of the ported
+theorems are unchanged; two corollaries (`bijective_app_of_isBasis`,
+`bijective_appTop_of_forall_isAffineOpen`) were added locally. Correspondence tables and
+proof outlines are recorded in the module docstring and in the file header.
+
+This ported file is licensed under the Apache License, Version 2.0 (the full license text
+is provided in LICENSES/Apache-2.0.txt).
