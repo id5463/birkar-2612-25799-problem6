@@ -1320,8 +1320,17 @@ private lemma smoothChart_haff_rel_alg {A M : Type u} [CommRing A] [AddCommGroup
   rw [h1, h2] at hmul
   exact (eq_neg_of_add_eq_zero_right hmul).symm
 
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
+private lemma smoothChart_haff_rel_d_alg {A M : Type u} [CommRing A] [AddCommGroup M] [Module A M]
+    {a1 a2 a3 a4 x y : A} {dx dy : M}
+    (hd0 : (2 * y) • dy + a1 • (x • dy + y • dx) + a3 • dy -
+      ((3 * x ^ 2) • dx + a2 • ((2 * x) • dx) + a4 • dx + 0) = 0) :
+    (2 * y + a1 * x + a3) • dy + (a1 * y - (3 * x ^ 2 + 2 * a2 * x + a4)) • dx = 0 := by
+  calc (2 * y + a1 * x + a3) • dy + (a1 * y - (3 * x ^ 2 + 2 * a2 * x + a4)) • dx
+      = (2 * y) • dy + a1 • (x • dy + y • dx) + a3 • dy -
+          ((3 * x ^ 2) • dx + a2 • ((2 * x) • dx) + a4 • dx + 0) := by
+            simp only [add_smul, sub_smul, smul_add, smul_smul]; abel
+    _ = 0 := hd0
+
 set_option maxHeartbeats 3200000 in
 private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
@@ -1354,7 +1363,8 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
     change r0 (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) a)) =
       r1 (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) a))
     rw [← smoothAffSecIso_eq_projSec W 0 a, ← smoothAffSecIso_eq_projSec W 1 a]
-    exact (sectionRestrict_comp X _ _ _).trans (sectionRestrict_comp X _ _ _).symm
+    exact (sectionRestrict_comp X hV0 (smoothAffCover_le_projZ W 0) (projSecZ W (toProjectiveChart W a))).trans
+      (sectionRestrict_comp X hV1 (smoothAffCover_le_projZ W 1) (projSecZ W (toProjectiveChart W a))).symm
   have hconst1 : ∀ r : R, φ1 (algebraMap R (affineRing W) r) = cR r := by
     intro r
     change r1 (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) (algebraMap R (affineRing W) r))) = cR r
@@ -1393,15 +1403,15 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
       simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, hconst1] at h
       simpa only [x, y, gX, affX, affY, affineEquationToRing_u, affineEquationToRing_v] using h
     rw [hgY_def, hgX_def]
-    calc (2 * y + cR W.a₁ * x + cR W.a₃) • d y +
-            (cR W.a₁ * y - (3 * x ^ 2 + 2 * cR W.a₂ * x + cR W.a₄)) • d x
-        = (2 * y) • d y + cR W.a₁ • (x • d y + y • d x) + cR W.a₃ • d y -
-            ((3 * x ^ 2) • d x + cR W.a₂ • ((2 * x) • d x) + cR W.a₄ • d x + 0) := by
-              simp only [add_smul, sub_smul, smul_add, smul_smul]; abel
-      _ = 0 := by simpa only [mul_assoc] using hd0
+    exact smoothChart_haff_rel_d_alg (by simpa only [mul_assoc] using hd0)
   have hres : -(uX • d y) = uY • d x :=
     smoothChart_haff_rel_alg huX huY hrel_d
-  dsimp only [smoothChartInvariantSection]
+  change Ω.val.map (homOfLE hV0).op (-((e0 (IsLocalization.Away.invSelf (affineJacobian W 0))) •
+    (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+      (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) =
+    Ω.val.map (homOfLE hV1).op ((e1 (IsLocalization.Away.invSelf (affineJacobian W 1))) •
+    (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+      (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W))))
   rw [map_neg, PresheafOfModules.map_smul, PresheafOfModules.map_smul]
   rw [← relativeDifferentialDerivation_restrict,
     ← relativeDifferentialDerivation_restrict]
@@ -2283,23 +2293,22 @@ private lemma isIso_restrict_of_rangeEq {X Y : Scheme.{u}} {M N : Scheme.Modules
       Scheme.Modules.restrictFunctor j :=
     (Scheme.Modules.restrictFunctorComp isoJ.hom U.ι).symm ≪≫
       Scheme.Modules.restrictFunctorCongr hfac
-  haveI : IsIso ((Scheme.Modules.restrictFunctor isoJ.hom).map
+  have hiso_hom : IsIso ((Scheme.Modules.restrictFunctor isoJ.hom).map
       ((Scheme.Modules.restrictFunctor U.ι).map φ)) :=
     (NatIso.isIso_map_iff e φ).mpr hiso
   let eId : Scheme.Modules.restrictFunctor U.ι ⋙
-      Scheme.Modules.restrictFunctor isoJ.hom ⋙ Scheme.Modules.restrictFunctor isoJ.inv ≅
+      (Scheme.Modules.restrictFunctor isoJ.hom ⋙ Scheme.Modules.restrictFunctor isoJ.inv) ≅
       Scheme.Modules.restrictFunctor U.ι :=
-    Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _
+    Functor.isoWhiskerLeft _
         ((Scheme.Modules.restrictFunctorComp isoJ.inv isoJ.hom).symm ≪≫
           Scheme.Modules.restrictFunctorCongr isoJ.inv_hom_id ≪≫
           Scheme.Modules.restrictFunctorId) ≪≫
       Functor.rightUnitor _
-  haveI : IsIso ((Scheme.Modules.restrictFunctor isoJ.inv).map
+  have hiso_inv : IsIso ((Scheme.Modules.restrictFunctor isoJ.inv).map
       ((Scheme.Modules.restrictFunctor isoJ.hom).map
         ((Scheme.Modules.restrictFunctor U.ι).map φ))) :=
     (Scheme.Modules.restrictFunctor isoJ.inv).map_isIso _
-  exact (NatIso.isIso_map_iff eId φ).mp inferInstance
+  exact (NatIso.isIso_map_iff eId φ).mp hiso_inv
 
 set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency true in
@@ -2307,11 +2316,15 @@ set_option backward.isDefEq.respectTransparency.types true in
 private lemma smoothChart_isIso_aff0 (W : WeierstrassCurve R) :
     IsIso ((Scheme.Modules.restrictFunctor (smoothLocusCover W ⟨.affineZero⟩).ι).map
       (weierstrassInvariantDiffHom W)) := by
+  let S := affineSmoothRing W 0
   let φ := weierstrassInvariantDiffHom W
-  let j := smoothLocusChartHom W .affineZero
+  let j : Spec (CommRingCat.of S) ⟶ smoothLocusScheme W := smoothLocusChartHom W .affineZero
+  letI : IsOpenImmersion j := smoothLocusChartHom_isOpenImmersion_aff0 W
   have hsq : j ≫ smoothLocusStructureMap W =
-      Spec.map (CommRingCat.ofHom (algebraMap R (affineSmoothRing W 0))) ≫ 𝟙 _ := by
-    simp [j, smoothLocusChartHom, affineSmoothChart_structure]
+      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ := by
+    dsimp only [j, smoothLocusChartHom, smoothLocusStructureMap]
+    rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
+      affineSmoothChart_structure]
   obtain ⟨b, hb⟩ := planeCurveSmooth_kaehlerEquiv_transport (affineEquation W) 0
     (eAffEq W) (affineJacobian W 0) (eAffEq_pderiv W 0)
   have hcoord0 : eAffEq W (Ideal.Quotient.mk _ (MvPolynomial.X (1 : Fin 2))) = affY W := by
@@ -2319,18 +2332,31 @@ private lemma smoothChart_isIso_aff0 (W : WeierstrassCurve R) :
     rfl
   have hb' : b 1 = (-IsLocalization.Away.invSelf (affineJacobian W 0)) •
       CommRingCat.KaehlerDifferential.d
-        (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W)) := by
+        (algebraMap (affineRing W) S (affY W)) := by
     refine hb.trans ?_
     simp only [show (0 : Fin 2) ≠ 1 by decide, ↓reduceIte, hcoord0]
     rfl
+  have heS : smoothAffSecIso W 0 =
+      (Scheme.ΓSpecIso (CommRingCat.of S)).symm ≪≫
+        topIsoOfSchemeIso
+          (IsOpenImmersion.isoOfRangeEq j (smoothLocusCover W ⟨.affineZero⟩).ι
+            (smoothLocusChartHom_range_aff0 W)).symm ≪≫
+        (smoothLocusCover W ⟨.affineZero⟩).topIso := by
+    unfold smoothAffSecIso smoothAffChartIso; rfl
+  have hsec : smoothChartInvariantSection W ⟨.affineZero⟩ =
+      ((smoothAffSecIso W 0).hom (-IsLocalization.Away.invSelf (affineJacobian W 0))) •
+        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+          ((smoothAffSecIso W 0).hom (algebraMap (affineRing W) S (affY W))) := by
+    change Neg.neg (((smoothAffSecIso W 0).hom (IsLocalization.Away.invSelf (affineJacobian W 0))) •
+      (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+        ((smoothAffSecIso W 0).hom (algebraMap (affineRing W) S (affY W)))) = _
+    rw [map_neg, neg_smul]
+  have hgen := (chart_gen_eq ⟨.affineZero⟩ j hsq (smoothAffSecIso W 0)
+    (smoothLocusChartHom_range_aff0 W) heS
+    (-IsLocalization.Away.invSelf (affineJacobian W 0))
+    (algebraMap (affineRing W) S (affY W)) hsec).trans (by rw [hb'])
   have hiso_j : IsIso ((Scheme.Modules.restrictFunctor j).map φ) :=
-    isIso_restrict_of_kaehlerEquiv j hsq b
-      ((chart_gen_eq ⟨.affineZero⟩ j hsq (smoothAffSecIso W 0)
-        (smoothLocusChartHom_range_aff0 W) rfl
-        (-IsLocalization.Away.invSelf (affineJacobian W 0))
-        (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))
-        (by dsimp only [smoothChartInvariantSection]; rw [map_neg, neg_smul]; rfl)).trans
-        (by rw [hb']))
+    isIso_restrict_of_kaehlerEquiv j hsq b hgen
   exact isIso_restrict_of_rangeEq φ j (smoothLocusCover W ⟨.affineZero⟩)
     (smoothLocusChartHom_range_aff0 W) hiso_j
 
@@ -2340,11 +2366,15 @@ set_option backward.isDefEq.respectTransparency.types true in
 private lemma smoothChart_isIso_aff1 (W : WeierstrassCurve R) :
     IsIso ((Scheme.Modules.restrictFunctor (smoothLocusCover W ⟨.affineOne⟩).ι).map
       (weierstrassInvariantDiffHom W)) := by
+  let S := affineSmoothRing W 1
   let φ := weierstrassInvariantDiffHom W
-  let j := smoothLocusChartHom W .affineOne
+  let j : Spec (CommRingCat.of S) ⟶ smoothLocusScheme W := smoothLocusChartHom W .affineOne
+  letI : IsOpenImmersion j := smoothLocusChartHom_isOpenImmersion_aff1 W
   have hsq : j ≫ smoothLocusStructureMap W =
-      Spec.map (CommRingCat.ofHom (algebraMap R (affineSmoothRing W 1))) ≫ 𝟙 _ := by
-    simp [j, smoothLocusChartHom, affineSmoothChart_structure]
+      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ := by
+    dsimp only [j, smoothLocusChartHom, smoothLocusStructureMap]
+    rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
+      affineSmoothChart_structure]
   obtain ⟨b, hb⟩ := planeCurveSmooth_kaehlerEquiv_transport (affineEquation W) 1
     (eAffEq W) (affineJacobian W 1) (eAffEq_pderiv W 1)
   have hcoord1 : eAffEq W (Ideal.Quotient.mk _ (MvPolynomial.X (0 : Fin 2))) = affX W := by
@@ -2352,17 +2382,27 @@ private lemma smoothChart_isIso_aff1 (W : WeierstrassCurve R) :
     rfl
   have hb' : b 1 = (IsLocalization.Away.invSelf (affineJacobian W 1)) •
       CommRingCat.KaehlerDifferential.d
-        (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W)) := by
+        (algebraMap (affineRing W) S (affX W)) := by
     refine hb.trans ?_
     simp only [↓reduceIte, hcoord1]
     rfl
+  have heS : smoothAffSecIso W 1 =
+      (Scheme.ΓSpecIso (CommRingCat.of S)).symm ≪≫
+        topIsoOfSchemeIso
+          (IsOpenImmersion.isoOfRangeEq j (smoothLocusCover W ⟨.affineOne⟩).ι
+            (smoothLocusChartHom_range_aff1 W)).symm ≪≫
+        (smoothLocusCover W ⟨.affineOne⟩).topIso := by
+    unfold smoothAffSecIso smoothAffChartIso; rfl
+  have hsec : smoothChartInvariantSection W ⟨.affineOne⟩ =
+      ((smoothAffSecIso W 1).hom (IsLocalization.Away.invSelf (affineJacobian W 1))) •
+        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+          ((smoothAffSecIso W 1).hom (algebraMap (affineRing W) S (affX W))) := rfl
+  have hgen := (chart_gen_eq ⟨.affineOne⟩ j hsq (smoothAffSecIso W 1)
+    (smoothLocusChartHom_range_aff1 W) heS
+    (IsLocalization.Away.invSelf (affineJacobian W 1))
+    (algebraMap (affineRing W) S (affX W)) hsec).trans (by rw [hb'])
   have hiso_j : IsIso ((Scheme.Modules.restrictFunctor j).map φ) :=
-    isIso_restrict_of_kaehlerEquiv j hsq b
-      ((chart_gen_eq ⟨.affineOne⟩ j hsq (smoothAffSecIso W 1)
-        (smoothLocusChartHom_range_aff1 W) rfl
-        (IsLocalization.Away.invSelf (affineJacobian W 1))
-        (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W))
-        rfl).trans (by rw [hb']))
+    isIso_restrict_of_kaehlerEquiv j hsq b hgen
   exact isIso_restrict_of_rangeEq φ j (smoothLocusCover W ⟨.affineOne⟩)
     (smoothLocusChartHom_range_aff1 W) hiso_j
 
@@ -2372,11 +2412,15 @@ set_option backward.isDefEq.respectTransparency.types true in
 private lemma smoothChart_isIso_inf (W : WeierstrassCurve R) :
     IsIso ((Scheme.Modules.restrictFunctor (smoothLocusCover W ⟨.infinity⟩).ι).map
       (weierstrassInvariantDiffHom W)) := by
+  let S := infinitySmoothRing W
   let φ := weierstrassInvariantDiffHom W
-  let j := smoothLocusChartHom W .infinity
+  let j : Spec (CommRingCat.of S) ⟶ smoothLocusScheme W := smoothLocusChartHom W .infinity
+  letI : IsOpenImmersion j := smoothLocusChartHom_isOpenImmersion_inf W
   have hsq : j ≫ smoothLocusStructureMap W =
-      Spec.map (CommRingCat.ofHom (algebraMap R (infinitySmoothRing W))) ≫ 𝟙 _ := by
-    simp [j, smoothLocusChartHom, infinitySmoothChart_structure]
+      Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ 𝟙 _ := by
+    dsimp only [j, smoothLocusChartHom, smoothLocusStructureMap]
+    rw [Category.comp_id, ← Category.assoc, IsOpenImmersion.lift_fac,
+      infinitySmoothChart_structure]
   let eInfEq : (MvPolynomial (Fin 2) R ⧸
         Ideal.span ({infinityEquation W} : Set (MvPolynomial (Fin 2) R))) ≃ₐ[R]
       infinityEquationRing W :=
@@ -2390,17 +2434,27 @@ private lemma smoothChart_isIso_inf (W : WeierstrassCurve R) :
     simp only [eInfEq, Ideal.quotientEquivAlgOfEq_mk, infinityEquationU]
   have hb' : b 1 = (IsLocalization.Away.invSelf (infinityJacobian W)) •
       CommRingCat.KaehlerDifferential.d
-        (algebraMap (infinityEquationRing W) (infinitySmoothRing W) (infinityEquationU W)) := by
+        (algebraMap (infinityEquationRing W) S (infinityEquationU W)) := by
     refine hb.trans ?_
     simp only [↓reduceIte, hcoordInf]
     rfl
+  have heS : smoothInfSecIso W =
+      (Scheme.ΓSpecIso (CommRingCat.of S)).symm ≪≫
+        topIsoOfSchemeIso
+          (IsOpenImmersion.isoOfRangeEq j (smoothLocusCover W ⟨.infinity⟩).ι
+            (smoothLocusChartHom_range_inf W)).symm ≪≫
+        (smoothLocusCover W ⟨.infinity⟩).topIso := by
+    unfold smoothInfSecIso smoothInfChartIso; rfl
+  have hsec : smoothChartInvariantSection W ⟨.infinity⟩ =
+      ((smoothInfSecIso W).hom (IsLocalization.Away.invSelf (infinityJacobian W))) •
+        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+          ((smoothInfSecIso W).hom (algebraMap (infinityEquationRing W) S (infinityEquationU W))) := rfl
+  have hgen := (chart_gen_eq ⟨.infinity⟩ j hsq (smoothInfSecIso W)
+    (smoothLocusChartHom_range_inf W) heS
+    (IsLocalization.Away.invSelf (infinityJacobian W))
+    (algebraMap (infinityEquationRing W) S (infinityEquationU W)) hsec).trans (by rw [hb'])
   have hiso_j : IsIso ((Scheme.Modules.restrictFunctor j).map φ) :=
-    isIso_restrict_of_kaehlerEquiv j hsq b
-      ((chart_gen_eq ⟨.infinity⟩ j hsq (smoothInfSecIso W)
-        (smoothLocusChartHom_range_inf W) rfl
-        (IsLocalization.Away.invSelf (infinityJacobian W))
-        (algebraMap (infinityEquationRing W) (infinitySmoothRing W) (infinityEquationU W))
-        rfl).trans (by rw [hb']))
+    isIso_restrict_of_kaehlerEquiv j hsq b hgen
   exact isIso_restrict_of_rangeEq φ j (smoothLocusCover W ⟨.infinity⟩)
     (smoothLocusChartHom_range_inf W) hiso_j
 

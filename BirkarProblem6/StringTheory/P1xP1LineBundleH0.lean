@@ -1351,7 +1351,8 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                   have hnpq : (p r).val ≠ (q r).val := fun hv => hpq (Fin.ext hv)
                   exact Fin.ext (by omega)
                 rw [if_pos hp0]
-                have hphiX : t2 (algebraMap _ _ (MvPolynomial.X r)) =
+                have hphiX : t2 (algebraMap (MvPolynomial (Fin 2) k)
+                      (Localization.Away (p1x1Elem k q p0)) (MvPolynomial.X r)) =
                     IsLocalization.Away.awayToAwayRight
                       (S := Localization.Away (p1x1Elem k p q)) (P := B)
                       (p1x1Elem k p q) (p1x1Elem k p p0) (p1x1InvX k p q r) := by
@@ -1362,20 +1363,23 @@ private theorem p1x1Oab_matching_iff (k : Type) [Field k] (a b : ℤ)
                 have hinv_p : IsLocalization.Away.awayToAwayRight
                       (S := Localization.Away (p1x1Elem k p q)) (P := B)
                       (p1x1Elem k p q) (p1x1Elem k p p0) (p1x1InvX k p q r) *
-                    rL (algebraMap _ _ (MvPolynomial.X r)) = 1 := by
+                    rL (algebraMap (MvPolynomial (Fin 2) k)
+                      (Localization.Away (p1x1Elem k p p0)) (MvPolynomial.X r)) = 1 := by
                   have hfac : p1x1Fac k p q r = MvPolynomial.X r := by simp [p1x1Fac, hpq]
-                  rw [show rL (algebraMap _ _ (MvPolynomial.X r)) =
+                  rw [show rL (algebraMap (MvPolynomial (Fin 2) k)
+                        (Localization.Away (p1x1Elem k p p0)) (MvPolynomial.X r)) =
                       IsLocalization.Away.awayToAwayRight
                         (S := Localization.Away (p1x1Elem k p q)) (P := B)
-                        (p1x1Elem k p q) (p1x1Elem k p p0) (algebraMap _ _ (MvPolynomial.X r)) from by
+                        (p1x1Elem k p q) (p1x1Elem k p p0)
+                        (algebraMap (MvPolynomial (Fin 2) k)
+                          (Localization.Away (p1x1Elem k p q)) (MvPolynomial.X r)) from by
                     simp [rL, IsLocalization.Away.awayToAwayRight_eq,
                       IsLocalization.Away.awayToAwayLeft_eq]]
                   rw [← map_mul, ← hfac, p1x1InvX, mul_assoc, ← map_mul,
                     mul_comm (p1x1Fac k p q _), p1x1Fac_mul_other k p q r,
                     p1x1InvSelf_mul k p q, map_one]
                 rw [hphiX] at hinv_t
-                exact eq_of_mul_eq_one (by rw [mul_comm]; exact hinv_t)
-                  (by rw [mul_comm]; exact hinv_p)
+                exact left_inv_eq_right_inv hinv_t ((mul_comm _ _).trans hinv_p)
         exact RingHom.congr_fun hcomp_ring (f p0)
       rw [hcomp_eq] at h3
       exact h3
@@ -1618,7 +1622,7 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
       Module.compHom _ (p1x1Constants k)
     (p1x1OabLineBundle k a b).val.val.obj (op ⊤) ≃ₗ[k] boundedBivarSubmodule k a b := by
   let S := p1x1GlueSpec k
-  have hc := p1x1GlueSpec_hcocycle k
+  let hc := p1x1GlueSpec_hcocycle k
   let c := p1x1OabCocycle k a b
   letI : Module k ((p1x1OabLineBundle k a b).val.val.obj (op ⊤)) :=
     Module.compHom _ (p1x1Constants k)
@@ -1728,9 +1732,12 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
       ((affineGlueChartAppIso S hc p).inv.hom (f p)), ?_⟩
     intro V _ p q hp hq
     have hpair :
-        sectionRestrict (p1x1Base k) inf_le_left ((affineGlueChartAppIso S hc p).inv.hom (f p)) =
-        (c.transition p q : Γ(p1x1Base k, p1x1Cover k p ⊓ p1x1Cover k q)) *
-          sectionRestrict (p1x1Base k) inf_le_right ((affineGlueChartAppIso S hc q).inv.hom (f q)) := by
+        sectionRestrict (S.toGlueData hc).glued inf_le_left
+          ((affineGlueChartAppIso S hc p).inv.hom (f p)) =
+        (c.transition p q :
+            Γ((S.toGlueData hc).glued, affineGlueCover S hc p ⊓ affineGlueCover S hc q)) *
+          sectionRestrict (S.toGlueData hc).glued inf_le_right
+            ((affineGlueChartAppIso S hc q).inv.hom (f q)) := by
       apply (affineGlueOverlapAppIso S hc p q).commRingCatIsoToRingEquiv.injective
       change (affineGlueOverlapAppIso S hc p q).hom.hom _ =
         (affineGlueOverlapAppIso S hc p q).hom.hom (_ * _)

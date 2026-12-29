@@ -275,18 +275,18 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     · intro c; simp [φ12, φ21, ev12, ev21, IsLocalization.Away.lift_eq]
     · intro r; fin_cases r
       · change φ21 (φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X (0 : Fin 2)))) = _
-        rw [hφ12_X0, map_mul, hφ21_X1, hφ21_inv, mul_assoc, hmul1, mul_one]
+        rw [hφ12_X0, map_mul, hφ21_X1, hφ21_inv, mul_assoc, hmul1, mul_one]; rfl
       · change φ21 (φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (MvPolynomial.X (1 : Fin 2)))) = _
-        rw [hφ12_X1, hφ21_inv]
+        rw [hφ12_X1, hφ21_inv]; rfl
   have h21_12 : φ12.comp φ21 = RingHom.id L2 := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K))
     apply MvPolynomial.ringHom_ext
     · intro c; simp [φ12, φ21, ev12, ev21, IsLocalization.Away.lift_eq]
     · intro r; fin_cases r
       · change φ12 (φ21 (algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X (0 : Fin 2)))) = _
-        rw [hφ21_X0, hφ12_inv]
+        rw [hφ21_X0, hφ12_inv]; rfl
       · change φ12 (φ21 (algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X (1 : Fin 2)))) = _
-        rw [hφ21_X1, map_mul, hφ12_X0, hφ12_inv, mul_assoc, hmul2, mul_one]
+        rw [hφ21_X1, map_mul, hφ12_X0, hφ12_inv, mul_assoc, hmul2, mul_one]; rfl
   let e12 : L1 ≃+* L2 := RingEquiv.ofRingHom φ12 φ21 h21_12 h12_21
   have hpoly_map : φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b)) =
       (IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K)) ^ 3 *
@@ -294,7 +294,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
     simp only [weierstrassInfCurvePoly, weierstrassAffineCurvePoly, φ12, ev12,
       IsLocalization.Away.lift_eq, map_sub, map_add, map_mul, map_pow,
       MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_C,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
     have hsq : IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) ^ 3 *
         algebraMap (MvPolynomial (Fin 2) K) L2 (MvPolynomial.X 0) ^ 2 =
         IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2)) := by
@@ -326,7 +326,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
         rw [hd1, Polynomial.natDegree_zero] at this
         omega
       have hr0 : MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X] r = 0 :=
-        (mul_eq_zero.mp h0'.symm).resolve_left hnz
+        h0'.symm.resolve_right (by convert hnz using 1; ring)
       have hru := hr_u.map
         (MvPolynomial.eval₂Hom Polynomial.C ![(0 : Polynomial K), Polynomial.X])
       rw [hr0] at hru
@@ -340,6 +340,8 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
       (by
         rw [Set.disjoint_left]
         rintro _ ⟨m, rfl⟩ hmem
+        change (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K) ^ m ∈
+          Ideal.span {weierstrassAffineCurvePoly K a b} at hmem
         rw [Ideal.mem_span_singleton] at hmem
         exact haff_not_dvd (haff_prime.dvd_of_dvd_pow hmem))
     have heq : Ideal.map (algebraMap (MvPolynomial (Fin 2) K) L2)
@@ -358,7 +360,7 @@ theorem weierstrassInfCurvePoly_irreducible (K : Type) [Field K] (a b : K) :
       (weierstrassInfCurvePoly K a b)) := by
     have hunit_inv : IsUnit
         ((IsLocalization.Away.invSelf (S := L2) (MvPolynomial.X (0 : Fin 2))) ^ 3) :=
-      (IsLocalization.Away.invSelf_isUnit _).pow 3
+      (isUnit_of_mul_eq_one _ _ hmul2).pow 3
     have hp2 : Prime (φ12 (algebraMap (MvPolynomial (Fin 2) K) L1 (weierstrassInfCurvePoly K a b))) := by
       rw [hpoly_map]
       exact (associated_unit_mul_left _ _ hunit_inv).prime_iff.mpr haff_L2_prime
