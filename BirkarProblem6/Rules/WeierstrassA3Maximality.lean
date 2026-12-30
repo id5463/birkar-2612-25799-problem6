@@ -64,8 +64,13 @@ This module is the formal bridge between
 
 noncomputable section
 
+-- Same compiler options as `BirkarProblem6/Ports/GlnLocallyClosedLocus.lean`, i.e. the `s2_L1`
+-- lean_lib `leanOptions` of gln's `lakefile.toml`: the ported declarations this file applies
+-- were elaborated with them.
 set_option autoImplicit false
-set_option maxHeartbeats 800000
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 4000000
+set_option synthInstance.maxHeartbeats 400000
 
 namespace BirkarProblem6.Rules.A3Maximality
 

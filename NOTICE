@@ -354,7 +354,13 @@ namespace (upstream's inner namespaces `G0` / `O0` are renamed `ClosedImmersionL
 `OpenLocus`; `LocallyClosedRepresentability` and every inner declaration name are unchanged).
 The mathlib-only import (`import Mathlib`) is unchanged, and the in-repo closure of the two
 upstream files (`Immersions.ClosedVanishingLocus` + `Proofs.OpenCommand`) is therefore fully
-carried, with nothing dropped. Statements of the three ported headline theorems
+carried, with nothing dropped.  The four `leanOptions` that gln's `lakefile.toml` gives the
+library this material was elaborated in (`s2_L1` = `AlgebraicGeometry.CurvesAndAbelianSchemes`:
+`autoImplicit = false`, `backward.isDefEq.respectTransparency.types = false`,
+`maxHeartbeats = 4000000`, `synthInstance.maxHeartbeats = 400000`) are re-set at the top of the
+local file, because this repository builds every module with the toolchain defaults; the same
+options are set in `Rules/WeierstrassA3Maximality.lean`.  Statements of the three ported
+headline theorems
 (`exists_opens_forall_range_subset_iff_eq_univ_of_forall_isOpen`,
 `exists_isClosedImmersion_forall_exists_comp_eq_iff_ideal_eq_bot`,
 `exists_isOpenImmersion_isClosedImmersion_forall_exists_comp_eq_iff_of_ideal_of_isOpen`) and of

@@ -16,6 +16,15 @@
 -- `BirkarProblem6.Ports.GlnLocallyClosedLocus` (upstream's inner namespaces `G0` / `O0` are
 -- renamed `ClosedImmersionLocus` / `OpenLocus`, `LocallyClosedRepresentability` is kept).
 -- Every statement is unchanged; see the module docstring for the correspondence table.
+--
+-- Compiler options: upstream elaborates this material inside the `s2_L1` lean_lib
+-- (`AlgebraicGeometry.CurvesAndAbelianSchemes`) of its `lakefile.toml`, whose `leanOptions` are
+-- `autoImplicit = false`, `backward.isDefEq.respectTransparency.types = false`,
+-- `maxHeartbeats = 4000000` and `synthInstance.maxHeartbeats = 400000`.  This repository builds
+-- every module with the toolchain defaults, and several of the upstream proofs below rely on
+-- `isDefEq` unfolding `IdealSheafData.subschemeCover` and the `Scheme.affineOpens` subtype, so
+-- the same four options are set at the top of this file: that restores exactly the environment
+-- the upstream proofs were elaborated in.  No proof or statement is changed.
 
 import Mathlib
 
@@ -93,6 +102,9 @@ Every declaration name inside those namespaces is unchanged; the public theorems
 noncomputable section
 
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 4000000
+set_option synthInstance.maxHeartbeats 400000
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
