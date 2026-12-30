@@ -1554,7 +1554,9 @@ private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocus
     smoothAff_projSec_agree W hV0 hV1 (affY W)
   exact (congrArg (fun z => -(uX • d z)) hy_eq).trans hres
 
-set_option maxHeartbeats 5000000 in
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
