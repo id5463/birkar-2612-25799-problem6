@@ -1863,6 +1863,8 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
   exact hmul.symm
 
 set_option maxHeartbeats 4000000 in
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 /-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
 uniformly over every `CommRing R` (including characteristics `2` and `3`). -/
 theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
