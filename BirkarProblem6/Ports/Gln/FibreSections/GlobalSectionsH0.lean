@@ -37,6 +37,15 @@ Adapted / import-path-only changes made by this port:
     `AlgebraicGeometry.Scheme.TwoAffineOpenCover` and fails here, so the port writes
     `TwoAffineOpenCover X`. The two-chart data `sectionsOf` is declared in the outer namespace
     here, so it is written applied, `sectionsOf 𝒱 c M`, instead of upstream's `𝒱.sectionsOf c M`.
+  * Two proofs are repaired, both because `rw` does not find its pattern under the local
+    instances of this repository:
+    * `sectionsToH0_surjective`: the compatibility check applies `presheaf_map_op_eq_restrict`
+      as a local `have` (`eL`, `eR`) and rewrites with those, instead of
+      `rw [presheaf_map_op_eq_restrict, presheaf_map_op_eq_restrict]` (the lemma's `M.presheaf`
+      elaborates as `Scheme.Modules.presheaf M`);
+    * `sectionsToH0_surjective`: the final step uses
+      `(sectionsToH0_apply_coe 𝒱 c M s).trans (Prod.ext (hs false) (hs true))` instead of
+      `rw [sectionsToH0_apply_coe]` followed by `exact Prod.ext …`.
   * Statements and proofs are otherwise unchanged from upstream.
 
 ## Content
@@ -151,7 +160,9 @@ theorem sectionsToH0_surjective : letI := moduleSectionsOfHom c M ⊤; Function.
   have hcomp : TopCat.Presheaf.IsCompatible (F M).1 (U2 𝒱) sf := by
     intro i j
     show M.presheaf.map _ (sf i) = M.presheaf.map _ (sf j)
-    rw [presheaf_map_op_eq_restrict, presheaf_map_op_eq_restrict]
+    have eL := presheaf_map_op_eq_restrict (M := M) (Opens.infLELeft (U2 𝒱 i) (U2 𝒱 j)) (sf i)
+    have eR := presheaf_map_op_eq_restrict (M := M) (Opens.infLERight (U2 𝒱 i) (U2 𝒱 j)) (sf j)
+    rw [eL, eR]
     cases i <;> cases j
     · rfl
     ·
@@ -164,8 +175,7 @@ theorem sectionsToH0_surjective : letI := moduleSectionsOfHom c M ⊤; Function.
   obtain ⟨s, hs, -⟩ := TopCat.Sheaf.existsUnique_gluing' (F M) (U2 𝒱) ⊤ (fun b => homOfLE le_top)
     (iSup_U2 𝒱).ge sf hcomp
   refine ⟨s, Subtype.ext ?_⟩
-  rw [sectionsToH0_apply_coe]
-  exact Prod.ext (hs false) (hs true)
+  exact (sectionsToH0_apply_coe 𝒱 c M s).trans (Prod.ext (hs false) (hs true))
 
 theorem exists_linearEquiv :
     letI := moduleSectionsOfHom c M ⊤
