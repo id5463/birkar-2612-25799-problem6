@@ -186,4 +186,12 @@ import BirkarProblem6.Ports.GlnGlobalSections
 import BirkarProblem6.Rules.WeierstrassA3Loci
 import BirkarProblem6.Ports.GlnLocallyClosedLocus
 import BirkarProblem6.Rules.WeierstrassA3Maximality
+import BirkarProblem6.Ports.Gln.FibreSections.TwoTermComplex
+import BirkarProblem6.Ports.Gln.FibreSections.ResidueUpperSemicontinuity
+import BirkarProblem6.Ports.Gln.FibreSections.ResidueSurjectiveLocusOpen
+import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCech
+import BirkarProblem6.Ports.Gln.FibreSections.FiniteH1
+import BirkarProblem6.Ports.Gln.FibreSections.TwoAffineOpenCover
+import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCechSections
+import BirkarProblem6.Ports.Gln.FibreSections.GlobalSectionsH0
 import BirkarProblem6.StringTheory.Cy3Lct3444Scheme

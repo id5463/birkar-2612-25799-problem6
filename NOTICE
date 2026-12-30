@@ -458,3 +458,50 @@ the upstream Apache-2.0 license and copyright notices of `constantterm/gln`.
 These ported files are licensed under the Apache License, Version 2.0 (the full license
 text is provided in LICENSES/Apache-2.0.txt and is also available at
 http://www.apache.org/licenses/LICENSE-2.0).
+
+Additional third-party notice: constantterm/gln fibre-h0 semicontinuity and two-chart Cech ports (Apache License 2.0)
+----------------------------------------------------------------------------------
+The eight modules below are ported from `constantterm/gln` and retain its upstream
+Apache License 2.0 license for the ported portions:
+
+  Upstream repository: https://github.com/constantterm/gln
+  Upstream author:     Levent Alpoge (constantterm/gln)
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451 (branch main)
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/CechCohomology/CoherentBaseChange.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoTermComplex.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/FibreSections/ResidueUpperSemicontinuity.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/ResidueUpperSemicontinuity.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Algebra/Modules/ResidueSurjectiveLocusOpen.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/ResidueSurjectiveLocusOpen.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/CechCohomology/TwoChartCech.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoChartCech.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/HomologicalAlgebra/TwoChartCech/FiniteH1.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/FiniteH1.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/CechCohomology/TwoAffineOpenCover.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoAffineOpenCover.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/AlgebraicGeometry/TwoChartCechSections.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoChartCechSections.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/TwoAffineOpenCover/GlobalSectionsH0.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/GlobalSectionsH0.lean
+
+Only the import module paths and namespaces were rewritten: declarations now live in
+`BirkarProblem6.Ports.Gln.FibreSections.*`, `BirkarProblem6.Ports.Gln.TwoChartCech.*` and
+`BirkarProblem6.Ports.Gln.TwoAffineOpenCover.*`; gln's `p2m_*` presentation macros
+(`AlgebraicGeometry.CurvesAndAbelianSchemes.Proofs.OpenCommand`) are dropped in favour of direct
+statements, and the two long `attribute [-instance]` / `attribute [-simp]` blocks of
+`ResidueUpperSemicontinuity.lean` are dropped because they name gln-only instances. Two local
+deviations remain: `TwoAffineOpenCover.restrictAlgHom.commutes'` applies `Scheme.Hom.appLE_map`
+through `congrArg` instead of `rw` (the `rw` pattern does not match the folded `X.presheaf` here),
+and the `Pullback` section of upstream `TwoAffineOpenCover.lean` (`isAffineHom_fst`, `pullback`,
+`pullback_U0`, `pullback_U1`) is not ported because
+`MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) c` does not resolve in this
+repository. Statements and proofs are otherwise unchanged, and every ported file carries a
+provenance header recording the exact upstream commit and these deviations.
+
+These ported files are licensed under the Apache License, Version 2.0 (the full license text is
+provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0).
