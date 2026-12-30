@@ -100,7 +100,7 @@ def restrictAlgHom (c : X ⟶ Spec (.of R)) {U V : X.Opens} (h : V ≤ U) :
       change (c.appLE ⊤ U le_top ≫ X.presheaf.map (homOfLE h).op).hom _ = (c.appLE ⊤ V le_top).hom _
       have key : c.appLE ⊤ U le_top ≫ X.presheaf.map (homOfLE h).op =
           c.appLE ⊤ V (h.trans le_top) :=
-        Scheme.Hom.appLE_map (e := (le_top : U ≤ c ⁻¹ᵁ (⊤ : X.Opens))) (i := (homOfLE h).op)
+        Scheme.Hom.appLE_map (e := (le_top : U ≤ c ⁻¹ᵁ (⊤ : (Spec (.of R)).Opens))) (i := (homOfLE h).op)
       exact congrArg (fun g => g.hom _) key }
 
 variable (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R))
