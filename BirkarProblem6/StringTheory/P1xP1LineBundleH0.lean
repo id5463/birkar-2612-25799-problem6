@@ -1826,8 +1826,9 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
               (homOfLE (le_refl (affineGlueCover S hc ![0, 0]))).op = 𝟙 _ := by
             rw [show homOfLE (le_refl (affineGlueCover S hc ![0, 0])) = 𝟙 _ from rfl,
               CategoryTheory.op_id, (S.toGlueData hc).glued.presheaf.map_id]
-          simp only [sectionRestrict, hid, CommRingCat.hom_id, RingHom.id_apply,
-            Matrix.cons_val_zero, Matrix.cons_val_one, if_true]
+          simp only [sectionRestrict, hid,
+            Matrix.cons_val_zero, Matrix.cons_val_one, ite_true]
+          rfl
         rw [hstep]
         rw [show (affineGlueChartAppIso S hc ![0, 0]).hom.hom
               ((affineGlueChartAppIso S hc ![0, 0]).inv.hom
@@ -1854,8 +1855,9 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
               (homOfLE (le_refl (affineGlueCover S hc ![0, 0]))).op = 𝟙 _ := by
             rw [show homOfLE (le_refl (affineGlueCover S hc ![0, 0])) = 𝟙 _ from rfl,
               CategoryTheory.op_id, (S.toGlueData hc).glued.presheaf.map_id]
-          simp only [sectionRestrict, hid, CommRingCat.hom_id, RingHom.id_apply,
-            Matrix.cons_val_zero, Matrix.cons_val_one, if_true]
+          simp only [sectionRestrict, hid,
+            Matrix.cons_val_zero, Matrix.cons_val_one, ite_true]
+          rfl
         rw [hstep]
         rw [show (affineGlueChartAppIso S hc ![0, 0]).hom.hom
               ((affineGlueChartAppIso S hc ![0, 0]).inv.hom
