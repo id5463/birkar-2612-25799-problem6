@@ -1147,6 +1147,9 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4Self_sigCls
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassDemarkingCoreFull4
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_cy3_demarking_self4
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hdeg_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hsec'_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hsecond_independent
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSummand
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheaf
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0

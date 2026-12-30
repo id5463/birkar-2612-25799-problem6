@@ -1,5 +1,6 @@
 import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual3
 import BirkarProblem6.StringTheory.WeierstrassSnapperNS
+import BirkarProblem6.StringTheory.WeierstrassResidual3Minimality
 
 /-!
 # T1-a retry (task B6): discharging the numerical `Prop` fields of `Residual3` on the
@@ -73,6 +74,12 @@ whereas in `Residual3` the degree bound `3 ≤ kB · F'` was still satisfiable a
   `toResidual3` datum, `hdeg` comes from `R.hdeg` and only `hsec'`, `hsecond` are hypotheses.
 * `weierstrassCY3DemarkingResidual4Self` (`q = 3`, `π' = π`, `σ' = σ`) — an inhabitant with zero
   open fields, `weierstrassDemarkingCoreFull4` and `weierstrass_cy3_demarking_self4`.
+* **Minimality of `Residual4`** (§9): the three remaining fields are independent —
+  `residual4_hdeg_independent` (`π'` modified away from `σ` at a point `x₁ ∉ σ`),
+  `residual4_hsec'_independent` (`σ' = ∅` with `π' = π`), and `residual4_hsecond_independent`
+  (`B' = Option B`, `σ' = σ ∪ {x₁}`), using PR #95's witnesses `residual3NonSigmaPt`,
+  `residual3_p0_ne_p1`. So `Residual4` is itself sharp: 4 numerical fields are theorems, the
+  other 3 cannot be dropped.
 
 ## 4. What is *not* claimed
 
@@ -168,7 +175,6 @@ theorem residual4_hA' (q : ℤ) :
   apply Prod.ext
   · simp only [WeierstrassSnapperNS.wPolar, WeierstrassSnapperNS.wSig, WeierstrassSnapperNS.wKB,
       residual4SigCls, residual4KB, Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-    norm_num
   · simp only [WeierstrassSnapperNS.wPolar, WeierstrassSnapperNS.wSig, WeierstrassSnapperNS.wKB,
       residual4SigCls, residual4KB, Prod.snd_add, Prod.smul_snd, smul_eq_mul]
     ring
@@ -177,14 +183,14 @@ theorem residual4_hA' (q : ℤ) :
 theorem residual4_hsigF (k : Type) [Field k] (q : ℤ) :
     WeierstrassSnapperNS.weierstrassCurvePairing k (residual4SigCls q) residual4FibreClass = 1 := by
   rw [WeierstrassSnapperNS.weierstrassCurvePairing_apply]
-  simp only [residual4SigCls, residual4FibreClass]
+  simp only [residual4SigCls]
   ring
 
 /-- **`hkBF'` discharged**: `kB' · F' = I (residual4KB q) (1, 0) = 0` for every `q : ℤ`. -/
 theorem residual4_hkBF' (k : Type) [Field k] (q : ℤ) :
     WeierstrassSnapperNS.weierstrassCurvePairing k (residual4KB q) residual4FibreClass = 0 := by
   rw [WeierstrassSnapperNS.weierstrassCurvePairing_apply]
-  simp only [residual4KB, residual4FibreClass]
+  simp only [residual4KB]
   ring
 
 /-- **`hnef` discharged**: `Dnef · F' = I wDnef (1, 0) = 1 ≥ 0`. -/
@@ -192,7 +198,7 @@ theorem residual4_hnef (k : Type) [Field k] :
     0 ≤ WeierstrassSnapperNS.weierstrassCurvePairing k WeierstrassSnapperNS.wDnef
       residual4FibreClass := by
   rw [WeierstrassSnapperNS.weierstrassCurvePairing_apply]
-  simp only [WeierstrassSnapperNS.wDnef, residual4FibreClass]
+  simp only [WeierstrassSnapperNS.wDnef]
   norm_num
 
 /-- `I wKB (1, 0) = 0`: the projection-formula value of the `Residual4` fibre class
@@ -563,6 +569,168 @@ theorem weierstrass_cy3_demarking_self4 (k : Type) [Field k]
             (weierstrassPiP2 k 3 hf hg).base :=
   BirkarProblem6.StringTheory.weierstrass_cy3_demarking_core
     (weierstrassDemarkingCoreFull4 k hf hg)
+
+/-! ## 9. Minimality of `Residual4`: the three remaining `Prop` fields are independent -/
+
+/-- **Minimality at `hdeg` inside `Residual4`**: `B' = B`, `σ' = σ`, and `π'` agrees with `π`
+except at the point `x₁ ∉ σ`, which is sent to `p₀` (`residual3NonSigmaPt`, `residual3BasePt`).
+`hsec'` holds (`x₁ ∉ σ` leaves `π' = π` on `σ`) and `hsecond` is vacuous (`σ' = σ`), while
+`π '' (π' ⁻¹' {p₀})` contains both `p₀` and `p₁ ≠ p₀` (`residual3_p0_ne_p1`), so it is
+`Set.Nontrivial` and `hdeg`'s conclusion `3 ≤ I wKB residual4FibreClass` (which is `3 ≤ 0`) fails.
+Hence `hdeg` cannot be dropped from `Residual4`. -/
+theorem residual4_hdeg_independent (k : Type) [Field k]
+    {f g : MvPolynomial (Fin 3) k} (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18) :
+    ∃ π' : ↥(weierstrassCY3 k hf hg) → ↥(ProjectiveSpace k (Fin 3)),
+      (π' '' residual3SelfSigma k hf hg = Set.univ ∧
+        Set.InjOn π' (residual3SelfSigma k hf hg)) ∧
+      (∀ r : ℕ, 1 ≤ r → residual3SelfSigma k hf hg ≠ residual3SelfSigma k hf hg →
+        ∃ E : ℕ, weierstrassLinearlyEquivalent E (r • weierstrassSigmaD) ∧
+          residual3SelfSigma k hf hg ⊆ weierstrassSigmaSupp k hf hg E) ∧
+      ¬ (∀ b' : ↥(ProjectiveSpace k (Fin 3)),
+          Set.Nontrivial (residual3SelfPi k hf hg '' (π' ⁻¹' {b'})) →
+            3 ≤ WeierstrassSnapperNS.weierstrassCurvePairing k WeierstrassSnapperNS.wKB
+              residual4FibreClass) := by
+  classical
+  let x₁ := residual3NonSigmaPt k hf hg
+  let p₀ := residual3BasePt k
+  let p₁ := residual3AltBasePt k
+  let π' : ↥(weierstrassCY3 k hf hg) → ↥(ProjectiveSpace k (Fin 3)) :=
+    fun x => if x = x₁ then p₀ else residual3SelfPi k hf hg x
+  have hne_sig : ∀ x ∈ residual3SelfSigma k hf hg, x ≠ x₁ := fun x hx h =>
+    residual3NonSigmaPt_not_mem_sigma k hf hg (by rwa [h] at hx)
+  have heq_on_sig : ∀ x ∈ residual3SelfSigma k hf hg, π' x = residual3SelfPi k hf hg x :=
+    fun x hx => if_neg (hne_sig x hx)
+  have hsec_orig := weierstrass_hsecP2 k 3 hf hg
+  refine ⟨π', ?_, weierstrass_hsecond_self k hf hg, ?_⟩
+  · constructor
+    · rw [Set.image_congr heq_on_sig]; exact hsec_orig.1
+    · intro x hx y hy hxy
+      rw [heq_on_sig x hx, heq_on_sig y hy] at hxy
+      exact hsec_orig.2 hx hy hxy
+  · intro hhdeg
+    have hp0_mem : p₀ ∈ residual3SelfPi k hf hg '' (π' ⁻¹' {p₀}) := by
+      let y₀ := (weierstrassSigmaP2 k 3 hf hg).base p₀
+      have hy₀_sig : y₀ ∈ residual3SelfSigma k hf hg := ⟨p₀, rfl⟩
+      have hpi_y0 : residual3SelfPi k hf hg y₀ = p₀ := by
+        change (weierstrassSigmaP2 k 3 hf hg ≫ weierstrassPiP2 k 3 hf hg).base p₀ = p₀
+        rw [weierstrassSigmaP2_comp_piP2]; rfl
+      refine ⟨y₀, ?_, hpi_y0⟩
+      change π' y₀ = p₀
+      rw [heq_on_sig y₀ hy₀_sig, hpi_y0]
+    have hp1_mem : p₁ ∈ residual3SelfPi k hf hg '' (π' ⁻¹' {p₀}) := by
+      refine ⟨x₁, ?_, residual3NonSigmaPt_pi k hf hg⟩
+      change π' x₁ = p₀
+      exact if_pos rfl
+    have hnt : Set.Nontrivial (residual3SelfPi k hf hg '' (π' ⁻¹' {p₀})) :=
+      ⟨p₀, hp0_mem, p₁, hp1_mem, residual3_p0_ne_p1 k⟩
+    have h3 := hhdeg p₀ hnt
+    rw [residual4I_kB_fibre k] at h3
+    omega
+
+/-- **Minimality at `hsec'` inside `Residual4`**: take `σ' = ∅` and diagonal `π' = π`. `hdeg` holds
+because every fibre image `π '' (π ⁻¹' {b'}) = {b'}` is a singleton, and `hsecond` holds trivially
+(`E = r • σd`), while `π' '' ∅ = ∅ ≠ Set.univ`. Hence `hsec'` cannot be dropped from
+`Residual4`. -/
+theorem residual4_hsec'_independent (k : Type) [Field k]
+    {f g : MvPolynomial (Fin 3) k} (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18) :
+    (∀ b' : ↥(ProjectiveSpace k (Fin 3)),
+        Set.Nontrivial (residual3SelfPi k hf hg '' ((residual3SelfPi k hf hg) ⁻¹' {b'})) →
+          3 ≤ WeierstrassSnapperNS.weierstrassCurvePairing k WeierstrassSnapperNS.wKB
+            residual4FibreClass) ∧
+      (∀ r : ℕ, 1 ≤ r → (∅ : Set ↥(weierstrassCY3 k hf hg)) ≠ residual3SelfSigma k hf hg →
+        ∃ E : ℕ, weierstrassLinearlyEquivalent E (r • weierstrassSigmaD) ∧
+          (∅ : Set ↥(weierstrassCY3 k hf hg)) ⊆ weierstrassSigmaSupp k hf hg E) ∧
+      ¬ (residual3SelfPi k hf hg '' (∅ : Set ↥(weierstrassCY3 k hf hg)) = Set.univ ∧
+          Set.InjOn (residual3SelfPi k hf hg) (∅ : Set ↥(weierstrassCY3 k hf hg))) := by
+  refine ⟨fun b' hC => absurd hC (selfModel_not_isCurveB_image k hf hg b'),
+    fun r _ _ => ⟨r • weierstrassSigmaD, rfl, Set.empty_subset _⟩, ?_⟩
+  rintro ⟨huniv, _⟩
+  rw [Set.image_empty] at huniv
+  have hmem : residual3BasePt k ∈ (∅ : Set ↥(ProjectiveSpace k (Fin 3))) := by
+    rw [huniv]; exact Set.mem_univ _
+  exact hmem.elim
+
+/-- **Minimality at `hsecond` inside `Residual4`**: take `B' = Option B`,
+`σ' = σ ∪ {x₁}` (with `x₁ ∉ σ`) and `π' x = if x = x₁ then none else some (π x)`. `hdeg` holds
+because every `π'`-fibre image under `π` is a singleton (`x₁ ↦ ∅`, `some p ↦ {p}`), `hsec'` holds
+(`x₁ ↦ none`, `σ(p) ↦ some p`), while `hsecond` fails at `r = 1`: `weierstrassLinearlyEquivalent E 1`
+forces `E = 1` and `supp (1 • σd) = σ` does not contain `x₁`. Hence `hsecond` cannot be dropped
+from `Residual4`. -/
+theorem residual4_hsecond_independent (k : Type) [Field k]
+    {f g : MvPolynomial (Fin 3) k} (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18) :
+    ∃ (π' : ↥(weierstrassCY3 k hf hg) → Option ↥(ProjectiveSpace k (Fin 3)))
+      (σ' : Set ↥(weierstrassCY3 k hf hg)),
+      (∀ b' : Option ↥(ProjectiveSpace k (Fin 3)),
+          Set.Nontrivial (residual3SelfPi k hf hg '' (π' ⁻¹' {b'})) →
+            3 ≤ WeierstrassSnapperNS.weierstrassCurvePairing k WeierstrassSnapperNS.wKB
+              residual4FibreClass) ∧
+      (π' '' σ' = Set.univ ∧ Set.InjOn π' σ') ∧
+      ¬ (∀ r : ℕ, 1 ≤ r → σ' ≠ residual3SelfSigma k hf hg →
+          ∃ E : ℕ, weierstrassLinearlyEquivalent E (r • weierstrassSigmaD) ∧
+            σ' ⊆ weierstrassSigmaSupp k hf hg E) := by
+  classical
+  let x₁ := residual3NonSigmaPt k hf hg
+  let σ' : Set ↥(weierstrassCY3 k hf hg) := residual3SelfSigma k hf hg ∪ {x₁}
+  let π' : ↥(weierstrassCY3 k hf hg) → Option ↥(ProjectiveSpace k (Fin 3)) :=
+    fun x => if x = x₁ then none else some (residual3SelfPi k hf hg x)
+  have hne_sig : ∀ x ∈ residual3SelfSigma k hf hg, x ≠ x₁ := fun x hx h =>
+    residual3NonSigmaPt_not_mem_sigma k hf hg (by rwa [h] at hx)
+  refine ⟨π', σ', ?_, ?_, ?_⟩
+  · intro b' hnt
+    cases b' with
+    | none =>
+      rcases hnt with ⟨a, ⟨x, hx, rfl⟩, b, ⟨y, hy, rfl⟩, hab⟩
+      have hx1 : x = x₁ := by
+        change π' x = none at hx; dsimp only [π'] at hx
+        split_ifs at hx with h; exact h
+      have hy1 : y = x₁ := by
+        change π' y = none at hy; dsimp only [π'] at hy
+        split_ifs at hy with h; exact h
+      exact absurd (by rw [hx1, hy1]) hab
+    | some p =>
+      rcases hnt with ⟨a, ⟨x, hx, rfl⟩, b, ⟨y, hy, rfl⟩, hab⟩
+      have hxp : residual3SelfPi k hf hg x = p := by
+        change π' x = some p at hx; dsimp only [π'] at hx
+        split_ifs at hx with h; exact Option.some.inj hx
+      have hyp : residual3SelfPi k hf hg y = p := by
+        change π' y = some p at hy; dsimp only [π'] at hy
+        split_ifs at hy with h; exact Option.some.inj hy
+      exact absurd (hxp.trans hyp.symm) hab
+  · constructor
+    · apply Set.eq_univ_iff_forall.mpr
+      intro b'
+      cases b' with
+      | none => exact ⟨x₁, Or.inr rfl, if_pos rfl⟩
+      | some p =>
+        refine ⟨(weierstrassSigmaP2 k 3 hf hg).base p, Or.inl ⟨p, rfl⟩, ?_⟩
+        rw [show π' _ = some _ from if_neg (hne_sig _ ⟨p, rfl⟩)]
+        congr 1
+        change (weierstrassSigmaP2 k 3 hf hg ≫ weierstrassPiP2 k 3 hf hg).base p = p
+        rw [weierstrassSigmaP2_comp_piP2]; rfl
+    · intro x hx y hy hxy
+      rcases hx with hx | rfl <;> rcases hy with hy | rfl
+      · dsimp only [π'] at hxy
+        rw [if_neg (hne_sig x hx), if_neg (hne_sig y hy)] at hxy
+        exact (weierstrass_hsecP2 k 3 hf hg).2 hx hy (Option.some.inj hxy)
+      · dsimp only [π'] at hxy
+        rw [if_neg (hne_sig x hx), if_pos rfl] at hxy
+        exact absurd hxy (by simp)
+      · dsimp only [π'] at hxy
+        rw [if_pos rfl, if_neg (hne_sig y hy)] at hxy
+        exact absurd hxy (by simp)
+      · rfl
+  · intro hsec2
+    have hne : σ' ≠ residual3SelfSigma k hf hg := fun h =>
+      residual3NonSigmaPt_not_mem_sigma k hf hg (by
+        have hmem : x₁ ∈ σ' := Or.inr rfl
+        rwa [h] at hmem)
+    obtain ⟨E, hE, hsub⟩ := hsec2 1 le_rfl hne
+    have hE1 : E = 1 := by
+      simpa [weierstrassLinearlyEquivalent, weierstrassSigmaD] using hE
+    subst hE1
+    have hx1_in : x₁ ∈ weierstrassSigmaSupp k hf hg 1 := hsub (Or.inr rfl)
+    simp only [weierstrassSigmaSupp, ite_eq_right (show (1 : ℕ) ≠ 0 by decide)] at hx1_in
+    exact residual3NonSigmaPt_not_mem_sigma k hf hg hx1_in
 
 end BirkarProblem6.StringTheory.WeierstrassScheme
 
