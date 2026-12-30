@@ -696,9 +696,8 @@ theorem weightedOrd_Δ_D2 (a b c d : ℕ) :
     weightedOrd ![a, b, c, d] (baseLift (weierstrassDiscriminant fD2Base gD2Base)) =
       ((7 * min c d : ℕ) : ℕ∞) := by
   have hc3 : ((X 0 + X 1) ^ 2 - 3 * (X 0 + X 1) + 3 : MvPolynomial (Fin 2) ℚ).constantCoeff ≠ 0 := by
-    have h3 : ((3 : MvPolynomial (Fin 2) ℚ)).constantCoeff = 3 := by
-      rw [show (3 : MvPolynomial (Fin 2) ℚ) = C (3 : ℚ) from (map_ofNat C 3).symm]
-      exact MvPolynomial.constantCoeff_C (3 : ℚ)
+    have h3 : ((3 : MvPolynomial (Fin 2) ℚ)).constantCoeff = 3 :=
+      map_ofNat MvPolynomial.constantCoeff 3
     have h : ((X 0 + X 1) ^ 2 - 3 * (X 0 + X 1) + 3 : MvPolynomial (Fin 2) ℚ).constantCoeff = 3 := by
       simp [MvPolynomial.constantCoeff_X, h3]
     rw [h]
@@ -939,20 +938,17 @@ private theorem weightedOrd_disc_slack (m c : ℕ) (hc : 0 < c) (hm : 2 ≤ m) :
       (((3 * m) * c : ℕ) : ℕ∞) := by
     rw [hCeq, weightedOrd_mul_eq, weightedOrd_numeral (n := 4) (by norm_num), zero_add,
       weightedOrd_pow_eq, hXc, nsmul_natCast_eq (3 * m) c]
-  have hΔ : weierstrassDiscriminant (slackF m) slackG =
-      (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2)
-        + 4 * (X 0 ^ m) ^ 3 := by
+  have hΔ : (weierstrassDiscriminant (slackF m) slackG : MvPolynomial (Fin 2) ℚ) =
+      (108 * X 0 ^ 4 * X 0 ^ m + (-(36 * X 0 ^ 2 * (X 0 ^ m) ^ 2))) + 4 * (X 0 ^ m) ^ 3 := by
     rw [weierstrassDiscriminant, slackF, slackG]
     ring
   rw [hΔ]
-  have hadd := weightedOrd_add_ge ![c, 0]
-    (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2 : MvPolynomial (Fin 2) ℚ)
-    (4 * (X 0 ^ m) ^ 3 : MvPolynomial (Fin 2) ℚ)
-  have hsub := weightedOrd_sub_ge ![c, 0]
-    (108 * X 0 ^ 4 * X 0 ^ m : MvPolynomial (Fin 2) ℚ)
-    (36 * X 0 ^ 2 * (X 0 ^ m) ^ 2 : MvPolynomial (Fin 2) ℚ)
-  rw [hA, hB] at hsub
-  rw [hC] at hadd
+  have ha := weightedOrd_add_ge (R := ℚ) ![c, 0]
+    (108 * X 0 ^ 4 * X 0 ^ m + (-(36 * X 0 ^ 2 * (X 0 ^ m) ^ 2))) (4 * (X 0 ^ m) ^ 3)
+  have hb := weightedOrd_add_ge (R := ℚ) ![c, 0]
+    (108 * X 0 ^ 4 * X 0 ^ m) (-(36 * X 0 ^ 2 * (X 0 ^ m) ^ 2))
+  rw [hC] at ha
+  rw [hA, weightedOrd_neg, hB] at hb
   have hl1 : (((4 + m) * c : ℕ) : ℕ∞) ≤ (((2 + 2 * m) * c : ℕ) : ℕ∞) := by
     refine ENat.natCast_le_natCast.mpr ?_
     rw [Nat.mul_comm (4 + m) c, Nat.mul_comm (2 + 2 * m) c]
@@ -961,12 +957,10 @@ private theorem weightedOrd_disc_slack (m c : ℕ) (hc : 0 < c) (hm : 2 ≤ m) :
     refine ENat.natCast_le_natCast.mpr ?_
     rw [Nat.mul_comm (4 + m) c, Nat.mul_comm (3 * m) c]
     exact mul_le_mul_right (by omega) c
-  have hAB : min (((4 + m) * c : ℕ) : ℕ∞) (((2 + 2 * m) * c : ℕ) : ℕ∞) ≤
-      weightedOrd ![c, 0] (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2) := hsub
   have hX : (((4 + m) * c : ℕ) : ℕ∞) ≤
-      weightedOrd ![c, 0] (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2) :=
-    le_trans (le_min le_rfl hl1) hAB
-  exact le_trans (le_min hX hl2) hadd
+      weightedOrd ![c, 0] (108 * X 0 ^ 4 * X 0 ^ m + (-(36 * X 0 ^ 2 * (X 0 ^ m) ^ 2))) :=
+    le_trans (le_min le_rfl hl1) hb
+  exact le_trans (le_min hX hl2) ha
 
 /-- **No uniform lower bound in the cancellation regime.**  For every `K` there is a pair
 `(f, g) = (−3 s² + s^m, 2 s³)` with `m ≥ 3` such that: at the base weight `(2, 0)` the
@@ -984,8 +978,8 @@ theorem fNeZero_cancellation_ratio_unbounded (K : ℕ) :
   refine ⟨K + 3, by omega, by omega, ?_, ?_, ?_⟩
   · rw [weightedOrd_slackF (K + 3) 2 (by norm_num) (by omega), weightedOrd_slackG 2,
       nsmul_natCast_eq 3 (2 * 2), nsmul_natCast_eq 2 (3 * 2)]
-    exact ENat.natCast_inj.mpr (by norm_num)
   · rw [weightedOrd_P_slack (K + 3) (by omega), ENat.toNat_natCast]
+    norm_num
   · rw [weightedOrd_baseLift]
     have h : ((8 + 2 * (K + 3) : ℕ) : ℕ∞) = (((4 + (K + 3)) * 2 : ℕ) : ℕ∞) := by
       congr 1

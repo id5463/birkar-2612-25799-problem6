@@ -528,6 +528,36 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.codimTwo_klt_control_of_lctInput
 #print axioms BirkarProblem6.StringTheory.codimTwo_no_uniform_lct_lower_bound
 
+-- StringTheory.Cy3Lct3444Scheme (scheme-level lift of the 1/3444 weighted-blow-up certificate:
+-- the w-weighted monomial filtration I_w(N) of Q[x,y,v,t] coincides with the weighted-order
+-- filtration, and the blow-up of the weighted centre ideal sheaf on A^4_Q is a proper
+-- scheme-level blow-up satisfying IsBlowup)
+#print axioms BirkarProblem6.StringTheory.wMonomials
+#print axioms BirkarProblem6.StringTheory.wIdeal
+#print axioms BirkarProblem6.StringTheory.wIdeal_antitone
+#print axioms BirkarProblem6.StringTheory.monomial_mem_wIdeal
+#print axioms BirkarProblem6.StringTheory.le_weightedOrd_of_mem_wIdeal
+#print axioms BirkarProblem6.StringTheory.mem_wIdeal_iff_support
+#print axioms BirkarProblem6.StringTheory.mem_wIdeal_iff
+#print axioms BirkarProblem6.StringTheory.wIdeal_zero
+#print axioms BirkarProblem6.StringTheory.one_not_mem_wIdeal
+#print axioms BirkarProblem6.StringTheory.wIdeal_ne_top
+#print axioms BirkarProblem6.StringTheory.mem_wIdeal_of_weightedOrd_eq
+#print axioms BirkarProblem6.StringTheory.not_mem_wIdeal_of_weightedOrd_eq
+#print axioms BirkarProblem6.StringTheory.cy3_v7_t41_wIdeal_boundary
+#print axioms BirkarProblem6.StringTheory.coordRing
+#print axioms BirkarProblem6.StringTheory.ambientAffine4
+#print axioms BirkarProblem6.StringTheory.weightedCentre
+#print axioms BirkarProblem6.StringTheory.weightedCentre_ideal_top
+#print axioms BirkarProblem6.StringTheory.weightedBlowup
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj_isBlowup
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj_isProper
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj_unique
+#print axioms BirkarProblem6.StringTheory.exists_weightedBlowup_isProper
+#print axioms BirkarProblem6.StringTheory.weightedChartAlgHom_mem_span_pow
+#print axioms BirkarProblem6.StringTheory.cy3_v7_t41_scheme_certificate
+
 -- UsageB.OpenAISync2026
 #print axioms BirkarProblem6.UsageB.OpenAISync2026.ellipticCY_volume_recursion
 #print axioms BirkarProblem6.UsageB.OpenAISync2026.k3_Dc_intersections
@@ -3019,6 +3049,21 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.ratFuncDiscDerivation
 #print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_ratFunc
 #print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_ratFunc
+-- StringTheory.ScalarDiscConverseLangNeronFull (general C(B) input: every function field of a
+-- curve over an algebraically closed char-0 field carries a DiscDerivation; d/dt on k<t>, the
+-- finite-extension step made public, unconditional section-9 boundary and rigidity over C(B))
+#print axioms BirkarProblem6.StringTheory.adjoinDeriv
+#print axioms BirkarProblem6.StringTheory.adjoinDeriv_eq_zero_iff
+#print axioms BirkarProblem6.StringTheory.derivation_extension_of_finite
+#print axioms BirkarProblem6.StringTheory.CBFunctionField
+#print axioms BirkarProblem6.StringTheory.exists_derivation_ker_eq_of_isFunctionField
+#print axioms BirkarProblem6.StringTheory.nonempty_discDerivation_of_isFunctionField
+#print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_of_isFunctionField
+#print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_of_cBFunctionField
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_of_cBFunctionField
+#print axioms BirkarProblem6.StringTheory.mvDeriv_eq_zero_of_not_sixth_power_cBFunctionField
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_complexFunctionField
+#print axioms BirkarProblem6.StringTheory.cBFunctionField_ratFunc
 
 -- StringTheory.WeierstrassModuliAndHigherDim (ROI #5 / Tier 4)
 #print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.wDisc_scale
@@ -3304,6 +3349,118 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_twelve_dvd
 #print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassRiemannRochEuler_eq
 #print axioms BirkarProblem6.StringTheory.WallCY3Intersection.isWallCalabiYauIntersection_weierstrass
+-- Rules.WeierstrassKodairaStrata (B2 Part B: A3 char-free Kodaira-type strata on P^m_R for the
+-- types beyond I_0 u I_1 -- depth loci, seven short-form type strata, collapse of closed envelopes,
+-- Uslc chain I_0 u I_1 < Uslc < minOpens46)
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjSet
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjSet_eq_union
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_eq_inter
+#print axioms BirkarProblem6.Rules.KodairaStrata.isClosed_depthProjLocus
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed
+#print axioms BirkarProblem6.Rules.KodairaStrata.isClosed_depthBaseClosed
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_isOpen
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_eq_compl
+#print axioms BirkarProblem6.Rules.KodairaStrata.a3DepthBaseOpens
+#print axioms BirkarProblem6.Rules.KodairaStrata.a3DepthBaseOpens_opens
+#print axioms BirkarProblem6.Rules.KodairaStrata.a3DepthBaseOpens_baseSet
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjSet_mono
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_anti
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed_anti
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_mono
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_subset_F
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_subset_G
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_comap_subset
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed_image_subset
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_preimage_le
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_preimage_eq
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_baseChange_closed
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjSet_four_six_eq_nonMinimalProjSet46
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_four_six_eq_nonMinimalProjLocus46
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed_four_six_eq_nonMinimalBaseSet46
+#print axioms BirkarProblem6.Rules.KodairaStrata.minOpens46_eq_depthBaseOpens
+#print axioms BirkarProblem6.Rules.KodairaStrata.shortDelta
+#print axioms BirkarProblem6.Rules.KodairaStrata.shortDelta_isHomogeneous
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaWorseI0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.isClosed_kodairaWorseI0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.subset_kodairaWorseI0star_delta
+#print axioms BirkarProblem6.Rules.KodairaStrata.subset_kodairaWorseI0star_three_four
+#print axioms BirkarProblem6.Rules.KodairaStrata.subset_kodairaWorseI0star_three_five
+#print axioms BirkarProblem6.Rules.KodairaStrata.subset_kodairaWorseI0star_four_five
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaII
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaIII
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaIV
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaI0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaIVstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaIIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_diff_closed
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaII
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaIII
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaIV
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaI0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaIVstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaIIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.isLocallyClosed_kodairaIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_of_cut_G
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_of_cut_F
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaII_III
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaII_IV
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaII_I0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaII_IVstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaII_IIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaII_IIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIII_IV
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIII_I0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIII_IVstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIII_IIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIII_IIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIV_I0star
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIV_IVstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIV_IIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIV_IIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaI0star_IVstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaI0star_IIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaI0star_IIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIVstar_IIIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIVstar_IIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.disjoint_kodairaIIIstar_IIstar
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodaira_exhaustion
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodaira_shallow_union_eq_diff
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodaira_residual_subset
+#print axioms BirkarProblem6.Rules.KodairaStrata.uslc
+#print axioms BirkarProblem6.Rules.KodairaStrata.uslc_isOpen
+#print axioms BirkarProblem6.Rules.KodairaStrata.uslc_le_minOpens46
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_one_one_le_uslc
+#print axioms BirkarProblem6.Rules.KodairaStrata.uslc_baseChange_closed
+#print axioms BirkarProblem6.Rules.KodairaStrata.uslc_preimage_eq
+#print axioms BirkarProblem6.Rules.KodairaStrata.kodairaBadPair
+#print axioms BirkarProblem6.Rules.KodairaStrata.iUnion_depthBaseClosed_eq_one_one
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed_iUnion_bad_eq
+#print axioms BirkarProblem6.Rules.KodairaStrata.iInter_compl_depthBaseClosed_eq
+#print axioms BirkarProblem6.Rules.KodairaStrata.multProjLocus_eq_empty_of_one_mem
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_eq_empty_of_one_mem_F
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_eq_empty_of_one_mem_G
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed_eq_empty_of_depthProjLocus_eq_empty
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_eq_top_of_eq_empty
+#print axioms BirkarProblem6.Rules.KodairaStrata.p1Origin_mem_multProjLocus_of_dvd
+#print axioms BirkarProblem6.Rules.KodairaStrata.shallowF
+#print axioms BirkarProblem6.Rules.KodairaStrata.shallowG
+#print axioms BirkarProblem6.Rules.KodairaStrata.shallowF_isHomogeneous
+#print axioms BirkarProblem6.Rules.KodairaStrata.shallowG_isHomogeneous
+#print axioms BirkarProblem6.Rules.KodairaStrata.one_mem_multProjSet_shallowF
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthProjLocus_shallow_two_three_eq_empty
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseOpens_one_one_lt_uslc
+#print axioms BirkarProblem6.Rules.KodairaStrata.witnessF
+#print axioms BirkarProblem6.Rules.KodairaStrata.witnessG
+#print axioms BirkarProblem6.Rules.KodairaStrata.witnessF_isHomogeneous
+#print axioms BirkarProblem6.Rules.KodairaStrata.witnessG_isHomogeneous
+#print axioms BirkarProblem6.Rules.KodairaStrata.witnessG_coeff
+#print axioms BirkarProblem6.Rules.KodairaStrata.one_mem_multProjSet_witnessG
+#print axioms BirkarProblem6.Rules.KodairaStrata.depthBaseClosed_witness_eq_empty
+#print axioms BirkarProblem6.Rules.KodairaStrata.p1Origin_mem_depthProjLocus_witness
+#print axioms BirkarProblem6.Rules.KodairaStrata.uslc_lt_minOpens46
 
 -- StringTheory.Cy3LctFNeZeroCancellation: the f ≠ 0 cancellation case (M_B ≠ 0) — the
 -- initial-form decomposition of Δ = 4 f³ + 27 g², the non-cancellation / cancellation criteria,
