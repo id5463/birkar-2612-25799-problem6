@@ -266,8 +266,8 @@ private lemma int_mul_succ_nonneg (z : ℤ) : 0 ≤ z * (z + 1) := by
   rcases le_total 0 z with h | h
   · exact mul_nonneg h (by omega)
   · rcases eq_or_lt_of_le h with h0 | hneg
-    · rw [← h0]
-      simp
+    · rw [h0]
+      norm_num
     · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
 
 /-- For integers, `|∑ b_i| ≤ ∑ b_i * b_i` (because `|z| ≤ z * z` for `z : ℤ`). -/
@@ -611,9 +611,12 @@ theorem card_pointedSlice {r k : ℕ} {d ε : ℤ} (hε : ε = -1 ∨ ε = 1) :
       intro s j hj x
       constructor
       · intro hz hxs
-        have hxj : x ≠ j := fun h => hxs (h ▸ hj)
-        rw [if_pos hxs, if_neg hxj] at hz
-        rcases hε with h1 | h1 <;> (rw [h1] at hz; omega)
+        by_cases hxj : x = j
+        · subst hxj
+          rw [if_pos hj, if_pos rfl] at hz
+          rcases hε with h1 | h1 <;> (rw [h1] at hz; omega)
+        · rw [if_pos hxs, if_neg hxj] at hz
+          rcases hε with h1 | h1 <;> (rw [h1] at hz; omega)
       · intro hxs
         have hxj : x ≠ j := fun h => hxs (h ▸ hj)
         rw [if_neg hxs, if_neg hxj]
@@ -1068,14 +1071,14 @@ private lemma exists_erase_eq_two_of_sum_eq_two {r : ℕ} {b : Fin r → ℤ}
     have hj0 : 0 ≤ b j * (b j + 1) := hnonneg j
     have hb0 : b j ≠ 0 := fun h => hjne (by simp [h])
     have hb1 : b j ≠ -1 := fun h => hjne (by simp [h])
-    rcases le_total 1 (b j) with h | h
-    · have h1 : 0 ≤ b j - 1 := by omega
-      have h2 : 0 ≤ b j + 2 := by omega
-      nlinarith [mul_nonneg h1 h2]
+    by_cases h : 1 ≤ b j
+    · have h1' : 0 ≤ b j - 1 := by omega
+      have h2' : 0 ≤ b j + 2 := by omega
+      nlinarith [mul_nonneg h1' h2']
     · have hle : b j ≤ -2 := by omega
-      have h1 : 0 ≤ -(b j - 1) := by omega
-      have h2 : 0 ≤ -(b j + 2) := by omega
-      nlinarith [mul_nonneg h1 h2]
+      have h1' : 0 ≤ -(b j - 1) := by omega
+      have h2' : 0 ≤ -(b j + 2) := by omega
+      nlinarith [mul_nonneg h1' h2']
   have hjeq2 : b j * (b j + 1) = 2 := by omega
   have hrest0 : ∑ i ∈ Finset.univ.erase j, b i * (b i + 1) = 0 := by omega
   have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => hnonneg i).mp hrest0
@@ -1285,12 +1288,13 @@ private lemma mem_pointedSlice_of_sum {r k : ℕ} (hr : r ≤ k + 2) {d ε : ℤ
     rw [mem_pointedSlice_iff]
     refine ⟨s, j, hcard, hjs, ?_⟩
     refine Prod.ext rfl (funext fun i => ?_)
+    dsimp only
     have hi : -ε * a i = (if i ∈ s then (-1 : ℤ) else 0) + if i = j then (-1 : ℤ) else 0 := by
       simpa [b] using hb_eq i
     have hmul : a i = -ε * ((if i ∈ s then (-1 : ℤ) else 0) + if i = j then (-1 : ℤ) else 0) := by
       rw [← hi]
-      calc -ε * (-ε * a i) = (ε * ε) * a i := by ring
-        _ = a i := by rw [hεsq, one_mul]
+      calc a i = (ε * ε) * a i := by rw [hεsq, one_mul]
+        _ = -ε * (-ε * a i) := by ring
     rw [hmul]
     split_ifs <;> ring
 
