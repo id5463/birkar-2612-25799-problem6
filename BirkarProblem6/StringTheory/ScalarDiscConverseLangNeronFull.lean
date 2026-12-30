@@ -104,8 +104,9 @@ noncomputable def adjoinDeriv (k : Type*) [Field k] {L : Type*} [Field L] [Algeb
       rw [map_mul, Derivation.leibniz]
       simp only [map_add, map_mul, smul_eq_mul, AlgEquiv.apply_symm_apply] }
 
-/-- The kernel of `adjoinDeriv` is exactly `k`: `D x = 0` iff `x` is the image of a constant. -/
-theorem adjoinDeriv_eq_zero_iff {k L : Type*} [Field k] [Field L] [Algebra k L]
+/-- The kernel of `adjoinDeriv` is exactly `k` (in characteristic `0`): `D x = 0` iff `x` is the
+image of a constant. -/
+theorem adjoinDeriv_eq_zero_iff {k L : Type*} [Field k] [CharZero k] [Field L] [Algebra k L]
     (t : L) (ht : Transcendental k t) (x : IntermediateField.adjoin k {t}) :
     adjoinDeriv k t ht x = 0 ↔
       ∃ c : k, algebraMap k (IntermediateField.adjoin k {t}) c = x := by
