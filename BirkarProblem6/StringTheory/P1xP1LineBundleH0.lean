@@ -1728,16 +1728,16 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
       rw [← h0, ← h1]
       ring
     have hmatch := (p1x1Oab_matching_iff k a b f).mpr hmatch0
-    refine ⟨fun p => sectionRestrict (S.toGlueData hc).glued
-      (inf_le_right : ⊤ ⊓ affineGlueCover S hc p ≤ affineGlueCover S hc p)
+    refine ⟨fun p => sectionRestrict (p1x1Base k)
+      (inf_le_right : ⊤ ⊓ p1x1Cover k p ≤ p1x1Cover k p)
       ((affineGlueChartAppIso S hc p).inv.hom (f p)), ?_⟩
     intro V _ p q hp hq
     have hpair :
-        sectionRestrict (S.toGlueData hc).glued inf_le_left
+        sectionRestrict (p1x1Base k) (inf_le_left : p1x1Cover k p ⊓ p1x1Cover k q ≤ p1x1Cover k p)
           ((affineGlueChartAppIso S hc p).inv.hom (f p)) =
         (c.transition p q :
-            Γ((S.toGlueData hc).glued, affineGlueCover S hc p ⊓ affineGlueCover S hc q)) *
-          sectionRestrict (S.toGlueData hc).glued inf_le_right
+            Γ(p1x1Base k, p1x1Cover k p ⊓ p1x1Cover k q)) *
+          sectionRestrict (p1x1Base k) (inf_le_right : p1x1Cover k p ⊓ p1x1Cover k q ≤ p1x1Cover k q)
             ((affineGlueChartAppIso S hc q).inv.hom (f q)) := by
       apply (affineGlueOverlapAppIso S hc p q).commRingCatIsoToRingEquiv.injective
       change (affineGlueOverlapAppIso S hc p q).hom.hom _ =
@@ -1760,17 +1760,11 @@ private def p1x1OabSectionsEquivBounded (k : Type) [Field k] (a b : ℕ) :
               (p1x1OabUnitZ k p q a b : _)) = (p1x1OabUnitZ k p q a b : _) from
           Iso.inv_hom_id_apply (affineGlueOverlapAppIso S hc p q) _]
       exact hmatch p q
-    have hV := congrArg (sectionRestrict (S.toGlueData hc).glued (le_inf hp hq)) hpair
+    have hV := congrArg (sectionRestrict (p1x1Base k) (le_inf hp hq)) hpair
     simp only [map_mul, UnitCocycle.transitionOn,
-      Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe] at hV ⊢
-    dsimp only [S, hc, p1x1Base, p1x1Glue] at hV ⊢
-    convert hV
-    all_goals
-      first
-      | rfl
-      | exact Subsingleton.elim _ _
-      | (congr 1; exact Subsingleton.elim _ _)
-      | (apply heq_of_eq; first | rfl | exact Subsingleton.elim _ _ | (congr 1; exact Subsingleton.elim _ _))
+      Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe,
+      sectionRestrict_comp] at hV ⊢
+    exact hV
   have huniq : ∀ (s t : c.Sections ⊤), chartFun s ![0, 0] = chartFun t ![0, 0] → s = t := by
     intro s t h0
     apply Subtype.ext
