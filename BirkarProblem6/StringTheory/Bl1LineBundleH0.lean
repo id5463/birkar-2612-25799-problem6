@@ -904,14 +904,16 @@ private def blLmSectionsEquivChart0 (k : Type) [Field k] (m : ℕ) :
             blPhi k i j (algebraMap (MvPolynomial (Fin 2) k)
               (Localization.Away (blElem k j i)) (f j)) :=
       (blLm_matching_iff k (m : ℤ) f).mpr hf0_match
-    ⟨fun i => sectionRestrict (S.toGlueData hc).glued
-        (inf_le_right : ⊤ ⊓ affineGlueCover S hc i ≤ affineGlueCover S hc i)
+    ⟨fun i => sectionRestrict (bl1Scheme k)
+        (inf_le_right : ⊤ ⊓ blCover k i ≤ blCover k i)
         ((affineGlueChartAppIso S hc i).inv.hom (f i)),
      fun V _ i j hi hj => by
-       have hpair : sectionRestrict (S.toGlueData hc).glued inf_le_left
-           ((affineGlueChartAppIso S hc i).inv.hom (f i)) =
-           (c.transition i j : Γ((S.toGlueData hc).glued, blCover k i ⊓ blCover k j)) *
-             sectionRestrict (S.toGlueData hc).glued inf_le_right
+       have hpair : sectionRestrict (bl1Scheme k)
+             (inf_le_left : blCover k i ⊓ blCover k j ≤ blCover k i)
+             ((affineGlueChartAppIso S hc i).inv.hom (f i)) =
+           (c.transition i j : Γ(bl1Scheme k, blCover k i ⊓ blCover k j)) *
+             sectionRestrict (bl1Scheme k)
+               (inf_le_right : blCover k i ⊓ blCover k j ≤ blCover k j)
                ((affineGlueChartAppIso S hc j).inv.hom (f j)) := by
          apply (affineGlueOverlapAppIso S hc i j).commRingCatIsoToRingEquiv.injective
          change (affineGlueOverlapAppIso S hc i j).hom.hom _ =
@@ -929,10 +931,10 @@ private def blLmSectionsEquivChart0 (k : Type) [Field k] (m : ℕ) :
              (blLmUnit k i j (m : ℤ) : Localization.Away (blElem k i j)) from
            Iso.inv_hom_id_apply _ _]
          exact hmatch i j
-       have hV := congrArg (sectionRestrict (S.toGlueData hc).glued (le_inf hi hj)) hpair
+       have hV := congrArg (sectionRestrict (bl1Scheme k) (le_inf hi hj)) hpair
        simp only [map_mul, UnitCocycle.transitionOn,
-         Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe] at hV ⊢
-       dsimp only [S, hc, bl1Scheme, blGlue] at hV ⊢
+         Units.coe_map, MonoidHom.coe_coe, RingHom.toMonoidHom_eq_coe,
+         sectionRestrict_comp] at hV ⊢
        exact hV⟩
   have hid : ∀ i : Fin 4,
       (S.toGlueData hc).glued.presheaf.map (homOfLE (le_refl (affineGlueCover S hc i))).op = 𝟙 _ :=

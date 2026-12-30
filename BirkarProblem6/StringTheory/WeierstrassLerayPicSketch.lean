@@ -202,6 +202,7 @@ theorem weierstrass_euler_check_d1_d2 (k : Type) [Field k] :
     weierstrassCY3EulerChi k 1 0 = 1 ∧ weierstrassCY3EulerChi k 2 0 = 11 := by
   have h1 := weierstrassCY3EulerChiNonneg_eq_poly k 1 0
   have h2 := weierstrassCY3EulerChiNonneg_eq_poly k 2 0
+  norm_num at h1 h2
   constructor
   · unfold weierstrassCY3EulerChi; simp only [show (0 : ℤ) ≤ 1 by decide, ↓reduceIte]
     change weierstrassCY3EulerChiNonneg k 1 0 = 1; linarith

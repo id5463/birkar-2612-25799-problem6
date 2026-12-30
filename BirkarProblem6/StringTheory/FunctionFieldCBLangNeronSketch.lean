@@ -99,7 +99,7 @@ theorem polyCoeffDeriv_monomial (d : Derivation k L L) (n : ℕ) (a : L) :
   ext m
   by_cases h : m = n
   · subst h; simp
-  · simp [Polynomial.coeff_monomial, h]
+  · simp [Polynomial.coeff_monomial, Ne.symm h]
 
 theorem polyCoeffDeriv_eq_zero_iff (d : Derivation k L L) (Q : Polynomial L) :
     polyCoeffDeriv d Q = 0 ↔ ∀ n : ℕ, d (Q.coeff n) = 0 := by
@@ -181,14 +181,11 @@ theorem mem_base_of_deriv_eq_zero [IsAlgClosed k]
     rw [hQ_aeval, map_zero, hDx, mul_zero, add_zero] at h
     exact h.symm
   have hQd_zero : polyCoeffDeriv d Q = 0 := by
-    rcases polyCoeffDeriv_monic_degree_lt d hQ_monic with hz | hlt
+    by_cases hz : polyCoeffDeriv d Q = 0
     · exact hz
-    · exfalso
-      have hne : polyCoeffDeriv d Q ≠ 0 := by
-        intro hz
-        rw [hz, Polynomial.degree_zero] at hlt
-        exact not_lt_of_ge bot_le hlt
-      exact not_le_of_gt hlt (minpoly.degree_le_of_ne_zero L x hne hderiv)
+    · rcases polyCoeffDeriv_monic_degree_lt d hQ_monic with hz' | hlt
+      · exact (hz hz').elim
+      · exact (not_le_of_gt hlt (minpoly.degree_le_of_ne_zero L x hz hderiv)).elim
   have hcoeff_k : ∀ n : ℕ, ∃ c : k, algebraMap k L c = Q.coeff n := fun n =>
     hker_d (Q.coeff n) ((polyCoeffDeriv_eq_zero_iff d Q).mp hQd_zero n)
   choose cfun hcfun using hcoeff_k
@@ -241,14 +238,11 @@ theorem mem_base_of_forall_deriv_eq_zero [IsAlgClosed k] {ι : Type*}
       rw [hQ_aeval, map_zero, hDx i, mul_zero, add_zero] at h
       exact h.symm
     have hQd_zero : polyCoeffDeriv (d i) Q = 0 := by
-      rcases polyCoeffDeriv_monic_degree_lt (d i) hQ_monic with hz | hlt
+      by_cases hz : polyCoeffDeriv (d i) Q = 0
       · exact hz
-      · exfalso
-        have hne : polyCoeffDeriv (d i) Q ≠ 0 := by
-          intro hz
-          rw [hz, Polynomial.degree_zero] at hlt
-          exact not_lt_of_ge bot_le hlt
-        exact not_le_of_gt hlt (minpoly.degree_le_of_ne_zero L x hne hderiv)
+      · rcases polyCoeffDeriv_monic_degree_lt (d i) hQ_monic with hz' | hlt
+        · exact (hz hz').elim
+        · exact (not_le_of_gt hlt (minpoly.degree_le_of_ne_zero L x hz hderiv)).elim
     exact (polyCoeffDeriv_eq_zero_iff (d i) Q).mp hQd_zero n
   have hcoeff_k : ∀ n : ℕ, ∃ c : k, algebraMap k L c = Q.coeff n :=
     fun n => hker_d (Q.coeff n) (fun i => hcoeff_zero i n)

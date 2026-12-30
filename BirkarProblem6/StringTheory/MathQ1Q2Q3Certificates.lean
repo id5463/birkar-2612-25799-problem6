@@ -345,11 +345,11 @@ theorem int_poly_resultant_ne_zero_of_mod_p (f h : Polynomial ℤ) (p : ℕ)
     apply hres_mod
     have hm := Polynomial.resultant_map_map (φ := Int.castRingHom (ZMod p))
       (f := f) (g := h) (m := f.natDegree) (n := h.natDegree)
-    rw [← hm, h0, map_zero]
+    rw [hm, h0, map_zero]
   refine ⟨hZ, ?_⟩
   have hmC := Polynomial.resultant_map_map (φ := Int.castRingHom ℂ)
     (f := f) (g := h) (m := f.natDegree) (n := h.natDegree)
-  rw [← hmC]
+  rw [hmC]
   exact Int.cast_ne_zero.mpr hZ
 
 /-- Certificate bundle for the global smoothness and exact `lct = 1/3444` of `X_{3444}`
@@ -418,7 +418,7 @@ theorem mathQ3_regime1_delPezzo_forced_kB_zero {b sigF kBF : ℤ}
     (hA : sigF + b * kBF = 1) :
     kBF = 0 ∧ sigF = 1 := by
   have hkB0 : kBF = 0 := by nlinarith
-  exact ⟨hkB0, by linarith⟩
+  exact ⟨hkB0, by rw [hkB0, mul_zero, add_zero] at hA; exact hA⟩
 
 /-- **Regime 1b (`ℙ²`, `b ≥ 2`, small vertical perturbation `A_ε = σ + b k_B - ∑ ε_i E_i`):**
 if `D̃_nef - ∑ ε_i E_i` stays nef (so `sigF + kBF - pert ≥ 0`) and `3 ∣ kBF` (on `ℙ²`,
@@ -430,7 +430,9 @@ theorem mathQ3_regime1_p2_perturbed_forced_kB_zero {b : ℤ} {sigF kBF pert : �
     kBF = 0 := by
   rcases hkB_div3 with h0 | h3
   · exact h0
-  · exfalso; nlinarith
+  · exfalso
+    have hbQ : (2 : ℚ) ≤ (b : ℚ) := by exact_mod_cast hb
+    nlinarith
 
 /-- **Regime 1c (rank-`2 + r + s` Shioda–Tate forced base fibre uniqueness on `ℙ²`):**
 for any `r, s : ℕ` and `b ≥ 2`, on `ShiodaTateFull r s`, `Dnef · F' ≥ 0`, `H · F' ≥ 0`, and
@@ -461,7 +463,8 @@ theorem mathQ3_regime2a_nontorsion_hA'_fails (k : Type) [Field k] (r s : ℕ)
   have hp : (0 : Fin s → ℤ) = p := by
     have := congrArg (fun x : ShiodaTateFull r s => x.2.2) heq
     simpa only [Prod.snd_add, Prod.smul_snd, smul_zero, add_zero] using this
-  rw [← hp, hzero] at hpos
+  have hQ0 : Q_MW p p = Q_MW 0 p := congrFun (congrArg Q_MW hp.symm) p
+  rw [hQ0, hzero] at hpos
   exact lt_irrefl 0 hpos
 
 /-- **Regime 2a (2-torsion section `σ' = σ_T`, `σ_T ~ σ + k_B` with `σ_T ∩ σ = ∅`):**
