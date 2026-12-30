@@ -1862,9 +1862,7 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
-set_option maxHeartbeats 4000000 in
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
+set_option maxHeartbeats 1600000 in
 /-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
 uniformly over every `CommRing R` (including characteristics `2` and `3`). -/
 theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
@@ -1885,12 +1883,11 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    change (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
-        (homOfLE (inf_le_left : _ ≤ smoothLocusCover W ⟨.affineZero⟩)).op
-        (smoothChartInvariantSection W ⟨.affineZero⟩) =
-      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
-        (homOfLE (inf_le_right : _ ≤ smoothLocusCover W ⟨.affineOne⟩)).op
-        (smoothChartInvariantSection W ⟨.affineOne⟩)
+    simp only [PresheafOfModules.presheaf_map_apply_coe]
+    rw [show Opens.infLELeft (smoothLocusCover W ⟨.affineZero⟩) (smoothLocusCover W ⟨.affineOne⟩) =
+          homOfLE (inf_le_left : smoothLocusCover W ⟨.affineZero⟩ ⊓ smoothLocusCover W ⟨.affineOne⟩ ≤ smoothLocusCover W ⟨.affineZero⟩) from rfl,
+        show Opens.infLERight (smoothLocusCover W ⟨.affineZero⟩) (smoothLocusCover W ⟨.affineOne⟩) =
+          homOfLE (inf_le_right : smoothLocusCover W ⟨.affineZero⟩ ⊓ smoothLocusCover W ⟨.affineOne⟩ ≤ smoothLocusCover W ⟨.affineOne⟩) from rfl]
     rw [smoothChart_haff_rel_lhs W inf_le_left]
     rw [smoothChart_haff_rel_eq W inf_le_left inf_le_right]
     exact (smoothChart_haff_rel_rhs W inf_le_right).symm
@@ -1898,31 +1895,54 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    change (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
-        (homOfLE (inf_le_right : _ ≤ smoothLocusCover W ⟨.affineZero⟩)).op
-        (smoothChartInvariantSection W ⟨.affineZero⟩) =
-      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
-        (homOfLE (inf_le_left : _ ≤ smoothLocusCover W ⟨.affineOne⟩)).op
-        (smoothChartInvariantSection W ⟨.affineOne⟩)
+    simp only [PresheafOfModules.presheaf_map_apply_coe]
+    rw [show Opens.infLELeft (smoothLocusCover W ⟨.affineOne⟩) (smoothLocusCover W ⟨.affineZero⟩) =
+          homOfLE (inf_le_left : smoothLocusCover W ⟨.affineOne⟩ ⊓ smoothLocusCover W ⟨.affineZero⟩ ≤ smoothLocusCover W ⟨.affineOne⟩) from rfl,
+        show Opens.infLERight (smoothLocusCover W ⟨.affineOne⟩) (smoothLocusCover W ⟨.affineZero⟩) =
+          homOfLE (inf_le_right : smoothLocusCover W ⟨.affineOne⟩ ⊓ smoothLocusCover W ⟨.affineZero⟩ ≤ smoothLocusCover W ⟨.affineZero⟩) from rfl]
     rw [smoothChart_haff_rel_lhs W inf_le_right]
     rw [smoothChart_haff_rel_eq W inf_le_right inf_le_left]
     exact (smoothChart_haff_rel_rhs W inf_le_left).symm
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact smoothChart_hinf_zero W inf_le_left inf_le_right
+    subst hc1 hc2
+    simp only [PresheafOfModules.presheaf_map_apply_coe]
+    rw [show Opens.infLELeft (smoothLocusCover W ⟨.affineZero⟩) (smoothLocusCover W ⟨.infinity⟩) =
+          homOfLE (inf_le_left : smoothLocusCover W ⟨.affineZero⟩ ⊓ smoothLocusCover W ⟨.infinity⟩ ≤ smoothLocusCover W ⟨.affineZero⟩) from rfl,
+        show Opens.infLERight (smoothLocusCover W ⟨.affineZero⟩) (smoothLocusCover W ⟨.infinity⟩) =
+          homOfLE (inf_le_right : smoothLocusCover W ⟨.affineZero⟩ ⊓ smoothLocusCover W ⟨.infinity⟩ ≤ smoothLocusCover W ⟨.infinity⟩) from rfl]
+    exact smoothChart_hinf_zero W inf_le_left inf_le_right
   | .infinity, .affineZero =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact (smoothChart_hinf_zero W inf_le_right inf_le_left).symm
+    subst hc1 hc2
+    simp only [PresheafOfModules.presheaf_map_apply_coe]
+    rw [show Opens.infLELeft (smoothLocusCover W ⟨.infinity⟩) (smoothLocusCover W ⟨.affineZero⟩) =
+          homOfLE (inf_le_left : smoothLocusCover W ⟨.infinity⟩ ⊓ smoothLocusCover W ⟨.affineZero⟩ ≤ smoothLocusCover W ⟨.infinity⟩) from rfl,
+        show Opens.infLERight (smoothLocusCover W ⟨.infinity⟩) (smoothLocusCover W ⟨.affineZero⟩) =
+          homOfLE (inf_le_right : smoothLocusCover W ⟨.infinity⟩ ⊓ smoothLocusCover W ⟨.affineZero⟩ ≤ smoothLocusCover W ⟨.affineZero⟩) from rfl]
+    exact (smoothChart_hinf_zero W inf_le_right inf_le_left).symm
   | .affineOne, .infinity =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact smoothChart_hinf_one W inf_le_left inf_le_right
+    subst hc1 hc2
+    simp only [PresheafOfModules.presheaf_map_apply_coe]
+    rw [show Opens.infLELeft (smoothLocusCover W ⟨.affineOne⟩) (smoothLocusCover W ⟨.infinity⟩) =
+          homOfLE (inf_le_left : smoothLocusCover W ⟨.affineOne⟩ ⊓ smoothLocusCover W ⟨.infinity⟩ ≤ smoothLocusCover W ⟨.affineOne⟩) from rfl,
+        show Opens.infLERight (smoothLocusCover W ⟨.affineOne⟩) (smoothLocusCover W ⟨.infinity⟩) =
+          homOfLE (inf_le_right : smoothLocusCover W ⟨.affineOne⟩ ⊓ smoothLocusCover W ⟨.infinity⟩ ≤ smoothLocusCover W ⟨.infinity⟩) from rfl]
+    exact smoothChart_hinf_one W inf_le_left inf_le_right
   | .infinity, .affineOne =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact (smoothChart_hinf_one W inf_le_right inf_le_left).symm
+    subst hc1 hc2
+    simp only [PresheafOfModules.presheaf_map_apply_coe]
+    rw [show Opens.infLELeft (smoothLocusCover W ⟨.infinity⟩) (smoothLocusCover W ⟨.affineOne⟩) =
+          homOfLE (inf_le_left : smoothLocusCover W ⟨.infinity⟩ ⊓ smoothLocusCover W ⟨.affineOne⟩ ≤ smoothLocusCover W ⟨.infinity⟩) from rfl,
+        show Opens.infLERight (smoothLocusCover W ⟨.infinity⟩) (smoothLocusCover W ⟨.affineOne⟩) =
+          homOfLE (inf_le_right : smoothLocusCover W ⟨.infinity⟩ ⊓ smoothLocusCover W ⟨.affineOne⟩ ≤ smoothLocusCover W ⟨.affineOne⟩) from rfl]
+    exact (smoothChart_hinf_one W inf_le_right inf_le_left).symm
 
 /-- **Global invariant differential** `ω ∈ Γ(X^sm, Ω_{X^sm / Spec R})`, glued from the three
 smooth charts. -/
