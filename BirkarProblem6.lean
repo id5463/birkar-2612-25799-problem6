@@ -56,6 +56,7 @@ import BirkarProblem6.StringTheory.Cy3SingularLocus
 import BirkarProblem6.StringTheory.Cy3LctSharp
 import BirkarProblem6.StringTheory.Cy3WeightedBlowupLct
 import BirkarProblem6.StringTheory.Cy3LctExhaustive3444
+import BirkarProblem6.StringTheory.Cy3Lct3444Scheme
 import BirkarProblem6.StringTheory.Cy3CodimTwoCollision
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.Cy3LctFNeZeroFamilies
