@@ -1491,6 +1491,7 @@ private lemma smoothChart_haff_rel_lhs (W : WeierstrassCurve R) {V : (smoothLocu
           ((smoothAffSecIso W 0).hom
             (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) = _
   rw [map_neg, PresheafOfModules.map_smul, ← relativeDifferentialDerivation_restrict]
+  rfl
 
 set_option maxHeartbeats 1600000 in
 private lemma smoothChart_haff_rel_rhs (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
@@ -1511,6 +1512,7 @@ private lemma smoothChart_haff_rel_rhs (W : WeierstrassCurve R) {V : (smoothLocu
           ((smoothAffSecIso W 1).hom
             (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W)))) = _
   rw [PresheafOfModules.map_smul, ← relativeDifferentialDerivation_restrict]
+  rfl
 
 set_option maxHeartbeats 1600000 in
 private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
@@ -1552,7 +1554,7 @@ private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocus
     smoothAff_projSec_agree W hV0 hV1 (affY W)
   exact (congrArg (fun z => -(uX • d z)) hy_eq).trans hres
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 20000000 in
 private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
@@ -2626,7 +2628,7 @@ private lemma smoothChart_kaehler_aff1 (W : WeierstrassCurve R) :
 private def smoothInfU (W : WeierstrassCurve R) : infinitySmoothRing W :=
   IsLocalization.Away.invSelf (S := Localization.Away (infinityJacobian W)) (infinityJacobian W)
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 20000000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma smoothChart_kaehler_inf_data (W : WeierstrassCurve R) :
@@ -2675,7 +2677,7 @@ private lemma smoothChart_hsec_inf (W : WeierstrassCurve R) :
           ((smoothInfSecIso W).hom (algebraMap (infinityEquationRing W) S
             (infinityEquationU W))) := rfl
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 20000000 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma smoothChart_kaehler_inf_gen (W : WeierstrassCurve R) :
