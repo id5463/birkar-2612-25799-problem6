@@ -2988,6 +2988,21 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.ratFuncDiscDerivation
 #print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_ratFunc
 #print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_ratFunc
+-- StringTheory.ScalarDiscConverseLangNeronFull (general C(B) input: every function field of a
+-- curve over an algebraically closed char-0 field carries a DiscDerivation; d/dt on k<t>, the
+-- finite-extension step made public, unconditional section-9 boundary and rigidity over C(B))
+#print axioms BirkarProblem6.StringTheory.adjoinDeriv
+#print axioms BirkarProblem6.StringTheory.adjoinDeriv_eq_zero_iff
+#print axioms BirkarProblem6.StringTheory.derivation_extension_of_finite
+#print axioms BirkarProblem6.StringTheory.CBFunctionField
+#print axioms BirkarProblem6.StringTheory.exists_derivation_ker_eq_of_isFunctionField
+#print axioms BirkarProblem6.StringTheory.nonempty_discDerivation_of_isFunctionField
+#print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_of_isFunctionField
+#print axioms BirkarProblem6.StringTheory.cBBaseDerivationInput_of_cBFunctionField
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_of_cBFunctionField
+#print axioms BirkarProblem6.StringTheory.mvDeriv_eq_zero_of_not_sixth_power_cBFunctionField
+#print axioms BirkarProblem6.StringTheory.scalarDiscBoundaryAt_complexFunctionField
+#print axioms BirkarProblem6.StringTheory.cBFunctionField_ratFunc
 
 -- StringTheory.WeierstrassModuliAndHigherDim (ROI #5 / Tier 4)
 #print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.wDisc_scale
