@@ -57,6 +57,12 @@ This repository uses or adapts material from:
   third-party notice below.
   https://github.com/constantterm/gln
 
+* `constantterm/gln` (Apache License 2.0, Levent Alpöge), for the open-locus / locally closed
+  representability material ported in BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+  (`Schemes/Immersions/{ClosedVanishingLocus,LocallyClosedLocus}.lean`); see the dedicated
+  third-party notice below.
+  https://github.com/constantterm/gln
+
 External theorem citations and precise source revisions are recorded in
 BirkarProblem6/ExternalCitations.lean and README.md (detailed historical lookup
 log preserved at git commit 841f34b under docs/ExternalLean4LookupReport2026.md).
@@ -394,6 +400,60 @@ and this repository's own `KodairaFiber` (`BirkarProblem6/StringTheory/BlowupLog
 plus the upstream `Kodaira.components` / `Kodaira.depth` tables. All 12 files are released
 under the Apache License, Version 2.0, and the ported portions retain the upstream
 Apache-2.0 license and copyright notices of `constantterm/gln`.
+
+These ported files are licensed under the Apache License, Version 2.0 (the full license
+text is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0).
+
+
+Additional third-party notice: constantterm/gln open-locus and locally closed representability port (Apache License 2.0)
+-------------------------------------------------------------------------------------------------------------------
+The module below is ported from `constantterm/gln` and retains its upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Author:              Levent Alpöge
+  Local file:          BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/Immersions/ClosedVanishingLocus.lean
+      -> BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/Immersions/LocallyClosedLocus.lean
+      -> BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+
+Only the porting layer was rewritten: the upstream `FermatProofs.S_*` wrapper namespaces and
+the `p2m_exact_reverting` / `p2m_reactivate` macros of the upstream `Proofs/OpenCommand.lean`
+module (a proof-carrying elaboration layer that is not ported) were removed, every declaration
+was moved into `BirkarProblem6.Ports.GlnLocallyClosedLocus`, and the upstream
+`AlgebraicGeometry.Scheme.*` aliases became plain theorems of the same statement in that
+namespace (upstream's inner namespaces `G0` / `O0` are renamed `ClosedImmersionLocus` /
+`OpenLocus`; `LocallyClosedRepresentability` and every inner declaration name are unchanged).
+The mathlib-only import (`import Mathlib`) is unchanged, and the in-repo closure of the two
+upstream files (`Immersions.ClosedVanishingLocus` + `Proofs.OpenCommand`) is therefore fully
+carried, with nothing dropped.  The four `leanOptions` that gln's `lakefile.toml` gives the
+library this material was elaborated in (`s2_L1` = `AlgebraicGeometry.CurvesAndAbelianSchemes`:
+`autoImplicit = false`, `backward.isDefEq.respectTransparency.types = false`,
+`maxHeartbeats = 4000000`, `synthInstance.maxHeartbeats = 400000`) are re-set at the top of the
+local file, because this repository builds every module with the toolchain defaults; the same
+options are set in `Rules/WeierstrassA3Maximality.lean`.  Statements of the three ported
+headline theorems
+(`exists_opens_forall_range_subset_iff_eq_univ_of_forall_isOpen`,
+`exists_isClosedImmersion_forall_exists_comp_eq_iff_ideal_eq_bot`,
+`exists_isOpenImmersion_isClosedImmersion_forall_exists_comp_eq_iff_of_ideal_of_isOpen`) and of
+all ported inner declarations are unchanged; correspondence tables and proof outlines are
+recorded in the module docstring and in the file header.
+
+One further file in the same area is new to this repository and is **not** an upstream file:
+`BirkarProblem6/Rules/WeierstrassA3Maximality.lean` (local only) instantiates the ported
+representation theorem at this repository's own base-change-closed open A3 loci
+(`multBaseOpens F r` of `BirkarProblem6/Rules/WeierstrassMultStratification.lean`) and proves
+maximality of the resulting open subfunctor.
+
+Both files are released under the Apache License, Version 2.0, and the ported portions retain
+the upstream Apache-2.0 license and copyright notices of `constantterm/gln`.
 
 These ported files are licensed under the Apache License, Version 2.0 (the full license
 text is provided in LICENSES/Apache-2.0.txt and is also available at
