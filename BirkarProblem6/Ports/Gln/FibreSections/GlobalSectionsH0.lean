@@ -35,7 +35,8 @@ Adapted / import-path-only changes made by this port:
   * `TwoChartCech.Sections.mem_H0_iff` is written `Sections.mem_H0_iff`.
   * Upstream writes the cover type by dot notation, `X.TwoAffineOpenCover`; that form resolves as
     `AlgebraicGeometry.Scheme.TwoAffineOpenCover` and fails here, so the port writes
-    `TwoAffineOpenCover X`.
+    `TwoAffineOpenCover X`. The two-chart data `sectionsOf` is declared in the outer namespace
+    here, so it is written applied, `sectionsOf 𝒱 c M`, instead of upstream's `𝒱.sectionsOf c M`.
   * Statements and proofs are otherwise unchanged from upstream.
 
 ## Content
@@ -43,7 +44,7 @@ Adapted / import-path-only changes made by this port:
 `exists_linearEquiv_sectionsOf_H0` is the **two-affine-open `h⁰` identification for a sheaf of modules
 on an arbitrary scheme**: for a scheme `X` with a cover by two affine opens `𝒱 = (U₀, U₁, U₀ ⊓ U₁)`,
 a morphism `c : X ⟶ Spec R` and an `O_X`-module `M`, the ``R``-module of global sections `Γ(M, ⊤)`
-is linearly isomorphic to the `H⁰` of the two-chart Čech data `(𝒱.sectionsOf c M).H0 ⊆ M₀ × M₁`,
+is linearly isomorphic to the `H⁰` of the two-chart Čech data `(sectionsOf 𝒱 c M).H0 ⊆ M₀ × M₁`,
 by restriction to the two charts; moreover the isomorphism is compatible with the two projections
 (`e s = (s|_{U₀}, s|_{U₁})`).
 
@@ -100,24 +101,24 @@ theorem presheaf_map_op_eq_restrict {V W : X.Opens} (i : V ⟶ W) (y : Γ(M, W))
 noncomputable def F : TopCat.Sheaf Ab X.carrier := ⟨M.presheaf, M.isSheaf⟩
 
 theorem restrict_mem_H0 (s : Γ(M, ⊤)) :
-    ((show (𝒱.sectionsOf c M).M0 from rM M (le_top : 𝒱.U0 ≤ ⊤) s),
-      (show (𝒱.sectionsOf c M).M1 from rM M (le_top : 𝒱.U1 ≤ ⊤) s)) ∈ (𝒱.sectionsOf c M).H0 := by
+    ((show (sectionsOf 𝒱 c M).M0 from rM M (le_top : 𝒱.U0 ≤ ⊤) s),
+      (show (sectionsOf 𝒱 c M).M1 from rM M (le_top : 𝒱.U1 ≤ ⊤) s)) ∈ (sectionsOf 𝒱 c M).H0 := by
   rw [Sections.mem_H0_iff]
   show rM M inf_le_left (rM M le_top s) = rM M inf_le_right (rM M le_top s)
   rw [moduleRes_moduleRes, moduleRes_moduleRes]
 
-noncomputable def sectionsToH0 : letI := moduleSectionsOfHom c M ⊤; Γ(M, ⊤) →ₗ[R] (𝒱.sectionsOf c M).H0 :=
+noncomputable def sectionsToH0 : letI := moduleSectionsOfHom c M ⊤; Γ(M, ⊤) →ₗ[R] (sectionsOf 𝒱 c M).H0 :=
   letI := moduleSectionsOfHom c M ⊤
   letI := moduleSectionsOfHom c M 𝒱.U0
   letI := moduleSectionsOfHom c M 𝒱.U1
-  LinearMap.codRestrict ((𝒱.sectionsOf c M).H0)
-    ((show Γ(M, ⊤) →ₗ[R] (𝒱.sectionsOf c M).M0 from restrictSections c M (le_top : 𝒱.U0 ≤ ⊤)).prod
-      (show Γ(M, ⊤) →ₗ[R] (𝒱.sectionsOf c M).M1 from restrictSections c M (le_top : 𝒱.U1 ≤ ⊤)))
+  LinearMap.codRestrict ((sectionsOf 𝒱 c M).H0)
+    ((show Γ(M, ⊤) →ₗ[R] (sectionsOf 𝒱 c M).M0 from restrictSections c M (le_top : 𝒱.U0 ≤ ⊤)).prod
+      (show Γ(M, ⊤) →ₗ[R] (sectionsOf 𝒱 c M).M1 from restrictSections c M (le_top : 𝒱.U1 ≤ ⊤)))
     (fun s => restrict_mem_H0 𝒱 c M s)
 
 theorem sectionsToH0_apply_coe (s : Γ(M, ⊤)) :
     letI := moduleSectionsOfHom c M ⊤
-    ((sectionsToH0 𝒱 c M s : (𝒱.sectionsOf c M).M0 × (𝒱.sectionsOf c M).M1)) =
+    ((sectionsToH0 𝒱 c M s : (sectionsOf 𝒱 c M).M0 × (sectionsOf 𝒱 c M).M1)) =
       (M.presheaf.map (homOfLE (le_top : 𝒱.U0 ≤ ⊤)).op s,
         M.presheaf.map (homOfLE (le_top : 𝒱.U1 ≤ ⊤)).op s) := rfl
 
@@ -168,8 +169,8 @@ theorem sectionsToH0_surjective : letI := moduleSectionsOfHom c M ⊤; Function.
 
 theorem exists_linearEquiv :
     letI := moduleSectionsOfHom c M ⊤
-    ∃ e : Γ(M, ⊤) ≃ₗ[R] (𝒱.sectionsOf c M).H0, ∀ s : Γ(M, ⊤),
-      ((e s : (𝒱.sectionsOf c M).M0 × (𝒱.sectionsOf c M).M1)) =
+    ∃ e : Γ(M, ⊤) ≃ₗ[R] (sectionsOf 𝒱 c M).H0, ∀ s : Γ(M, ⊤),
+      ((e s : (sectionsOf 𝒱 c M).M0 × (sectionsOf 𝒱 c M).M1)) =
         (M.presheaf.map (homOfLE (le_top : 𝒱.U0 ≤ ⊤)).op s,
           M.presheaf.map (homOfLE (le_top : 𝒱.U1 ≤ ⊤)).op s) := by
   letI := moduleSectionsOfHom c M ⊤
@@ -184,8 +185,8 @@ theorem exists_linearEquiv_sectionsOf_H0
     {R : Type u} [CommRing R] {X : Scheme.{u}} (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R))
     (M : X.Modules) :
     letI := moduleSectionsOfHom c M ⊤
-    ∃ e : Γ(M, ⊤) ≃ₗ[R] (𝒱.sectionsOf c M).H0, ∀ s : Γ(M, ⊤),
-      ((e s : (𝒱.sectionsOf c M).M0 × (𝒱.sectionsOf c M).M1)) =
+    ∃ e : Γ(M, ⊤) ≃ₗ[R] (sectionsOf 𝒱 c M).H0, ∀ s : Γ(M, ⊤),
+      ((e s : (sectionsOf 𝒱 c M).M0 × (sectionsOf 𝒱 c M).M1)) =
         (M.presheaf.map (homOfLE (le_top : 𝒱.U0 ≤ ⊤)).op s,
           M.presheaf.map (homOfLE (le_top : 𝒱.U1 ≤ ⊤)).op s) :=
   ModH0.exists_linearEquiv 𝒱 c M

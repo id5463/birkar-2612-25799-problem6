@@ -54,22 +54,22 @@ open BirkarProblem6.Ports.Gln.TwoChartCech (Cover Sections)
 variable {R : Type u} [CommRing R] {X : Scheme.{u}}
 
 /-- The `R`-module structure on sections `Γ(M, U)` of an `O_X`-module over `Spec R`, induced by
-`c : X ⟶ Spec R` through `algebraOfHom c U`. -/
+`c : X ⟶ Spec R` through `TwoAffineOpenCover.algebraOfHom c U`. -/
 @[reducible] def moduleSectionsOfHom (c : X ⟶ Spec (.of R)) (M : X.Modules) (U : X.Opens) :
     Module R Γ(M, U) :=
-  letI := algebraOfHom c U
+  letI := TwoAffineOpenCover.algebraOfHom c U
   Module.compHom Γ(M, U) (algebraMap R Γ(X, U))
 
 theorem isScalarTower_sections (c : X ⟶ Spec (.of R)) (M : X.Modules) (U : X.Opens) :
-    letI := algebraOfHom c U; letI := moduleSectionsOfHom c M U
+    letI := TwoAffineOpenCover.algebraOfHom c U; letI := moduleSectionsOfHom c M U
     IsScalarTower R Γ(X, U) Γ(M, U) :=
-  letI := algebraOfHom c U; letI := moduleSectionsOfHom c M U
+  letI := TwoAffineOpenCover.algebraOfHom c U; letI := moduleSectionsOfHom c M U
   IsScalarTower.of_algebraMap_smul fun _ _ => rfl
 
 def restrictSections (c : X ⟶ Spec (.of R)) (M : X.Modules) {U V : X.Opens} (h : V ≤ U) :
     letI := moduleSectionsOfHom c M U; letI := moduleSectionsOfHom c M V
     Γ(M, U) →ₗ[R] Γ(M, V) :=
-  letI := algebraOfHom c U; letI := algebraOfHom c V
+  letI := TwoAffineOpenCover.algebraOfHom c U; letI := TwoAffineOpenCover.algebraOfHom c V
   letI := moduleSectionsOfHom c M U; letI := moduleSectionsOfHom c M V
   { toFun := fun x => M.presheaf.map (homOfLE h).op x
     map_add' := fun x y => map_add _ x y
@@ -78,7 +78,7 @@ def restrictSections (c : X ⟶ Spec (.of R)) (M : X.Modules) {U V : X.Opens} (h
         = (algebraMap R Γ(X, V) r) • M.presheaf.map (homOfLE h).op x
       rw [Scheme.Modules.map_smul]
       congr 1
-      exact (restrictAlgHom c h).commutes r }
+      exact (TwoAffineOpenCover.restrictAlgHom c h).commutes r }
 
 theorem restrictSections_apply (c : X ⟶ Spec (.of R)) (M : X.Modules) {U V : X.Opens} (h : V ≤ U) (x : Γ(M, U)) :
     letI := moduleSectionsOfHom c M U; letI := moduleSectionsOfHom c M V
@@ -109,14 +109,14 @@ def sectionsOf : Sections (𝒱.cover c) :=
     r1_smul := fun a m => by
       exact Scheme.Modules.map_smul M (homOfLE (inf_le_right : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U1)) a m }
 
-theorem sectionsOf_M0 : (𝒱.sectionsOf c M).M0 = Γ(M, 𝒱.U0) := rfl
-theorem sectionsOf_M1 : (𝒱.sectionsOf c M).M1 = Γ(M, 𝒱.U1) := rfl
-theorem sectionsOf_M01 : (𝒱.sectionsOf c M).M01 = Γ(M, 𝒱.U0 ⊓ 𝒱.U1) := rfl
+theorem sectionsOf_M0 : (sectionsOf 𝒱 c M).M0 = Γ(M, 𝒱.U0) := rfl
+theorem sectionsOf_M1 : (sectionsOf 𝒱 c M).M1 = Γ(M, 𝒱.U1) := rfl
+theorem sectionsOf_M01 : (sectionsOf 𝒱 c M).M01 = Γ(M, 𝒱.U0 ⊓ 𝒱.U1) := rfl
 theorem sectionsOf_r0_apply (x : Γ(M, 𝒱.U0)) :
-    (𝒱.sectionsOf c M).r0 (show (𝒱.sectionsOf c M).M0 from x)
+    (sectionsOf 𝒱 c M).r0 (show (sectionsOf 𝒱 c M).M0 from x)
       = M.presheaf.map (homOfLE (inf_le_left : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U0)).op x := rfl
 theorem sectionsOf_r1_apply (x : Γ(M, 𝒱.U1)) :
-    (𝒱.sectionsOf c M).r1 (show (𝒱.sectionsOf c M).M1 from x)
+    (sectionsOf 𝒱 c M).r1 (show (sectionsOf 𝒱 c M).M1 from x)
       = M.presheaf.map (homOfLE (inf_le_right : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U1)).op x := rfl
 
 end BirkarProblem6.Ports.Gln.TwoAffineOpenCover
