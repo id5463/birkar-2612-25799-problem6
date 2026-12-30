@@ -186,3 +186,4 @@ import BirkarProblem6.Ports.GlnGlobalSections
 import BirkarProblem6.Rules.WeierstrassA3Loci
 import BirkarProblem6.Ports.GlnLocallyClosedLocus
 import BirkarProblem6.Rules.WeierstrassA3Maximality
+import BirkarProblem6.Rules.WeierstrassKodairaStrata
