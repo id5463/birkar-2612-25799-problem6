@@ -1395,7 +1395,7 @@ private lemma smoothChart_haff_diff (W : WeierstrassCurve R) {V : (smoothLocusSc
       (x ^ 3 + cR W.a₂ * x ^ 2 + cR W.a₄ * x + cR W.a₆) = 0 := by
     have h := congrArg φ1 (WeierstrassCurve.affine_relation W)
     simp only [map_sub, map_add, map_mul, map_pow, map_zero, hconst1] at h
-    simpa only [mul_assoc, x, y, affX, affY] using h
+    simpa only [mul_assoc, x, y, affX, affY, affineEquationToRing_u, affineEquationToRing_v] using h
   have hd0 := congrArg d h0
   dsimp only [d] at hd0
   rw [map_zero, map_sub, map_add, map_add, map_add, map_add, map_add,
@@ -1480,34 +1480,60 @@ private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusSch
         (smoothChartInvariantSection W ⟨.affineZero⟩) =
       (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
         (smoothChartInvariantSection W ⟨.affineOne⟩) := by
+  let X := smoothLocusScheme W
   let Ω := relativeDifferentialSheaf (smoothLocusStructureMap W)
-  let d : Γ(smoothLocusScheme W, V) → Γ(Ω, V) :=
+  let d : Γ(X, V) → Γ(Ω, V) :=
     (relativeDifferentialDerivation (smoothLocusStructureMap W)).d (X := op V)
-  let uX : Γ(smoothLocusScheme W, V) := sectionRestrict (smoothLocusScheme W) hV0
-    ((smoothAffSecIso W 0).hom (IsLocalization.Away.invSelf (S := affineSmoothRing W 0)
-      (affineJacobian W 0)))
-  let uY : Γ(smoothLocusScheme W, V) := sectionRestrict (smoothLocusScheme W) hV1
-    ((smoothAffSecIso W 1).hom (IsLocalization.Away.invSelf (S := affineSmoothRing W 1)
-      (affineJacobian W 1)))
-  let y0 : Γ(smoothLocusScheme W, V) := sectionRestrict (smoothLocusScheme W) hV0
-    ((smoothAffSecIso W 0).hom (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W)))
-  let y1 : Γ(smoothLocusScheme W, V) := sectionRestrict (smoothLocusScheme W) hV1
-    ((smoothAffSecIso W 1).hom (algebraMap (affineRing W) (affineSmoothRing W 1) (affY W)))
-  let x1 : Γ(smoothLocusScheme W, V) := sectionRestrict (smoothLocusScheme W) hV1
-    ((smoothAffSecIso W 1).hom (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W)))
-  have hres : -(uX • d y1) = uY • d x1 :=
-    smoothChart_haff_rel_alg (smoothChart_haff_uX W hV0 hV1)
-      (smoothChart_haff_uY W hV1) (smoothChart_haff_diff W hV1)
-  have hy_eq : y0 = y1 := smoothAff_projSec_agree W hV0 hV1 (affY W)
-  have hL : Ω.val.map (homOfLE hV0).op (smoothChartInvariantSection W ⟨.affineZero⟩) =
-      -(uX • d y0) := by
-    rw [smoothChartInvariantSection_aff0, map_neg, PresheafOfModules.map_smul,
-      ← relativeDifferentialDerivation_restrict]
-  have hR : Ω.val.map (homOfLE hV1).op (smoothChartInvariantSection W ⟨.affineOne⟩) =
-      uY • d x1 := by
-    rw [smoothChartInvariantSection_aff1, PresheafOfModules.map_smul,
-      ← relativeDifferentialDerivation_restrict]
-  exact hL.trans ((congrArg (fun z => -(uX • d z)) hy_eq).trans (hres.trans hR.symm))
+  let r0 := sectionRestrict X hV0
+  let r1 := sectionRestrict X hV1
+  let e0 := (smoothAffSecIso W 0).hom
+  let e1 := (smoothAffSecIso W 1).hom
+  let φ1 : affineRing W →+* Γ(X, V) :=
+    (r1.comp e1.hom).comp (algebraMap (affineRing W) (affineSmoothRing W 1))
+  let x : Γ(X, V) := φ1 (affX W)
+  let y : Γ(X, V) := φ1 (affY W)
+  let gX : Γ(X, V) := φ1 (affineJacobian W 0)
+  let gY : Γ(X, V) := φ1 (affineJacobian W 1)
+  let uX : Γ(X, V) := r0 (e0 (IsLocalization.Away.invSelf (affineJacobian W 0)))
+  let uY : Γ(X, V) := r1 (e1 (IsLocalization.Away.invSelf (affineJacobian W 1)))
+  have hdiff : gY • d y + gX • d x = 0 := smoothChart_haff_diff W hV1
+  have huX : gX * uX = 1 := by
+    have hag := smoothAff_projSec_agree W hV0 hV1 (affineJacobian W 0)
+    calc gX * uX
+        = r0 (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affineJacobian W 0))) *
+            r0 (e0 (IsLocalization.Away.invSelf (affineJacobian W 0))) := congrArg (· * uX) hag.symm
+      _ = r0 (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affineJacobian W 0) *
+            IsLocalization.Away.invSelf (affineJacobian W 0))) := by rw [← map_mul, ← map_mul]
+      _ = 1 := by rw [IsLocalization.Away.mul_invSelf, map_one, map_one]
+  have huY : gY * uY = 1 := by
+    change r1 (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) (affineJacobian W 1))) *
+      r1 (e1 (IsLocalization.Away.invSelf (affineJacobian W 1))) = 1
+    rw [← map_mul, ← map_mul, IsLocalization.Away.mul_invSelf, map_one, map_one]
+  have hres : -(uX • d y) = uY • d x := by
+    have hmul : (uX * uY) • (gY • d y + gX • d x) = 0 := by rw [hdiff, smul_zero]
+    rw [smul_add, smul_smul, smul_smul] at hmul
+    have h1 : uX * uY * gY = uX := by
+      calc uX * uY * gY = uX * (gY * uY) := by ring
+        _ = uX := by rw [huY, mul_one]
+    have h2 : uX * uY * gX = uY := by
+      calc uX * uY * gX = uY * (gX * uX) := by ring
+        _ = uY := by rw [huX, mul_one]
+    rw [h1, h2] at hmul
+    exact (eq_neg_of_add_eq_zero_right hmul).symm
+  have hy_eq : r0 (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))) = y :=
+    smoothAff_projSec_agree W hV0 hV1 (affY W)
+  change Ω.val.map (homOfLE hV0).op (-((e0 (IsLocalization.Away.invSelf (affineJacobian W 0))) •
+      (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+        (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) =
+    Ω.val.map (homOfLE hV1).op ((e1 (IsLocalization.Away.invSelf (affineJacobian W 1))) •
+      (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+        (e1 (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W))))
+  rw [map_neg, PresheafOfModules.map_smul, PresheafOfModules.map_smul]
+  rw [← relativeDifferentialDerivation_restrict, ← relativeDifferentialDerivation_restrict]
+  change -(uX • d (r0 (e0 (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) =
+    uY • d x
+  rw [hy_eq]
+  exact hres
 
 set_option maxHeartbeats 1600000 in
 private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
@@ -2572,6 +2598,9 @@ private lemma smoothChart_kaehler_aff1 (W : WeierstrassCurve R) :
 private def smoothInfU (W : WeierstrassCurve R) : infinitySmoothRing W :=
   IsLocalization.Away.invSelf (S := Localization.Away (infinityJacobian W)) (infinityJacobian W)
 
+set_option maxHeartbeats 1600000 in
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private lemma smoothChart_kaehler_inf_data (W : WeierstrassCurve R) :
     let S := infinitySmoothRing W
     let σ := CommRingCat.ofHom (algebraMap R S)
