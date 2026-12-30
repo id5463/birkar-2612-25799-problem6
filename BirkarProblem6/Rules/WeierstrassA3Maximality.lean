@@ -55,11 +55,15 @@ This module is the formal bridge between
   predicated on geometric fibres, nor the openness theorem for such a predicate (Kollár,
   *Families of Varieties of General Type*, Def–Thm 4.7), nor a `Flat` instance for the glued
   family `X_{f,g} ⟶ B` over a general base.  Those remain open (see `docs/FutureWork.md`).
-* `minOpens46 F G` and the concurrent `Rules/WeierstrassA3Loci` equality
-  `minOpens46 F G = multBaseOpens F 4 ⊓ multBaseOpens G 6` are `(Spec R).Opens` of exactly the
-  same shape as `multBaseOpens`, so items 1–4 instantiate at them verbatim; only
-  `multBaseOpens F r` is instantiated explicitly here, to keep this module independent of the
-  `minOpens46` layer.
+* `minOpens46 F G` and the `opens` field of an `A3OpenLocus R` (`Rules/WeierstrassA3Loci`, on
+  `main` since PR #104) are `(Spec R).Opens` of exactly the same shape as `multBaseOpens`, so
+  items 1–4 instantiate at them verbatim (one line each); only `multBaseOpens F r` is
+  instantiated explicitly here, to keep this module independent of the `minOpens46` /
+  `A3OpenLocus` layer.  That module also records the correction that
+  `minOpens46 F G = multBaseOpens F 4 ⊓ multBaseOpens G 6` is **false**
+  (`minOpens46_ne_inf_multBaseOpens`): what holds is the inclusion
+  `multBaseOpens F 4 ⊓ multBaseOpens G 6 ≤ minOpens46 F G` (`multBaseOpens_inf_le_minOpens46`)
+  and its strictness.  Nothing in this module states or uses either.
 -/
 
 noncomputable section
