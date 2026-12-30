@@ -806,12 +806,14 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
                   (MvPolynomial.X 1)) (blInvX k 0 1 1) (-((2 * m - d 1 : ℕ) : ℤ))) := by ring
         _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
               (MvPolynomial.C (f0.coeff d)) *
-              algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
-                (MvPolynomial.X 0) ^ d 0 *
-              algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
-                (MvPolynomial.X 1) ^ d 1 := by
+              (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                 (MvPolynomial.X 0) ^ d 0 *
+               algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                 (MvPolynomial.X 1) ^ d 1) := by
           rw [← intPow_add hz, show (m : ℤ) * 2 + -((2 * m - d 1 : ℕ) : ℤ) = (d 1 : ℤ) by omega,
             intPow_of_nonneg _ _ (Int.natCast_nonneg _)]
+          simp only [Int.toNat_natCast]
+          ring
     · -- chart 2: t^{3m} * (t^{-1})^{3m - d0 - d1} * (t^{-1} z)^{d1} = t^{d0} z^{d1}
       dsimp only
       rw [show ∀ h, (⟨2, h⟩ : Fin 4) = 2 from fun _ => rfl]
@@ -851,6 +853,8 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
           rw [← intPow_add ht, ← intPow_add ht,
             show (m : ℤ) * 3 + -((3 * m - d 0 - d 1 : ℕ) : ℤ) + -((d 1 : ℕ) : ℤ) = (d 0 : ℤ) by omega,
             intPow_of_nonneg _ _ (Int.natCast_nonneg _)]
+          simp only [Int.toNat_natCast]
+          ring
     · -- chart 3: t^m z^{2m} * (t^{-1})^{3m - d0 - d1} * (t z^{-1})^{2m - d1} = t^{d0} z^{d1}
       dsimp only
       rw [show ∀ h, (⟨3, h⟩ : Fin 4) = 3 from fun _ => rfl]
@@ -884,6 +888,10 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         | zero => simp
         | succ n ih => rw [pow_succ, ih, ← intPow_add hz]; congr 1; push_cast; ring
       rw [mul_pow, hpow_t, hpow_z,
+        show (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+              (MvPolynomial.X 0)) ^ (2 * m - d 1) =
+            (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+              (MvPolynomial.X 0)) ^ ((↑(2 * m - d 1 : ℕ)).toNat) from rfl,
         ← intPow_of_nonneg (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
             (MvPolynomial.X 0)) (blInvX k 0 3 0) (Int.natCast_nonneg (2 * m - d 1))]
       symm
