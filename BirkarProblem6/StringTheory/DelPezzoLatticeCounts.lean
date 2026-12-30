@@ -263,20 +263,23 @@ theorem isMinusOne_dpE (r : ℕ) (i : Fin r) : IsMinusOne r (dpE r i) := by
 
 /-- `0 ≤ z * (z + 1)` for every integer `z`. -/
 private lemma int_mul_succ_nonneg (z : ℤ) : 0 ≤ z * (z + 1) := by
-  rcases le_or_lt 0 z with h | h
+  rcases le_total 0 z with h | h
   · exact mul_nonneg h (by omega)
-  · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+  · rcases eq_or_lt_of_le h with h0 | hneg
+    · rw [← h0]
+      simp
+    · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
 
 /-- For integers, `|∑ b_i| ≤ ∑ b_i * b_i` (because `|z| ≤ z * z` for `z : ℤ`). -/
 theorem abs_sum_le_sum_mul_self {r : ℕ} (b : Fin r → ℤ) :
     |∑ i : Fin r, b i| ≤ ∑ i : Fin r, b i * b i := by
   have h1 : ∀ i : Fin r, |b i| ≤ b i * b i := by
     intro i
-    rcases le_or_lt 0 (b i) with h | h
+    rcases le_total 0 (b i) with h | h
     · rw [abs_of_nonneg h]
       have hz := int_mul_succ_nonneg (b i - 1)
       nlinarith
-    · rw [abs_of_neg h]
+    · rw [abs_of_nonpos h]
       have hz := int_mul_succ_nonneg (b i)
       nlinarith
   exact le_trans (Finset.abs_sum_le_sum_abs (fun i : Fin r => b i) Finset.univ)
@@ -309,7 +312,7 @@ theorem two_dvd_sub_of_dpForm {r : ℕ} (v : DelPezzoLattice r) :
   have hdiff : dpForm r v v - dpForm r (dpK r) v
       = v.1 * (v.1 + 1) + 2 * v.1 - ∑ i : Fin r, v.2 i * (v.2 i - 1) := by
     rw [hsum]
-    simp only [dpForm_apply, dpK_fst, dpK_snd_apply, mul_one]
+    simp only [dpForm_apply, dpK_fst, dpK_snd_apply, one_mul]
     ring
   rw [hdiff]
   refine dvd_sub (dvd_add ?_ ?_) ?_
@@ -329,7 +332,7 @@ theorem even_of_dpK_orthogonal {r : ℕ} {v : DelPezzoLattice r}
 /-- Cauchy–Schwarz on `Fin r → ℤ`: `(∑ a_i) * (∑ a_i) ≤ r * ∑ a_i * a_i`. -/
 theorem sq_sum_le_card_mul_sum_sq {r : ℕ} (a : Fin r → ℤ) :
     (∑ i : Fin r, a i) * (∑ i : Fin r, a i) ≤ (r : ℤ) * ∑ i : Fin r, a i * a i := by
-  have h := Finset.sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin r))) (f := a)
+  have h := _root_.sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin r))) (f := a)
   simpa only [sq, Finset.card_fin] using h
 
 /-- For `r ≤ 8`, every nonzero `x ∈ K_r^⊥` of `𝕀_{1,r}` satisfies `B_r(x, x) ≤ -2`. -/
@@ -371,7 +374,7 @@ theorem sum_and_sum_sq_of_isMinusOne {r : ℕ} {d : ℤ} {a : Fin r → ℤ}
     (hv : IsMinusOne r (d, a)) :
     (∑ i : Fin r, a i = 1 - 3 * d) ∧ (∑ i : Fin r, a i * a i = d * d + 1) := by
   rcases hv with ⟨hself, hcan⟩
-  simp only [dpForm_apply, dpK_fst, dpK_snd_apply, mul_one] at hself hcan
+  simp only [dpForm_apply, dpK_fst, dpK_snd_apply, one_mul] at hself hcan
   exact ⟨by omega, by omega⟩
 
 /-- Quadratic inequality `(9 - r) d² - 6 d + (1 - r) ≤ 0` for a `(-1)`-class `(d, a)`. -/
@@ -420,7 +423,7 @@ theorem sum_and_sum_sq_of_isRoot {r : ℕ} {d : ℤ} {a : Fin r → ℤ}
     (hα : IsRoot r (d, a)) :
     (∑ i : Fin r, a i = -3 * d) ∧ (∑ i : Fin r, a i * a i = d * d + 2) := by
   rcases hα with ⟨hself, hcan⟩
-  simp only [dpForm_apply, dpK_fst, dpK_snd_apply, mul_one] at hself hcan
+  simp only [dpForm_apply, dpK_fst, dpK_snd_apply, one_mul] at hself hcan
   exact ⟨by omega, by omega⟩
 
 /-- Quadratic bound `(9 - r) d² ≤ 2 r` for a `(-2)`-root `(d, a)`. -/
@@ -590,7 +593,7 @@ theorem card_pointedSlice {r k : ℕ} {d ε : ℤ} (hε : ε = -1 ∨ ε = 1) :
       ((d, fun x : Fin r => (if x ∈ p.1 then ε else 0) + if x = p.2 then ε else 0)
         : DelPezzoLattice r)) ↑(pointedIndex r k) := by
     intro p hp q hq hpq
-    rw [pointedIndex, Finset.mem_sigma] at hp hq
+    simp only [pointedIndex, Finset.mem_sigma, Finset.mem_coe] at hp hq
     obtain ⟨ps, pj⟩ := p
     obtain ⟨qs, qj⟩ := q
     dsimp only at hp hq hpq
@@ -638,7 +641,8 @@ theorem card_pointedSlice {r k : ℕ} {d ε : ℤ} (hε : ε = -1 ∨ ε = 1) :
   have hstep : ∑ s ∈ (Finset.univ : Finset (Fin r)).powersetCard k,
       ((fun s : Finset (Fin r) => s) s).card = k * r.choose k := by
     rw [Finset.sum_congr rfl (g := fun _ => k) fun s hs => (Finset.mem_powersetCard.mp hs).2,
-      Finset.sum_const, Finset.card_powersetCard, Finset.card_fin, smul_eq_mul, mul_comm]
+      Finset.sum_const, Finset.card_powersetCard, Finset.card_fin, smul_eq_mul]
+    ring
   exact hstep
 
 /-- Cardinality of the coordinate-difference slice: `r (r - 1)`. -/
@@ -647,7 +651,7 @@ theorem card_rootDiffSlice (r : ℕ) : (rootDiffSlice r).card = r * (r - 1) := b
       (((0 : ℤ), fun x : Fin r => (if x = p.1 then (1 : ℤ) else 0) - if x = p.2 then 1 else 0)
         : DelPezzoLattice r)) ↑(rootDiffIndex r) := by
     intro p hp q hq hpq
-    rw [rootDiffIndex, Finset.mem_sigma] at hp hq
+    simp only [rootDiffIndex, Finset.mem_sigma, Finset.mem_coe] at hp hq
     obtain ⟨pi, pj⟩ := p
     obtain ⟨qi, qj⟩ := q
     dsimp only at hp hq hpq
@@ -741,8 +745,7 @@ theorem pairings_of_mem_pointedSlice {r k : ℕ} {d ε : ℤ} {v : DelPezzoLatti
       intro x
       by_cases hxj : x = j
       · subst hxj
-        rw [if_pos hj, if_pos rfl]
-        ring
+        simp [hj] <;> ring
       · by_cases hxs : x ∈ s <;> simp [hxj, hxs] <;> ring
     rw [Finset.sum_congr rfl fun x _ => hterm x, Finset.sum_add_distrib, Finset.sum_ite_mem,
       Finset.univ_inter, Finset.sum_const, hcard, nsmul_eq_mul]
@@ -756,10 +759,8 @@ theorem pairings_of_mem_pointedSlice {r k : ℕ} {d ε : ℤ} {v : DelPezzoLatti
     rw [hB]
     ring
   refine ⟨rfl, ?_, ?_⟩
-  · simp only [dpForm_apply, hsum2]
-    ring
-  · simp only [dpForm_apply, dpK_fst, dpK_snd_apply, one_mul, hsum1]
-    ring
+  · simp only [dpForm_apply, hsum2] <;> ring
+  · simp only [dpForm_apply, dpK_fst, dpK_snd_apply, one_mul, hsum1] <;> ring
 
 /-- The pairings `α²` and `K_r · α` of a coordinate-difference element `(0, e_i - e_j)`,
 `i ≠ j`: `α² = -2` and `K_r · α = 0`. -/
@@ -774,21 +775,21 @@ theorem pairings_of_mem_rootDiffSlice {r : ℕ} {v : DelPezzoLattice r}
     intro x
     by_cases hxi : x = i
     · subst hxi
-      rw [if_pos rfl, if_neg hij]
-      ring
+      simp [hij] <;> ring
     · by_cases hxj : x = j
       · subst hxj
-        rw [if_neg hxi, if_pos rfl]
-        ring
-      · simp [hxi, hxj]
+        simp [hxi] <;> ring
+      · simp [hxi, hxj] <;> ring
   have hlin : ∀ x : Fin r, ((if x = i then (1 : ℤ) else 0) - if x = j then 1 else 0)
       = (if x = i then (1 : ℤ) else 0) + if x = j then (-1 : ℤ) else 0 := by
     intro x
     by_cases hxi : x = i
-    · subst hxi; rw [if_pos rfl, if_neg hij]; ring
+    · subst hxi
+      simp [hij] <;> ring
     · by_cases hxj : x = j
-      · subst hxj; rw [if_neg hxi, if_pos rfl]; ring
-      · simp [hxi, hxj]
+      · subst hxj
+        simp [hxi] <;> ring
+      · simp [hxi, hxj] <;> ring
   have hsqi : ∑ x : Fin r, (if x = i then (1 : ℤ) else 0) = 1 := by
     rw [Finset.sum_eq_single i]
     · simp
@@ -813,8 +814,7 @@ theorem pairings_of_mem_rootDiffSlice {r : ℕ} {v : DelPezzoLattice r}
     rw [Finset.sum_add_distrib, hsqi, hneg]
     norm_num
   refine ⟨rfl, ?_, ?_⟩
-  · simp only [dpForm_apply, zero_mul, zero_sub, hsq]
-    norm_num
+  · simp only [dpForm_apply, zero_mul, zero_sub, hsq] <;> norm_num
   · simp only [dpForm_apply, dpK_fst, dpK_snd_apply, one_mul, hlin', mul_zero, sub_zero]
 
 /-! ### The finite sets `E(r)` and `Φ(r)` -/
@@ -937,11 +937,16 @@ private lemma card_union_seven {α : Type*} [DecidableEq α]
         · have := hB x h; omega⟩
   obtain ⟨c1, u1⟩ := hlt (A := s₀) (B := s₁) (c := lo + 1)
     (fun x hx => by have := h₀ x hx; omega) h₁
-  obtain ⟨c2, u2⟩ := hlt (A := s₀ ∪ s₁) (B := s₂) (c := lo + 2) u1 h₂
-  obtain ⟨c3, u3⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂) (B := s₃) (c := lo + 3) u2 h₃
-  obtain ⟨c4, u4⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂ ∪ s₃) (B := s₄) (c := lo + 4) u3 h₄
-  obtain ⟨c5, u5⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂ ∪ s₃ ∪ s₄) (B := s₅) (c := lo + 5) u4 h₅
-  obtain ⟨c6, _⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂ ∪ s₃ ∪ s₄ ∪ s₅) (B := s₆) (c := lo + 6) u5 h₆
+  obtain ⟨c2, u2⟩ := hlt (A := s₀ ∪ s₁) (B := s₂) u1
+    (fun x hx => by have := h₂ x hx; omega)
+  obtain ⟨c3, u3⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂) (B := s₃) u2
+    (fun x hx => by have := h₃ x hx; omega)
+  obtain ⟨c4, u4⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂ ∪ s₃) (B := s₄) u3
+    (fun x hx => by have := h₄ x hx; omega)
+  obtain ⟨c5, u5⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂ ∪ s₃ ∪ s₄) (B := s₅) u4
+    (fun x hx => by have := h₅ x hx; omega)
+  obtain ⟨c6, _⟩ := hlt (A := s₀ ∪ s₁ ∪ s₂ ∪ s₃ ∪ s₄ ∪ s₅) (B := s₆) u5
+    (fun x hx => by have := h₆ x hx; omega)
   omega
 
 /-- The degree-`0` slice `minusOneSliceZero r` has `r` elements. -/
@@ -950,7 +955,7 @@ theorem card_minusOneSliceZero (r : ℕ) : (minusOneSliceZero r).card = r := by
     intro i j hij
     have h := congr_fun (Prod.mk.inj hij).2 i
     by_contra hne
-    rw [dpE_snd_apply, if_pos rfl, if_neg hne] at h
+    rw [if_pos rfl, if_neg hne] at h
     omega
   rw [minusOneSliceZero, Finset.card_image_of_injective _ hinj, Finset.card_fin]
 
@@ -1063,7 +1068,7 @@ private lemma exists_erase_eq_two_of_sum_eq_two {r : ℕ} {b : Fin r → ℤ}
     have hj0 : 0 ≤ b j * (b j + 1) := hnonneg j
     have hb0 : b j ≠ 0 := fun h => hjne (by simp [h])
     have hb1 : b j ≠ -1 := fun h => hjne (by simp [h])
-    rcases le_or_lt 1 (b j) with h | h
+    rcases le_total 1 (b j) with h | h
     · have h1 : 0 ≤ b j - 1 := by omega
       have h2 : 0 ≤ b j + 2 := by omega
       nlinarith [mul_nonneg h1 h2]
@@ -1210,6 +1215,7 @@ private lemma mem_pointedSlice_of_sum {r k : ℕ} (hr : r ≤ k + 2) {d ε : ℤ
       have h1 : ∑ i : Fin r, b i = ∑ i : Fin r, (-(ε * a i)) :=
         Finset.sum_congr rfl fun i _ => by simp only [b]; ring
       rw [h1, Finset.sum_neg_distrib, ← Finset.mul_sum]
+      ring
     rw [hsum]
     linarith [hs1]
   have hb2 : ∑ i : Fin r, b i * b i = (k : ℤ) + 4 := by
@@ -1281,9 +1287,12 @@ private lemma mem_pointedSlice_of_sum {r k : ℕ} (hr : r ≤ k + 2) {d ε : ℤ
     refine Prod.ext rfl (funext fun i => ?_)
     have hi : -ε * a i = (if i ∈ s then (-1 : ℤ) else 0) + if i = j then (-1 : ℤ) else 0 := by
       simpa [b] using hb_eq i
-    rcases hε with hε1 | hε1 <;>
-      (rw [hε1] at hi ⊢ <;> by_cases h1' : i ∈ s <;> by_cases h2' : i = j <;>
-        simp [h1', h2'] at hi ⊢ <;> omega)
+    have hmul : a i = -ε * ((if i ∈ s then (-1 : ℤ) else 0) + if i = j then (-1 : ℤ) else 0) := by
+      rw [← hi]
+      calc -ε * (-ε * a i) = (ε * ε) * a i := by ring
+        _ = a i := by rw [hεsq, one_mul]
+    rw [hmul]
+    split_ifs <;> ring
 
 /-! ### Slot inclusions into `minusOneFinset` / `rootFinset` -/
 
