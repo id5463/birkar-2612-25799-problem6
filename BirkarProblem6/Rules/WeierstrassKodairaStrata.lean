@@ -360,15 +360,15 @@ private lemma exists_amalgam_field {A₀ B₀ C₀ : Type u} [CommRing A₀] [Co
 
 /-- **Exact base-change invariance of every depth open locus** (characteristic-free, arbitrary
 `φ : R →+* S` and homogeneous `F, G`):
-`Spec.map φ ⁻¹ᵁ depthBaseOpens F G a b = depthBaseOpens (F.map φ) (G.map φ) a b`. -/
+`Spec.map φ ⁻¹ᵁ depthBaseOpens F G r s = depthBaseOpens (F.map φ) (G.map φ) r s`. -/
 theorem depthBaseOpens_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m : ℕ}
-    (φ : R →+* S) (F G : MvPolynomial (ULift.{u} (Fin (m + 1))) R) (a b : ℕ)
+    (φ : R →+* S) (F G : MvPolynomial (ULift.{u} (Fin (m + 1))) R) (r s : ℕ)
     {d₁ d₂ : ℕ} (hF : F.IsHomogeneous d₁) (hG : G.IsHomogeneous d₂) :
-    Spec.map (CommRingCat.ofHom φ) ⁻¹ᵁ depthBaseOpens F G a b =
-      depthBaseOpens (MvPolynomial.map φ F) (MvPolynomial.map φ G) a b := by
-  refine le_antisymm (depthBaseOpens_preimage_le φ F G a b) ?_
+    Spec.map (CommRingCat.ofHom φ) ⁻¹ᵁ depthBaseOpens F G r s =
+      depthBaseOpens (MvPolynomial.map φ F) (MvPolynomial.map φ G) r s := by
+  refine le_antisymm (depthBaseOpens_preimage_le φ F G r s) ?_
   intro q hq
-  change Spec.map (CommRingCat.ofHom φ) q ∉ depthBaseClosed F G a b
+  change Spec.map (CommRingCat.ofHom φ) q ∉ depthBaseClosed F G r s
   intro ⟨b, hb, hbp⟩
   apply hq
   let ι : Type u := ULift.{u} (Fin (m + 1))
@@ -470,7 +470,7 @@ theorem depthBaseOpens_preimage_eq {R S : Type u} [CommRing R] [CommRing S] {m :
     rw [hz]
     exact ιE.map_zero
   refine ⟨b', ?_, ?_⟩
-  · change depthProjSet (MvPolynomial.map φ F) (MvPolynomial.map φ G) a b ⊆
+  · change depthProjSet (MvPolynomial.map φ F) (MvPolynomial.map φ G) r s ⊆
       b'.asHomogeneousIdeal
     rintro P (⟨α, hα, rfl⟩ | ⟨α, hα, rfl⟩)
     · rw [mvHasseDeriv_map]
@@ -827,18 +827,18 @@ theorem kodaira_exhaustion {R : Type u} [CommRing R] {m : ℕ}
     by_cases hQ2 : x ∈ multProjLocus G 2
     · by_cases hP2 : x ∈ multProjLocus F 2
       · by_cases hQ3 : x ∈ multProjLocus G 3
-        · exact Or.inr (Or.inr (Or.inr (by
+        · exact Or.inr (by
             rw [depthProjLocus_eq_inter]
-            exact ⟨hP2, hQ3⟩)))
-        · exact Or.inr (Or.inr (Or.inl ⟨by
+            exact ⟨hP2, hQ3⟩)
+        · exact Or.inl (Or.inr ⟨by
             rw [depthProjLocus_eq_inter]
-            exact ⟨hP2, hQ2⟩, hQ3⟩))
-      · exact Or.inr (Or.inl ⟨by
+            exact ⟨hP2, hQ2⟩, hQ3⟩)
+      · exact Or.inl (Or.inl (Or.inr ⟨by
           rw [depthProjLocus_eq_inter]
-          exact ⟨hP1, hQ2⟩, hP2⟩)
-    · exact Or.inl ⟨by
+          exact ⟨hP1, hQ2⟩, hP2⟩))
+    · exact Or.inl (Or.inl (Or.inl ⟨by
         rw [depthProjLocus_eq_inter]
-        exact ⟨hP1, hQ1⟩, hQ2⟩
+        exact ⟨hP1, hQ1⟩, hQ2⟩))
   · rintro (((h1 | h2) | h3) | h4)
     · exact h1.1
     · exact depthProjLocus_anti F G (a₁ := 1) (b₁ := 1) (a₂ := 1) (b₂ := 2)
@@ -858,7 +858,7 @@ theorem kodaira_shallow_union_eq_diff {R : Type u} [CommRing R] {m : ℕ}
   constructor
   · rintro ((h1 | h2) | h3)
     · refine ⟨h1.1, fun hmem => h1.2 ?_⟩
-      exact multProjLocus_anti G (a₁ := 2) (a₂ := 3) (by decide)
+      exact multProjLocus_anti G (r₁ := 2) (r₂ := 3) (by decide)
         (depthProjLocus_subset_G F G 2 3 hmem)
     · refine ⟨depthProjLocus_anti F G (a₁ := 1) (b₁ := 1) (a₂ := 1) (b₂ := 2)
         (by decide) (by decide) h2.1, fun hmem => h2.2 ?_⟩
@@ -1034,7 +1034,7 @@ theorem multProjLocus_eq_empty_of_one_mem {R : Type u} [CommRing R] {m : ℕ}
   have hsub : multProjSet F r ⊆ b.asHomogeneousIdeal := hb
   have hmem : (1 : MvPolynomial (ULift.{u} (Fin (m + 1))) R) ∈ b.asHomogeneousIdeal.toIdeal :=
     hsub h
-  exact b.isPrime.ne_top (Ideal.eq_top_iff_one.mpr hmem)
+  exact b.isPrime.ne_top ((Ideal.eq_top_iff_one b.asHomogeneousIdeal.toIdeal).mpr hmem)
 
 /-- `depthProjLocus F G a b = ∅` as soon as the `F`-generating set contains `1`. -/
 theorem depthProjLocus_eq_empty_of_one_mem_F {R : Type u} [CommRing R] {m : ℕ}
@@ -1190,8 +1190,8 @@ theorem one_mem_multProjSet_witnessG (k : Type u) [CommRing k] :
   · rw [map_add, Finsupp.degree_single, Finsupp.degree_single]
     decide
   · rw [mvHasseDeriv_of_eq_degree (witnessG_isHomogeneous k) (by
-      rw [map_add, Finsupp.degree_single, Finsupp.degree_single]
-      decide), witnessG_coeff, MvPolynomial.C_1]
+      rw [map_add, Finsupp.degree_single, Finsupp.degree_single]),
+      witnessG_coeff, MvPolynomial.C_1]
 
 /-- **`depthBaseClosed (witnessF k) (witnessG k) 4 6 = ∅`**. -/
 theorem depthBaseClosed_witness_eq_empty (k : Type u) [CommRing k] :
