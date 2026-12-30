@@ -177,7 +177,7 @@ private theorem weightedOrd_numeral {w : Fin 2 → ℕ} {n : ℕ} [n.AtLeastTwo]
 /-- A polynomial with nonzero constant term has weighted order `0` for every weight. -/
 private theorem weightedOrd_eq_zero_of_constantCoeff {w : Fin 2 → ℕ}
     {p : MvPolynomial (Fin 2) ℚ} (h : p.constantCoeff ≠ 0) : weightedOrd w p = 0 := by
-  refine le_antisymm ?_ (zero_le _)
+  refine le_antisymm ?_ zero_le
   have hc : p.coeff (0 : Fin 2 →₀ ℕ) ≠ 0 := by
     rw [← MvPolynomial.constantCoeff_eq]
     exact h
@@ -200,7 +200,7 @@ private theorem natCast_add_natCast (u v : ℕ) :
 /-- `2 • a ≠ ⊤` for finite `a`. -/
 private theorem two_smul_ne_top {a : ℕ∞} (ha : a ≠ ⊤) : (2 : ℕ) • a ≠ ⊤ := by
   obtain ⟨n, hna⟩ := ENat.ne_top_iff_exists.mp ha
-  rw [hna, nsmul_natCast_eq 2 n]
+  rw [← hna, nsmul_natCast_eq 2 n]
   exact ENat.natCast_ne_top _
 
 /-- `2 •` is strictly monotone on finite `ℕ∞`. -/
@@ -229,8 +229,9 @@ theorem weightedOrd_initialForm (c d : ℕ) (p : MvPolynomial (Fin 2) ℚ) :
   · simp [hp]
   · rw [weightedOrd_eq_of_isWeightedHomogeneous ![c, d] (initialForm_ne_zero ![c, d] hp)
       (initialForm_isWeightedHomogeneous ![c, d] p)]
-    exact (MvPowerSeries.ne_zero_iff_weightedOrder_finite ![c, d]).mp
-      (mt (toMvPowerSeries_eq_zero_iff p).mp hp)
+    obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp
+      (fun htop => hp ((weightedOrd_eq_top_iff ![c, d] p).mp htop))
+    rw [← hm, ENat.toNat_natCast]
 
 /-- **`p − initialForm p` sits strictly above `p` in weighted order.**  The `Disc.approx`-shaped
 reduction-straightening law: everything outside the initial form has strictly larger weighted
@@ -241,8 +242,9 @@ theorem weightedOrd_sub_initialForm_gt (c d : ℕ) {p : MvPolynomial (Fin 2) ℚ
   obtain ⟨n, hn⟩ : ∃ n : ℕ, n = (weightedOrd ![c, d] p).toNat := ⟨_, rfl⟩
   have hval : ((n : ℕ) : ℕ∞) = weightedOrd ![c, d] p := by
     rw [hn]
-    exact (MvPowerSeries.ne_zero_iff_weightedOrder_finite ![c, d]).mp
-      (mt (toMvPowerSeries_eq_zero_iff p).mp hp)
+    obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp
+      (fun htop => hp ((weightedOrd_eq_top_iff ![c, d] p).mp htop))
+    rw [← hm, ENat.toNat_natCast]
   rw [← hval]
   refine lt_of_lt_of_le (ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self n)) ?_
   refine (le_weightedOrd_iff ![c, d]).mpr ?_
@@ -269,7 +271,7 @@ theorem weightedOrd_X0_add_X1 (c d : ℕ) :
     intro m h1 h2
     rw [support_monomial_one_fin2] at h1 h2
     rw [Finset.mem_singleton] at h1 h2
-    have h := congrArg (fun g : Fin 2 →₀ ℕ => g 0) (h1.trans h2.symm)
+    have h := congrArg (fun g : Fin 2 →₀ ℕ => g 0) (h1.symm.trans h2)
     simp at h
   rw [weightedOrd_add_of_disjoint_support _ hdisj, weightedOrd_X, weightedOrd_X,
     min_cast_nat_fin2]
@@ -302,6 +304,20 @@ private theorem weightedOrd_five_add_ge (w : Fin 2 → ℕ) {n : ℕ∞}
   have h3 : n ≤ weightedOrd w (((p + q) + r) + s) :=
     le_trans (le_min h2 hs) (weightedOrd_add_ge w ((p + q) + r) s)
   exact le_trans (le_min h3 hu) (weightedOrd_add_ge w (((p + q) + r) + s) u)
+
+/-- Strict lower bound for a five-term sum. -/
+private theorem weightedOrd_five_add_gt (w : Fin 2 → ℕ) {n : ℕ∞}
+    (p q r s u : MvPolynomial (Fin 2) ℚ)
+    (hp : n < weightedOrd w p) (hq : n < weightedOrd w q) (hr : n < weightedOrd w r)
+    (hs : n < weightedOrd w s) (hu : n < weightedOrd w u) :
+    n < weightedOrd w (((p + q) + r) + s + u) := by
+  have h1 : n < weightedOrd w (p + q) :=
+    lt_of_lt_of_le (lt_min hp hq) (weightedOrd_add_ge w p q)
+  have h2 : n < weightedOrd w ((p + q) + r) :=
+    lt_of_lt_of_le (lt_min h1 hr) (weightedOrd_add_ge w (p + q) r)
+  have h3 : n < weightedOrd w (((p + q) + r) + s) :=
+    lt_of_lt_of_le (lt_min h2 hs) (weightedOrd_add_ge w ((p + q) + r) s)
+  exact lt_of_lt_of_le (lt_min h3 hu) (weightedOrd_add_ge w (((p + q) + r) + s) u)
 
 end CancellationToolkit
 
@@ -355,7 +371,9 @@ private theorem weightedOrd_cancLead (c d x y : ℕ) {f g : MvPolynomial (Fin 2)
   · have hhom : IsWeightedHomogeneous ![c, d]
         (4 * (initialForm ![c, d] f) ^ 3 + 27 * (initialForm ![c, d] g) ^ 2) (3 * x) := by
       have hB' : IsWeightedHomogeneous ![c, d] (27 * (initialForm ![c, d] g) ^ 2) (3 * x) := by
-        rwa [← hordxy]
+        have h := hB
+        rw [← hordxy] at h
+        exact h
       exact hA.add hB'
     rw [weightedOrd_eq_of_isWeightedHomogeneous ![c, d] hne hhom, min_eq_left (le_of_eq hordxy)]
   · have h4 : weightedOrd ![c, d] (4 * (initialForm ![c, d] f) ^ 3) = ((3 * x : ℕ) : ℕ∞) := by
@@ -480,9 +498,9 @@ private theorem disc_rest_gt (c d x y : ℕ) {f g : MvPolynomial (Fin 2) ℚ}
     rw [ht5]
     have h := two_smul_lt_two_smul hyne hgrgt
     rwa [nsmul_natCast_eq 2 y] at h
-  exact weightedOrd_five_add_ge ![c, d] (12 * F ^ 2 * fr) (12 * F * fr ^ 2) (4 * fr ^ 3)
-    (54 * G * gr) (27 * gr ^ 2) (le_trans hmn1 (le_of_lt hb1)) (le_trans hmn1 (le_of_lt hb2))
-    (le_trans hmn1 (le_of_lt hb3)) (le_trans hmn2 (le_of_lt hb4)) (le_trans hmn2 (le_of_lt hb5))
+  exact weightedOrd_five_add_gt ![c, d] (12 * F ^ 2 * fr) (12 * F * fr ^ 2) (4 * fr ^ 3)
+    (54 * G * gr) (27 * gr ^ 2) (lt_of_le_of_lt hmn1 hb1) (lt_of_le_of_lt hmn1 hb2)
+    (lt_of_le_of_lt hmn1 hb3) (lt_of_le_of_lt hmn2 hb4) (lt_of_le_of_lt hmn2 hb5)
 
 /-- **Non-cancellation: the discriminant order is `min (3·ord f) (2·ord g)`.**  If the initial
 forms satisfy `4 F³ + 27 G² ≠ 0`, the two summands of `Δ = 4f³ + 27g²` do not cancel at the
@@ -500,7 +518,6 @@ theorem weightedOrd_disc_eq_min_of_initialForm_ne (c d x y : ℕ) {f g : MvPolyn
         + 4 * (f - initialForm ![c, d] f) ^ 3
         + 54 * (initialForm ![c, d] g) * (g - initialForm ![c, d] g)
         + 27 * (g - initialForm ![c, d] g) ^ 2 with hR
-  rw [← hR] at hgt
   have hneord : weightedOrd ![c, d]
         (4 * (initialForm ![c, d] f) ^ 3 + 27 * (initialForm ![c, d] g) ^ 2) ≠
       weightedOrd ![c, d] R := by
@@ -580,26 +597,26 @@ is bounded by `ν ≤ λ · 3x` (`λ = 1` is the non-cancellation case), then
 
 i.e. `1/(756 λ)` at `(α, β) = (7, 9)`.  This identifies the missing hypothesis of the general
 `f ≠ 0` cancellation bound: a bound on `ν / min (3·ord f) (2·ord g)`. -/
-theorem fNeZero_ratio_of_disc_le (α β a b c d x ν λ : ℕ) (hα : 0 < α) (hβ : 0 < β)
+theorem fNeZero_ratio_of_disc_le (α β a b c d x ν lam : ℕ) (hα : 0 < α) (hβ : 0 < β)
     (hx : 0 < x) (hnc : x ≤ α * c) (hnd : x ≤ β * d)
     (hcanon : 1 ≤ a + b + c + d - min (min (2 * b) (3 * a)) (x + a))
-    (hle : ν ≤ λ * (3 * x)) :
+    (hle : ν ≤ lam * (3 * x)) :
     ((4 * (α + β) - α * β : ℕ) : ℚ) * (ν : ℚ) ≤
       ((a + b + c + d - min (min (2 * b) (3 * a)) (x + a) : ℕ) : ℚ) *
-        (12 * (α : ℚ) * (β : ℚ) * (λ : ℚ)) := by
+        (12 * (α : ℚ) * (β : ℚ) * (lam : ℚ)) := by
   obtain ⟨E, hE⟩ : ∃ E : ℕ, E = a + b + c + d - min (min (2 * b) (3 * a)) (x + a) := ⟨_, rfl⟩
   have h := fNeZero_weight_bound α β a b c d x hnc hnd hcanon
   rw [← hE] at h
   set K : ℕ := 4 * (α + β) - α * β with hK
-  have h1 : K * ν ≤ K * (λ * (3 * x)) := mul_le_mul_right hle K
-  have h2 : K * (λ * (3 * x)) = 3 * λ * (x * K) := by rw [hK]; ring
-  have h3 : 3 * λ * (x * K) ≤ 3 * λ * (4 * (α * β * E)) := mul_le_mul_right h (3 * λ)
-  have h4 : 3 * λ * (4 * (α * β * E)) = E * (12 * (α * β * λ)) := by ring
-  have hnat : K * ν ≤ E * (12 * (α * β * λ)) := by omega
+  have h1 : K * ν ≤ K * (lam * (3 * x)) := mul_le_mul_right hle K
+  have h2 : K * (lam * (3 * x)) = 3 * lam * (x * K) := by rw [hK]; ring
+  have h3 : 3 * lam * (x * K) ≤ 3 * lam * (4 * (α * β * E)) := mul_le_mul_right h (3 * lam)
+  have h4 : 3 * lam * (4 * (α * β * E)) = E * (12 * (α * β * lam)) := by ring
+  have hnat : K * ν ≤ E * (12 * (α * β * lam)) := by omega
   rw [← hE]
   calc ((K : ℕ) : ℚ) * (ν : ℚ) = ((K * ν : ℕ) : ℚ) := by push_cast <;> ring
-    _ ≤ ((E * (12 * (α * β * λ)) : ℕ) : ℚ) := by exact_mod_cast hnat
-    _ = (E : ℚ) * (12 * (α : ℚ) * (β : ℚ) * (λ : ℚ)) := by push_cast <;> ring
+    _ ≤ ((E * (12 * (α * β * lam)) : ℕ) : ℚ) := by exact_mod_cast hnat
+    _ = (E : ℚ) * (12 * (α : ℚ) * (β : ℚ) * (lam : ℚ)) := by push_cast <;> ring
 
 end RatioTransfer
 
@@ -679,8 +696,11 @@ theorem weightedOrd_Δ_D2 (a b c d : ℕ) :
     weightedOrd ![a, b, c, d] (baseLift (weierstrassDiscriminant fD2Base gD2Base)) =
       ((7 * min c d : ℕ) : ℕ∞) := by
   have hc3 : ((X 0 + X 1) ^ 2 - 3 * (X 0 + X 1) + 3 : MvPolynomial (Fin 2) ℚ).constantCoeff ≠ 0 := by
+    have h3 : ((3 : MvPolynomial (Fin 2) ℚ)).constantCoeff = 3 := by
+      rw [show (3 : MvPolynomial (Fin 2) ℚ) = C (3 : ℚ) from (map_ofNat C 3).symm]
+      exact MvPolynomial.constantCoeff_C (3 : ℚ)
     have h : ((X 0 + X 1) ^ 2 - 3 * (X 0 + X 1) + 3 : MvPolynomial (Fin 2) ℚ).constantCoeff = 3 := by
-      simp [MvPolynomial.constantCoeff_X]
+      simp [MvPolynomial.constantCoeff_X, h3]
     rw [h]
     norm_num
   have hunit : weightedOrd ![c, d]
@@ -729,7 +749,7 @@ theorem lct_fNeZero_D1_ratio_ge (a b c d : ℕ) (hpos : 0 < min c d)
   set m : ℕ := min (min (min (2 * b) (3 * a)) (2 * r + a)) (3 * r) with hm
   set E : ℕ := a + b + c + d - m with hE
   have hcanon' : 1 ≤ E := by
-    rw [hE, hm, ← hr]
+    rw [hE, hm, hr]
     exact hcanon
   have hcore : 3 * r ≤ 2 * E := by
     refine cancellation_D_ratio_core a b c d m r ?_ ?_ ?_ ?_ ?_ ?_
@@ -744,7 +764,7 @@ theorem lct_fNeZero_D1_ratio_ge (a b c d : ℕ) (hpos : 0 < min c d)
     have : 0 < 6 * r := Nat.mul_pos (by norm_num) hrpos
     exact_mod_cast this
   have hq : ((6 * r : ℕ) : ℚ) = 6 * (r : ℚ) := by push_cast <;> ring
-  rw [hq, le_div_iff₀ hdpos]
+  rw [le_div_iff₀ hdpos, hq]
   have hcq : (3 : ℚ) * (r : ℚ) ≤ 2 * (E : ℚ) := by exact_mod_cast hcore
   linarith
 
@@ -764,7 +784,7 @@ theorem lct_fNeZero_D2_ratio_ge (a b c d : ℕ) (hpos : 0 < min c d)
   set m : ℕ := min (min (min (2 * b) (3 * a)) (2 * r + a)) (3 * r) with hm
   set E : ℕ := a + b + c + d - m with hE
   have hcanon' : 1 ≤ E := by
-    rw [hE, hm, ← hr]
+    rw [hE, hm, hr]
     exact hcanon
   have hcore : 3 * r ≤ 2 * E := by
     refine cancellation_D_ratio_core a b c d m r ?_ ?_ ?_ ?_ ?_ ?_
@@ -779,7 +799,7 @@ theorem lct_fNeZero_D2_ratio_ge (a b c d : ℕ) (hpos : 0 < min c d)
     have : 0 < 7 * r := Nat.mul_pos (by norm_num) hrpos
     exact_mod_cast this
   have hq : ((7 * r : ℕ) : ℚ) = 7 * (r : ℚ) := by push_cast <;> ring
-  rw [hq, le_div_iff₀ hdpos]
+  rw [le_div_iff₀ hdpos, hq]
   have hcq : (3 : ℚ) * (r : ℚ) ≤ 2 * (E : ℚ) := by exact_mod_cast hcore
   linarith
 
@@ -871,14 +891,17 @@ private theorem weightedOrd_slackF (m c : ℕ) (hc : 0 < c) (hm : 3 ≤ m) :
       weightedOrd_pow_eq, weightedOrd_X0_fin2, nsmul_natCast_eq 2 c]
   have hB : weightedOrd ![c, 0] (X 0 ^ m : MvPolynomial (Fin 2) ℚ) = ((m * c : ℕ) : ℕ∞) := by
     rw [weightedOrd_pow_eq, weightedOrd_X0_fin2, nsmul_natCast_eq m c]
+  have hlt : 2 * c < m * c := by
+    have hsum : m * c = (m - 2) * c + 2 * c := by
+      rw [← Nat.add_mul, show (m - 2) + 2 = m from by omega]
+    have hpos : 0 < (m - 2) * c := Nat.mul_pos (by omega) hc
+    omega
   have hne : weightedOrd ![c, 0] (-3 * X 0 ^ 2 : MvPolynomial (Fin 2) ℚ) ≠
       weightedOrd ![c, 0] (X 0 ^ m : MvPolynomial (Fin 2) ℚ) := by
     rw [hA, hB]
-    intro hcontra
-    have := ENat.natCast_inj.mp hcontra
-    omega
+    exact ne_of_lt (ENat.natCast_lt_natCast.mpr hlt)
   rw [slackF, weightedOrd_add_eq_of_ne ![c, 0] hne, hA, hB]
-  exact min_eq_left (ENat.natCast_le_natCast.mpr (by omega))
+  exact min_eq_left (ENat.natCast_le_natCast.mpr (le_of_lt hlt))
 
 /-- Weighted order of the slack family's Weierstrass equation at the weight `(2, 3, 2, 0)`. -/
 private theorem weightedOrd_P_slack (m : ℕ) (hm : 3 ≤ m) :
@@ -895,21 +918,26 @@ private theorem weightedOrd_disc_slack (m c : ℕ) (hc : 0 < c) (hm : 2 ≤ m) :
       weightedOrd ![c, 0] (weierstrassDiscriminant (slackF m) slackG) := by
   have hXc : weightedOrd ![c, 0] (X 0 : MvPolynomial (Fin 2) ℚ) = ((c : ℕ) : ℕ∞) :=
     weightedOrd_X0_fin2 c
+  have hAeq : (108 * X 0 ^ 4 * X 0 ^ m : MvPolynomial (Fin 2) ℚ) = 108 * X 0 ^ (4 + m) := by
+    rw [pow_add]
+    ring
+  have hBeq : (36 * X 0 ^ 2 * (X 0 ^ m) ^ 2 : MvPolynomial (Fin 2) ℚ) =
+      36 * X 0 ^ (2 + 2 * m) := by
+    rw [show (2 + 2 * m : ℕ) = 2 + m * 2 by ring, pow_add, ← pow_mul]
+    ring
+  have hCeq : (4 * (X 0 ^ m) ^ 3 : MvPolynomial (Fin 2) ℚ) = 4 * X 0 ^ (3 * m) := by
+    rw [show (3 * m : ℕ) = m * 3 by ring, ← pow_mul]
   have hA : weightedOrd ![c, 0] (108 * X 0 ^ 4 * X 0 ^ m : MvPolynomial (Fin 2) ℚ) =
       (((4 + m) * c : ℕ) : ℕ∞) := by
-    rw [show (108 * X 0 ^ 4 * X 0 ^ m : MvPolynomial (Fin 2) ℚ) = 108 * X 0 ^ (4 + m) by ring,
-      weightedOrd_mul_eq, weightedOrd_numeral (n := 108) (by norm_num), zero_add,
+    rw [hAeq, weightedOrd_mul_eq, weightedOrd_numeral (n := 108) (by norm_num), zero_add,
       weightedOrd_pow_eq, hXc, nsmul_natCast_eq (4 + m) c]
   have hB : weightedOrd ![c, 0] (36 * X 0 ^ 2 * (X 0 ^ m) ^ 2 : MvPolynomial (Fin 2) ℚ) =
       (((2 + 2 * m) * c : ℕ) : ℕ∞) := by
-    rw [show (36 * X 0 ^ 2 * (X 0 ^ m) ^ 2 : MvPolynomial (Fin 2) ℚ) = 36 * X 0 ^ (2 + 2 * m) by
-        ring,
-      weightedOrd_mul_eq, weightedOrd_numeral (n := 36) (by norm_num), zero_add,
+    rw [hBeq, weightedOrd_mul_eq, weightedOrd_numeral (n := 36) (by norm_num), zero_add,
       weightedOrd_pow_eq, hXc, nsmul_natCast_eq (2 + 2 * m) c]
   have hC : weightedOrd ![c, 0] (4 * (X 0 ^ m) ^ 3 : MvPolynomial (Fin 2) ℚ) =
       (((3 * m) * c : ℕ) : ℕ∞) := by
-    rw [show (4 * (X 0 ^ m) ^ 3 : MvPolynomial (Fin 2) ℚ) = 4 * X 0 ^ (3 * m) by ring,
-      weightedOrd_mul_eq, weightedOrd_numeral (n := 4) (by norm_num), zero_add,
+    rw [hCeq, weightedOrd_mul_eq, weightedOrd_numeral (n := 4) (by norm_num), zero_add,
       weightedOrd_pow_eq, hXc, nsmul_natCast_eq (3 * m) c]
   have hΔ : weierstrassDiscriminant (slackF m) slackG =
       (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2)
@@ -933,7 +961,12 @@ private theorem weightedOrd_disc_slack (m c : ℕ) (hc : 0 < c) (hm : 2 ≤ m) :
     refine ENat.natCast_le_natCast.mpr ?_
     rw [Nat.mul_comm (4 + m) c, Nat.mul_comm (3 * m) c]
     exact mul_le_mul_right (by omega) c
-  exact le_trans (le_min (le_min le_rfl hl1) hl2) (le_trans (le_min hsub le_rfl) hadd)
+  have hAB : min (((4 + m) * c : ℕ) : ℕ∞) (((2 + 2 * m) * c : ℕ) : ℕ∞) ≤
+      weightedOrd ![c, 0] (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2) := hsub
+  have hX : (((4 + m) * c : ℕ) : ℕ∞) ≤
+      weightedOrd ![c, 0] (108 * X 0 ^ 4 * X 0 ^ m - 36 * X 0 ^ 2 * (X 0 ^ m) ^ 2) :=
+    le_trans (le_min le_rfl hl1) hAB
+  exact le_trans (le_min hX hl2) hadd
 
 /-- **No uniform lower bound in the cancellation regime.**  For every `K` there is a pair
 `(f, g) = (−3 s² + s^m, 2 s³)` with `m ≥ 3` such that: at the base weight `(2, 0)` the
@@ -953,13 +986,12 @@ theorem fNeZero_cancellation_ratio_unbounded (K : ℕ) :
       nsmul_natCast_eq 3 (2 * 2), nsmul_natCast_eq 2 (3 * 2)]
     exact ENat.natCast_inj.mpr (by norm_num)
   · rw [weightedOrd_P_slack (K + 3) (by omega), ENat.toNat_natCast]
-    norm_num
-  · rw [weightedOrd_baseLift,
-      weightedOrd_disc_slack (K + 3) 2 (by norm_num) (by omega)]
-    have h : (((4 + (K + 3)) * 2 : ℕ) : ℕ∞) = ((8 + 2 * (K + 3) : ℕ) : ℕ∞) := by
+  · rw [weightedOrd_baseLift]
+    have h : ((8 + 2 * (K + 3) : ℕ) : ℕ∞) = (((4 + (K + 3)) * 2 : ℕ) : ℕ∞) := by
       congr 1
       omega
-    rwa [h]
+    rw [h]
+    exact weightedOrd_disc_slack (K + 3) 2 (by norm_num) (by omega)
 
 end CancellationObstruction
 
@@ -1006,9 +1038,9 @@ theorem NoLeadingCancel.ord_eq {c d x y : ℕ} {f g : MvPolynomial (Fin 2) ℚ}
 private theorem isWeightedHomogeneous_X0_add_X1_kk (k : ℕ) :
     IsWeightedHomogeneous ![k, k] (X 0 + X 1 : MvPolynomial (Fin 2) ℚ) k := by
   have h0 : IsWeightedHomogeneous ![k, k] (X 0 : MvPolynomial (Fin 2) ℚ) k := by
-    simpa using isWeightedHomogeneous_X (![k, k] : Fin 2 → ℕ) 0
+    simpa using isWeightedHomogeneous_X (R := ℚ) (w := (![k, k] : Fin 2 → ℕ)) (i := (0 : Fin 2))
   have h1 : IsWeightedHomogeneous ![k, k] (X 1 : MvPolynomial (Fin 2) ℚ) k := by
-    simpa using isWeightedHomogeneous_X (![k, k] : Fin 2 → ℕ) 1
+    simpa using isWeightedHomogeneous_X (R := ℚ) (w := (![k, k] : Fin 2 → ℕ)) (i := (1 : Fin 2))
   exact h0.add h1
 
 /-- `initialForm ![1, 1] fD1Base = fD1Base` (`−3 (s + t)²` is `(1,1)`-weighted homogeneous). -/
