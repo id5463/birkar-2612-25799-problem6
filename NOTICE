@@ -45,9 +45,98 @@ This repository uses or adapts material from:
   notices), referenced as external formalization evidence and lookup guidance.
   https://github.com/AndrewVSutherland/alpoge-anon-claude
 
+* `constantterm/gln` (Apache License 2.0, Levent Alpöge), for the Tate-algorithm /
+  Kodaira-type development adapted in BirkarProblem6/Ports/Gln/Kodaira/; see the
+  dedicated third-party notice below.
+  https://github.com/constantterm/gln
+
+* constantterm/gln, copyright Levent Alpöge (Apache License 2.0), for the scheme-level blowup
+  layer ported in BirkarProblem6/Ports/Gln/Resolution (gln's
+  `AlgebraicGeometry/Resolution/Statement.lean`, `Resolution/ForMathlib/*`,
+  `Resolution/Coordinates/SNC.lean` and 13 modules of `Resolution/Blowup/*`); see the dedicated
+  third-party notice below.
+  https://github.com/constantterm/gln
+
+* `constantterm/gln` (Apache License 2.0, Levent Alpöge), for the open-locus / locally closed
+  representability material ported in BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+  (`Schemes/Immersions/{ClosedVanishingLocus,LocallyClosedLocus}.lean`); see the dedicated
+  third-party notice below.
+  https://github.com/constantterm/gln
+
 External theorem citations and precise source revisions are recorded in
 BirkarProblem6/ExternalCitations.lean and README.md (detailed historical lookup
 log preserved at git commit 841f34b under docs/ExternalLean4LookupReport2026.md).
+
+Additional third-party notice: constantterm/gln scheme-level blowup layer port (Apache License 2.0)
+-------------------------------------------------------------------------------------------------
+The 18 modules below are ported from `constantterm/gln` and retain their upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Author:              Levent Alpöge
+  Local directory:     BirkarProblem6/Ports/Gln/Resolution/
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/Resolution/Statement.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Statement.lean
+    AlgebraicGeometry/Resolution/ForMathlib/AffineOpens.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/ForMathlib/AffineOpens.lean
+    AlgebraicGeometry/Resolution/ForMathlib/IdealSheafData.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/ForMathlib/IdealSheafData.lean
+    AlgebraicGeometry/Resolution/ForMathlib/SchemeLemmas.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/ForMathlib/SchemeLemmas.lean
+    AlgebraicGeometry/Resolution/Coordinates/SNC.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Coordinates/SNC.lean
+    AlgebraicGeometry/Resolution/Blowup/Transforms.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/Transforms.lean
+    AlgebraicGeometry/Resolution/Blowup/ReesGrading.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/ReesGrading.lean
+    AlgebraicGeometry/Resolution/Blowup/AffineBlowup.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/AffineBlowup.lean
+    AlgebraicGeometry/Resolution/Blowup/AffineBlowupProper.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/AffineBlowupProper.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupBasic.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupBasic.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupCartier.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupCartier.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupExistence.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupExistence.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupLocal.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupLocal.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupUnique.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupUnique.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupAffineUniversal.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupAffineUniversal.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupGlobal.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupGlobal.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupProperties.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupProperties.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupProper.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupProper.lean
+
+Only the porting layer was rewritten: the gln-internal module paths
+`AlgebraicGeometry.Resolution.*` became `BirkarProblem6.Ports.Gln.Resolution.*`, gln's
+`Hironaka` namespace became `BirkarProblem6.Ports.Gln.Resolution` (so its `end Hironaka`
+closers became `end BirkarProblem6.Ports.Gln.Resolution`). Declarations and proofs are
+unchanged except for one renamed lemma: gln's `AlgebraicGeometry.Scheme.IdealSheafData.comap_pow`
+is ported as `comap_pow_gln` in the same namespace, because this repository's Aglib
+dependency (`Aglib/AlgebraicGeometry/IdealSheaf/Colon.lean`) already declares
+`AlgebraicGeometry.Scheme.IdealSheafData.comap_pow` (unused elsewhere in the ported
+closure). The gln `ForMathlib` additions keep their upstream Mathlib namespaces
+(`AlgebraicGeometry.Scheme`, `AlgebraicGeometry.Scheme.Hom`,
+`AlgebraicGeometry.Scheme.IdealSheafData`, `TopologicalSpace.NoetherianSpace`,
+`AlgebraicGeometry`); no clash with this repository's own declarations was found.
+
+`BirkarProblem6/Ports/Gln/Resolution/BlowupBridge.lean` is an original addition of this
+repository (not an upstream file): it imports only ported modules and adds the corollary
+`BirkarProblem6.Ports.Gln.Resolution.BlowupBridge.exists_blowup_isProper`.
+
+This ported layer is licensed under the Apache License, Version 2.0 (the full license text
+is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0); it is not relicensed under any other terms.
 
 Additional third-party notice: OpenAI math LocalMultiplier port (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -250,3 +339,169 @@ proof outlines are recorded in the module docstring and in the file header.
 
 This ported file is licensed under the Apache License, Version 2.0 (the full license text
 is provided in LICENSES/Apache-2.0.txt).
+
+Additional third-party notice: constantterm/gln Tate algorithm and Kodaira types port (Apache License 2.0)
+------------------------------------------------------------------------------------------------------
+The 11 files listed below are ported from `constantterm/gln` and retain the upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451 (branch main)
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Upstream library:    `AbelianVarieties.EllipticCurves` (upstream `[[lean_lib]] s9_L1`)
+
+  The files are the complete transitive pure-Mathlib import closure of upstream
+  `AbelianVarieties/EllipticCurves/{Defs,TateKodairaType,TateComponentLabels,
+  TateMultiplicativeIndex,TateAdditiveIndex,TateAlgorithmTermination}`; their only
+  non-gln import is the umbrella `import Mathlib`. Nothing in the closure was dropped.
+
+  Upstream source path -> local ported path:
+    AbelianVarieties/EllipticCurves/Defs.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/Defs.lean
+    AbelianVarieties/EllipticCurves/LiouvilleTheorem.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/LiouvilleTheorem.lean
+    AbelianVarieties/EllipticCurves/Reduction.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/Reduction.lean
+    AbelianVarieties/EllipticCurves/ExtensionFieldPoints.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/ExtensionFieldPoints.lean
+    AbelianVarieties/EllipticCurves/TateAlgorithmTermination.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateAlgorithmTermination.lean
+    AbelianVarieties/EllipticCurves/TateBadReductionPoints.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateBadReductionPoints.lean
+    AbelianVarieties/EllipticCurves/CoordinateScaling.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/CoordinateScaling.lean
+    AbelianVarieties/EllipticCurves/TateKodairaType.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateKodairaType.lean
+    AbelianVarieties/EllipticCurves/TateComponentLabels.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateComponentLabels.lean
+    AbelianVarieties/EllipticCurves/TateMultiplicativeIndex.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateMultiplicativeIndex.lean
+    AbelianVarieties/EllipticCurves/TateAdditiveIndex.lean
+      -> BirkarProblem6/Ports/Gln/Kodaira/TateAdditiveIndex.lean
+
+Adapted / import-path-only changes (each ported file carries a provenance header listing
+its exact upstream commit, upstream path and upstream LF-byte SHA-256):
+  * `namespace Map` / `end Map` renamed to `namespace BirkarProblem6.Ports.Gln.Kodaira` /
+    `end BirkarProblem6.Ports.Gln.Kodaira`. Namespace only: no declaration was renamed,
+    weakened or strengthened.
+  * Upstream import module paths `AbelianVarieties.EllipticCurves.<M>` rewritten to
+    `BirkarProblem6.Ports.Gln.Kodaira.<M>`. `import Mathlib` is unchanged.
+  * `set_option maxHeartbeats 4000000`, `set_option maxSynthPendingDepth 3` and
+    `set_option synthInstance.maxHeartbeats 400000` added below the imports of each file;
+    these are exactly the `leanOptions` upstream sets for its `s9_L1` library, and upstream
+    `autoImplicit = false` matches this repository's `leanOptions`.
+  Every upstream statement and proof is otherwise byte-identical to the upstream file.
+
+One further file in the same directory is new to this repository and is not an upstream
+file: `BirkarProblem6/Ports/Gln/Kodaira/FiberBridge.lean` (local only) states the `rfl`
+dictionary `toKodairaFiber : Kodaira → KodairaFiber` between the ported `Kodaira` inductive
+and this repository's own `KodairaFiber` (`BirkarProblem6/StringTheory/BlowupLogDiscrepancy.lean`),
+plus the upstream `Kodaira.components` / `Kodaira.depth` tables. All 12 files are released
+under the Apache License, Version 2.0, and the ported portions retain the upstream
+Apache-2.0 license and copyright notices of `constantterm/gln`.
+
+These ported files are licensed under the Apache License, Version 2.0 (the full license
+text is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0).
+
+
+Additional third-party notice: constantterm/gln open-locus and locally closed representability port (Apache License 2.0)
+-------------------------------------------------------------------------------------------------------------------
+The module below is ported from `constantterm/gln` and retains its upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Author:              Levent Alpöge
+  Local file:          BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/Immersions/ClosedVanishingLocus.lean
+      -> BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/Immersions/LocallyClosedLocus.lean
+      -> BirkarProblem6/Ports/GlnLocallyClosedLocus.lean
+
+Only the porting layer was rewritten: the upstream `FermatProofs.S_*` wrapper namespaces and
+the `p2m_exact_reverting` / `p2m_reactivate` macros of the upstream `Proofs/OpenCommand.lean`
+module (a proof-carrying elaboration layer that is not ported) were removed, every declaration
+was moved into `BirkarProblem6.Ports.GlnLocallyClosedLocus`, and the upstream
+`AlgebraicGeometry.Scheme.*` aliases became plain theorems of the same statement in that
+namespace (upstream's inner namespaces `G0` / `O0` are renamed `ClosedImmersionLocus` /
+`OpenLocus`; `LocallyClosedRepresentability` and every inner declaration name are unchanged).
+The mathlib-only import (`import Mathlib`) is unchanged, and the in-repo closure of the two
+upstream files (`Immersions.ClosedVanishingLocus` + `Proofs.OpenCommand`) is therefore fully
+carried, with nothing dropped.  The four `leanOptions` that gln's `lakefile.toml` gives the
+library this material was elaborated in (`s2_L1` = `AlgebraicGeometry.CurvesAndAbelianSchemes`:
+`autoImplicit = false`, `backward.isDefEq.respectTransparency.types = false`,
+`maxHeartbeats = 4000000`, `synthInstance.maxHeartbeats = 400000`) are re-set at the top of the
+local file, because this repository builds every module with the toolchain defaults; the same
+options are set in `Rules/WeierstrassA3Maximality.lean`.  Statements of the three ported
+headline theorems
+(`exists_opens_forall_range_subset_iff_eq_univ_of_forall_isOpen`,
+`exists_isClosedImmersion_forall_exists_comp_eq_iff_ideal_eq_bot`,
+`exists_isOpenImmersion_isClosedImmersion_forall_exists_comp_eq_iff_of_ideal_of_isOpen`) and of
+all ported inner declarations are unchanged; correspondence tables and proof outlines are
+recorded in the module docstring and in the file header.
+
+One further file in the same area is new to this repository and is **not** an upstream file:
+`BirkarProblem6/Rules/WeierstrassA3Maximality.lean` (local only) instantiates the ported
+representation theorem at this repository's own base-change-closed open A3 loci
+(`multBaseOpens F r` of `BirkarProblem6/Rules/WeierstrassMultStratification.lean`) and proves
+maximality of the resulting open subfunctor.
+
+Both files are released under the Apache License, Version 2.0, and the ported portions retain
+the upstream Apache-2.0 license and copyright notices of `constantterm/gln`.
+
+These ported files are licensed under the Apache License, Version 2.0 (the full license
+text is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0).
+
+Additional third-party notice: constantterm/gln fibre-h0 semicontinuity and two-chart Cech ports (Apache License 2.0)
+----------------------------------------------------------------------------------
+The eight modules below are ported from `constantterm/gln` and retain its upstream
+Apache License 2.0 license for the ported portions:
+
+  Upstream repository: https://github.com/constantterm/gln
+  Upstream author:     Levent Alpoge (constantterm/gln)
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451 (branch main)
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/CechCohomology/CoherentBaseChange.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoTermComplex.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/FibreSections/ResidueUpperSemicontinuity.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/ResidueUpperSemicontinuity.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Algebra/Modules/ResidueSurjectiveLocusOpen.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/ResidueSurjectiveLocusOpen.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/CechCohomology/TwoChartCech.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoChartCech.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/HomologicalAlgebra/TwoChartCech/FiniteH1.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/FiniteH1.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/CechCohomology/TwoAffineOpenCover.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoAffineOpenCover.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Definitions/AlgebraicGeometry/TwoChartCechSections.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/TwoChartCechSections.lean
+    AlgebraicGeometry/CurvesAndAbelianSchemes/Theorems/Schemes/TwoAffineOpenCover/GlobalSectionsH0.lean
+      -> BirkarProblem6/Ports/Gln/FibreSections/GlobalSectionsH0.lean
+
+Only the import module paths and namespaces were rewritten: declarations now live in
+`BirkarProblem6.Ports.Gln.FibreSections.*`, `BirkarProblem6.Ports.Gln.TwoChartCech.*` and
+`BirkarProblem6.Ports.Gln.TwoAffineOpenCover.*`; gln's `p2m_*` presentation macros
+(`AlgebraicGeometry.CurvesAndAbelianSchemes.Proofs.OpenCommand`) are dropped in favour of direct
+statements, and the two long `attribute [-instance]` / `attribute [-simp]` blocks of
+`ResidueUpperSemicontinuity.lean` are dropped because they name gln-only instances. Two local
+deviations remain: `TwoAffineOpenCover.restrictAlgHom.commutes'` applies `Scheme.Hom.appLE_map`
+through `congrArg` instead of `rw` (the `rw` pattern does not match the folded `X.presheaf` here),
+and the `Pullback` section of upstream `TwoAffineOpenCover.lean` (`isAffineHom_fst`, `pullback`,
+`pullback_U0`, `pullback_U1`) is not ported because
+`MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) c` does not resolve in this
+repository. Statements and proofs are otherwise unchanged, and every ported file carries a
+provenance header recording the exact upstream commit and these deviations.
+
+These ported files are licensed under the Apache License, Version 2.0 (the full license text is
+provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0).

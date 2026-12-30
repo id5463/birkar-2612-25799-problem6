@@ -141,6 +141,7 @@ private theorem blLmUnit_mul_phi (k : Type) [CommRing k] (i j : Fin 4) (m : ℤ)
   dsimp only [S] at h2
   exact (congrArg₂ (· * ·) h1 h2).symm.trans (hcoc.trans h3)
 
+set_option maxRecDepth 6000 in
 private theorem blLm_matching_iff (k : Type) [Field k] (m : ℤ)
     (f : Fin 4 → MvPolynomial (Fin 2) k) :
     (∀ i j : Fin 4,
@@ -295,7 +296,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
       simp [Finsupp.single_eq_of_ne]
       omega
     · fin_cases j
-      refine (vanishesAtPoint_001_iff_mem_blCentre_pow k ?_ m).mpr ?_
+      refine (vanishesAtPoint_001_iff_mem_blCentre_pow k (D := 3 * m) ?_ m).mpr ?_
       · refine Submodule.sum_mem (MvPolynomial.homogeneousSubmodule (Fin 3) k (3 * m)) fun d hd => ?_
         have hbd := f.property d hd
         change (MvPolynomial.monomial _ (f.val.coeff d)).IsHomogeneous (3 * m)
@@ -360,10 +361,12 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
       have hexp : ∀ (p : MvPolynomial (Fin 2) k) (S : Finset (Fin 2 →₀ ℕ)),
           p.support ⊆ S →
           (∑ d ∈ p.support, MvPolynomial.monomial
-              (Finsupp.single 0 (3 * m - d 0 - d 1) + Finsupp.single 1 (d 0) + Finsupp.single 2 (d 1))
+              (Finsupp.single (0 : Fin 3) (3 * m - d 0 - d 1) + Finsupp.single 1 (d 0) +
+                Finsupp.single 2 (d 1))
               (p.coeff d)) =
           ∑ d ∈ S, MvPolynomial.monomial
-              (Finsupp.single 0 (3 * m - d 0 - d 1) + Finsupp.single 1 (d 0) + Finsupp.single 2 (d 1))
+              (Finsupp.single (0 : Fin 3) (3 * m - d 0 - d 1) + Finsupp.single 1 (d 0) +
+                Finsupp.single 2 (d 1))
               (p.coeff d) := fun p S hsub =>
         Finset.sum_subset hsub fun d _ hd => by
           rw [MvPolynomial.notMem_support_iff.mp hd, MvPolynomial.monomial_zero]
@@ -766,11 +769,11 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
     obtain ⟨hd1, hd01⟩ := hf0 d hd
     fin_cases i
     · dsimp only
-      simp only [show ∀ h, (⟨0, h⟩ : Fin 4) = 0 from fun _ => rfl,
-        blLmUnit_self, Units.val_one, one_mul, blPhi_self, RingHom.id_apply]
+      rw [show ∀ h, (⟨0, h⟩ : Fin 4) = 0 from fun _ => rfl]
+      simp only [blLmUnit_self, Units.val_one, one_mul, blPhi_self, RingHom.id_apply]
     · -- chart 1: z^{2m} * t^{d0} * (z^{-1})^{2m - d1} = t^{d0} z^{d1}
       dsimp only
-      simp only [show ∀ h, (⟨1, h⟩ : Fin 4) = 1 from fun _ => rfl]
+      rw [show ∀ h, (⟨1, h⟩ : Fin 4) = 1 from fun _ => rfl]
       have hiz : blInverted 0 1 1 := by decide
       have hz := blInvX_mul k 0 1 1 hiz
       rw [MvPolynomial.monomial_eq, MvPolynomial.monomial_eq,
@@ -804,7 +807,7 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
             intPow_of_nonneg _ _ (Int.natCast_nonneg _)]
     · -- chart 2: t^{3m} * (t^{-1})^{3m - d0 - d1} * (t^{-1} z)^{d1} = t^{d0} z^{d1}
       dsimp only
-      simp only [show ∀ h, (⟨2, h⟩ : Fin 4) = 2 from fun _ => rfl]
+      rw [show ∀ h, (⟨2, h⟩ : Fin 4) = 2 from fun _ => rfl]
       have hit : blInverted 0 2 0 := by decide
       have ht := blInvX_mul k 0 2 0 hit
       rw [MvPolynomial.monomial_eq, MvPolynomial.monomial_eq,
@@ -838,7 +841,7 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
             intPow_of_nonneg _ _ (Int.natCast_nonneg _)]
     · -- chart 3: t^m z^{2m} * (t^{-1})^{3m - d0 - d1} * (t z^{-1})^{2m - d1} = t^{d0} z^{d1}
       dsimp only
-      simp only [show ∀ h, (⟨3, h⟩ : Fin 4) = 3 from fun _ => rfl]
+      rw [show ∀ h, (⟨3, h⟩ : Fin 4) = 3 from fun _ => rfl]
       have hit : blInverted 0 3 0 := by decide
       have hiz : blInverted 0 3 1 := by decide
       have ht := blInvX_mul k 0 3 0 hit
