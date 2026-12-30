@@ -19,6 +19,7 @@ Adapted / import-path-only changes made by this port:
     `…TwoAffineOpenCover.sectionsOf` and the `sectionsOf_*` computation lemmas. Dot notation
     (`X.Modules`, `M.presheaf.map`, `𝒱.U0`, …) is unchanged.
   * Upstream's `namespace AlgebraicGeometry` scope is replaced by an explicit
+    `open AlgebraicGeometry` (for the names `Scheme`, `Spec`, `IsAffineOpen`, `IsAffineHom`, …) plus
     `open scoped AlgebraicGeometry`, which is what activates the module-section notation `Γ(M, U)`.
   * The upstream imports (`…Definitions.CechCohomology.TwoAffineOpenCover` and
     `Mathlib.AlgebraicGeometry.Modules.Sheaf`) are replaced by `import Mathlib` and the sibling port
@@ -38,6 +39,8 @@ noncomputable section
 universe u
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+open AlgebraicGeometry
 
 open scoped AlgebraicGeometry
 

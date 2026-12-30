@@ -26,6 +26,7 @@ Adapted / import-path-only changes made by this port:
     sectionsToH0_injective, U2, iSup_U2, sectionsToH0_surjective, exists_linearEquiv}` and
     `BirkarProblem6.Ports.Gln.TwoAffineOpenCover.exists_linearEquiv_sectionsOf_H0`.
   * Upstream's `namespace AlgebraicGeometry` scope is replaced by an explicit
+    `open AlgebraicGeometry` (for the names `Scheme`, `Spec`, `IsAffineOpen`, …) plus
     `open scoped AlgebraicGeometry` (this is what activates `Γ(M, U)` and `Γ(X, U)`).
   * The upstream imports (`Mathlib`, `…TwoChartCechSections`, `…Proofs.OpenCommand`) are replaced by
     `import Mathlib` and the sibling ports
@@ -65,6 +66,8 @@ set_option autoImplicit false
 universe u
 
 open CategoryTheory Opposite TopologicalSpace
+
+open AlgebraicGeometry
 
 open scoped AlgebraicGeometry
 

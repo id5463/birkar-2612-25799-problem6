@@ -20,6 +20,7 @@ Adapted / import-path-only changes made by this port:
     `…TwoAffineOpenCover.pullback`, … Dot notation `X.TwoAffineOpenCover` / `𝒱.U0` / `𝒱.cover c` is
     unchanged.
   * Upstream's `namespace AlgebraicGeometry` scope is replaced by an explicit
+    `open AlgebraicGeometry` (for the names `Scheme`, `Spec`, `IsAffineOpen`, `IsAffineHom`, …) plus
     `open scoped AlgebraicGeometry`, which is what activates the section notation `Γ(X, U)`.
   * The upstream import of `…Definitions.CechCohomology.TwoChartCech` is replaced by the sibling port
     `BirkarProblem6.Ports.Gln.FibreSections.TwoChartCech`; the three granular Mathlib imports
@@ -41,6 +42,8 @@ noncomputable section
 universe u
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+open AlgebraicGeometry
 
 open scoped AlgebraicGeometry
 
