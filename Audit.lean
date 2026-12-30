@@ -1119,6 +1119,37 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hsigF_independent
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hkBF'_independent
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual3_hnef_independent
+-- StringTheory.WeierstrassCY3DemarkingResidual4 (T1-a retry: Residual3 7 open Prop fields cut to 3 on the Snapper-Kleiman Z^2 lattice — hA', hsigF, hkBF', hnef become theorems, normal form + excluded branch)
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4SigCls
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4KB
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4FibreClass
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassResidual4DegC
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapperI_polar_two
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapperI_dnef
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapperI_kB
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapperI_H
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hA'
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hsigF
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hkBF'
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hnef
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4I_kB_fibre
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassResidual4_hproj
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_numeric_block
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_numeric_block_not_three_le
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_normal_form
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.snapper_numeric_block_nef_free_witness
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.WeierstrassCY3DemarkingResidual4
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hdeg_iff_nonCurveB
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.WeierstrassCY3DemarkingResidual4.toResidual3
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_cy3_demarking_of_residual4
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.WeierstrassCY3DemarkingResidual4.toDemarkingCore
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassCY3DemarkingResidual4Self
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4Self_sigCls
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassDemarkingCoreFull4
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrass_cy3_demarking_self4
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hdeg_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hsec'_independent
+#print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_hsecond_independent
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSummand
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheaf
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassPushSheafH0
@@ -3240,6 +3271,39 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.sectionsToH0_surjective
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.exists_linearEquiv
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.exists_linearEquiv_sectionsOf_H0
+
+-- StringTheory.WallCY3Intersection (native re-statement of Wall's Calabi-Yau intersection contract
+-- from google-deepmind/formal-papers PaperLib/AlgebraicGeometry/CalabiYau/Quintic/HodgeWall.lean,
+-- commit 829bf655c57354b315b04986a4be2a6d4e7388a4, Apache-2.0; + proof that our PR #94
+-- Snapper-Kleiman data on the numerical lattice Z sigma + Z H satisfies it)
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.isWallCalabiYauIntersection_iff
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection.twelve_dvd_two_mul_add_c2
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection.two_dvd_c2
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauCubicForm
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauCubicForm_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler_def
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler_zero
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler_neg
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection.existsUnique_int_eq_calabiYauRiemannRochEuler
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.sigCoeff
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.sigCoeff_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.hCoeff
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.hCoeff_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.trilin
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.trilin_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassTripleForm
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassTripleForm_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassSecondChern
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassSecondChern_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassTripleForm_eq_snapperTriple
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassCubicForm_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_polarization
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_parity
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_twelve_dvd
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassRiemannRochEuler_eq
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.isWallCalabiYauIntersection_weierstrass
 
 -- StringTheory.Cy3LctFNeZeroCancellation: the f ≠ 0 cancellation case (M_B ≠ 0) — the
 -- initial-form decomposition of Δ = 4 f³ + 27 g², the non-cancellation / cancellation criteria,
