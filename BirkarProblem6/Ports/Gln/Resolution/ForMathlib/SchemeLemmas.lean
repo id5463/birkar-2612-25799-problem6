@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/ForMathlib/SchemeLemmas.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 
@@ -125,7 +126,7 @@ theorem isOpen_connectedComponent_of_noetherianSpace (T : Type v) [TopologicalSp
   rw [← isClosed_compl_iff, heq]
   exact hfin.isClosed_biUnion (fun Z hZ => isClosed_of_mem_irreducibleComponents _ hZ.1)
 
-end
+end BirkarProblem6.Ports.Gln.Resolution
 
 namespace TopologicalSpace.NoetherianSpace
 
@@ -179,7 +180,7 @@ theorem isClosed_setOf_connectedComponent_subset (Y : Type*) [TopologicalSpace Y
   rw [hC]
   exact isClosed_connectedComponent
 
-end
+end TopologicalSpace.NoetherianSpace
 
 namespace AlgebraicGeometry
 
@@ -210,9 +211,9 @@ theorem range_comp_base {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C) :
   · rintro z ⟨y, ⟨x, rfl⟩, rfl⟩
     exact ⟨x, hcomp x⟩
 
-end
+end Hom
 
-end
+end Scheme
 
 theorem quasiCompact_of_compactSpace_of_subsingleton {W S : Scheme.{u}} (f : W ⟶ S)
     [CompactSpace ↥W] [Subsingleton ↥S] : QuasiCompact f := by
@@ -230,4 +231,4 @@ theorem quasiCompact_of_compactSpace_of_subsingleton {W S : Scheme.{u}} (f : W �
     rw [h2]
     exact isCompact_univ
 
-end
+end AlgebraicGeometry

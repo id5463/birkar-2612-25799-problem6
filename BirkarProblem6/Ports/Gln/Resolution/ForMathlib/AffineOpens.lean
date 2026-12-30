@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/ForMathlib/AffineOpens.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 
@@ -36,4 +37,4 @@ theorem exists_affineOpens_mem_le {X : Scheme.{u}} {x : X} {U : X.Opens} (hx : x
   obtain ⟨W, hW, rfl⟩ := hV
   exact ⟨⟨W, hW⟩, hxV, hsub⟩
 
-end
+end AlgebraicGeometry.Scheme

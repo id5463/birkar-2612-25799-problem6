@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Coordinates/SNC.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.Statement
@@ -335,4 +336,4 @@ theorem CoordinatesDef2.head {X : Scheme.{u}} {k : Type u} [Field k]
   subst hD'
   exact h.1 D' (by simp)
 
-end
+end BirkarProblem6.Ports.Gln.Resolution

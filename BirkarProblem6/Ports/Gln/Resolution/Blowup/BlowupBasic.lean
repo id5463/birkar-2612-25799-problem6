@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupBasic.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.ForMathlib.IdealSheafData
@@ -173,4 +174,4 @@ theorem IsBlowup.comp_iso {X X' X'' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSh
       have hme : m ≫ e.hom = k := hk' _ ((Category.assoc m e.hom π).trans hm')
       rw [← hme, Category.assoc, e.hom_inv_id, Category.comp_id]
 
-end
+end BirkarProblem6.Ports.Gln.Resolution

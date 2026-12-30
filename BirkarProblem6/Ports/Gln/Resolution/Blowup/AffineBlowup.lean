@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Blowup/AffineBlowup.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.Blowup.ReesGrading
@@ -53,7 +54,7 @@ theorem toSpec_eq (I : Ideal R) :
           (CommRingCat.ofHom
             ((reesDegZeroEquiv I : R ≃+* ↥(reesGrading I 0)) : R →+* ↥(reesGrading I 0))) := rfl
 
-end
+end AffineBlowup
 
 noncomputable def affineBlowupChart (I : Ideal R) (a : ↥I) :
     AlgebraicGeometry.Spec
@@ -260,4 +261,4 @@ theorem algebraMap_mem_nonZeroDivisors (I : Ideal R) (a : ↥I) :
       nonZeroDivisors (HomogeneousLocalization.Away (reesGrading I) (reesGen I a)) :=
   chartRingHom_mem_nonZeroDivisors I a
 
-end
+end BirkarProblem6.Ports.Gln.Resolution

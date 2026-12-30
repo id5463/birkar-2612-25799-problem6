@@ -113,11 +113,11 @@ copyright and license (Apache License 2.0):
 
 Only the porting layer was rewritten: the gln-internal module paths
 `AlgebraicGeometry.Resolution.*` became `BirkarProblem6.Ports.Gln.Resolution.*`, gln's
-`Hironaka` namespace became `BirkarProblem6.Ports.Gln.Resolution`, and named `end X`
-closers became bare `end`. Declarations and proofs are unchanged except for one renamed
-lemma: gln's `AlgebraicGeometry.Scheme.IdealSheafData.comap_pow` is ported as
-`comap_pow_gln` in the same namespace, because this repository's Aglib dependency
-(`Aglib/AlgebraicGeometry/IdealSheaf/Colon.lean`) already declares
+`Hironaka` namespace became `BirkarProblem6.Ports.Gln.Resolution` (so its `end Hironaka`
+closers became `end BirkarProblem6.Ports.Gln.Resolution`). Declarations and proofs are
+unchanged except for one renamed lemma: gln's `AlgebraicGeometry.Scheme.IdealSheafData.comap_pow`
+is ported as `comap_pow_gln` in the same namespace, because this repository's Aglib
+dependency (`Aglib/AlgebraicGeometry/IdealSheaf/Colon.lean`) already declares
 `AlgebraicGeometry.Scheme.IdealSheafData.comap_pow` (unused elsewhere in the ported
 closure). The gln `ForMathlib` additions keep their upstream Mathlib namespaces
 (`AlgebraicGeometry.Scheme`, `AlgebraicGeometry.Scheme.Hom`,

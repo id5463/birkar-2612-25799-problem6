@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Blowup/ReesGrading.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 
@@ -467,4 +468,4 @@ theorem reesDegZeroEquiv_coe_coe (I : Ideal R) (r : R) :
     ((reesDegZeroEquiv I r : ↥(reesAlgebra I)) : R[X]) = Polynomial.C r := by
   simp only [reesDegZeroEquiv_apply, reesDegZeroRingHom_coe_coe]
 
-end
+end BirkarProblem6.Ports.Gln.Resolution

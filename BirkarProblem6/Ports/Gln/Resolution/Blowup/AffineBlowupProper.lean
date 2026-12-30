@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Blowup/AffineBlowupProper.lea
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.Blowup.AffineBlowup
@@ -119,4 +120,4 @@ instance instQuasiCompactAffineBlowupToSpec (I : Ideal R) [IsNoetherianRing R] :
     AlgebraicGeometry.QuasiCompact (AffineBlowup.toSpec I) :=
   quasiCompact_affineBlowup_toSpec I
 
-end
+end BirkarProblem6.Ports.Gln.Resolution

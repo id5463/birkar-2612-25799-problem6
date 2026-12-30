@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/ForMathlib/IdealSheafData.lea
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.ForMathlib.AffineOpens
@@ -490,7 +491,7 @@ theorem comap_subschemeι_self {X : Scheme.{u}} (I : X.IdealSheafData) :
   have h := comap_map_le (⊥ : I.subscheme.IdealSheafData) I.subschemeι
   rwa [map_bot, ker_subschemeι] at h
 
-end
+end AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.Hom
 
@@ -515,7 +516,7 @@ theorem appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) (e : (⊤ : X.Opens) ≤ 
     _ = f.app (⊤ : Y.Opens) ≫ 𝟙 Γ(X, ⊤) := by rw [h1]
     _ = f.appTop := Category.comp_id _
 
-end
+end AlgebraicGeometry.Scheme.Hom
 
 namespace BirkarProblem6.Ports.Gln.Resolution
 
@@ -613,7 +614,7 @@ theorem comap_ker_comp_of_isOpenImmersion {A B C : Scheme.{u}} (j : A ⟶ B) (f 
     rw [RingHom.mem_ker] at hy ⊢
     exact hρ _ ((keyr x).symm.trans hy)
 
-end
+end BirkarProblem6.Ports.Gln.Resolution
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -637,4 +638,4 @@ theorem exists_iso_subscheme_comap_of_isIso {Y Y' : Scheme.{u}} (g : Y ⟶ Y') [
   exact IsClosedImmersion.isIso_of_ker_eq ((I.comap g).subschemeι ≫ g) I.subschemeι _
     (IsClosedImmersion.lift_fac _ _ _) hkk
 
-end
+end AlgebraicGeometry.Scheme.IdealSheafData

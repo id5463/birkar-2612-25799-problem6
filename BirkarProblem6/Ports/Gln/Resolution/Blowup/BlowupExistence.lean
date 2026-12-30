@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupExistence.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.Blowup.AffineBlowup
@@ -179,7 +180,7 @@ theorem reesLift_reesGen (I : Ideal R) (φ : R →+* S) (s : S)
     pow_one, algebraMap_mul_invSelf,
     map_one (algebraMap S (Localization.Away s))]
 
-end
+end Ring
 
 section Scheme
 
@@ -281,6 +282,6 @@ theorem exists_lift_affineBlowup (I : Ideal R) {W : Scheme.{u}} [IsAffine W]
       Spec.map (CommRingCat.ofHom (chartLift I (specGlobalHom g) a hgen hnzd))).base w,
       by simp⟩
 
-end
+end Scheme
 
-end
+end BirkarProblem6.Ports.Gln.Resolution

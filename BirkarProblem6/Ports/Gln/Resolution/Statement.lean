@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Statement.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 
@@ -74,7 +75,7 @@ def pullbackMap (s : BlowupSeq X) {X' : Scheme.{u}} (φ : X' ⟶ X) {i i' : ℕ}
 def CentersOver (s : BlowupSeq X) (S : Set X) : Prop :=
   ∀ i : ℕ, i < s.length → ∀ x ∈ (s.center i).support, (s.structMap i).base x ∈ S
 
-end
+end BlowupSeq
 
 def singularLocus {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFinitePresentation f] :
     TopologicalSpace.Closeds X :=
@@ -183,7 +184,7 @@ def WeakResolutionOfSingularitiesCharZero : Prop :=
       CategoryTheory.IsIso (AlgebraicGeometry.morphismRestrict π f.smoothLocus) ∧
       Dense (π.base ⁻¹' (f.smoothLocus : Set X))
 
-end
+end BirkarProblem6.Ports.Gln.Resolution
 
 end
 

@@ -7,8 +7,9 @@ Local path:    BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupGlobal.lean
 Import/namespace changes: the gln-internal module paths
   AlgebraicGeometry.Resolution.* are rewritten to
   BirkarProblem6.Ports.Gln.Resolution.*; gln's Hironaka namespace is renamed to
-  $NS; named nd X closers are replaced by bare nd. Declarations and
-  proofs are unchanged except for one renamed lemma (see its docstring).
+  BirkarProblem6.Ports.Gln.Resolution; gln's `end Hironaka` closers are replaced by
+  `end BirkarProblem6.Ports.Gln.Resolution`. Declarations and proofs are unchanged
+  except for one renamed lemma (see its docstring).
 -/
 import Mathlib
 import BirkarProblem6.Ports.Gln.Resolution.Blowup.AffineBlowup
@@ -735,4 +736,4 @@ theorem blowup.isBlowup_proj {X : Scheme.{u}} (I : X.IdealSheafData) :
     IsBlowup (blowup.proj I) I :=
   (exists_isBlowup X I).choose_spec.choose_spec
 
-end
+end BirkarProblem6.Ports.Gln.Resolution
