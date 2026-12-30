@@ -43,6 +43,12 @@ Adapted / import-path-only changes made by this port:
       as a local `have` (`eL`, `eR`) and rewrites with those, instead of
       `rw [presheaf_map_op_eq_restrict, presheaf_map_op_eq_restrict]` (the lemma's `M.presheaf`
       elaborates as `Scheme.Modules.presheaf M`);
+    * the mixed-overlap case of `hcomp` closes by an explicit term
+      (`key2.symm.trans ((congrArg (fun z => rM M h10 z) hp').symm.trans key1)`) built
+      from `moduleRes_moduleRes`, instead of
+      `rw [← moduleRes_moduleRes M inf_le_right h10, ← moduleRes_moduleRes M inf_le_left h10, hp']`
+      (the `rw` pattern carries the proof argument `h10.trans inf_le_right`, which is only
+      *definitionally* equal to the goal's `leOfHom (Opens.infLELeft …)`).
     * `sectionsToH0_surjective`: the final step uses
       `(sectionsToH0_apply_coe 𝒱 c M s).trans (Prod.ext (hs false) (hs true))` instead of
       `rw [sectionsToH0_apply_coe]` followed by `exact Prod.ext …`.
@@ -170,7 +176,13 @@ theorem sectionsToH0_surjective : letI := moduleSectionsOfHom c M ⊤; Function.
     ·
       show rM M (inf_le_left : 𝒱.U1 ⊓ 𝒱.U0 ≤ 𝒱.U1) p1 = rM M (inf_le_right : 𝒱.U1 ⊓ 𝒱.U0 ≤ 𝒱.U0) p0
       have h10 : 𝒱.U1 ⊓ 𝒱.U0 ≤ 𝒱.U0 ⊓ 𝒱.U1 := le_of_eq (inf_comm _ _)
-      rw [← moduleRes_moduleRes M inf_le_right h10, ← moduleRes_moduleRes M inf_le_left h10, hp']
+      have key1 : rM M h10 (rM M (inf_le_left : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U0) p0) =
+          rM M (inf_le_right : 𝒱.U1 ⊓ 𝒱.U0 ≤ 𝒱.U0) p0 :=
+        moduleRes_moduleRes M (inf_le_left : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U0) h10 p0
+      have key2 : rM M h10 (rM M (inf_le_right : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U1) p1) =
+          rM M (inf_le_left : 𝒱.U1 ⊓ 𝒱.U0 ≤ 𝒱.U1) p1 :=
+        moduleRes_moduleRes M (inf_le_right : 𝒱.U0 ⊓ 𝒱.U1 ≤ 𝒱.U1) h10 p1
+      exact key2.symm.trans ((congrArg (fun z => rM M h10 z) hp').symm.trans key1)
     · rfl
   obtain ⟨s, hs, -⟩ := TopCat.Sheaf.existsUnique_gluing' (F M) (U2 𝒱) ⊤ (fun b => homOfLE le_top)
     (iSup_U2 𝒱).ge sf hcomp
