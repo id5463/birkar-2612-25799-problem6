@@ -56,10 +56,12 @@ import BirkarProblem6.StringTheory.Cy3SingularLocus
 import BirkarProblem6.StringTheory.Cy3LctSharp
 import BirkarProblem6.StringTheory.Cy3WeightedBlowupLct
 import BirkarProblem6.StringTheory.Cy3LctExhaustive3444
+import BirkarProblem6.StringTheory.Cy3Lct3444Scheme
 import BirkarProblem6.StringTheory.Cy3CodimTwoCollision
 import BirkarProblem6.StringTheory.BlowupLogDiscrepancy
 import BirkarProblem6.StringTheory.Cy3LctFNeZeroFamilies
 import BirkarProblem6.StringTheory.BridgelandAndFourierMukai
+import BirkarProblem6.StringTheory.DelPezzoLatticeCounts
 import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual2
 import BirkarProblem6.StringTheory.WeierstrassDemarkingHdeg
 import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual3
@@ -180,6 +182,7 @@ import BirkarProblem6.StringTheory.WeierstrassCY3DemarkingResidual4
 import BirkarProblem6.Rules.WeierstrassMultStratification
 import BirkarProblem6.Rules.WeierstrassNodalSLC
 import BirkarProblem6.StringTheory.ScalarDiscConverseRatFunc
+import BirkarProblem6.StringTheory.ScalarDiscConverseLangNeronFull
 import BirkarProblem6.StringTheory.WeierstrassModuliAndHigherDim
 import BirkarProblem6.StringTheory.WeierstrassLineBundles
 import BirkarProblem6.StringTheory.WeierstrassAffPoleBound
@@ -206,3 +209,4 @@ import BirkarProblem6.Ports.Gln.FibreSections.TwoAffineOpenCover
 import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCechSections
 import BirkarProblem6.Ports.Gln.FibreSections.GlobalSectionsH0
 import BirkarProblem6.Rules.WeierstrassKodairaStrata
+import BirkarProblem6.StringTheory.Cy3LctFNeZeroCancellation

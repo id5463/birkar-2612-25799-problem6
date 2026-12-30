@@ -796,13 +796,20 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         | succ n ih => rw [pow_succ, ih, ← intPow_add hz]; congr 1; push_cast; ring
       rw [hpow_neg]
       symm
-      calc _ = algebraMap _ _ (MvPolynomial.C (f0.coeff d)) *
-              algebraMap _ _ (MvPolynomial.X 0) ^ d 0 *
-              (intPow (algebraMap _ _ (MvPolynomial.X 1)) (blInvX k 0 1 1) ((m : ℤ) * 2) *
-               intPow (algebraMap _ _ (MvPolynomial.X 1)) (blInvX k 0 1 1) (-((2 * m - d 1 : ℕ) : ℤ))) := by ring
-        _ = algebraMap _ _ (MvPolynomial.C (f0.coeff d)) *
-              algebraMap _ _ (MvPolynomial.X 0) ^ d 0 *
-              algebraMap _ _ (MvPolynomial.X 1) ^ d 1 := by
+      calc _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                (MvPolynomial.C (f0.coeff d)) *
+              algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                (MvPolynomial.X 0) ^ d 0 *
+              (intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                  (MvPolynomial.X 1)) (blInvX k 0 1 1) ((m : ℤ) * 2) *
+               intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                  (MvPolynomial.X 1)) (blInvX k 0 1 1) (-((2 * m - d 1 : ℕ) : ℤ))) := by ring
+        _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+              (MvPolynomial.C (f0.coeff d)) *
+              algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                (MvPolynomial.X 0) ^ d 0 *
+              algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 1))
+                (MvPolynomial.X 1) ^ d 1 := by
           rw [← intPow_add hz, show (m : ℤ) * 2 + -((2 * m - d 1 : ℕ) : ℤ) = (d 1 : ℤ) by omega,
             intPow_of_nonneg _ _ (Int.natCast_nonneg _)]
     · -- chart 2: t^{3m} * (t^{-1})^{3m - d0 - d1} * (t^{-1} z)^{d1} = t^{d0} z^{d1}
@@ -830,11 +837,16 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         | succ n ih => rw [pow_succ, ih, ← intPow_add ht]; congr 1; push_cast; ring
       rw [mul_pow, hpow_neg, hpow_neg]
       symm
-      calc _ = algebraMap _ _ (MvPolynomial.C (f0.coeff d)) *
-              (intPow (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 2 0) ((m : ℤ) * 3) *
-               intPow (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 2 0) (-((3 * m - d 0 - d 1 : ℕ) : ℤ)) *
-               intPow (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 2 0) (-((d 1 : ℕ) : ℤ))) *
-              algebraMap _ _ (MvPolynomial.X 1) ^ d 1 := by ring
+      calc _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 2))
+                (MvPolynomial.C (f0.coeff d)) *
+              (intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 2))
+                  (MvPolynomial.X 0)) (blInvX k 0 2 0) ((m : ℤ) * 3) *
+               intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 2))
+                  (MvPolynomial.X 0)) (blInvX k 0 2 0) (-((3 * m - d 0 - d 1 : ℕ) : ℤ)) *
+               intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 2))
+                  (MvPolynomial.X 0)) (blInvX k 0 2 0) (-((d 1 : ℕ) : ℤ))) *
+              algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 2))
+                (MvPolynomial.X 1) ^ d 1 := by ring
         _ = _ := by
           rw [← intPow_add ht, ← intPow_add ht,
             show (m : ℤ) * 3 + -((3 * m - d 0 - d 1 : ℕ) : ℤ) + -((d 1 : ℕ) : ℤ) = (d 0 : ℤ) by omega,
@@ -872,14 +884,21 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         | zero => simp
         | succ n ih => rw [pow_succ, ih, ← intPow_add hz]; congr 1; push_cast; ring
       rw [mul_pow, hpow_t, hpow_z,
-        ← intPow_of_nonneg (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 3 0) (Int.natCast_nonneg (2 * m - d 1))]
+        ← intPow_of_nonneg (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+            (MvPolynomial.X 0)) (blInvX k 0 3 0) (Int.natCast_nonneg (2 * m - d 1))]
       symm
-      calc _ = algebraMap _ _ (MvPolynomial.C (f0.coeff d)) *
-              (intPow (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 3 0) (m : ℤ) *
-               intPow (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 3 0) (-((3 * m - d 0 - d 1 : ℕ) : ℤ)) *
-               intPow (algebraMap _ _ (MvPolynomial.X 0)) (blInvX k 0 3 0) ((2 * m - d 1 : ℕ) : ℤ)) *
-              (intPow (algebraMap _ _ (MvPolynomial.X 1)) (blInvX k 0 3 1) ((m : ℤ) * 2) *
-               intPow (algebraMap _ _ (MvPolynomial.X 1)) (blInvX k 0 3 1) (-((2 * m - d 1 : ℕ) : ℤ))) := by ring
+      calc _ = algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+                (MvPolynomial.C (f0.coeff d)) *
+              (intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+                  (MvPolynomial.X 0)) (blInvX k 0 3 0) (m : ℤ) *
+               intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+                  (MvPolynomial.X 0)) (blInvX k 0 3 0) (-((3 * m - d 0 - d 1 : ℕ) : ℤ)) *
+               intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+                  (MvPolynomial.X 0)) (blInvX k 0 3 0) ((2 * m - d 1 : ℕ) : ℤ)) *
+              (intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+                  (MvPolynomial.X 1)) (blInvX k 0 3 1) ((m : ℤ) * 2) *
+               intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
+                  (MvPolynomial.X 1)) (blInvX k 0 3 1) (-((2 * m - d 1 : ℕ) : ℤ))) := by ring
         _ = _ := by
           rw [← intPow_add ht, ← intPow_add ht, ← intPow_add hz,
             show (m : ℤ) + -((3 * m - d 0 - d 1 : ℕ) : ℤ) + ((2 * m - d 1 : ℕ) : ℤ) = (d 0 : ℤ) by omega,

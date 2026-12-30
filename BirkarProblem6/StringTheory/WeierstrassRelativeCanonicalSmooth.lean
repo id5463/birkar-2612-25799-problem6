@@ -1555,18 +1555,6 @@ private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocus
   exact (congrArg (fun z => -(uX • d z)) hy_eq).trans hres
 
 set_option maxHeartbeats 1600000 in
-private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
-    (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
-    (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
-    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV0).op
-        (smoothChartInvariantSection W ⟨.affineZero⟩) =
-      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
-        (smoothChartInvariantSection W ⟨.affineOne⟩) := by
-  rw [smoothChart_haff_rel_lhs W hV0]
-  rw [smoothChart_haff_rel_eq W hV0 hV1]
-  exact (smoothChart_haff_rel_rhs W hV1).symm
-
-set_option maxHeartbeats 1600000 in
 private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
     let X := smoothLocusScheme W
@@ -1874,6 +1862,7 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
+set_option maxHeartbeats 1600000 in
 /-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
 uniformly over every `CommRing R` (including characteristics `2` and `3`). -/
 theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
@@ -1893,11 +1882,17 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
   | .affineZero, .affineOne =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact smoothChart_haff_rel W inf_le_left inf_le_right
+    subst hc1 hc2
+    exact (smoothChart_haff_rel_lhs W inf_le_left).trans
+      ((smoothChart_haff_rel_eq W inf_le_left inf_le_right).trans
+        (smoothChart_haff_rel_rhs W inf_le_right).symm)
   | .affineOne, .affineZero =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact (smoothChart_haff_rel W inf_le_right inf_le_left).symm
+    subst hc1 hc2
+    exact ((smoothChart_haff_rel_lhs W inf_le_right).trans
+      ((smoothChart_haff_rel_eq W inf_le_right inf_le_left).trans
+        (smoothChart_haff_rel_rhs W inf_le_left).symm)).symm
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
