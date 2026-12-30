@@ -184,3 +184,5 @@ import BirkarProblem6.StringTheory.WeierstrassAffPoleBound
 import BirkarProblem6.StringTheory.WeierstrassPushforwardIso
 import BirkarProblem6.Ports.GlnGlobalSections
 import BirkarProblem6.Rules.WeierstrassA3Loci
+import BirkarProblem6.Ports.GlnLocallyClosedLocus
+import BirkarProblem6.Rules.WeierstrassA3Maximality
