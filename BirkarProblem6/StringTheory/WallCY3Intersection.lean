@@ -163,8 +163,11 @@ theorem calabiYauRiemannRochEuler_zero
 theorem calabiYauRiemannRochEuler_neg
     (C : L →ₗ[ℤ] L →ₗ[ℤ] L →ₗ[ℤ] ℤ) (c2 : L →ₗ[ℤ] ℤ) (x : L) :
     calabiYauRiemannRochEuler C c2 (-x) = -calabiYauRiemannRochEuler C c2 x := by
-  rw [calabiYauRiemannRochEuler_def, calabiYauRiemannRochEuler_def]
-  simp only [map_neg, Int.cast_neg] <;> ring
+  have hC : C (-x) (-x) (-x) = -(C x x x) := by
+    simp only [map_neg, LinearMap.neg_apply, neg_neg]
+  have hc : c2 (-x) = -(c2 x) := by simp only [map_neg]
+  rw [calabiYauRiemannRochEuler_def, calabiYauRiemannRochEuler_def, hC, hc]
+  simp only [Int.cast_neg] <;> ring
 
 /-- **Wall–Riemann–Roch integrality**: under `IsWallCalabiYauIntersection C c2`, for every `x : L`
 there exists a unique integer `m : ℤ` with `(m : ℚ) = calabiYauRiemannRochEuler C c2 x`. -/
@@ -180,7 +183,7 @@ theorem IsWallCalabiYauIntersection.existsUnique_int_eq_calabiYauRiemannRochEule
       push_cast at hcast
       exact hcast
     rw [hq, mul_comm (12 : ℚ)]
-    exact mul_div_cancel_right₀ (m : ℚ) (by norm_num : (12 : ℚ) ≠ 0)
+    exact (mul_div_cancel_right₀ (m : ℚ) (by norm_num : (12 : ℚ) ≠ 0)).symm
   exact ⟨m, hm_eq, fun m' hm' => Int.cast_injective (hm'.trans hm_eq.symm)⟩
 
 end AbstractContract
