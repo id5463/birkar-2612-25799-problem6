@@ -1883,6 +1883,12 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
+    change (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
+        (homOfLE (inf_le_left : _ ≤ smoothLocusCover W ⟨.affineZero⟩)).op
+        (smoothChartInvariantSection W ⟨.affineZero⟩) =
+      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
+        (homOfLE (inf_le_right : _ ≤ smoothLocusCover W ⟨.affineOne⟩)).op
+        (smoothChartInvariantSection W ⟨.affineOne⟩)
     rw [smoothChart_haff_rel_lhs W inf_le_left]
     rw [smoothChart_haff_rel_eq W inf_le_left inf_le_right]
     exact (smoothChart_haff_rel_rhs W inf_le_right).symm
@@ -1890,9 +1896,15 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    rw [smoothChart_haff_rel_rhs W inf_le_left]
-    rw [← smoothChart_haff_rel_eq W inf_le_right inf_le_left]
-    exact (smoothChart_haff_rel_lhs W inf_le_right).symm
+    change (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
+        (homOfLE (inf_le_right : _ ≤ smoothLocusCover W ⟨.affineZero⟩)).op
+        (smoothChartInvariantSection W ⟨.affineZero⟩) =
+      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
+        (homOfLE (inf_le_left : _ ≤ smoothLocusCover W ⟨.affineOne⟩)).op
+        (smoothChartInvariantSection W ⟨.affineOne⟩)
+    rw [smoothChart_haff_rel_lhs W inf_le_right]
+    rw [smoothChart_haff_rel_eq W inf_le_right inf_le_left]
+    exact (smoothChart_haff_rel_rhs W inf_le_left).symm
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
