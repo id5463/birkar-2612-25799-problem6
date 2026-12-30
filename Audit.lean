@@ -3182,3 +3182,33 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.A3Maximality.multBaseOpens_exists_comp_iff
 #print axioms BirkarProblem6.Rules.A3Maximality.exists_opens_forall_range_subset_multBaseOpens
 #print axioms BirkarProblem6.Rules.A3Maximality.multBaseOpens_maximal
+
+-- StringTheory.Cy3Lct3444Scheme (scheme-level lift of the 1/3444 weighted-blow-up certificate:
+-- the w-weighted monomial filtration I_w(N) of Q[x,y,v,t] coincides with the weighted-order
+-- filtration, and the blow-up of the weighted centre ideal sheaf on A^4_Q is a proper
+-- scheme-level blow-up satisfying IsBlowup)
+#print axioms BirkarProblem6.StringTheory.wMonomials
+#print axioms BirkarProblem6.StringTheory.wIdeal
+#print axioms BirkarProblem6.StringTheory.wIdeal_antitone
+#print axioms BirkarProblem6.StringTheory.monomial_mem_wIdeal
+#print axioms BirkarProblem6.StringTheory.le_weightedOrd_of_mem_wIdeal
+#print axioms BirkarProblem6.StringTheory.mem_wIdeal_iff_support
+#print axioms BirkarProblem6.StringTheory.mem_wIdeal_iff
+#print axioms BirkarProblem6.StringTheory.wIdeal_zero
+#print axioms BirkarProblem6.StringTheory.one_not_mem_wIdeal
+#print axioms BirkarProblem6.StringTheory.wIdeal_ne_top
+#print axioms BirkarProblem6.StringTheory.mem_wIdeal_of_weightedOrd_eq
+#print axioms BirkarProblem6.StringTheory.not_mem_wIdeal_of_weightedOrd_eq
+#print axioms BirkarProblem6.StringTheory.cy3_v7_t41_wIdeal_boundary
+#print axioms BirkarProblem6.StringTheory.coordRing
+#print axioms BirkarProblem6.StringTheory.ambientAffine4
+#print axioms BirkarProblem6.StringTheory.weightedCentre
+#print axioms BirkarProblem6.StringTheory.weightedCentre_ideal_top
+#print axioms BirkarProblem6.StringTheory.weightedBlowup
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj_isBlowup
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj_isProper
+#print axioms BirkarProblem6.StringTheory.weightedBlowupProj_unique
+#print axioms BirkarProblem6.StringTheory.exists_weightedBlowup_isProper
+#print axioms BirkarProblem6.StringTheory.weightedChartAlgHom_mem_span_pow
+#print axioms BirkarProblem6.StringTheory.cy3_v7_t41_scheme_certificate
