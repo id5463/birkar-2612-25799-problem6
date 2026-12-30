@@ -891,7 +891,7 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         show (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
               (MvPolynomial.X 0)) ^ (2 * m - d 1) =
             (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
-              (MvPolynomial.X 0)) ^ ((↑(2 * m - d 1 : ℕ)).toNat) from rfl,
+              (MvPolynomial.X 0)) ^ (((2 * m - d 1 : ℕ) : ℤ)).toNat from rfl,
         ← intPow_of_nonneg (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 3))
             (MvPolynomial.X 0)) (blInvX k 0 3 0) (Int.natCast_nonneg (2 * m - d 1))]
       symm

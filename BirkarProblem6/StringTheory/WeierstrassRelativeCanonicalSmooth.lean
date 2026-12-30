@@ -1883,16 +1883,16 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact (smoothChart_haff_rel_lhs W inf_le_left).trans
-      ((smoothChart_haff_rel_eq W inf_le_left inf_le_right).trans
-        (smoothChart_haff_rel_rhs W inf_le_right).symm)
+    rw [smoothChart_haff_rel_lhs W inf_le_left]
+    rw [smoothChart_haff_rel_eq W inf_le_left inf_le_right]
+    exact (smoothChart_haff_rel_rhs W inf_le_right).symm
   | .affineOne, .affineZero =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact ((smoothChart_haff_rel_lhs W inf_le_right).trans
-      ((smoothChart_haff_rel_eq W inf_le_right inf_le_left).trans
-        (smoothChart_haff_rel_rhs W inf_le_left).symm)).symm
+    rw [smoothChart_haff_rel_rhs W inf_le_left]
+    rw [← smoothChart_haff_rel_eq W inf_le_right inf_le_left]
+    exact (smoothChart_haff_rel_lhs W inf_le_right).symm
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
