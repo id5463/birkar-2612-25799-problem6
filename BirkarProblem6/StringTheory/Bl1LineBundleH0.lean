@@ -913,6 +913,8 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
             show (m : ℤ) * 2 + -((2 * m - d 1 : ℕ) : ℤ) = (d 1 : ℤ) by omega,
             intPow_of_nonneg _ _ (Int.natCast_nonneg _),
             intPow_of_nonneg _ _ (Int.natCast_nonneg _)]
+          simp only [Int.toNat_natCast]
+          ring
 
 /-! ## 3. Genuine `H⁰(bl1Scheme k, L^m)` equivalence and exact dimension `(2m + 1)²` -/
 
