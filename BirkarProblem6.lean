@@ -121,6 +121,25 @@ import BirkarProblem6.StringTheory.WeierstrassReconstructibility
 import BirkarProblem6.TensorGeometry.GeneralHMTCBridge
 import BirkarProblem6.StringTheory.WeierstrassNumericalAlignment
 import BirkarProblem6.Ports.Kodaira
+import BirkarProblem6.Ports.Gln.Resolution.Statement
+import BirkarProblem6.Ports.Gln.Resolution.ForMathlib.AffineOpens
+import BirkarProblem6.Ports.Gln.Resolution.ForMathlib.IdealSheafData
+import BirkarProblem6.Ports.Gln.Resolution.ForMathlib.SchemeLemmas
+import BirkarProblem6.Ports.Gln.Resolution.Coordinates.SNC
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.Transforms
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.ReesGrading
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.AffineBlowup
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.AffineBlowupProper
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupBasic
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupCartier
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupExistence
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupLocal
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupUnique
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupAffineUniversal
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupGlobal
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupProperties
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupProper
+import BirkarProblem6.Ports.Gln.Resolution.BlowupBridge
 
 -- constantterm/gln @ 9924a35 Tate/Kodaira development, adapted (Apache-2.0)
 import BirkarProblem6.Ports.Gln.Kodaira.Defs

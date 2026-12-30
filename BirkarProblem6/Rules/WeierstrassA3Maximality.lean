@@ -136,18 +136,18 @@ theorem opens_le_of_forall_range_subset_spec {E : Scheme.{u}} {V V' : E.Opens}
     V' ≤ V := by
   intro x hx
   obtain ⟨W, hWaff, hxW, hWV'⟩ :=
-    (TopologicalSpace.Opens.isBasis_iff_nbhd.mp E.isBasis_affineOpens) (U := V') (x := x) hx
+    (TopologicalSpace.Opens.isBasis_iff_nbhd.mp E.isBasis_affineOpens) (show x ∈ V' from hx)
   have hW : IsAffineOpen W := hWaff
-  have hrange : Set.range hW.fromSpec.base ⊆ (V' : Set E) := by
+  have hrange : Set.range hW.fromSpec ⊆ (V' : Set E) := by
     rw [IsAffineOpen.range_fromSpec]
     exact hWV'
-  have hpre : hW.fromSpec.base ⁻¹' (V : Set E) = Set.univ :=
+  have hpre : hW.fromSpec ⁻¹' (V : Set E) = Set.univ :=
     h (Γ(E, W)) hW.fromSpec hrange
-  have hxr : x ∈ Set.range hW.fromSpec.base := by
+  have hxr : x ∈ Set.range hW.fromSpec := by
     rw [IsAffineOpen.range_fromSpec]
     exact hxW
   obtain ⟨y, hy⟩ := hxr
-  have h1 : y ∈ hW.fromSpec.base ⁻¹' (V : Set E) := by
+  have h1 : y ∈ hW.fromSpec ⁻¹' (V : Set E) := by
     rw [hpre]
     trivial
   rw [Set.mem_preimage] at h1
