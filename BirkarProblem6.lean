@@ -178,7 +178,6 @@ import BirkarProblem6.StringTheory.WeierstrassResidual3Minimality
 import BirkarProblem6.Rules.WeierstrassMultStratification
 import BirkarProblem6.Rules.WeierstrassNodalSLC
 import BirkarProblem6.StringTheory.ScalarDiscConverseRatFunc
-import BirkarProblem6.StringTheory.ScalarDiscConverseLangNeronFull
 import BirkarProblem6.StringTheory.WeierstrassModuliAndHigherDim
 import BirkarProblem6.StringTheory.WeierstrassLineBundles
 import BirkarProblem6.StringTheory.WeierstrassAffPoleBound
@@ -187,3 +186,11 @@ import BirkarProblem6.Ports.GlnGlobalSections
 import BirkarProblem6.Rules.WeierstrassA3Loci
 import BirkarProblem6.Ports.GlnLocallyClosedLocus
 import BirkarProblem6.Rules.WeierstrassA3Maximality
+import BirkarProblem6.Ports.Gln.FibreSections.TwoTermComplex
+import BirkarProblem6.Ports.Gln.FibreSections.ResidueUpperSemicontinuity
+import BirkarProblem6.Ports.Gln.FibreSections.ResidueSurjectiveLocusOpen
+import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCech
+import BirkarProblem6.Ports.Gln.FibreSections.FiniteH1
+import BirkarProblem6.Ports.Gln.FibreSections.TwoAffineOpenCover
+import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCechSections
+import BirkarProblem6.Ports.Gln.FibreSections.GlobalSectionsH0
