@@ -196,3 +196,4 @@ import BirkarProblem6.Ports.Gln.FibreSections.FiniteH1
 import BirkarProblem6.Ports.Gln.FibreSections.TwoAffineOpenCover
 import BirkarProblem6.Ports.Gln.FibreSections.TwoChartCechSections
 import BirkarProblem6.Ports.Gln.FibreSections.GlobalSectionsH0
+import BirkarProblem6.Rules.WeierstrassKodairaStrata
