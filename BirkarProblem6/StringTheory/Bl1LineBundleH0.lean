@@ -88,33 +88,36 @@ private lemma bl_algebraMap_injective (k : Type) [Field k] (i j : Fin 4) :
   IsLocalization.injective (M := Submonoid.powers (blElem k i j)) _
     (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero (blElem_ne_zero k i j)))
 
+set_option maxHeartbeats 1600000 in
 private theorem blLmUnit_mul_phi (k : Type) [CommRing k] (i j : Fin 4) (m : ℤ) :
     (blLmUnit k i j m : Localization.Away (blElem k i j)) *
       blPhi k i j (blLmUnit k j i m : Localization.Away (blElem k j i)) = 1 := by
   let S := blGlueSpec k
+  have hunit_col : IsUnit (algebraMap (MvPolynomial (Fin 2) k)
+      (Localization.Away (blElem k i j)) (blElem k i j * blElem k i i)) := by
+    rw [blElem_self, mul_one]
+    exact IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (blElem k i j))
+      (blElem k i j)
   let col : Localization.Away (blElem k i j * blElem k i i) →+*
       Localization.Away (blElem k i j) :=
-    Localization.awayLift
-      (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k i j)))
-      (blElem k i j * blElem k i i)
-      (by
-        rw [blElem_self, mul_one]
-        exact IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (blElem k i j))
-          (blElem k i j))
+    IsLocalization.Away.lift (blElem k i j * blElem k i i) hunit_col
   have hcol_R : col.comp
       (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k i j))
         (P := Localization.Away (blElem k i j * blElem k i i)) (blElem k i j) (blElem k i i)) =
       RingHom.id _ := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (blElem k i j))
-    ext r
+    apply RingHom.ext
+    intro r
     simp only [RingHom.comp_apply, RingHom.id_apply, IsLocalization.Away.awayToAwayRight_eq]
-    exact IsLocalization.Away.lift_eq _ _ r
+    exact IsLocalization.Away.lift_eq (S := Localization.Away (blElem k i j * blElem k i i))
+      (blElem k i j * blElem k i i) hunit_col r
   have hcol_t : col.comp ((S.tripleTrans i j i).comp
       (IsLocalization.Away.awayToAwayRight (S := Localization.Away (blElem k j i))
         (P := Localization.Away (blElem k j i * blElem k j i)) (blElem k j i) (blElem k j i))) =
       blPhi k i j := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers (blElem k j i))
-    ext r
+    apply RingHom.ext
+    intro r
     simp only [RingHom.comp_apply, IsLocalization.Away.awayToAwayRight_eq]
     rw [S.tripleTrans_algebraMap i j i r]
     exact RingHom.congr_fun hcol_R (blPhi k i j (algebraMap _ _ r))
@@ -227,7 +230,8 @@ private theorem blLm_matching_iff (k : Type) [Field k] (m : ℤ)
           (S.tripleTrans i j 0).comp ((S.tripleTrans j 0 i).comp (S.tripleTrans 0 i j)) =
             RingHom.id B := by
         apply IsLocalization.ringHom_ext (M := Submonoid.powers (blElem k i j * blElem k i 0))
-        ext z
+        apply RingHom.ext
+        intro z
         exact blGlueSpec_hcocycle k i j 0 z
       have h1 : S.tripleTrans 0 i j (rI0 (blPhi k i 0 (algebraMap _ _ (f 0)))) =
           algebraMap (MvPolynomial (Fin 2) k)
@@ -247,7 +251,7 @@ private theorem blLm_matching_iff (k : Type) [Field k] (m : ℤ)
           rJ0 (blPhi k j 0 (algebraMap _ _ (f 0))) :=
         S.tripleTrans_algebraMap j 0 i (f 0)
       have h3 := RingHom.congr_fun hcomp_id (rI0 (blPhi k i 0 (algebraMap _ _ (f 0))))
-      simp only [RingHom.comp_apply, RingHom.id_apply, h1, h2] at h3
+      simp only [RingHom.comp_apply, h1, h2] at h3
       exact h3
     exact hL.trans ((congrArg (rI0 (blLmUnit k i 0 m : _) * ·) hmid.symm).trans hR.symm)
 
@@ -276,7 +280,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
     intro f
     rw [mem_blSectionSubmodule]
     refine ⟨?_, fun j => ?_⟩
-    · refine Submodule.sum_mem _ fun d hd => ?_
+    · refine Submodule.sum_mem (MvPolynomial.homogeneousSubmodule (Fin 3) k (3 * m)) fun d hd => ?_
       have hbd := f.property d hd
       change (MvPolynomial.monomial _ (f.val.coeff d)).IsHomogeneous (3 * m)
       rw [MvPolynomial.isHomogeneous_monomial]
@@ -285,13 +289,13 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
       omega
     · fin_cases j
       refine (vanishesAtPoint_001_iff_mem_blCentre_pow k ?_ m).mpr ?_
-      · refine Submodule.sum_mem _ fun d hd => ?_
+      · refine Submodule.sum_mem (MvPolynomial.homogeneousSubmodule (Fin 3) k (3 * m)) fun d hd => ?_
         have hbd := f.property d hd
         change (MvPolynomial.monomial _ (f.val.coeff d)).IsHomogeneous (3 * m)
         rw [MvPolynomial.isHomogeneous_monomial]
         rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three]
         simp [Finsupp.single_eq_of_ne]; omega
-      · refine Submodule.sum_mem _ fun d hd => ?_
+      · refine Submodule.sum_mem (blCentre k ^ m) fun d hd => ?_
         have hbd := f.property d hd
         rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_three]
         simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same,
@@ -358,6 +362,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
           rw [MvPolynomial.notMem_support_iff.mp hd, MvPolynomial.monomial_zero]
       let S := f.val.support ∪ g.val.support
       dsimp only [toHom]
+      rw [show (f + g).val = f.val + g.val from rfl]
       rw [hexp (f.val + g.val) S MvPolynomial.support_add,
         hexp f.val S Finset.subset_union_left,
         hexp g.val S Finset.subset_union_right, ← Finset.sum_add_distrib]
@@ -365,6 +370,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
     map_smul' := fun c f => Subtype.ext <| by
       change toHom (c • f) = c • toHom f
       dsimp only [toHom]
+      rw [show (c • f).val = c • f.val from rfl]
       rw [Finset.smul_sum, Finset.sum_subset MvPolynomial.support_smul (fun d _ hd => by
         rw [MvPolynomial.notMem_support_iff.mp hd, MvPolynomial.monomial_zero])]
       refine Finset.sum_congr rfl fun d _ => ?_
@@ -400,7 +406,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
           split_ifs with hle
           · let tgt : Fin 3 →₀ ℕ :=
               Finsupp.single 0 (3 * m - d 0 - d 1) + Finsupp.single 1 (d 0) + Finsupp.single 2 (d 1)
-            refine Finset.sum_eq_single tgt (fun e he hne => ?_) (fun hnot => ?_)
+            refine (Finset.sum_eq_single tgt (fun e he hne => ?_) (fun hnot => ?_)).trans ?_
             · have he_deg : e 0 + e 1 + e 2 = 3 * m := by
                 have := hG (MvPolynomial.mem_support_iff.mp he)
                 rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at this
@@ -413,7 +419,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
                   Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
                 simp [blBlowdown_C, blBlowdown_X, blBlowdownCoord, Finsupp.single_eq_of_ne]
               rw [hmon, MvPolynomial.coeff_monomial]
-              refine if_neg fun hdeq => hne ?_
+              refine ite_eq_right fun hdeq => hne ?_
               have h1 : e 1 = d 0 := by simpa [Finsupp.single_eq_of_ne] using congrFun (congrArg DFunLike.coe hdeq) 0
               have h2 : e 2 = d 1 := by simpa [Finsupp.single_eq_of_ne] using congrFun (congrArg DFunLike.coe hdeq) 1
               ext i; fin_cases i <;> simp [tgt, Finsupp.single_eq_of_ne] <;> omega
@@ -431,7 +437,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
               rw [show MvPolynomial.C (G.coeff tgt) * MvPolynomial.X 0 ^ d 0 * MvPolynomial.X 1 ^ d 1 =
                   MvPolynomial.monomial d (G.coeff tgt) by
                 rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]]
-              rw [MvPolynomial.coeff_monomial, if_pos rfl]
+              rw [MvPolynomial.coeff_monomial, ite_eq_left rfl]
           · refine Finset.sum_eq_zero fun e he => ?_
             have he_deg : e 0 + e 1 + e 2 = 3 * m := by
               have := hG (MvPolynomial.mem_support_iff.mp he)
@@ -445,11 +451,12 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
                 Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
               simp [blBlowdown_C, blBlowdown_X, blBlowdownCoord, Finsupp.single_eq_of_ne]
             rw [hmon, MvPolynomial.coeff_monomial]
-            refine if_neg fun hdeq => hle ?_
+            refine ite_eq_right fun hdeq => hle ?_
             have h1 : e 1 = d 0 := by simpa [Finsupp.single_eq_of_ne] using congrFun (congrArg DFunLike.coe hdeq) 0
             have h2 : e 2 = d 1 := by simpa [Finsupp.single_eq_of_ne] using congrFun (congrArg DFunLike.coe hdeq) 1
             omega
-        let S := G.support.image (fun e => Finsupp.single 0 (e 1) + Finsupp.single 1 (e 2))
+        let S : Finset (Fin 2 →₀ ℕ) :=
+          G.support.image (fun e => Finsupp.single (0 : Fin 2) (e 1) + Finsupp.single (1 : Fin 2) (e 2))
         have hsub : (blBlowdown k 0 G).support ⊆ S := by
           intro d hd
           rw [MvPolynomial.mem_support_iff, hce d] at hd
@@ -489,7 +496,7 @@ def blChart0EquivBlSection (k : Type) [Field k] (m : ℕ) :
             have := hG (MvPolynomial.mem_support_iff.mp he)
             rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at this
             simpa using this
-          rw [hce _, if_pos (by simp [Finsupp.single_eq_of_ne]; omega)]
+          rw [hce _, ite_eq_left (by simp [Finsupp.single_eq_of_ne]; omega)]
       exact hF_eval F.val hmem.1 }
 
 /-- Helper: clear denominator for a polynomial `f₀` matching chart `i ∈ {1, 2, 3}` on `bl1Scheme`. -/
@@ -512,8 +519,11 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         blXPow k 0 i 0 ((m : ℤ) * e0 + (d 0 : ℤ) * blChg 0 i 0 0 + (d 1 : ℤ) * blChg 0 i 1 0) *
         blXPow k 0 i 1 ((m : ℤ) * e1 + (d 0 : ℤ) * blChg 0 i 0 1 + (d 1 : ℤ) * blChg 0 i 1 1) := by
     intro i fi e0 e1 he0 he1
-    rw [show fi = ∑ d ∈ fi.support, MvPolynomial.monomial d (fi.coeff d) from
-      (MvPolynomial.support_sum_monomial_coeff fi).symm, map_sum, map_sum, Finset.mul_sum]
+    have hfi_eq : algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k i 0)) fi =
+        ∑ d ∈ fi.support, algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k i 0))
+          (MvPolynomial.monomial d (fi.coeff d)) := by
+      rw [← map_sum, MvPolynomial.support_sum_monomial_coeff fi]
+    rw [hfi_eq, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun d _ => ?_
     rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
     simp only [map_mul, map_pow, blPhi_algebraMap_C, blPhi_algebraMap_X, blCoord, blLmUnit_coe,
@@ -620,8 +630,13 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
         intro s p z hpz hz
         by_cases hs : blInverted 0 i s
         · have hinv := blInvX_mul k 0 i s hs
-          rw [map_pow, map_pow, ← intPow_of_nonneg _ _ (Int.natCast_nonneg p), blXPow,
-            ← intPow_add hinv, ← intPow_of_nonneg _ _ hpz, Int.toNat_of_nonneg hpz]
+          rw [map_pow, map_pow,
+            show (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 i))
+              (MvPolynomial.X s)) ^ p =
+              intPow (algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 i))
+                (MvPolynomial.X s)) (p : ℤ) by
+              rw [intPow_of_nonneg _ _ (Int.natCast_nonneg p), Int.toNat_natCast],
+            blXPow, ← intPow_add hinv, ← intPow_of_nonneg _ _ hpz]
         · have hz0 : 0 ≤ z := by by_contra h; exact hs (hz (lt_of_not_ge h))
           rw [map_pow, map_pow, blXPow, intPow_of_nonneg _ _ hz0, ← pow_add]
           congr 1
@@ -644,14 +659,23 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
             mul_nonneg (Int.natCast_nonneg (d' 1)) hc.2]
         rcases hc1 with h | h <;>
           (fin_cases i <;> first | decide | exact absurd h (by decide)))
-      calc _ = algebraMap _ _ (MvPolynomial.C (fi.coeff d')) *
-              (algebraMap _ _ (MvPolynomial.X 0 ^ P) * blXPow k 0 i 0 _) *
-              (algebraMap _ _ (MvPolynomial.X 1 ^ Q) * blXPow k 0 i 1 _) := by
-                rw [hp0, hp1]
-        _ = _ := by ring
+      let alg := algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 i))
+      calc alg (MvPolynomial.C (fi.coeff d')) *
+              alg (MvPolynomial.X 0) ^ ((P : ℤ) + ((m : ℤ) * e0 + (d' 0 : ℤ) * blChg 0 i 0 0 + (d' 1 : ℤ) * blChg 0 i 1 0)).toNat *
+              alg (MvPolynomial.X 1) ^ ((Q : ℤ) + ((m : ℤ) * e1 + (d' 0 : ℤ) * blChg 0 i 0 1 + (d' 1 : ℤ) * blChg 0 i 1 1)).toNat
+          = alg (MvPolynomial.C (fi.coeff d')) *
+              (alg (MvPolynomial.X 0 ^ P) * blXPow k 0 i 0 ((m : ℤ) * e0 + (d' 0 : ℤ) * blChg 0 i 0 0 + (d' 1 : ℤ) * blChg 0 i 1 0)) *
+              (alg (MvPolynomial.X 1 ^ Q) * blXPow k 0 i 1 ((m : ℤ) * e1 + (d' 0 : ℤ) * blChg 0 i 0 1 + (d' 1 : ℤ) * blChg 0 i 1 1)) := by
+                rw [← map_pow, ← map_pow, hp0, hp1]
+        _ = alg (MvPolynomial.X 0 ^ P * MvPolynomial.X 1 ^ Q) *
+              (alg (MvPolynomial.C (fi.coeff d')) *
+                blXPow k 0 i 0 ((m : ℤ) * e0 + (d' 0 : ℤ) * blChg 0 i 0 0 + (d' 1 : ℤ) * blChg 0 i 1 0) *
+                blXPow k 0 i 1 ((m : ℤ) * e1 + (d' 0 : ℤ) * blChg 0 i 0 1 + (d' 1 : ℤ) * blChg 0 i 1 1)) := by
+                rw [map_mul]; ring
     have hpoly : MvPolynomial.X 0 ^ P * MvPolynomial.X 1 ^ Q * f0 = rhsPoly :=
       bl_algebraMap_injective k 0 i (hmul.trans hrhs_eq.symm)
-    have hcoeff := congrArg (MvPolynomial.coeff (Finsupp.single 0 (P + b) + Finsupp.single 1 (Q + d))) hpoly
+    have hcoeff := congrArg (fun p : MvPolynomial (Fin 2) k =>
+      p.coeff (Finsupp.single 0 (P + b) + Finsupp.single 1 (Q + d))) hpoly
     have hL_c : (MvPolynomial.X 0 ^ P * MvPolynomial.X 1 ^ Q * f0).coeff
         (Finsupp.single 0 (P + b) + Finsupp.single 1 (Q + d)) =
         f0.coeff (Finsupp.single 0 b + Finsupp.single 1 d) := by
@@ -701,14 +725,15 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
     obtain ⟨f2, hf2⟩ := hall 2
     have h1 := (hmem_of_mon 1 f1 0 2 0 (f1.support.sup fun e => e 1) (by decide) (by decide)
       (fun e he => by
-        have hle : e 1 ≤ f1.support.sup (fun e => e 1) := Finset.le_sup he
+        have hle : e 1 ≤ f1.support.sup (fun e => e 1) := Finset.le_sup (f := fun e => e 1) he
         have ⟨h00, h10, h01, h11⟩ : blChg 0 1 0 0 = 1 ∧ blChg 0 1 1 0 = 0 ∧
             blChg 0 1 0 1 = 0 ∧ blChg 0 1 1 1 = -1 := by decide
         simp only [h00, h10, h01, h11]
         omega) hf1 (d 0) (d 1) hd).1 rfl
     have h2 := (hmem_of_mon 2 f2 3 0 (f2.support.sup fun e => e 0 + e 1) 0 (by decide) (by decide)
       (fun e he => by
-        have hle : e 0 + e 1 ≤ f2.support.sup (fun e => e 0 + e 1) := Finset.le_sup he
+        have hle : e 0 + e 1 ≤ f2.support.sup (fun e => e 0 + e 1) :=
+          Finset.le_sup (f := fun e => e 0 + e 1) he
         have ⟨h00, h10, h01, h11⟩ : blChg 0 2 0 0 = -1 ∧ blChg 0 2 1 0 = -1 ∧
             blChg 0 2 0 1 = 0 ∧ blChg 0 2 1 1 = 1 := by decide
         simp only [h00, h10, h01, h11]
@@ -722,8 +747,11 @@ private theorem blLm_chart0_cond_iff (k : Type) [Field k] (m : ℕ)
       | 2 => MvPolynomial.monomial (Finsupp.single 0 (3 * m - d 0 - d 1) + Finsupp.single 1 (d 1)) (f0.coeff d)
       | 3 => MvPolynomial.monomial (Finsupp.single 0 (3 * m - d 0 - d 1) + Finsupp.single 1 (2 * m - d 1)) (f0.coeff d),
       ?_⟩
-    rw [show f0 = ∑ d ∈ f0.support, MvPolynomial.monomial d (f0.coeff d) from
-      (MvPolynomial.support_sum_monomial_coeff f0).symm, map_sum, map_sum, map_sum, Finset.mul_sum]
+    have hf0_eq : algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 i)) f0 =
+        ∑ d ∈ f0.support, algebraMap (MvPolynomial (Fin 2) k) (Localization.Away (blElem k 0 i))
+          (MvPolynomial.monomial d (f0.coeff d)) := by
+      rw [← map_sum, MvPolynomial.support_sum_monomial_coeff f0]
+    rw [hf0_eq, map_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun d hd => ?_
     obtain ⟨hd1, hd01⟩ := hf0 d hd
     fin_cases i
@@ -959,10 +987,17 @@ private def blLmSectionsEquivChart0 (k : Type) [Field k] (m : ℕ) :
     have hres := congrArg (sectionRestrict (S.toGlueData hc).glued
       (inf_le_right : ⊤ ⊓ affineGlueCover S hc i ≤ affineGlueCover S hc i)) hsec
     rw [sectionRestrict_comp, sectionRestrict_comp] at hres
-    change ((S.toGlueData hc).glued.presheaf.map (homOfLE (le_refl _)).op).hom (s.val i) =
-      ((S.toGlueData hc).glued.presheaf.map (homOfLE (le_refl _)).op).hom (t.val i) at hres
-    rw [hid i] at hres
-    exact hres
+    change ((S.toGlueData hc).glued.presheaf.map
+        (homOfLE (le_refl (affineGlueCover S hc i))).op).hom (s.val i) =
+      ((S.toGlueData hc).glued.presheaf.map
+        (homOfLE (le_refl (affineGlueCover S hc i))).op).hom (t.val i) at hres
+    have hmap : ∀ x : Γ((S.toGlueData hc).glued, affineGlueCover S hc i),
+        ((S.toGlueData hc).glued.presheaf.map
+          (homOfLE (le_refl (affineGlueCover S hc i))).op).hom x = x :=
+      fun x => by
+        have h := congrArg (fun f => f.hom x) (hid i)
+        simpa only [CommRingCat.hom_id, RingHom.id_apply] using h
+    exact (hmap (s.val i)).symm.trans (hres.trans (hmap (t.val i)))
   exact
     { toFun := toChart0
       invFun := ofChart0
@@ -981,29 +1016,45 @@ private def blLmSectionsEquivChart0 (k : Type) [Field k] (m : ℕ) :
         rw [map_mul, map_mul, sectionRestrict_comp, blConstants_restrict,
           Algebra.smul_def, MvPolynomial.algebraMap_eq]
       left_inv := fun s => huniq (ofChart0 (toChart0 s)) s <| by
-        have hcomp : sectionRestrict (S.toGlueData hc).glued
-            (le_inf le_top le_rfl : affineGlueCover S hc 0 ≤ ⊤ ⊓ affineGlueCover S hc 0)
-            (sectionRestrict (S.toGlueData hc).glued
-              (inf_le_right : ⊤ ⊓ affineGlueCover S hc 0 ≤ affineGlueCover S hc 0)
+        have hid0 : (bl1Scheme k).presheaf.map (homOfLE (le_refl (blCover k 0))).op = 𝟙 _ := by
+          rw [show homOfLE (le_refl (blCover k 0)) = 𝟙 _ from rfl,
+            CategoryTheory.op_id, (bl1Scheme k).presheaf.map_id]
+        have hcomp : sectionRestrict (bl1Scheme k)
+            (le_inf le_top le_rfl : blCover k 0 ≤ ⊤ ⊓ blCover k 0)
+            (sectionRestrict (bl1Scheme k)
+              (inf_le_right : ⊤ ⊓ blCover k 0 ≤ blCover k 0)
               ((affineGlueChartAppIso S hc 0).inv.hom (chartFun s 0))) =
             (affineGlueChartAppIso S hc 0).inv.hom (chartFun s 0) := by
           rw [sectionRestrict_comp]
-          change ((S.toGlueData hc).glued.presheaf.map (homOfLE (le_refl _)).op).hom _ = _
-          rw [hid 0]; rfl
-        change (affineGlueChartAppIso S hc 0).hom.hom _ = chartFun s 0
+          have h := congrArg (fun f => f.hom ((affineGlueChartAppIso S hc 0).inv.hom (chartFun s 0))) hid0
+          simpa only [sectionRestrict, CommRingCat.hom_id, RingHom.id_apply] using h
+        change (affineGlueChartAppIso S hc 0).hom.hom
+          (sectionRestrict (bl1Scheme k)
+            (le_inf le_top le_rfl : blCover k 0 ≤ ⊤ ⊓ blCover k 0)
+            (sectionRestrict (bl1Scheme k)
+              (inf_le_right : ⊤ ⊓ blCover k 0 ≤ blCover k 0)
+              ((affineGlueChartAppIso S hc 0).inv.hom (chartFun s 0)))) = chartFun s 0
         rw [hcomp]
         exact Iso.inv_hom_id_apply (affineGlueChartAppIso S hc 0) _
       right_inv := fun f0 => Subtype.ext <| by
-        have hcomp : sectionRestrict (S.toGlueData hc).glued
-            (le_inf le_top le_rfl : affineGlueCover S hc 0 ≤ ⊤ ⊓ affineGlueCover S hc 0)
-            (sectionRestrict (S.toGlueData hc).glued
-              (inf_le_right : ⊤ ⊓ affineGlueCover S hc 0 ≤ affineGlueCover S hc 0)
+        have hid0 : (bl1Scheme k).presheaf.map (homOfLE (le_refl (blCover k 0))).op = 𝟙 _ := by
+          rw [show homOfLE (le_refl (blCover k 0)) = 𝟙 _ from rfl,
+            CategoryTheory.op_id, (bl1Scheme k).presheaf.map_id]
+        have hcomp : sectionRestrict (bl1Scheme k)
+            (le_inf le_top le_rfl : blCover k 0 ≤ ⊤ ⊓ blCover k 0)
+            (sectionRestrict (bl1Scheme k)
+              (inf_le_right : ⊤ ⊓ blCover k 0 ≤ blCover k 0)
               ((affineGlueChartAppIso S hc 0).inv.hom f0.val)) =
             (affineGlueChartAppIso S hc 0).inv.hom f0.val := by
           rw [sectionRestrict_comp]
-          change ((S.toGlueData hc).glued.presheaf.map (homOfLE (le_refl _)).op).hom _ = _
-          rw [hid 0]; rfl
-        change (affineGlueChartAppIso S hc 0).hom.hom _ = f0.val
+          have h := congrArg (fun f => f.hom ((affineGlueChartAppIso S hc 0).inv.hom f0.val)) hid0
+          simpa only [sectionRestrict, CommRingCat.hom_id, RingHom.id_apply] using h
+        change (affineGlueChartAppIso S hc 0).hom.hom
+          (sectionRestrict (bl1Scheme k)
+            (le_inf le_top le_rfl : blCover k 0 ≤ ⊤ ⊓ blCover k 0)
+            (sectionRestrict (bl1Scheme k)
+              (inf_le_right : ⊤ ⊓ blCover k 0 ≤ blCover k 0)
+              ((affineGlueChartAppIso S hc 0).inv.hom f0.val))) = f0.val
         rw [hcomp]
         exact Iso.inv_hom_id_apply (affineGlueChartAppIso S hc 0) _ }
 
@@ -1047,27 +1098,29 @@ private lemma blChart0Finset_card (m : ℕ) : (blChart0Finset m).card = (2 * m +
               (fun _ _ _ _ h => Fin.ext h)
               (fun n hn => ⟨⟨n, by have := Finset.mem_range.mp hn; omega⟩,
                 Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-                  have := Finset.mem_range.mp hn; omega⟩, rfl⟩)
+                  dsimp only; have := Finset.mem_range.mp hn; omega⟩, rfl⟩)
           simpa using hbij
       _ = ∑ d ∈ Finset.range (2 * m + 1), (3 * m + 1 - d) :=
           Fin.sum_univ_eq_sum_range (fun d => 3 * m + 1 - d) (2 * m + 1)
-  rw [hsum]
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hsplit : ∑ d ∈ Finset.range (2 * (m + 1) + 1), (3 * (m + 1) + 1 - d) =
-        (∑ d ∈ Finset.range (2 * m + 1), (3 * m + 1 - d)) +
-        (∑ d ∈ Finset.range (2 * m + 1), 3) + (m + 3) + (m + 2) := by
-      rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by omega,
-        Finset.sum_range_succ, Finset.sum_range_succ]
-      have hterm : ∑ d ∈ Finset.range (2 * m + 1), (3 * (m + 1) + 1 - d) =
-          ∑ d ∈ Finset.range (2 * m + 1), ((3 * m + 1 - d) + 3) :=
-        Finset.sum_congr rfl fun d hd => by
-          have := Finset.mem_range.mp hd; omega
-      rw [hterm, Finset.sum_add_distrib]
-      omega
-    rw [hsplit, ih, Finset.sum_const, Finset.card_range, smul_eq_mul]
-    ring
+  have harith : ∀ n : ℕ, ∑ d ∈ Finset.range (2 * n + 1), (3 * n + 1 - d) = (2 * n + 1) ^ 2 := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hsplit : ∑ d ∈ Finset.range (2 * (n + 1) + 1), (3 * (n + 1) + 1 - d) =
+          (∑ d ∈ Finset.range (2 * n + 1), (3 * n + 1 - d)) +
+          (∑ _d ∈ Finset.range (2 * n + 1), 3) + (n + 3) + (n + 2) := by
+        rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 1 + 1 by omega,
+          Finset.sum_range_succ, Finset.sum_range_succ]
+        have hterm : ∑ d ∈ Finset.range (2 * n + 1), (3 * (n + 1) + 1 - d) =
+            ∑ d ∈ Finset.range (2 * n + 1), ((3 * n + 1 - d) + 3) :=
+          Finset.sum_congr rfl fun d hd => by
+            have := Finset.mem_range.mp hd; omega
+        rw [hterm, Finset.sum_add_distrib]
+        omega
+      rw [hsplit, ih, Finset.sum_const, Finset.card_range, smul_eq_mul]
+      ring
+  exact hsum.trans (harith m)
 
 /-- Monomial basis of `blChart0Submodule k m` indexed by `blChart0Finset m`. -/
 private def blChart0Basis (k : Type) [Field k] (m : ℕ) :
@@ -1090,15 +1143,15 @@ private def blChart0Basis (k : Type) [Field k] (m : ℕ) :
       rw [Fintype.linearIndependent_iff]
       intro c hc bd
       have hval := congrArg Subtype.val hc
-      have hcoef := congrArg (MvPolynomial.coeff
-        (Finsupp.single 0 bd.val.1.val + Finsupp.single 1 bd.val.2.val)) hval
+      have hcoef := congrArg (fun p : MvPolynomial (Fin 2) k =>
+        p.coeff (Finsupp.single 0 bd.val.1.val + Finsupp.single 1 bd.val.2.val)) hval
       simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero,
         MvPolynomial.coeff_zero, MvPolynomial.coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul] at hcoef
       rw [Finset.sum_eq_single bd] at hcoef
       · simpa [mon, MvPolynomial.coeff_monomial] using hcoef
       · intro bd' _ hne
         simp only [mon, MvPolynomial.coeff_monomial]
-        refine if_neg (fun heq => hne (Subtype.ext (Prod.ext (Fin.ext ?_) (Fin.ext ?_))))
+        refine ite_eq_right (fun heq => hne (Subtype.ext (Prod.ext (Fin.ext ?_) (Fin.ext ?_))))
         · simpa [Finsupp.single_eq_of_ne] using congrFun (congrArg DFunLike.coe heq) 0
         · simpa [Finsupp.single_eq_of_ne] using congrFun (congrArg DFunLike.coe heq) 1
       · intro hnot; exact absurd (Finset.mem_univ bd) hnot)
@@ -1114,7 +1167,8 @@ private def blChart0Basis (k : Type) [Field k] (m : ℕ) :
           conv_lhs => rw [(MvPolynomial.support_sum_monomial_coeff f.val).symm]
           rw [← Finset.sum_attach f.val.support]
           refine Finset.sum_congr rfl fun d _ => ?_
-          congr 1; ext s; fin_cases s <;> simp [Finsupp.single_eq_of_ne]]
+          exact congrArg (fun e : Fin 2 →₀ ℕ => MvPolynomial.monomial e (f.val.coeff d.val))
+            (by ext s; fin_cases s <;> simp [Finsupp.single_eq_of_ne])]
       exact Submodule.sum_mem _ fun d _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩))
 
 set_option backward.isDefEq.respectTransparency false in
