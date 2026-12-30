@@ -1530,6 +1530,334 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.depth_Istar
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.depth_I
 
+-- Ports.Gln.Resolution (scheme-level blowup layer ported from constantterm/gln, Apache-2.0)
+-- Statement.lean, ForMathlib/*, Coordinates/SNC.lean and Blowup/* below.
+
+-- Ports.Gln.Resolution / Statement (IsEffectiveCartier, IsBlowup, BlowupSeq and the resolution statement vocabulary)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsEffectiveCartier
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.obj
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.down
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.blowupMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.structMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.topMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.structMap_down
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.pullbackMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupSeq.CentersOver
+#print axioms BirkarProblem6.Ports.Gln.Resolution.singularLocus
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reducedPreimage
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsRegularSystemOfParameters
+#print axioms BirkarProblem6.Ports.Gln.Resolution.ResolutionDef8
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsPullbackSeq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specMapExt
+#print axioms BirkarProblem6.Ports.Gln.Resolution.baseChange
+#print axioms BirkarProblem6.Ports.Gln.Resolution.baseChangeProj
+#print axioms BirkarProblem6.Ports.Gln.Resolution.baseChangeStructMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.ResolutionRule
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsResolutionRule
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsSmoothOfRelDimFunctorial
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsFieldFunctorial
+#print axioms BirkarProblem6.Ports.Gln.Resolution.StrongResolutionOfSingularitiesCharZeroRelDim
+#print axioms BirkarProblem6.Ports.Gln.Resolution.WeakResolutionOfSingularitiesCharZero
+
+-- Ports.Gln.Resolution / ForMathlib.AffineOpens (affine-opens basis helpers)
+#print axioms AlgebraicGeometry.Scheme.exists_isAffineOpen_mem
+#print axioms AlgebraicGeometry.Scheme.exists_affineOpens_mem
+#print axioms AlgebraicGeometry.Scheme.exists_affineOpens_mem_le
+
+-- Ports.Gln.Resolution / ForMathlib.IdealSheafData (comap / support / vanishing-ideal lemmas)
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.ofIdealTop_ideal_top
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ideal_eq_map_appLE
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ideal_le_map_appLE
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.map_appLE_le_comap_ideal
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.mem_comap_ideal_iff
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ideal_top_eq_map_appTop
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ofIdealTop_res
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.appLE_mem_comap_ideal
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ideal_eq_span_image
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ideal_eq_map_appLE_of_eq
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_hom_comap_inv
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_inv_comap_hom
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_iSup
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ι_eq_top_iff_ideal_eq_top
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.ofIdealTop_mul
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_mul_res
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_pow_gln
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.mul_le_right
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.mul_le_left
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.mem_support_comap
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.ne_top_of_mem_support
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.eq_top_iff_support_eq_empty
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.eq_top_of_forall_notMem_support
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.support_nonempty_iff_ne_top
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.notMem_support_of_comap_ι_eq_top
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.mem_support_iff_ideal_le_primeIdealOf
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_ι_comp_eq_of_comap_ι_eq
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_listProd
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_finset_prod
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.comap_subschemeι_self
+#print axioms AlgebraicGeometry.Scheme.Hom.radical_ker
+#print axioms AlgebraicGeometry.Scheme.Hom.appLE_top_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.noetherianSpace_subscheme
+#print axioms BirkarProblem6.Ports.Gln.Resolution.subschemeNoetherianSpace
+#print axioms BirkarProblem6.Ports.Gln.Resolution.idealSheafData_prod_nil
+#print axioms BirkarProblem6.Ports.Gln.Resolution.idealSheafData_prod_cons
+#print axioms BirkarProblem6.Ports.Gln.Resolution.idealSheafData_foldr_mul_ofFn
+#print axioms BirkarProblem6.Ports.Gln.Resolution.idealSheafData_map_comap_id
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_ker_comp_of_isOpenImmersion
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.exists_iso_subscheme_comap_of_isIso
+
+-- Ports.Gln.Resolution / ForMathlib.SchemeLemmas (scheme and Noetherian-space lemmas)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instSmallDirectedAffineCoverI₀
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instIsThinDirectedAffineCoverI₀
+#print axioms BirkarProblem6.Ports.Gln.Resolution.noetherianSpace_toScheme
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instNoetherianSpaceToScheme
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isAffineHom_specMapPullback_fst
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instIsAffineHomSpecMapPullbackFst
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_pushforward_of_isClosedImmersion
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isOpen_connectedComponent_of_noetherianSpace
+#print axioms TopologicalSpace.NoetherianSpace.finite_range_connectedComponent
+#print axioms TopologicalSpace.NoetherianSpace.isClosed_setOf_connectedComponent_subset
+#print axioms AlgebraicGeometry.Scheme.presheaf_map_eq_of_parallel
+#print axioms AlgebraicGeometry.Scheme.isOpen_connectedComponent
+#print axioms AlgebraicGeometry.Scheme.Hom.appLE_congr_hom
+#print axioms AlgebraicGeometry.Scheme.Hom.range_comp_base
+#print axioms AlgebraicGeometry.quasiCompact_of_compactSpace_of_subsingleton
+
+-- Ports.Gln.Resolution / Coordinates.SNC (restriction ideals, cosupport, coordinate data)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.restrictIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.restrictIdeal_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.restrictIdeal_eq_top_iff_forall_notMem_support
+#print axioms BirkarProblem6.Ports.Gln.Resolution.restrictIdeal_eq_comap_homOfLE_restrictIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.restrictIdeal_congr_anti
+#print axioms BirkarProblem6.Ports.Gln.Resolution.restrictIdeal_comap_eq_comap_resLE_restrictIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.cosupport
+#print axioms BirkarProblem6.Ports.Gln.Resolution.cosupport_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.VanishesAlong
+#print axioms BirkarProblem6.Ports.Gln.Resolution.vanishesAlong_iff
+#print axioms BirkarProblem6.Ports.Gln.Resolution.vanishesAlong_refl
+#print axioms BirkarProblem6.Ports.Gln.Resolution.vanishesAlong_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.NonzeroOnComponents
+#print axioms BirkarProblem6.Ports.Gln.Resolution.nonzeroOnComponents_iff
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsSmoothDivisor
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isSmoothDivisor_iff
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineSpaceOver
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineSpaceStruct
+#print axioms BirkarProblem6.Ports.Gln.Resolution.EtaleChart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordSubspaceIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordSubspaceIdeal_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.EtaleChart.coordIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.EtaleChart.coordIdeal_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef3
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef2
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordinates_lemma28
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef1
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordinates_lemma8
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef1.exists_chart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordinates_lemma9
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordinates_lemma14
+#print axioms BirkarProblem6.Ports.Gln.Resolution.coordinates_lemma21
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef3.exists_chart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef1.exists_chart_cons
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef3.head
+#print axioms BirkarProblem6.Ports.Gln.Resolution.CoordinatesDef2.head
+
+-- Ports.Gln.Resolution / Blowup.Transforms (exceptional ideal, strict transform, controlled transforms)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exceptionalIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exceptionalIdeal_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.strictTransformOpens
+#print axioms BirkarProblem6.Ports.Gln.Resolution.strictTransformOpens_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.strictTransformImmersion
+#print axioms BirkarProblem6.Ports.Gln.Resolution.strictTransformImmersion_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.strictTransform
+#print axioms BirkarProblem6.Ports.Gln.Resolution.strictTransform_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.markedImageIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.markedImageIdeal_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.markedSeq_comap_ker_subschemeι_comp
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_markedImageIdeal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsControlledTransform
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isControlledTransform_iff
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_le_strictTransform
+#print axioms BirkarProblem6.Ports.Gln.Resolution.le_strictTransform_of_exceptionalIdeal_mul_le
+#print axioms BirkarProblem6.Ports.Gln.Resolution.le_strictTransform_of_isControlledTransform
+
+-- Ports.Gln.Resolution / Blowup.ReesGrading (the Rees-algebra grading)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading
+#print axioms BirkarProblem6.Ports.Gln.Resolution.mem_reesGrading_iff_monomial
+#print axioms BirkarProblem6.Ports.Gln.Resolution.mem_reesGrading_iff_coeff
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading_one_mem
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading_mul_mem
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instGradedMonoidReesGrading
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading_iSupIndep
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading_iSup_eq_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading_isInternal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instGradedAlgebraReesGrading
+#print axioms BirkarProblem6.Ports.Gln.Resolution.algebraMap_mem_reesGrading_zero
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesMonomialElt
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesMonomialElt_coe
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesMonomialElt_mem_reesGrading
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegOneElt
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegOneElt_coe
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegOneElt_mem_reesGrading
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGen
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGen_coe
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGen_mem_reesGrading
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGrading_irrelevant_le_span
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGen_adjoin_eq_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesMonomialElt_mem_span_reesGen
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesGenMem
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegOneLinearMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroElt
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroRingHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroRingHom_coe_coe
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroRingHom_injective
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroRingHom_surjective
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroRingHom_bijective
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroEquiv
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroEquiv_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesDegZeroEquiv_coe_coe
+
+-- Ports.Gln.Resolution / Blowup.AffineBlowup (Proj of the Rees algebra, charts)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowup_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.AffineBlowup.toSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.AffineBlowup.toSpec_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowupChart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowupChart_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instIsOpenImmersionAffineBlowupChart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.opensRange_affineBlowupChart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.iSup_proj_basicOpen_reesGen_eq_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowupAffineOpenCover
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartRingHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartRingHom_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.AffineBlowup.instAlgebraChart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.algebraMap_chart_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.algebraMap_chart_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowupChart_comp_toSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartFrac
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartFrac_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartRingHom_coe_eq_chartFrac_mul
+#print axioms BirkarProblem6.Ports.Gln.Resolution.algebraMap_coe_eq_chartFrac_mul
+#print axioms BirkarProblem6.Ports.Gln.Resolution.map_ideal_chartRingHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.map_ideal_algebraMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartRingHom_mem_nonZeroDivisors
+#print axioms BirkarProblem6.Ports.Gln.Resolution.algebraMap_mem_nonZeroDivisors
+
+-- Ports.Gln.Resolution / Blowup.AffineBlowupProper (properness of the affine blowup)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.finiteType_reesAlgebra_over_degZero
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instFiniteTypeReesAlgebraOverDegZero
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isProper_affineBlowup_toSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instIsProperAffineBlowupToSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.locallyOfFiniteType_affineBlowup_toSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instLocallyOfFiniteTypeAffineBlowupToSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.universallyClosed_affineBlowup_toSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instUniversallyClosedAffineBlowupToSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.quasiCompact_affineBlowup_toSpec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.instQuasiCompactAffineBlowupToSpec
+
+-- Ports.Gln.Resolution / Blowup.BlowupBasic (elementary properties of IsBlowup)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.mem_nonZeroDivisors_of_iso
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isEffectiveCartier_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isEffectiveCartier_comap_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsEffectiveCartier.comap_iso
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.isEffectiveCartier_comap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.existsUnique
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.hom_ext
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.isIso
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.isIso_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isBlowup_id_of_isEffectiveCartier
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.hom_ext_of_isBlowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.exists_iso
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.comp_iso
+
+-- Ports.Gln.Resolution / Blowup.BlowupCartier (the affine centre is Cartier)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specIdealSheaf
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specIdealSheaf_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specIdealSheaf_ideal_top
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartSectionsIso
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartSectionsIso_hom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartSectionsIso_hom_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartRingHom_comp_chartSectionsIso_hom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_toSpec_ideal_chart
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isEffectiveCartier_comap_toSpec
+
+-- Ports.Gln.Resolution / Blowup.BlowupExistence (lifts over affine test schemes)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.awayEvalHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.awayEvalHom_monomial
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_mul_pow_of_mem_pow
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_awayEval_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLiftFun
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLiftFun_spec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLift
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLift_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLift_algebraMap
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLift_reesDegOneElt
+#print axioms BirkarProblem6.Ports.Gln.Resolution.reesLift_reesGen
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specGlobalHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specGlobalHom_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_lift_affineBlowup
+
+-- Ports.Gln.Resolution / Blowup.BlowupLocal (local nature of IsBlowup)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsEffectiveCartier.comap_of_isOpenImmersion
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsEffectiveCartier.of_isOpenImmersion_family
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.restrict
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.of_isOpenImmersion_family
+
+-- Ports.Gln.Resolution / Blowup.BlowupUnique (uniqueness of the affine blowup)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specSectionHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specSectionHom_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.specSectionHom_restrict
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_specIdealSheaf_ideal
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_mul_pow_eq_chartRingHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartPullback
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartPullback_apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.chartPullback_chartRingHom
+#print axioms BirkarProblem6.Ports.Gln.Resolution.comap_specIdealSheaf_ideal_eq_span
+#print axioms BirkarProblem6.Ports.Gln.Resolution.mem_opensRange_affineBlowupChart_of_ideal_eq_span
+#print axioms BirkarProblem6.Ports.Gln.Resolution.preimage_chart_eq_of_toSpec_eq
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_chart_affineOpen_nonZeroDivisor
+#print axioms BirkarProblem6.Ports.Gln.Resolution.affineBlowup_hom_ext
+
+-- Ports.Gln.Resolution / Blowup.BlowupAffineUniversal (universal property of the affine blowup)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_local_lift_of_isEffectiveCartier
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_global_lift_of_isEffectiveCartier
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isBlowup_affineBlowup_toSpec
+
+-- Ports.Gln.Resolution / Blowup.BlowupGlobal (gluing: existence of the blowup, blowup / blowup.proj)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.exists_lift
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.lift
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.lift_comp
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.lift_ext
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.of_isoBase
+#print axioms BirkarProblem6.Ports.Gln.Resolution.IsBlowup.pullback_snd
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_isBlowup_spec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_isBlowup_of_isAffine
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_isBlowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.blowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.blowup.proj
+#print axioms BirkarProblem6.Ports.Gln.Resolution.blowup.isBlowup_proj
+
+-- Ports.Gln.Resolution / Blowup.BlowupProperties (BlowupIsProper and friends)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupRestrictsToClosedSubscheme
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupIsProper
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupIsIsoOffCenter
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupRestrictsToClosedSubscheme.apply
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupDef1
+
+-- Ports.Gln.Resolution / Blowup.BlowupProper (blowupIsProper, isProper_of_isBlowup, finite type, quasi-compact)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.exists_isBlowup_isProper_spec
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isProper_of_isBlowup_of_isAffine
+#print axioms BirkarProblem6.Ports.Gln.Resolution.blowupIsProper
+#print axioms BirkarProblem6.Ports.Gln.Resolution.isProper_of_isBlowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.locallyOfFiniteType_of_isBlowup
+#print axioms BirkarProblem6.Ports.Gln.Resolution.quasiCompact_of_isBlowup
+
+-- Ports.Gln.Resolution.BlowupBridge (existence of a proper blowup for a centre ideal sheaf)
+#print axioms BirkarProblem6.Ports.Gln.Resolution.BlowupBridge.exists_blowup_isProper
+
 -- StringTheory.WeierstrassRelativeStructure (relative adjunction, 3 sigma divisor, K=0 on smooth infinity chart)
 #print axioms BirkarProblem6.StringTheory.classOf_eq_zero_of_iso_unit
 #print axioms BirkarProblem6.StringTheory.moduleExteriorPowerZeroAffineIso
@@ -2731,7 +3059,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_congr
 #print axioms BirkarProblem6.Ports.GlnGlobalSections.bijective_app_of_bijective_appTop_morphismRestrict
 
-
 -- Ports.Gln.FibreSections.TwoTermComplex (gln Definitions/CechCohomology/CoherentBaseChange.lean)
 #print axioms BirkarProblem6.Ports.Gln.FibreSections.CoherentBaseChange.TwoTermComplex.fibreH0
 #print axioms BirkarProblem6.Ports.Gln.FibreSections.CoherentBaseChange.TwoTermComplex.fibreH1
@@ -2774,7 +3101,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.res_res
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.restrict_mem_H0
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.toH0_apply_coe
-#print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover.isAffineHom_fst
 
 -- Ports.Gln.FibreSections.TwoChartCechSections
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.isScalarTower_sections

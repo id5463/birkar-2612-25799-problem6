@@ -26,6 +26,9 @@ Adapted / import-path-only changes made by this port:
     `BirkarProblem6.Ports.Gln.FibreSections.TwoAffineOpenCover`.
   * The two occurrences of `TwoChartCech.Sections (𝒱.cover c)` are written `Sections (𝒱.cover c)`
     (brought into scope by `open BirkarProblem6.Ports.Gln.TwoChartCech (Cover Sections)`).
+  * Upstream writes the cover type by dot notation, `X.TwoAffineOpenCover`; that form resolves as
+    `AlgebraicGeometry.Scheme.TwoAffineOpenCover` and fails here, so the port writes
+    `TwoAffineOpenCover X`.
   * Nothing else: definitions, theorems and proofs are unchanged from upstream.
 -/
 
@@ -81,7 +84,7 @@ theorem restrictSections_apply (c : X ⟶ Spec (.of R)) (M : X.Modules) {U V : X
     letI := moduleSectionsOfHom c M U; letI := moduleSectionsOfHom c M V
     restrictSections c M h x = M.presheaf.map (homOfLE h).op x := rfl
 
-variable (𝒱 : X.TwoAffineOpenCover) (c : X ⟶ Spec (.of R)) (M : X.Modules)
+variable (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R)) (M : X.Modules)
 
 /-- The two-chart Čech data of the module `M` for the two-affine-open cover `𝒱` and the
 `R`-scheme structure `c : X ⟶ Spec R`. -/

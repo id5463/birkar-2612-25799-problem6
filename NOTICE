@@ -50,9 +50,87 @@ This repository uses or adapts material from:
   dedicated third-party notice below.
   https://github.com/constantterm/gln
 
+* constantterm/gln, copyright Levent Alpöge (Apache License 2.0), for the scheme-level blowup
+  layer ported in BirkarProblem6/Ports/Gln/Resolution (gln's
+  `AlgebraicGeometry/Resolution/Statement.lean`, `Resolution/ForMathlib/*`,
+  `Resolution/Coordinates/SNC.lean` and 13 modules of `Resolution/Blowup/*`); see the dedicated
+  third-party notice below.
+  https://github.com/constantterm/gln
+
 External theorem citations and precise source revisions are recorded in
 BirkarProblem6/ExternalCitations.lean and README.md (detailed historical lookup
 log preserved at git commit 841f34b under docs/ExternalLean4LookupReport2026.md).
+
+Additional third-party notice: constantterm/gln scheme-level blowup layer port (Apache License 2.0)
+-------------------------------------------------------------------------------------------------
+The 18 modules below are ported from `constantterm/gln` and retain their upstream
+copyright and license (Apache License 2.0):
+
+  Upstream repository: https://github.com/constantterm/gln
+  Exact commit:        9924a353b78b2920c20fdf585ae0e302d6206451
+  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
+                       and at http://www.apache.org/licenses/LICENSE-2.0)
+  Author:              Levent Alpöge
+  Local directory:     BirkarProblem6/Ports/Gln/Resolution/
+
+  Upstream source path -> local ported path:
+    AlgebraicGeometry/Resolution/Statement.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Statement.lean
+    AlgebraicGeometry/Resolution/ForMathlib/AffineOpens.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/ForMathlib/AffineOpens.lean
+    AlgebraicGeometry/Resolution/ForMathlib/IdealSheafData.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/ForMathlib/IdealSheafData.lean
+    AlgebraicGeometry/Resolution/ForMathlib/SchemeLemmas.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/ForMathlib/SchemeLemmas.lean
+    AlgebraicGeometry/Resolution/Coordinates/SNC.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Coordinates/SNC.lean
+    AlgebraicGeometry/Resolution/Blowup/Transforms.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/Transforms.lean
+    AlgebraicGeometry/Resolution/Blowup/ReesGrading.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/ReesGrading.lean
+    AlgebraicGeometry/Resolution/Blowup/AffineBlowup.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/AffineBlowup.lean
+    AlgebraicGeometry/Resolution/Blowup/AffineBlowupProper.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/AffineBlowupProper.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupBasic.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupBasic.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupCartier.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupCartier.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupExistence.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupExistence.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupLocal.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupLocal.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupUnique.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupUnique.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupAffineUniversal.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupAffineUniversal.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupGlobal.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupGlobal.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupProperties.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupProperties.lean
+    AlgebraicGeometry/Resolution/Blowup/BlowupProper.lean
+      -> BirkarProblem6/Ports/Gln/Resolution/Blowup/BlowupProper.lean
+
+Only the porting layer was rewritten: the gln-internal module paths
+`AlgebraicGeometry.Resolution.*` became `BirkarProblem6.Ports.Gln.Resolution.*`, gln's
+`Hironaka` namespace became `BirkarProblem6.Ports.Gln.Resolution` (so its `end Hironaka`
+closers became `end BirkarProblem6.Ports.Gln.Resolution`). Declarations and proofs are
+unchanged except for one renamed lemma: gln's `AlgebraicGeometry.Scheme.IdealSheafData.comap_pow`
+is ported as `comap_pow_gln` in the same namespace, because this repository's Aglib
+dependency (`Aglib/AlgebraicGeometry/IdealSheaf/Colon.lean`) already declares
+`AlgebraicGeometry.Scheme.IdealSheafData.comap_pow` (unused elsewhere in the ported
+closure). The gln `ForMathlib` additions keep their upstream Mathlib namespaces
+(`AlgebraicGeometry.Scheme`, `AlgebraicGeometry.Scheme.Hom`,
+`AlgebraicGeometry.Scheme.IdealSheafData`, `TopologicalSpace.NoetherianSpace`,
+`AlgebraicGeometry`); no clash with this repository's own declarations was found.
+
+`BirkarProblem6/Ports/Gln/Resolution/BlowupBridge.lean` is an original addition of this
+repository (not an upstream file): it imports only ported modules and adds the corollary
+`BirkarProblem6.Ports.Gln.Resolution.BlowupBridge.exists_blowup_isProper`.
+
+This ported layer is licensed under the Apache License, Version 2.0 (the full license text
+is provided in LICENSES/Apache-2.0.txt and is also available at
+http://www.apache.org/licenses/LICENSE-2.0); it is not relicensed under any other terms.
 
 Additional third-party notice: OpenAI math LocalMultiplier port (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -321,8 +399,6 @@ These ported files are licensed under the Apache License, Version 2.0 (the full 
 text is provided in LICENSES/Apache-2.0.txt and is also available at
 http://www.apache.org/licenses/LICENSE-2.0).
 
-
-
 Additional third-party notice: constantterm/gln fibre-h0 semicontinuity and two-chart Cech ports (Apache License 2.0)
 ----------------------------------------------------------------------------------
 The eight modules below are ported from `constantterm/gln` and retain its upstream
@@ -357,9 +433,14 @@ Only the import module paths and namespaces were rewritten: declarations now liv
 `BirkarProblem6.Ports.Gln.TwoAffineOpenCover.*`; gln's `p2m_*` presentation macros
 (`AlgebraicGeometry.CurvesAndAbelianSchemes.Proofs.OpenCommand`) are dropped in favour of direct
 statements, and the two long `attribute [-instance]` / `attribute [-simp]` blocks of
-`ResidueUpperSemicontinuity.lean` are dropped because they name gln-only instances. Statements and
-proofs are otherwise unchanged, and every ported file carries a provenance header recording the
-exact upstream commit and these deviations.
+`ResidueUpperSemicontinuity.lean` are dropped because they name gln-only instances. Two local
+deviations remain: `TwoAffineOpenCover.restrictAlgHom.commutes'` applies `Scheme.Hom.appLE_map`
+through `congrArg` instead of `rw` (the `rw` pattern does not match the folded `X.presheaf` here),
+and the `Pullback` section of upstream `TwoAffineOpenCover.lean` (`isAffineHom_fst`, `pullback`,
+`pullback_U0`, `pullback_U1`) is not ported because
+`MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) c` does not resolve in this
+repository. Statements and proofs are otherwise unchanged, and every ported file carries a
+provenance header recording the exact upstream commit and these deviations.
 
 These ported files are licensed under the Apache License, Version 2.0 (the full license text is
 provided in LICENSES/Apache-2.0.txt and is also available at

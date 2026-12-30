@@ -33,6 +33,9 @@ Adapted / import-path-only changes made by this port:
     `BirkarProblem6.Ports.Gln.FibreSections.TwoChartCechSections` /
     `…TwoChartCechSections` (which pull in `TwoAffineOpenCover` and `TwoChartCech`).
   * `TwoChartCech.Sections.mem_H0_iff` is written `Sections.mem_H0_iff`.
+  * Upstream writes the cover type by dot notation, `X.TwoAffineOpenCover`; that form resolves as
+    `AlgebraicGeometry.Scheme.TwoAffineOpenCover` and fails here, so the port writes
+    `TwoAffineOpenCover X`.
   * Statements and proofs are otherwise unchanged from upstream.
 
 ## Content
@@ -77,7 +80,7 @@ open BirkarProblem6.Ports.Gln.TwoChartCech (Cover Sections)
 
 namespace ModH0
 
-variable {R : Type u} [CommRing R] {X : Scheme.{u}} (𝒱 : X.TwoAffineOpenCover) (c : X ⟶ Spec (.of R))
+variable {R : Type u} [CommRing R] {X : Scheme.{u}} (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R))
   (M : X.Modules)
 
 noncomputable abbrev rM {V W : X.Opens} (h : V ≤ W) : Γ(M, W) → Γ(M, V) :=
@@ -178,7 +181,7 @@ end ModH0
 /-- **Global sections as two-chart Čech `H⁰`.** Upstream
 `AlgebraicGeometry.Scheme.TwoAffineOpenCover.exists_linearEquiv_sectionsOf_H0`. -/
 theorem exists_linearEquiv_sectionsOf_H0
-    {R : Type u} [CommRing R] {X : Scheme.{u}} (𝒱 : X.TwoAffineOpenCover) (c : X ⟶ Spec (.of R))
+    {R : Type u} [CommRing R] {X : Scheme.{u}} (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R))
     (M : X.Modules) :
     letI := moduleSectionsOfHom c M ⊤
     ∃ e : Γ(M, ⊤) ≃ₗ[R] (𝒱.sectionsOf c M).H0, ∀ s : Γ(M, ⊤),

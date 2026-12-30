@@ -16,9 +16,11 @@ Adapted / import-path-only changes made by this port:
     `namespace BirkarProblem6.Ports.Gln.TwoAffineOpenCover`, so the structure and its API are
     `BirkarProblem6.Ports.Gln.TwoAffineOpenCover.TwoAffineOpenCover`,
     `…TwoAffineOpenCover.specMap`, `…TwoAffineOpenCover.algebraOfHom`,
-    `…TwoAffineOpenCover.restrictAlgHom`, `…TwoAffineOpenCover.cover`, `…TwoAffineOpenCover.toH0`,
-    `…TwoAffineOpenCover.pullback`, … Dot notation `X.TwoAffineOpenCover` / `𝒱.U0` / `𝒱.cover c` is
-    unchanged.
+    `…TwoAffineOpenCover.restrictAlgHom`, `…TwoAffineOpenCover.cover`, `…TwoAffineOpenCover.toH0`.
+    Upstream writes the structure type by dot notation, `X.TwoAffineOpenCover`; that form resolves as
+    `AlgebraicGeometry.Scheme.TwoAffineOpenCover` and fails here, so the port writes
+    `TwoAffineOpenCover X` instead. Dot notation on a *value* (`𝒱.U0`, `𝒱.cover c`, `𝒱.structureSheafSections c`)
+    is unchanged.
   * Upstream's `namespace AlgebraicGeometry` scope is replaced by an explicit
     `open AlgebraicGeometry` (for the names `Scheme`, `Spec`, `IsAffineOpen`, `IsAffineHom`, …) plus
     `open scoped AlgebraicGeometry`, which is what activates the section notation `Γ(X, U)`.
@@ -29,7 +31,19 @@ Adapted / import-path-only changes made by this port:
   * `TwoChartCech.Cover`, `TwoChartCech.Sections` and `TwoChartCech.Sections.mem_H0_iff` are written
     `Cover`, `Sections`, `Sections.mem_H0_iff` (brought into scope by
     `open BirkarProblem6.Ports.Gln.TwoChartCech (Cover Sections)`).
-  * Nothing else: the structures, definitions, theorems and proofs are unchanged from upstream.
+  * One proof is repaired: `restrictAlgHom.commutes'` applies `Scheme.Hom.appLE_map` through
+    `congrArg` (`have key := …` + `exact congrArg (fun g => g.hom _) key`) instead of
+    `rw [Scheme.Hom.appLE_map]`. Upstream's `rw` does not find its pattern here, because the
+    statement of `appLE_map` is elaborated with `(Scheme.toLocallyRingedSpace X).presheaf` while the
+    goal carries the folded `X.presheaf`; `congrArg` only needs definitional equality.
+  * The `Pullback` section of the upstream file is **not ported** (`isAffineHom_fst`, `pullback`,
+    `pullback_U0`, `pullback_U1`). `isAffineHom_fst` is proved upstream as
+    `MorphismProperty.pullback_fst (P := @IsAffineHom) c (specMap R A) …`, and the required instance
+    `MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) c` does not resolve in this
+    repository (`failed to synthesize instance of type class`), so the base-changed two-affine-open
+    cover is left out. Nothing in this port uses it: `pullback` feeds only gln's scheme-level
+    theorem, which is not ported here either.
+  * Everything else: the structure, definitions, theorems and proofs are unchanged from upstream.
 -/
 
 import Mathlib
@@ -84,9 +98,12 @@ def restrictAlgHom (c : X ⟶ Spec (.of R)) {U V : X.Opens} (h : V ≤ U) :
   { (X.presheaf.map (homOfLE h).op).hom with
     commutes' := fun r => by
       change (c.appLE ⊤ U le_top ≫ X.presheaf.map (homOfLE h).op).hom _ = (c.appLE ⊤ V le_top).hom _
-      rw [Scheme.Hom.appLE_map] }
+      have key : c.appLE ⊤ U le_top ≫ X.presheaf.map (homOfLE h).op =
+          c.appLE ⊤ V (h.trans le_top) :=
+        Scheme.Hom.appLE_map (e := (le_top : U ≤ c ⁻¹ᵁ (⊤ : X.Opens))) (i := (homOfLE h).op)
+      exact congrArg (fun g => g.hom _) key }
 
-variable (𝒱 : X.TwoAffineOpenCover) (c : X ⟶ Spec (.of R))
+variable (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R))
 
 def cover : Cover.{u, u} R :=
   letI := algebraOfHom c 𝒱.U0; letI := algebraOfHom c 𝒱.U1; letI := algebraOfHom c (𝒱.U0 ⊓ 𝒱.U1)
@@ -140,27 +157,6 @@ theorem toH0_apply_coe (s : Γ(X, ⊤)) :
     ((𝒱.toH0 c s : (𝒱.structureSheafSections c).M0 × (𝒱.structureSheafSections c).M1)) =
       ((X.presheaf.map (homOfLE (le_top : 𝒱.U0 ≤ ⊤)).op).hom s,
         (X.presheaf.map (homOfLE (le_top : 𝒱.U1 ≤ ⊤)).op).hom s) := rfl
-
-section Pullback
-
-variable (A : Type u) [CommRing A] [Algebra R A]
-
-theorem isAffineHom_fst : IsAffineHom (Limits.pullback.fst c (specMap R A)) :=
-  MorphismProperty.pullback_fst (P := @IsAffineHom) _ _ inferInstance
-
-def pullback : (Limits.pullback c (specMap R A)).TwoAffineOpenCover :=
-  haveI := isAffineHom_fst c A
-  { U0 := (Limits.pullback.fst c (specMap R A)) ⁻¹ᵁ 𝒱.U0
-    U1 := (Limits.pullback.fst c (specMap R A)) ⁻¹ᵁ 𝒱.U1
-    isAffineOpen_U0 := 𝒱.isAffineOpen_U0.preimage _
-    isAffineOpen_U1 := 𝒱.isAffineOpen_U1.preimage _
-    sup_eq_top := by rw [← Scheme.Hom.preimage_sup, 𝒱.sup_eq_top]; rfl
-    isAffineOpen_inf := by rw [← Scheme.Hom.preimage_inf]; exact 𝒱.isAffineOpen_inf.preimage _ }
-
-@[simp] theorem pullback_U0 : (𝒱.pullback c A).U0 = (Limits.pullback.fst c (specMap R A)) ⁻¹ᵁ 𝒱.U0 := rfl
-@[simp] theorem pullback_U1 : (𝒱.pullback c A).U1 = (Limits.pullback.fst c (specMap R A)) ⁻¹ᵁ 𝒱.U1 := rfl
-
-end Pullback
 
 end TwoAffineOpenCover
 
