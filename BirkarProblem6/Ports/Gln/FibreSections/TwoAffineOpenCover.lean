@@ -32,7 +32,8 @@ Adapted / import-path-only changes made by this port:
     `Cover`, `Sections`, `Sections.mem_H0_iff` (brought into scope by
     `open BirkarProblem6.Ports.Gln.TwoChartCech (Cover Sections)`).
   * One proof is repaired: `restrictAlgHom.commutes'` applies `Scheme.Hom.appLE_map` through
-    `congrArg` (`have key := …` + `exact congrArg (fun g => g.hom _) key`) instead of
+    `congrFun ∘ congrArg` (`have key := …` + `exact congrFun (congrArg (fun g => CommRingCat.Hom.hom g) key) _`)
+    instead of
     `rw [Scheme.Hom.appLE_map]`. Upstream's `rw` does not find its pattern here, because the
     statement of `appLE_map` is elaborated with `(Scheme.toLocallyRingedSpace X).presheaf` while the
     goal carries the folded `X.presheaf`; `congrArg` only needs definitional equality.
@@ -101,7 +102,7 @@ def restrictAlgHom (c : X ⟶ Spec (.of R)) {U V : X.Opens} (h : V ≤ U) :
       have key : c.appLE ⊤ U le_top ≫ X.presheaf.map (homOfLE h).op =
           c.appLE ⊤ V (h.trans le_top) :=
         Scheme.Hom.appLE_map (e := (le_top : U ≤ c ⁻¹ᵁ (⊤ : (Spec (.of R)).Opens))) (i := (homOfLE h).op)
-      exact congrArg (fun g => g.hom _) key }
+      exact congrFun (congrArg (fun g => CommRingCat.Hom.hom g) key) _ }
 
 variable (𝒱 : TwoAffineOpenCover X) (c : X ⟶ Spec (.of R))
 
