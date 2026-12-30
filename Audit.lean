@@ -3240,3 +3240,43 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.sectionsToH0_surjective
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.exists_linearEquiv
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.exists_linearEquiv_sectionsOf_H0
+
+-- StringTheory.Cy3LctFNeZeroCancellation: the f ≠ 0 cancellation case (M_B ≠ 0) — the
+-- initial-form decomposition of Δ = 4 f³ + 27 g², the non-cancellation / cancellation criteria,
+-- the second-order lower bound, the ratio transfer theorem, the explicit families D1/D2 and the
+-- unbounded cancellation slack
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_add_decomp
+#print axioms BirkarProblem6.StringTheory.weierstrassDiscriminant_cancel_decomp
+#print axioms BirkarProblem6.StringTheory.weightedOrd_initialForm
+#print axioms BirkarProblem6.StringTheory.weightedOrd_sub_initialForm_gt
+#print axioms BirkarProblem6.StringTheory.weightedOrd_X0_add_X1
+#print axioms BirkarProblem6.StringTheory.weightedOrd_X0_add_X1_pow
+#print axioms BirkarProblem6.StringTheory.weightedOrd_disc_ge_min
+#print axioms BirkarProblem6.StringTheory.disc_decomp_eq
+#print axioms BirkarProblem6.StringTheory.weightedOrd_disc_eq_min_of_initialForm_ne
+#print axioms BirkarProblem6.StringTheory.weightedOrd_disc_gt_min_of_initialForm_eq
+#print axioms BirkarProblem6.StringTheory.weightedOrd_disc_ge_second_order
+#print axioms BirkarProblem6.StringTheory.fNeZero_ratio_of_disc_le
+#print axioms BirkarProblem6.StringTheory.fD1Base
+#print axioms BirkarProblem6.StringTheory.gD1Base
+#print axioms BirkarProblem6.StringTheory.fD2Base
+#print axioms BirkarProblem6.StringTheory.gD2Base
+#print axioms BirkarProblem6.StringTheory.weightedOrd_fD1Base
+#print axioms BirkarProblem6.StringTheory.weightedOrd_gD1Base
+#print axioms BirkarProblem6.StringTheory.weightedOrd_fD2Base
+#print axioms BirkarProblem6.StringTheory.weightedOrd_gD2Base
+#print axioms BirkarProblem6.StringTheory.discD1_eq
+#print axioms BirkarProblem6.StringTheory.discD2_eq
+#print axioms BirkarProblem6.StringTheory.weightedOrd_Δ_D1
+#print axioms BirkarProblem6.StringTheory.weightedOrd_Δ_D2
+#print axioms BirkarProblem6.StringTheory.weightedOrd_P_D1
+#print axioms BirkarProblem6.StringTheory.weightedOrd_P_D2
+#print axioms BirkarProblem6.StringTheory.lct_fNeZero_D1_ratio_ge
+#print axioms BirkarProblem6.StringTheory.lct_fNeZero_D2_ratio_ge
+#print axioms BirkarProblem6.StringTheory.lct_fNeZero_D1_sharp
+#print axioms BirkarProblem6.StringTheory.lct_fNeZero_D2_sharp
+#print axioms BirkarProblem6.StringTheory.cancellation_changes_answer_D
+#print axioms BirkarProblem6.StringTheory.fNeZero_cancellation_ratio_unbounded
+#print axioms BirkarProblem6.StringTheory.NoLeadingCancel
+#print axioms BirkarProblem6.StringTheory.NoLeadingCancel.ord_eq
+#print axioms BirkarProblem6.StringTheory.noLeadingCancel_D1
