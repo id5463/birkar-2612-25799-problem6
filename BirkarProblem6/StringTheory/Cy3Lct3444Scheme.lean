@@ -73,7 +73,7 @@ namespace BirkarProblem6.StringTheory
 
 open MvPolynomial
 
-open AlgebraicGeometry BirkarProblem6.Ports.Gln.Resolution
+open AlgebraicGeometry CategoryTheory BirkarProblem6.Ports.Gln.Resolution
 
 noncomputable section
 
@@ -117,8 +117,7 @@ private noncomputable def ordIdeal (w : Fin 4 → ℕ) (N : ℕ) :
     show (N : ℕ∞) ≤ weightedOrd w (c • a)
     rw [smul_eq_mul]
     refine le_trans (le_trans ha ?_) (weightedOrd_mul_ge w c a)
-    rw [← zero_add (weightedOrd w a)]
-    exact add_le_add_right (zero_le (weightedOrd w c)) _
+    exact le_add_self
 
 private theorem wIdeal_le_ordIdeal (w : Fin 4 → ℕ) (N : ℕ) :
     wIdeal w N ≤ ordIdeal w N := by
@@ -169,7 +168,7 @@ theorem wIdeal_zero (w : Fin 4 → ℕ) : wIdeal w 0 = ⊤ := by
   rw [mem_wIdeal_iff]
   have h0 : ((0 : ℕ) : ℕ∞) = (0 : ℕ∞) := Nat.cast_zero
   rw [h0]
-  exact zero_le _
+  exact zero_le
 
 /-- For `N >= 1` the weighted centre ideal is proper: `1` is not in it. -/
 theorem one_not_mem_wIdeal (w : Fin 4 → ℕ) {N : ℕ} (hN : 1 ≤ N) :
