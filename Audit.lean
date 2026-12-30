@@ -3241,6 +3241,39 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.ModH0.exists_linearEquiv
 #print axioms BirkarProblem6.Ports.Gln.TwoAffineOpenCover.exists_linearEquiv_sectionsOf_H0
 
+-- StringTheory.WallCY3Intersection (native re-statement of Wall's Calabi-Yau intersection contract
+-- from google-deepmind/formal-papers PaperLib/AlgebraicGeometry/CalabiYau/Quintic/HodgeWall.lean,
+-- commit 829bf655c57354b315b04986a4be2a6d4e7388a4, Apache-2.0; + proof that our PR #94
+-- Snapper-Kleiman data on the numerical lattice Z sigma + Z H satisfies it)
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.isWallCalabiYauIntersection_iff
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection.twelve_dvd_two_mul_add_c2
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection.two_dvd_c2
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauCubicForm
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauCubicForm_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler_def
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler_zero
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.calabiYauRiemannRochEuler_neg
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.IsWallCalabiYauIntersection.existsUnique_int_eq_calabiYauRiemannRochEuler
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.sigCoeff
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.sigCoeff_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.hCoeff
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.hCoeff_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.trilin
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.trilin_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassTripleForm
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassTripleForm_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassSecondChern
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassSecondChern_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassTripleForm_eq_snapperTriple
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassCubicForm_apply
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_polarization
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_parity
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrass_twelve_dvd
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.weierstrassRiemannRochEuler_eq
+#print axioms BirkarProblem6.StringTheory.WallCY3Intersection.isWallCalabiYauIntersection_weierstrass
+
 -- StringTheory.Cy3Lct3444Scheme (scheme-level lift of the 1/3444 weighted-blow-up certificate:
 -- the w-weighted monomial filtration I_w(N) of Q[x,y,v,t] coincides with the weighted-order
 -- filtration, and the blow-up of the weighted centre ideal sheaf on A^4_Q is a proper
