@@ -1554,18 +1554,17 @@ private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocus
     smoothAff_projSec_agree W hV0 hV1 (affY W)
   exact (congrArg (fun z => -(uX • d z)) hy_eq).trans hres
 
-set_option maxHeartbeats 2000000 in
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
+set_option maxHeartbeats 1600000 in
 private lemma smoothChart_haff_rel (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV0).op
         (smoothChartInvariantSection W ⟨.affineZero⟩) =
       (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
-        (smoothChartInvariantSection W ⟨.affineOne⟩) :=
-  (smoothChart_haff_rel_lhs W hV0).trans
-    ((smoothChart_haff_rel_eq W hV0 hV1).trans (smoothChart_haff_rel_rhs W hV1).symm)
+        (smoothChartInvariantSection W ⟨.affineOne⟩) := by
+  rw [smoothChart_haff_rel_lhs W hV0]
+  rw [smoothChart_haff_rel_eq W hV0 hV1]
+  exact (smoothChart_haff_rel_rhs W hV1).symm
 
 set_option maxHeartbeats 1600000 in
 private lemma smoothChart_hinf_diff (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
