@@ -79,6 +79,8 @@ jobs:
           name: lean-oleans-${{ github.sha }}
           path: |
             .lake/build/lib/lean
+            .lake/build/ir/**/*.c
             .lake/packages/Aglib/.lake/build/lib/lean
+            .lake/packages/Aglib/.lake/build/ir/**/*.c
           if-no-files-found: ignore
           retention-days: 7
