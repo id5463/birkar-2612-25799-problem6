@@ -1504,7 +1504,24 @@ private lemma smoothChart_haff_rel_lhs (W : WeierstrassCurve R) {V : (smoothLocu
   rfl
 
 set_option maxHeartbeats 1600000 in
-private lemma smoothChart_haff_rel_rhs (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
+/-- `smoothChart_haff_rel_lhs` restated in the `val.presheaf.map` spelling that
+`TopCat.Presheaf.IsCompatible` uses. The two spellings agree by
+`PresheafOfModules.presheaf_map_apply_coe` (a `rfl` lemma), and in this spelling both sides are
+elements of the single `Ab`-object `(relativeDifferentialSheaf _).val.presheaf.obj (op V)`. -/
+private lemma smoothChart_haff_rel_lhs_presheaf (W : WeierstrassCurve R)
+    {V : (smoothLocusScheme W).Opens}
+    (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hV0).op
+        (smoothChartInvariantSection0 W) =
+      -(sectionRestrict (smoothLocusScheme W) hV0
+          ((smoothAffSecIso W 0).hom
+            (IsLocalization.Away.invSelf (S := affineSmoothRing W 0) (affineJacobian W 0))) •
+        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+          (sectionRestrict (smoothLocusScheme W) hV0
+            ((smoothAffSecIso W 0).hom
+              (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) :=
+  smoothChart_haff_rel_lhs W hV0
+
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
         (smoothChartInvariantSection1 W) =
@@ -1525,7 +1542,21 @@ private lemma smoothChart_haff_rel_rhs (W : WeierstrassCurve R) {V : (smoothLocu
   rfl
 
 set_option maxHeartbeats 1600000 in
-private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
+/-- `smoothChart_haff_rel_rhs` in the `val.presheaf.map` spelling. -/
+private lemma smoothChart_haff_rel_rhs_presheaf (W : WeierstrassCurve R)
+    {V : (smoothLocusScheme W).Opens}
+    (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hV1).op
+        (smoothChartInvariantSection1 W) =
+      sectionRestrict (smoothLocusScheme W) hV1
+          ((smoothAffSecIso W 1).hom
+            (IsLocalization.Away.invSelf (S := affineSmoothRing W 1) (affineJacobian W 1))) •
+        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+          (sectionRestrict (smoothLocusScheme W) hV1
+            ((smoothAffSecIso W 1).hom
+              (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W)))) :=
+  smoothChart_haff_rel_rhs W hV1
+
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
     -(sectionRestrict (smoothLocusScheme W) hV0
@@ -1752,8 +1783,18 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
   rw [← neg_smul]
   exact hres
 
-set_option maxHeartbeats 1600000 in
-private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
+set_option maxHeartbeats 3200000 in
+/-- `smoothChart_hinf_zero` in the `val.presheaf.map` spelling. -/
+private lemma smoothChart_hinf_zero_presheaf (W : WeierstrassCurve R)
+    {V : (smoothLocusScheme W).Opens}
+    (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
+    (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hV0).op
+        (smoothChartInvariantSection0 W) =
+      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hVinf).op
+        (smoothChartInvariantSectionInf W) :=
+  smoothChart_hinf_zero W hV0 hVinf
+
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩)
     (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
@@ -1872,19 +1913,35 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
-set_option maxHeartbeats 2000000 in
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
-/-- Pairwise compatibility of the invariant differential, in the `PresheafOfModules.map` spelling
-`(…).val.map (homOfLE _)` that the three chart computations produce, and with the open set `V`
-kept abstract (instantiating `V` at `smoothLocusCover W c₁ ⊓ smoothLocusCover W c₂` would force
-`isDefEq` to unfold `smoothLocusCover` everywhere instances on `Γ(Ω, V)` are elaborated). -/
+set_option maxHeartbeats 1600000 in
+/-- `smoothChart_hinf_one` in the `val.presheaf.map` spelling. -/
+private lemma smoothChart_hinf_one_presheaf (W : WeierstrassCurve R)
+    {V : (smoothLocusScheme W).Opens}
+    (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩)
+    (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hV1).op
+        (smoothChartInvariantSection1 W) =
+      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hVinf).op
+        (smoothChartInvariantSectionInf W) :=
+  smoothChart_hinf_one W hV1 hVinf
+
+set_option maxHeartbeats 1600000 in
+/-- Pairwise compatibility of the invariant differential, stated on the underlying presheaf
+`(…).val.presheaf` in the `val.presheaf.map (homOfLE _)` spelling, so that both sides are elements
+of the *same* `Ab`-object `(…).val.presheaf.obj (op V)`.
+
+The spelling matters here for more than bookkeeping: in the `PresheafOfModules.map` spelling the
+two sides have types `(ModuleCat.restrictScalars (R.map f₀).hom).obj M` and
+`(ModuleCat.restrictScalars (R.map f₁).hom).obj M`, with `f₀ = homOfLE hV0` and
+`f₁ = homOfLE hV1` different ring maps into `Γ(X, V)`; deciding whether those two `restrictScalars`
+objects have the same type is what made `isDefEq` diverge in this theorem, not the `map` bridge
+(`PresheafOfModules.presheaf_map_apply_coe` holds by `rfl`). -/
 private theorem smoothChartInvariantSection_pair (W : WeierstrassCurve R)
     (c₁ c₂ : RelativeCanonicalChartIdx.{u}) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W c₁) (hV1 : V ≤ smoothLocusCover W c₂) :
-    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV0).op
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hV0).op
         (smoothChartInvariantSection W c₁) =
-      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
+      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf.map (homOfLE hV1).op
         (smoothChartInvariantSection W c₂) := by
   match h1 : c₁.down, h2 : c₂.down with
   | .affineZero, .affineZero =>
@@ -1900,34 +1957,35 @@ private theorem smoothChartInvariantSection_pair (W : WeierstrassCurve R)
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact (smoothChart_haff_rel_lhs W hV0).trans
-      ((smoothChart_haff_rel_eq W hV0 hV1).trans (smoothChart_haff_rel_rhs W hV1).symm)
+    exact (smoothChart_haff_rel_lhs_presheaf W hV0).trans
+      ((smoothChart_haff_rel_eq W hV0 hV1).trans (smoothChart_haff_rel_rhs_presheaf W hV1).symm)
   | .affineOne, .affineZero =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact (smoothChart_haff_rel_rhs W hV0).trans
-      ((smoothChart_haff_rel_eq W hV1 hV0).symm.trans (smoothChart_haff_rel_lhs W hV1).symm)
+    exact (smoothChart_haff_rel_rhs_presheaf W hV0).trans
+      ((smoothChart_haff_rel_eq W hV1 hV0).symm.trans
+        (smoothChart_haff_rel_lhs_presheaf W hV1).symm)
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact smoothChart_hinf_zero W hV0 hV1
+    exact smoothChart_hinf_zero_presheaf W hV0 hV1
   | .infinity, .affineZero =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact (smoothChart_hinf_zero W hV1 hV0).symm
+    exact (smoothChart_hinf_zero_presheaf W hV1 hV0).symm
   | .affineOne, .infinity =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact smoothChart_hinf_one W hV0 hV1
+    exact smoothChart_hinf_one_presheaf W hV0 hV1
   | .infinity, .affineOne =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    exact (smoothChart_hinf_one W hV1 hV0).symm
+    exact (smoothChart_hinf_one_presheaf W hV1 hV0).symm
 
 /-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
 uniformly over every `CommRing R` (including characteristics `2` and `3`).
