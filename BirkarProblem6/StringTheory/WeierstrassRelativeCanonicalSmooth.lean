@@ -1862,13 +1862,18 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
-set_option maxHeartbeats 2400000 in
-/-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
-uniformly over every `CommRing R` (including characteristics `2` and `3`). -/
-theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
-    TopCat.Presheaf.IsCompatible (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf
-      (smoothLocusCover W) (smoothChartInvariantSection W) := by
-  intro c₁ c₂
+set_option maxHeartbeats 1600000 in
+/-- Pairwise compatibility of the invariant differential, stated in the `PresheafOfModules.map`
+spelling `(…).val.map (homOfLE _)` that the three chart computations produce
+(`smoothChart_haff_rel_lhs/_eq/_rhs`, `smoothChart_hinf_zero`, `smoothChart_hinf_one`). -/
+private theorem smoothChartInvariantSection_pair (W : WeierstrassCurve R)
+    (c₁ c₂ : RelativeCanonicalChartIdx.{u}) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
+        (homOfLE (inf_le_left : smoothLocusCover W c₁ ⊓ smoothLocusCover W c₂ ≤
+          smoothLocusCover W c₁)).op (smoothChartInvariantSection W c₁) =
+      (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map
+        (homOfLE (inf_le_right : smoothLocusCover W c₁ ⊓ smoothLocusCover W c₂ ≤
+          smoothLocusCover W c₂)).op (smoothChartInvariantSection W c₂) := by
   match h1 : c₁.down, h2 : c₂.down with
   | .affineZero, .affineZero =>
     have hc : c₁ = c₂ := ULift.ext _ _ (h1.trans h2.symm)
@@ -1883,11 +1888,6 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    simp only [PresheafOfModules.presheaf_map_apply_coe]
-    rw [show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLELeft U V' = homOfLE (inf_le_left : U ⊓ V' ≤ U) from fun _ _ => rfl,
-        show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLERight U V' = homOfLE (inf_le_right : U ⊓ V' ≤ V') from fun _ _ => rfl]
     rw [smoothChart_haff_rel_lhs W inf_le_left]
     rw [smoothChart_haff_rel_eq W inf_le_left inf_le_right]
     exact (smoothChart_haff_rel_rhs W inf_le_right).symm
@@ -1895,54 +1895,40 @@ theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
-    simp only [PresheafOfModules.presheaf_map_apply_coe]
-    rw [show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLELeft U V' = homOfLE (inf_le_left : U ⊓ V' ≤ U) from fun _ _ => rfl,
-        show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLERight U V' = homOfLE (inf_le_right : U ⊓ V' ≤ V') from fun _ _ => rfl]
     rw [smoothChart_haff_rel_lhs W inf_le_right]
     rw [smoothChart_haff_rel_eq W inf_le_right inf_le_left]
     exact (smoothChart_haff_rel_rhs W inf_le_left).symm
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
-    subst hc1 hc2
-    simp only [PresheafOfModules.presheaf_map_apply_coe]
-    rw [show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLELeft U V' = homOfLE (inf_le_left : U ⊓ V' ≤ U) from fun _ _ => rfl,
-        show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLERight U V' = homOfLE (inf_le_right : U ⊓ V' ≤ V') from fun _ _ => rfl]
-    exact smoothChart_hinf_zero W inf_le_left inf_le_right
+    subst hc1 hc2; exact smoothChart_hinf_zero W inf_le_left inf_le_right
   | .infinity, .affineZero =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
-    subst hc1 hc2
-    simp only [PresheafOfModules.presheaf_map_apply_coe]
-    rw [show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLELeft U V' = homOfLE (inf_le_left : U ⊓ V' ≤ U) from fun _ _ => rfl,
-        show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLERight U V' = homOfLE (inf_le_right : U ⊓ V' ≤ V') from fun _ _ => rfl]
-    exact (smoothChart_hinf_zero W inf_le_right inf_le_left).symm
+    subst hc1 hc2; exact (smoothChart_hinf_zero W inf_le_right inf_le_left).symm
   | .affineOne, .infinity =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
-    subst hc1 hc2
-    simp only [PresheafOfModules.presheaf_map_apply_coe]
-    rw [show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLELeft U V' = homOfLE (inf_le_left : U ⊓ V' ≤ U) from fun _ _ => rfl,
-        show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLERight U V' = homOfLE (inf_le_right : U ⊓ V' ≤ V') from fun _ _ => rfl]
-    exact smoothChart_hinf_one W inf_le_left inf_le_right
+    subst hc1 hc2; exact smoothChart_hinf_one W inf_le_left inf_le_right
   | .infinity, .affineOne =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
-    subst hc1 hc2
-    simp only [PresheafOfModules.presheaf_map_apply_coe]
-    rw [show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLELeft U V' = homOfLE (inf_le_left : U ⊓ V' ≤ U) from fun _ _ => rfl,
-        show ∀ (U V' : (smoothLocusScheme W).Opens),
-          Opens.infLERight U V' = homOfLE (inf_le_right : U ⊓ V' ≤ V') from fun _ _ => rfl]
-    exact (smoothChart_hinf_one W inf_le_right inf_le_left).symm
+    subst hc1 hc2; exact (smoothChart_hinf_one W inf_le_right inf_le_left).symm
+
+/-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
+uniformly over every `CommRing R` (including characteristics `2` and `3`).
+
+This is `smoothChartInvariantSection_pair` transported to `TopCat.Presheaf.IsCompatible`, whose
+restriction morphisms live on the underlying presheaf
+`(relativeDifferentialSheaf _).val.presheaf` and are spelled `Opens.infLELeft`/`Opens.infLERight`.
+The two spellings are definitional: `Opens.infLELeft U V = inf_le_left.hom = homOfLE inf_le_left`
+and `PresheafOfModules.presheaf_map_apply_coe` holds by `rfl`. Deriving it here (with `c₁ c₂` as
+variables) keeps the expensive `smoothChartInvariantSection W ⟨…⟩` instances out of any `isDefEq`
+conversion. -/
+theorem smoothChartInvariantSection_compatible (W : WeierstrassCurve R) :
+    TopCat.Presheaf.IsCompatible (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.presheaf
+      (smoothLocusCover W) (smoothChartInvariantSection W) :=
+  smoothChartInvariantSection_pair W
 
 /-- **Global invariant differential** `ω ∈ Γ(X^sm, Ω_{X^sm / Spec R})`, glued from the three
 smooth charts. -/
