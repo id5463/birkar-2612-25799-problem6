@@ -71,3 +71,14 @@ jobs:
 
       - name: Run gate verification
         run: bash gate.sh
+
+      - name: Upload Lean oleans
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-oleans-${{ github.sha }}
+          path: |
+            .lake/build/lib/lean
+            .lake/packages/Aglib/.lake/build/lib/lean
+          if-no-files-found: ignore
+          retention-days: 7
