@@ -195,6 +195,10 @@ import BirkarProblem6.StringTheory.WeierstrassRelativeCanonicalSmooth
 import BirkarProblem6.StringTheory.WeierstrassFibreGluedIrred
 import BirkarProblem6.TensorGeometry.GaussianIntSplitting
 import BirkarProblem6.Ports.GlnGlobalSections
+import BirkarProblem6.StringTheory.Bl1LineBundleH0
+import BirkarProblem6.StringTheory.FunctionFieldCBLangNeronSketch
+import BirkarProblem6.StringTheory.WeierstrassLerayPicSketch
+import BirkarProblem6.StringTheory.MathQ1Q2Q3Certificates
 import BirkarProblem6.Rules.WeierstrassA3Loci
 import BirkarProblem6.Ports.GlnLocallyClosedLocus
 import BirkarProblem6.Rules.WeierstrassA3Maximality
