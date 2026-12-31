@@ -1522,6 +1522,8 @@ private lemma smoothChart_haff_rel_lhs_presheaf (W : WeierstrassCurve R)
               (algebraMap (affineRing W) (affineSmoothRing W 0) (affY W))))) :=
   smoothChart_haff_rel_lhs W hV0
 
+set_option maxHeartbeats 1600000 in
+private lemma smoothChart_haff_rel_rhs (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
         (smoothChartInvariantSection1 W) =
@@ -1557,6 +1559,8 @@ private lemma smoothChart_haff_rel_rhs_presheaf (W : WeierstrassCurve R)
               (algebraMap (affineRing W) (affineSmoothRing W 1) (affX W)))) :=
   smoothChart_haff_rel_rhs W hV1
 
+set_option maxHeartbeats 1600000 in
+private lemma smoothChart_haff_rel_eq (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
     -(sectionRestrict (smoothLocusScheme W) hV0
@@ -1795,6 +1799,8 @@ private lemma smoothChart_hinf_zero_presheaf (W : WeierstrassCurve R)
         (smoothChartInvariantSectionInf W) :=
   smoothChart_hinf_zero W hV0 hVinf
 
+set_option maxHeartbeats 1600000 in
+private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩)
     (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
