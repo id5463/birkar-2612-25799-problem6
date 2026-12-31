@@ -1862,7 +1862,9 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 /-- Pairwise compatibility of the invariant differential, in the `PresheafOfModules.map` spelling
 `(…).val.map (homOfLE _)` that the three chart computations produce, and with the open set `V`
 kept abstract (instantiating `V` at `smoothLocusCover W c₁ ⊓ smoothLocusCover W c₂` would force
