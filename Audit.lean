@@ -3244,7 +3244,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.TensorGeometry.gaussian_inert_of_mod_four_eq_three
 #print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_formula
 #print axioms BirkarProblem6.TensorGeometry.gaussian_prime_product_eq_norm_formula
-
 -- StringTheory.MathQ1Q2Q3Certificates (PR #101)
 #print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.weighted_mult_le_m0_mul_a
 #print axioms BirkarProblem6.StringTheory.MathQ1Q2Q3.delta_val_le_36a
