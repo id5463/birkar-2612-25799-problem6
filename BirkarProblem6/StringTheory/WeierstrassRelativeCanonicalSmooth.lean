@@ -1862,7 +1862,7 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     ← relativeDifferentialDerivation_restrict]
   exact hmul.symm
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 4000000 in
 /-- Pairwise compatibility of the invariant differential, stated in the `PresheafOfModules.map`
 spelling `(…).val.map (homOfLE _)` that the three chart computations produce
 (`smoothChart_haff_rel_lhs/_eq/_rhs`, `smoothChart_hinf_zero`, `smoothChart_hinf_one`). -/
