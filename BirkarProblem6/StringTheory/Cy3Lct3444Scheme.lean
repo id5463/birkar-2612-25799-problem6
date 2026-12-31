@@ -1,0 +1,354 @@
+/-
+Copyright (c) 2026 id5463. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Mathlib
+import BirkarProblem6.StringTheory.Cy3LctExhaustive3444
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupBasic
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.BlowupAffineUniversal
+import BirkarProblem6.Ports.Gln.Resolution.Blowup.AffineBlowupProper
+
+/-!
+# Scheme-level lift of the `1/3444` weighted-blow-up certificate
+
+## 1. What this file does
+
+`StringTheory/Cy3LctExhaustive3444.lean` certifies the value `1/3444` at the level of
+*weighted orders of monomials*: at the sharp weight `w = (574, 861, 246, 42)` on
+`(x, y, v, t)` one has `3 * 574 = 2 * 861 = 7 * 246 = 41 * 42 = 1722`, `sum w = 1723`,
+`a(E_w, X) = 1723 - 1722 = 1`, `ord_w(Delta) = 2 * 1722 = 3444`, hence
+`a(E_w, X) / ord_w(Delta) = 1/3444`.
+
+This file lifts that certificate to the **ideal and scheme level**, using the ported
+`constantterm/gln` blow-up layer (`BirkarProblem6.Ports.Gln.Resolution`):
+
+* the `w`-weighted monomial filtration `I_w(N) = (monomials of w-weight >= N)` of
+  `Q[x, y, v, t]` is **exactly** the weighted-order filtration of the certificate:
+  `mem_wIdeal_iff`, `p in I_w(N) <-> (N : NatInf) <= weightedOrd w p`;
+* the certificate is a statement about two graded pieces of that filtration
+  (`cy3_v7_t41_wIdeal_boundary`): `P7_41 in I_w(1722)` but `P7_41 notin I_w(1723)`,
+  `Delta7_41 in I_w(3444)` but `Delta7_41 notin I_w(3445)`, with the inclusion
+  `I_w(1723) < I_w(1722)` strict;
+* for `N >= 1` the centre ideal `I_w(N)` is proper (`one_not_mem_wIdeal`,
+  `wIdeal_ne_top`) and `I_w(0)` is the unit ideal (`wIdeal_zero`);
+* its blow-up `weightedBlowup w N = affineBlowup (wIdeal w N)` is a **scheme-level blow-up**
+  of `A^4_Q = Spec Q[x, y, v, t]`: it satisfies the universal property `IsBlowup` of the
+  centre ideal sheaf `weightedCentre w N` (`weightedBlowupProj_isBlowup`), it is **proper**
+  over `A^4_Q` (`weightedBlowupProj_isProper`), it is the unique such blow-up up to unique
+  isomorphism over `A^4_Q` (`weightedBlowupProj_unique`), and it realises the interface of
+  `Ports/Gln/Resolution/BlowupBridge.lean` (`exists_weightedBlowup_isProper`);
+* on the explicit weighted chart endomorphisms `phi_k : X k |-> X k ^ (w k)`,
+  `X i |-> X k ^ (w i) * X i` of `Cy3WeightedBlowupLct.lean`, the centre becomes principal:
+  `weightedChartAlgHom_mem_span_pow`, `phi_k p in (X k ^ N)` for `p in I_w(N)` — the
+  chart-level shadow of the `IsEffectiveCartier` conjunct of `IsBlowup`.
+
+The capstone `cy3_v7_t41_scheme_certificate` packages `IsBlowup`, properness, the graded
+boundary and the ratio `(sum w - 1722) / 3444 = 1/3444` in a single statement.
+
+## 2. Honest boundary (what is NOT proved here)
+
+* `I_w(N)` is the **monomial** centre ideal of weight `>= N`.  Its blow-up
+  `affineBlowup (wIdeal w N)` is the un-normalised `Proj` of the Rees algebra of `I_w(N)`
+  for that chosen `N`.  We do **not** prove that it is isomorphic to the toric weighted
+  blow-up of `A^4` with weights `w` (the toric variety only appears after normalisation, and
+  independence of the normalised blow-up of the choice of `N` is not proved), nor that it
+  agrees with the chart-based model `weightedChartAlgHom w k` of `Cy3WeightedBlowupLct.lean`
+  — there the charts are explicit ring endomorphisms of `Q[x, y, v, t]` and no gluing
+  isomorphism between the two models is produced here.
+* No `IsKlt` / `IsLc`, no discrepancy computation for divisors on the blow-up, no log
+  resolution, and **no `BlowupSeq` instance** is constructed.  The numbers
+  `a(E_w, X) = sum w - 1722 = 1` and `ord_w(Delta) = 2 * 1722 = 3444` remain the `Nat`/`Rat`
+  statements already proved in `Cy3LctExhaustive3444.lean`; this file only re-reads them
+  through the ideals `I_w(1722)`, `I_w(3444)` and the blow-up interface.
+* Nothing here touches the *global* `P^2` statement `lct(X_3444, pi^* Delta) = 1/3444`: the
+  coordinate change `v = s - t^2 - t^3`, the explicit primitive degree-`18` polynomial
+  `g_3444` in `Z[s, t, u]` (134 coefficients, `lcm = 32`), its exact-arithmetic and resultant
+  checks and the Bezout irreducibility argument of
+  `docs/FTheoryEllipticRuleAndLctAudit.md` §12.1 remain **computation-note content**; the
+  coefficient data is not stored in this repository, so it cannot be formalized here.
+* General `f != 0` **with cancellation** (`M_B != 0`) against `1/3444` is open, unchanged.
+-/
+
+namespace BirkarProblem6.StringTheory
+
+open MvPolynomial
+
+open AlgebraicGeometry CategoryTheory BirkarProblem6.Ports.Gln.Resolution
+
+noncomputable section
+
+/-! ## 1. The `w`-weighted monomial filtration of `Q[x, y, v, t]` -/
+
+/-- The set of monomials of `w`-weight at least `N`, as a subset of `Q[x, y, v, t]`. -/
+noncomputable def wMonomials (w : Fin 4 → ℕ) (N : ℕ) : Set (MvPolynomial (Fin 4) ℚ) :=
+  {p | ∃ m : Fin 4 →₀ ℕ, N ≤ Finsupp.weight w m ∧ p = monomial m (1 : ℚ)}
+
+/-- **The weighted centre ideal** `I_w(N)` of `Q[x, y, v, t]`: the monomial ideal generated by
+all monomials of `w`-weight at least `N`.  This is the centre ideal of the weighted blow-up of
+the origin of `A^4` with weights `w`. -/
+noncomputable def wIdeal (w : Fin 4 → ℕ) (N : ℕ) : Ideal (MvPolynomial (Fin 4) ℚ) :=
+  Ideal.span (wMonomials w N)
+
+theorem wIdeal_antitone {w : Fin 4 → ℕ} {N N' : ℕ} (h : N ≤ N') :
+    wIdeal w N' ≤ wIdeal w N := by
+  refine Ideal.span_mono ?_
+  rintro p ⟨m, hm, rfl⟩
+  exact ⟨m, le_trans h hm, rfl⟩
+
+theorem monomial_mem_wIdeal {w : Fin 4 → ℕ} {N : ℕ} {m : Fin 4 →₀ ℕ}
+    (hm : N ≤ Finsupp.weight w m) : monomial m (1 : ℚ) ∈ wIdeal w N :=
+  Ideal.subset_span ⟨m, hm, rfl⟩
+
+/-- The `w`-weighted order filtration piece `{x | (N : NatInf) <= weightedOrd w x}` is an ideal
+of `Q[x, y, v, t]`. -/
+private noncomputable def ordIdeal (w : Fin 4 → ℕ) (N : ℕ) :
+    Ideal (MvPolynomial (Fin 4) ℚ) where
+  carrier := {x : MvPolynomial (Fin 4) ℚ | (N : ℕ∞) ≤ weightedOrd w x}
+  add_mem' := by
+    intro a b ha hb
+    show (N : ℕ∞) ≤ weightedOrd w (a + b)
+    exact le_trans (le_min ha hb) (weightedOrd_add_ge w a b)
+  zero_mem' := by
+    show (N : ℕ∞) ≤ weightedOrd w (0 : MvPolynomial (Fin 4) ℚ)
+    rw [weightedOrd_zero]
+    exact le_top
+  smul_mem' := by
+    intro c a ha
+    show (N : ℕ∞) ≤ weightedOrd w (c • a)
+    rw [smul_eq_mul]
+    refine le_trans (le_trans ha ?_) (weightedOrd_mul_ge w c a)
+    exact le_add_self
+
+private theorem wIdeal_le_ordIdeal (w : Fin 4 → ℕ) (N : ℕ) :
+    wIdeal w N ≤ ordIdeal w N := by
+  rw [wIdeal, Ideal.span_le]
+  rintro p ⟨m, hm, rfl⟩
+  show (N : ℕ∞) ≤ weightedOrd w (monomial m (1 : ℚ))
+  rw [weightedOrd_monomial_of_ne_zero w m (one_ne_zero : (1 : ℚ) ≠ 0)]
+  exact WithTop.coe_le_coe.mpr hm
+
+theorem le_weightedOrd_of_mem_wIdeal (w : Fin 4 → ℕ) (N : ℕ) {p : MvPolynomial (Fin 4) ℚ}
+    (hp : p ∈ wIdeal w N) : (N : ℕ∞) ≤ weightedOrd w p :=
+  wIdeal_le_ordIdeal w N hp
+
+/-- **The ideal filtration is the weighted-order filtration.**  `p` lies in the weighted centre
+ideal `I_w(N)` iff every monomial of `p` has `w`-weight at least `N`. -/
+theorem mem_wIdeal_iff_support (w : Fin 4 → ℕ) (N : ℕ) (p : MvPolynomial (Fin 4) ℚ) :
+    p ∈ wIdeal w N ↔ ∀ m ∈ p.support, N ≤ Finsupp.weight w m := by
+  constructor
+  · intro hp m hm
+    have hord : (N : ℕ∞) ≤ weightedOrd w p := le_weightedOrd_of_mem_wIdeal w N hp
+    have h1 : (N : ℕ∞) ≤ (Finsupp.weight w m : ℕ∞) :=
+      (le_weightedOrd_iff (p := p) (d := (N : ℕ∞)) w).mp hord m hm
+    exact WithTop.coe_le_coe.mp h1
+  · intro h
+    have hp : p = ∑ m ∈ p.support, C (p.coeff m) * monomial m (1 : ℚ) := by
+      conv_lhs => rw [p.as_sum]
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [C_mul_monomial, mul_one]
+    rw [hp]
+    refine Ideal.sum_mem _ fun m hm => ?_
+    exact Ideal.mul_mem_left _ (C (p.coeff m)) (monomial_mem_wIdeal (h m hm))
+
+/-- **The ideal filtration is the weighted-order filtration** (order form). -/
+theorem mem_wIdeal_iff (w : Fin 4 → ℕ) (N : ℕ) (p : MvPolynomial (Fin 4) ℚ) :
+    p ∈ wIdeal w N ↔ (N : ℕ∞) ≤ weightedOrd w p := by
+  rw [mem_wIdeal_iff_support]
+  constructor
+  · intro h
+    exact (le_weightedOrd_iff (p := p) (d := (N : ℕ∞)) w).mpr fun m hm =>
+      WithTop.coe_le_coe.mpr (h m hm)
+  · intro h m hm
+    exact WithTop.coe_le_coe.mp
+      ((le_weightedOrd_iff (p := p) (d := (N : ℕ∞)) w).mp h m hm)
+
+/-- The weighted filtration is exhaustive: `I_w(0) = Q[x, y, v, t]`. -/
+theorem wIdeal_zero (w : Fin 4 → ℕ) : wIdeal w 0 = ⊤ := by
+  refine le_antisymm le_top fun p _ => ?_
+  rw [mem_wIdeal_iff]
+  have h0 : ((0 : ℕ) : ℕ∞) = (0 : ℕ∞) := Nat.cast_zero
+  rw [h0]
+  exact zero_le
+
+/-- For `N >= 1` the weighted centre ideal is proper: `1` is not in it. -/
+theorem one_not_mem_wIdeal (w : Fin 4 → ℕ) {N : ℕ} (hN : 1 ≤ N) :
+    (1 : MvPolynomial (Fin 4) ℚ) ∉ wIdeal w N := by
+  rw [mem_wIdeal_iff, weightedOrd_one]
+  intro h
+  have hle : ((N : ℕ) : ℕ∞) ≤ ((0 : ℕ) : ℕ∞) := by simpa using h
+  have hN0 : N ≤ 0 := WithTop.coe_le_coe.mp hle
+  omega
+
+/-- For `N >= 1` the weighted centre ideal is a proper ideal. -/
+theorem wIdeal_ne_top (w : Fin 4 → ℕ) {N : ℕ} (hN : 1 ≤ N) : wIdeal w N ≠ ⊤ := by
+  intro h
+  have h1 : (1 : MvPolynomial (Fin 4) ℚ) ∈ wIdeal w N := by
+    rw [h]
+    simp
+  exact one_not_mem_wIdeal w hN h1
+
+/-! ## 2. The `1/3444` certificate in ideal form -/
+
+/-- If `weightedOrd w p = M` and `N <= M` then `p` lies in the weighted centre ideal `I_w(N)`. -/
+theorem mem_wIdeal_of_weightedOrd_eq {w : Fin 4 → ℕ} {N M : ℕ} {p : MvPolynomial (Fin 4) ℚ}
+    (hord : weightedOrd w p = ((M : ℕ) : ℕ∞)) (h : N ≤ M) : p ∈ wIdeal w N := by
+  rw [mem_wIdeal_iff, hord]
+  exact WithTop.coe_le_coe.mpr h
+
+/-- If `weightedOrd w p = M` and `M < N` then `p` is not in the weighted centre ideal `I_w(N)`. -/
+theorem not_mem_wIdeal_of_weightedOrd_eq {w : Fin 4 → ℕ} {N M : ℕ} {p : MvPolynomial (Fin 4) ℚ}
+    (hord : weightedOrd w p = ((M : ℕ) : ℕ∞)) (h : M < N) : p ∉ wIdeal w N := by
+  rw [mem_wIdeal_iff, hord]
+  exact not_le.mpr (WithTop.coe_lt_coe.mpr h)
+
+/-- **The `1/3444` certificate at the level of the weighted centre ideals.**  At the sharp
+weight `w = (574, 861, 246, 42)` the defining equation `P7_41 = y^2 - x^3 - (v^7 + t^41)` of
+the local model lies in `I_w(1722)` but not in `I_w(1723)` — `1722 = sum w - 1` is exactly the
+weight at which the log discrepancy `a(E_w) = 1` is read off.  Likewise `Delta7_41 = 27 g^2`
+lies in `I_w(3444)` but not `I_w(3445)`, `3444 = 2 * 1722 = ord_w(Delta)`, and the inclusion
+`I_w(1723) < I_w(1722)` is strict. -/
+theorem cy3_v7_t41_wIdeal_boundary :
+    let w : Fin 4 → ℕ := ![574, 861, 246, 42]
+    g7_41 ∈ wIdeal w 1722 ∧
+    P7_41 ∈ wIdeal w 1722 ∧
+    P7_41 ∉ wIdeal w 1723 ∧
+    Δ7_41 ∈ wIdeal w 3444 ∧
+    Δ7_41 ∉ wIdeal w 3445 ∧
+    wIdeal w 1723 < wIdeal w 1722 ∧
+    (∑ i : Fin 4, w i) - 1722 = 1 ∧
+    2 * 1722 = 3444 := by
+  intro w
+  have hg : weightedOrd w g7_41 = ((1722 : ℕ) : ℕ∞) := by
+    rw [weightedOrd_g7_41]; norm_num
+  have hP : weightedOrd w P7_41 = ((1722 : ℕ) : ℕ∞) := by
+    rw [weightedOrd_P7_41]; norm_num
+  have hD : weightedOrd w Δ7_41 = ((3444 : ℕ) : ℕ∞) := by
+    rw [weightedOrd_Δ7_41]; norm_num
+  have hgin : g7_41 ∈ wIdeal w 1722 := mem_wIdeal_of_weightedOrd_eq hg (by norm_num)
+  have hPin : P7_41 ∈ wIdeal w 1722 := mem_wIdeal_of_weightedOrd_eq hP (by norm_num)
+  have hPnot : P7_41 ∉ wIdeal w 1723 := not_mem_wIdeal_of_weightedOrd_eq hP (by norm_num)
+  have hDin : Δ7_41 ∈ wIdeal w 3444 := mem_wIdeal_of_weightedOrd_eq hD (by norm_num)
+  have hDnot : Δ7_41 ∉ wIdeal w 3445 := not_mem_wIdeal_of_weightedOrd_eq hD (by norm_num)
+  have hlt : wIdeal w 1723 < wIdeal w 1722 := by
+    refine lt_of_le_of_ne (wIdeal_antitone (by norm_num)) (Ne.symm ?_)
+    intro h
+    exact hPnot (h ▸ hPin)
+  exact ⟨hgin, hPin, hPnot, hDin, hDnot, hlt,
+    by norm_num [w, Fin.sum_univ_four], by norm_num⟩
+
+/-! ## 3. The scheme-level blow-up of the weighted centre -/
+
+/-- The coordinate ring `Q[x, y, v, t]` of `A^4`. -/
+abbrev coordRing : Type := MvPolynomial (Fin 4) ℚ
+
+/-- The affine space `A^4_Q = Spec Q[x, y, v, t]`. -/
+abbrev ambientAffine4 : Scheme := Spec (CommRingCat.of coordRing)
+
+/-- The **weighted centre ideal sheaf** on `A^4_Q`, namely the ideal sheaf cut out by the
+weighted centre ideal `wIdeal w N` of `Q[x, y, v, t]`. -/
+def weightedCentre (w : Fin 4 → ℕ) (N : ℕ) : ambientAffine4.IdealSheafData :=
+  specIdealSheaf (wIdeal w N)
+
+/-- The global sections ideal of the weighted centre: on `⊤ <= A^4_Q` it is the transport of
+`wIdeal w N` along `Gamma(Spec Q[x,y,v,t], top) ~= Q[x,y,v,t]`. -/
+theorem weightedCentre_ideal_top (w : Fin 4 → ℕ) (N : ℕ) :
+    (weightedCentre w N).ideal ⟨⊤, isAffineOpen_top ambientAffine4⟩ =
+      Ideal.map (Scheme.ΓSpecIso (CommRingCat.of coordRing)).inv.hom (wIdeal w N) :=
+  specIdealSheaf_ideal_top (wIdeal w N)
+
+/-- **The weighted blow-up** of `A^4_Q` with weight vector `w` at the level `N`: the blow-up of
+the weighted centre ideal `I_w(N)`. -/
+def weightedBlowup (w : Fin 4 → ℕ) (N : ℕ) : Scheme :=
+  affineBlowup (wIdeal w N)
+
+/-- The structure morphism `Bl_{I_w(N)}(A^4_Q) --> A^4_Q` of the weighted blow-up. -/
+def weightedBlowupProj (w : Fin 4 → ℕ) (N : ℕ) : weightedBlowup w N ⟶ ambientAffine4 :=
+  AffineBlowup.toSpec (wIdeal w N)
+
+/-- **The weighted blow-up is a scheme-level blow-up.**  The weighted blow-up morphism
+satisfies the universal property `IsBlowup` of the blow-up of the weighted centre ideal
+sheaf `weightedCentre w N`. -/
+theorem weightedBlowupProj_isBlowup (w : Fin 4 → ℕ) (N : ℕ) :
+    IsBlowup (weightedBlowupProj w N) (weightedCentre w N) :=
+  isBlowup_affineBlowup_toSpec (wIdeal w N)
+
+/-- **The weighted blow-up is proper over `A^4_Q`.** -/
+theorem weightedBlowupProj_isProper (w : Fin 4 → ℕ) (N : ℕ) :
+    IsProper (weightedBlowupProj w N) :=
+  isProper_affineBlowup_toSpec (wIdeal w N)
+
+/-- The weighted blow-up is the unique blow-up of the weighted centre ideal sheaf, up to unique
+isomorphism over `A^4_Q`. -/
+theorem weightedBlowupProj_unique {w : Fin 4 → ℕ} {N : ℕ} {Y : Scheme}
+    {π : Y ⟶ ambientAffine4} (h : IsBlowup π (weightedCentre w N)) :
+    ∃ e : Y ≅ weightedBlowup w N, e.hom ≫ weightedBlowupProj w N = π :=
+  IsBlowup.exists_iso h (weightedBlowupProj_isBlowup w N)
+
+/-- The interface of `Ports/Gln/Resolution/BlowupBridge.lean` (`exists_blowup_isProper`)
+specialised to the weighted centre of `A^4_Q`. -/
+theorem exists_weightedBlowup_isProper (w : Fin 4 → ℕ) (N : ℕ) :
+    ∃ (Y : Scheme) (π : Y ⟶ ambientAffine4),
+      IsBlowup π (weightedCentre w N) ∧ IsProper π :=
+  ⟨weightedBlowup w N, weightedBlowupProj w N, weightedBlowupProj_isBlowup w N,
+    weightedBlowupProj_isProper w N⟩
+
+/-! ## 4. Comparison with the explicit weighted charts -/
+
+/-- **Chart-level principality of the weighted centre.**  On the `k`-th weighted chart
+`phi_k : Q[x, y, v, t] --> Q[x, y, v, t]`, `X k |-> X k ^ (w k)` and `X i |-> X k ^ (w i) * X i`
+for `i != k` (`weightedChartAlgHom` of `Cy3WeightedBlowupLct.lean`), every element of the
+weighted centre ideal `I_w(N)` becomes divisible by `X k ^ N`.  This is the chart-level shadow
+of the `IsEffectiveCartier` conjunct of `IsBlowup`. -/
+theorem weightedChartAlgHom_mem_span_pow {w : Fin 4 → ℕ} {k : Fin 4} {N : ℕ}
+    {p : MvPolynomial (Fin 4) ℚ} (hp : p ∈ wIdeal w N) :
+    weightedChartAlgHom (R := ℚ) w k p ∈
+      Ideal.span {(X k : MvPolynomial (Fin 4) ℚ) ^ N} := by
+  have hsupp : ∀ m ∈ p.support, N ≤ Finsupp.weight w m :=
+    (mem_wIdeal_iff_support w N p).mp hp
+  obtain ⟨q, hq⟩ : ∃ q : MvPolynomial (Fin 4) ℚ,
+      weightedChartAlgHom (R := ℚ) w k p = (X k : MvPolynomial (Fin 4) ℚ) ^ N * q := by
+    refine ⟨∑ m ∈ p.support,
+      (X k : MvPolynomial (Fin 4) ℚ) ^ (Finsupp.weight w m - N) *
+        monomial (m.erase k) (p.coeff m), ?_⟩
+    conv_lhs => rw [p.as_sum, map_sum]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m hm => ?_
+    rw [weightedChartAlgHom_monomial, ← mul_assoc, ← pow_add]
+    rw [Nat.add_sub_of_le (hsupp m hm)]
+  rw [hq, mul_comm ((X k : MvPolynomial (Fin 4) ℚ) ^ N) q]
+  exact Ideal.mem_span_singleton'.mpr ⟨q, rfl⟩
+
+/-! ## 5. Capstone -/
+
+/-- **The scheme-level `1/3444` certificate.**  At the sharp weight `w = (574, 861, 246, 42)`
+the weighted centre ideal sheaf `weightedCentre w 1722` of `A^4_Q` is proper and contains the
+defining equation `P7_41` of the local model `y^2 = x^3 + (v^7 + t^41)`; its blow-up
+`weightedBlowupProj w 1722` is a proper scheme-level blow-up of `A^4_Q` satisfying `IsBlowup`;
+`Delta7_41` lies in `I_w(3444)`; the weighted log discrepancy is `sum w - 1722 = 1`; and the
+ratio is `1/3444`. -/
+theorem cy3_v7_t41_scheme_certificate :
+    let w : Fin 4 → ℕ := ![574, 861, 246, 42]
+    IsBlowup (weightedBlowupProj w 1722) (weightedCentre w 1722) ∧
+    IsProper (weightedBlowupProj w 1722) ∧
+    (1 : MvPolynomial (Fin 4) ℚ) ∉ wIdeal w 1722 ∧
+    P7_41 ∈ wIdeal w 1722 ∧
+    Δ7_41 ∈ wIdeal w 3444 ∧
+    (∑ i : Fin 4, w i) - 1722 = 1 ∧
+    (((∑ i : Fin 4, w i) - 1722 : ℕ) : ℚ) / (3444 : ℚ) = (1 / 3444 : ℚ) := by
+  intro w
+  have hP : weightedOrd w P7_41 = ((1722 : ℕ) : ℕ∞) := by
+    rw [weightedOrd_P7_41]; norm_num
+  have hD : weightedOrd w Δ7_41 = ((3444 : ℕ) : ℕ∞) := by
+    rw [weightedOrd_Δ7_41]; norm_num
+  refine ⟨weightedBlowupProj_isBlowup w 1722, weightedBlowupProj_isProper w 1722, ?_,
+    mem_wIdeal_of_weightedOrd_eq hP (by norm_num),
+    mem_wIdeal_of_weightedOrd_eq hD (by norm_num),
+    by norm_num [w, Fin.sum_univ_four], ?_⟩
+  · exact one_not_mem_wIdeal w (by norm_num)
+  · have hsum : (∑ i : Fin 4, w i) - 1722 = 1 := by norm_num [w, Fin.sum_univ_four]
+    rw [hsum]
+    norm_num
+
+end
+
+end BirkarProblem6.StringTheory
