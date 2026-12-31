@@ -774,6 +774,30 @@ def smoothChartInvariantSection (W : WeierstrassCurve R) (c : RelativeCanonicalC
     (e (IsLocalization.Away.invSelf (infinityJacobian W))) •
       d (e (algebraMap _ _ (infinityEquationU W)))
 
+/-- The `affineZero`-chart invariant differential as a standalone definition (no `match` to
+unfold, so statements about it have no reducible redex). -/
+private def smoothChartInvariantSection0 (W : WeierstrassCurve R) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.obj
+      (op (smoothLocusCover W ⟨.affineZero⟩)) :=
+  let e := (smoothAffSecIso W 0).hom
+  let d := (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+  Neg.neg (e (IsLocalization.Away.invSelf (affineJacobian W 0)) • d (e (algebraMap _ _ (affY W))))
+
+/-- The `affineOne`-chart invariant differential as a standalone definition. -/
+private def smoothChartInvariantSection1 (W : WeierstrassCurve R) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.obj
+      (op (smoothLocusCover W ⟨.affineOne⟩)) :=
+  let e := (smoothAffSecIso W 1).hom
+  let d := (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+  (e (IsLocalization.Away.invSelf (affineJacobian W 1))) • d (e (algebraMap _ _ (affX W)))
+
+/-- The `infinity`-chart invariant differential as a standalone definition. -/
+private def smoothChartInvariantSectionInf (W : WeierstrassCurve R) :
+    (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.obj
+      (op (smoothLocusCover W ⟨.infinity⟩)) :=
+  let e := (smoothInfSecIso W).hom
+  let d := (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
+  (e (IsLocalization.Away.invSelf (infinityJacobian W))) • d (e (algebraMap _ _ (infinityEquationU W)))
 /-- `Proj.awayToSection` followed by `(Proj.awayι).appLE` is `(Scheme.ΓSpecIso _).inv`. -/
 private lemma awayToSection_comp_awayι_appLE (W : WeierstrassCurve R)
     (f : homogeneousCoordinateRing W) (hf : f ∈ grading W 1) :
@@ -1418,20 +1442,13 @@ private lemma smoothChart_haff_diff (W : WeierstrassCurve R) {V : (smoothLocusSc
   exact smoothChart_haff_rel_d_alg hd0'
 
 private lemma smoothChartInvariantSection_aff0 (W : WeierstrassCurve R) :
-    smoothChartInvariantSection W ⟨.affineZero⟩ =
-      -((smoothAffSecIso W 0).hom
-          (IsLocalization.Away.invSelf (S := affineSmoothRing W 0) (affineJacobian W 0)) •
-        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
-          ((smoothAffSecIso W 0).hom (algebraMap (affineRing W) (affineSmoothRing W 0)
-            (affY W)))) := rfl
+    smoothChartInvariantSection W ⟨.affineZero⟩ = smoothChartInvariantSection0 W := rfl
 
 private lemma smoothChartInvariantSection_aff1 (W : WeierstrassCurve R) :
-    smoothChartInvariantSection W ⟨.affineOne⟩ =
-      (smoothAffSecIso W 1).hom
-          (IsLocalization.Away.invSelf (S := affineSmoothRing W 1) (affineJacobian W 1)) •
-        (relativeDifferentialDerivation (smoothLocusStructureMap W)).d
-          ((smoothAffSecIso W 1).hom (algebraMap (affineRing W) (affineSmoothRing W 1)
-            (affX W))) := rfl
+    smoothChartInvariantSection W ⟨.affineOne⟩ = smoothChartInvariantSection1 W := rfl
+
+private lemma smoothChartInvariantSection_inf (W : WeierstrassCurve R) :
+    smoothChartInvariantSection W ⟨.infinity⟩ = smoothChartInvariantSectionInf W := rfl
 
 private lemma smoothChart_haff_uX (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
@@ -1476,7 +1493,7 @@ set_option maxHeartbeats 1600000 in
 private lemma smoothChart_haff_rel_lhs (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV0).op
-        (smoothChartInvariantSection W ⟨.affineZero⟩) =
+        (smoothChartInvariantSection0 W) =
       -(sectionRestrict (smoothLocusScheme W) hV0
           ((smoothAffSecIso W 0).hom
             (IsLocalization.Away.invSelf (S := affineSmoothRing W 0) (affineJacobian W 0))) •
@@ -1497,7 +1514,7 @@ set_option maxHeartbeats 1600000 in
 private lemma smoothChart_haff_rel_rhs (W : WeierstrassCurve R) {V : (smoothLocusScheme W).Opens}
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
-        (smoothChartInvariantSection W ⟨.affineOne⟩) =
+        (smoothChartInvariantSection1 W) =
       sectionRestrict (smoothLocusScheme W) hV1
           ((smoothAffSecIso W 1).hom
             (IsLocalization.Away.invSelf (S := affineSmoothRing W 1) (affineJacobian W 1))) •
@@ -1642,9 +1659,9 @@ private lemma smoothChart_hinf_zero (W : WeierstrassCurve R) {V : (smoothLocusSc
     (hV0 : V ≤ smoothLocusCover W ⟨.affineZero⟩)
     (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV0).op
-        (smoothChartInvariantSection W ⟨.affineZero⟩) =
+        (smoothChartInvariantSection0 W) =
       (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hVinf).op
-        (smoothChartInvariantSection W ⟨.infinity⟩) := by
+        (smoothChartInvariantSectionInf W) := by
   let X := smoothLocusScheme W
   let Ω := relativeDifferentialSheaf (smoothLocusStructureMap W)
   let d : Γ(X, V) → Γ(Ω, V) :=
@@ -1747,9 +1764,9 @@ private lemma smoothChart_hinf_one (W : WeierstrassCurve R) {V : (smoothLocusSch
     (hV1 : V ≤ smoothLocusCover W ⟨.affineOne⟩)
     (hVinf : V ≤ smoothLocusCover W ⟨.infinity⟩) :
     (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hV1).op
-        (smoothChartInvariantSection W ⟨.affineOne⟩) =
+        (smoothChartInvariantSection1 W) =
       (relativeDifferentialSheaf (smoothLocusStructureMap W)).val.map (homOfLE hVinf).op
-        (smoothChartInvariantSection W ⟨.infinity⟩) := by
+        (smoothChartInvariantSectionInf W) := by
   let X := smoothLocusScheme W
   let Ω := relativeDifferentialSheaf (smoothLocusStructureMap W)
   let d : Γ(X, V) → Γ(Ω, V) :=
@@ -1890,30 +1907,40 @@ private theorem smoothChartInvariantSection_pair (W : WeierstrassCurve R)
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
     subst hc1 hc2
+    rw [smoothChartInvariantSection_aff0, smoothChartInvariantSection_aff1]
     exact (smoothChart_haff_rel_lhs W hV0).trans
       ((smoothChart_haff_rel_eq W hV0 hV1).trans (smoothChart_haff_rel_rhs W hV1).symm)
   | .affineOne, .affineZero =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
     subst hc1 hc2
+    rw [smoothChartInvariantSection_aff1, smoothChartInvariantSection_aff0]
     exact (smoothChart_haff_rel_rhs W hV0).trans
       ((smoothChart_haff_rel_eq W hV1 hV0).symm.trans (smoothChart_haff_rel_lhs W hV1).symm)
   | .affineZero, .infinity =>
     have hc1 : c₁ = ⟨.affineZero⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact smoothChart_hinf_zero W hV0 hV1
+    subst hc1 hc2
+    rw [smoothChartInvariantSection_aff0, smoothChartInvariantSection_inf]
+    exact smoothChart_hinf_zero W hV0 hV1
   | .infinity, .affineZero =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineZero⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact (smoothChart_hinf_zero W hV1 hV0).symm
+    subst hc1 hc2
+    rw [smoothChartInvariantSection_inf, smoothChartInvariantSection_aff0]
+    exact (smoothChart_hinf_zero W hV1 hV0).symm
   | .affineOne, .infinity =>
     have hc1 : c₁ = ⟨.affineOne⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.infinity⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact smoothChart_hinf_one W hV0 hV1
+    subst hc1 hc2
+    rw [smoothChartInvariantSection_aff1, smoothChartInvariantSection_inf]
+    exact smoothChart_hinf_one W hV0 hV1
   | .infinity, .affineOne =>
     have hc1 : c₁ = ⟨.infinity⟩ := ULift.ext _ _ h1
     have hc2 : c₂ = ⟨.affineOne⟩ := ULift.ext _ _ h2
-    subst hc1 hc2; exact (smoothChart_hinf_one W hV1 hV0).symm
+    subst hc1 hc2
+    rw [smoothChartInvariantSection_inf, smoothChartInvariantSection_aff1]
+    exact (smoothChart_hinf_one W hV1 hV0).symm
 
 /-- **Compatibility of the invariant differential on all three pairwise overlaps**, proved
 uniformly over every `CommRing R` (including characteristics `2` and `3`).
