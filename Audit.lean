@@ -796,84 +796,6 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.projectiveFlex_smooth_reduced_rank_nine_and_support
 #print axioms BirkarProblem6.StringTheory.projectiveFlex_reduced_algebraicClosure_example
 
--- Vendor.OAI Seesaw closure (openai/math port, Apache-2.0)
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.Seesaw.Construction.SeesawDescent.trivial
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenCounit.Construction.OpenCounitDescent.structure_counit
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenCounit.Construction.OpenCounitDescent.trivial_counit
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenCounit.Construction.OpenCounitDescent.counit_square
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenCounit.Construction.OpenCounitDescent.restricted_counit
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenCounit.Construction.OpenCounitDescent.counit
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenModule.Construction.OpenModuleBaseChange.moduleOpenBaseChangeIso_hom_app
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.openBaseChangeMap_app
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.restrict_map_app
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.restrictedUnit_isIso
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.openBaseChangeMap_isIso
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.rightMate
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.map_app
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs.Construction.OpenPullbackSquare.unit_square
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.PullbackSectionRestrict.Construction.PullbackSectionCoefficients.restrict
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.PullbackSectionRestrict.Construction.PullbackSectionCoefficients.naturality
-#print axioms OAI.AlgebraicGeometry.Quotients.FiniteDescent.StructurePullback.Construction.StructurePullbackValues.apply
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Ample.LineBundles.sectionNonvanishing_of_isIso
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Line.Bundles.LineBundle.trivial_isAmple
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Line.Bundles.LineBundle.pullbackClass_trivial
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Line.Bundles.LineBundle.pullbackClass_id
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Line.Bundles.LineBundle.pullbackClass_comp
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.LineBundle.Powers.structureModule_isTensorPower
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Line.Bundles.LineBundle.tensorPower_isTensorPower
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Local.ModuleIsomorphisms.moduleMap_isIso_of_locally
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Local.ModuleIsomorphisms.moduleMap_isIso_iff_locally
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Power.Nonvanishing.isIso_restrict_map_iff
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Power.Nonvanishing.sectionNonvanishing_le_tensorPowerSection
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Section.Nonvanishing.sectionNonvanishing_pullback
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.Powers.isTensorPower_one
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.Powers.IsTensorPower.unique
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.Powers.IsTensorPower.restrict
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.Powers.IsTensorPower.pullback_of_isOpenImmersion
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.PowerSheaf.tensorPowerModule_isTensorPower
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.PowerSheaf.tensorPowerHomEquiv_postcomp
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.Maps.tensorPowerMap_id
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.RestrictionMaps.tensorPowerRestrictIso_naturality
-
--- Vendor/OAI IdealCoefficientBaseChange bundle (openai/math commit 25d68c07, Apache-2.0)
--- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientBaseChange (bundle main root module)
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientBaseChange.affineIdealCoefficient_baseChange
--- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_kernel_ideal
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_subscheme_kernel
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_ideal_map
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality.affine_ideal_comap
--- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families.FlatClosedFamily.proper
--- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.BaseChange
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.BaseChange.closedFamilyBaseChange_isPullback
--- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.Transport
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.Transport.closedFamilyTransport_isPullback
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families.FlatClosedFamily.ext
--- OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations.ProjectivePresentation.proper
-#print axioms OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations.QuasiProjectivePresentation.separated
--- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests.affineIdealCoefficient_unique
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests.affineIdealCoefficient_test
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests.affineIdealCoefficient_of_tests
--- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_comap_map_closed
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_map_closed_injective
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_map_comap_closed
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding.ideal_map_closed_range
--- OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing.ideal_comap_iso_eq_bot_iff
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing.pullback_ideal_vanishing_comp
--- OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange.toImage_schemeTheoreticallyDominant
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange.kernel_flat_baseChange
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange.ideal_vanishing_flat_baseChange
--- OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_map
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_comap
-#print axioms OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates.spectrumIdealCoordinates_kernel
-
 -- StringTheory.WeierstrassTangentContact
 #print axioms BirkarProblem6.StringTheory.tangentThirdX
 #print axioms BirkarProblem6.StringTheory.tangentLinePoly
@@ -2587,7 +2509,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.kummer_sixth_root_trivial
 #print axioms BirkarProblem6.StringTheory.kummer_sixth_root_trivial_inv
 
--- TensorGeometry.ColdPriceArchBridge (60/60 ERH/Price, Price.arch Frobenius, s={3,5}, Limit, Tangent, Height, Width, View)
+-- TensorGeometry.ColdPriceArchBridge (ERH/Price 57 of the upstream 60 modules after the 2027-01 vendor trim, Price.arch Frobenius, s={3,5}, Limit, Tangent, Height, Width, View)
 #print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Model.cold_limit
 #print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.heightObstruction
 #print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.Cell.width_eq_angular
