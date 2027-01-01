@@ -40,8 +40,15 @@ This module advances task **T3-a** of `docs/FutureWork.md` on Lean `v4.34.1` + `
 
 3. **Snapper–Kleiman triple intersection pairing on the Weierstrass CY3 `X_{f,g}`**:
    * `weierstrassCY3EulerChi k a b` is defined from the actual `projectiveEulerChar` of the
-     pushforward summands `R⁰π_* 𝒪_X(aσ + bH) = 𝒪(b) ⊕ ⨁_{j=2}^a 𝒪(b - 3j)` (and `R¹π_* 𝒪_X = 𝒪(-3)`
-     for `a = 0`, extended to `a < 0` by Serre duality `χ(-D) = -χ(D)` on the CY3).
+     pushforward summands `R⁰π_* 𝒪_X(aσ + bH) = 𝒪_B(b) ⊕ ⨁_{j=2}^{a} 𝒪_B(b - 3j)` for `a ≥ 0`.
+     The `R¹` row is **not** empty: `R¹π_* 𝒪_X(nH) = 𝒪_B(n - 3)`, `R¹π_* 𝒪_X(aσ + bH) = 0`
+     whenever `a ≥ 1`, and `R^qπ_* 𝒪_X = 0` for every `q ≥ 2`.
+     Consequently the `a = 0` branch is `χ(𝒪_B(b)) - χ(𝒪_B(b - 3))`: reading only the `R⁰`
+     decomposition there would predict the *quadratic* `χ(𝒪_B(b)) = (b + 2)(b + 1) / 2`, whereas
+     `R¹π_* 𝒪_X = 𝒪_B(-3)` removes `χ(𝒪_B(b - 3)) = (b - 1)(b - 2) / 2` and reproduces the
+     *linear* `3b` (which is what `weierstrassCY3EulerChi_eq_poly` forces at `a = 0`).
+     For `a < 0` the definition extends by Serre duality `χ(-D) = -χ(D)` on the CY3.
+
    * `weierstrassCY3EulerChi_eq_poly`: for **all** `a, b : ℤ`,
      `2 * χ(X, aσ + bH) = 3a³ - 3a²b + ab² - a + 6b`.
    * `snapperTriple` (the third forward difference of Kollár–Mori Notation 1.33–1.34) yields
