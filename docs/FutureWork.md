@@ -228,3 +228,54 @@ Ordered by (feasibility now) -> (cost) -> (how many conditions it removes). Exte
 ### Tier-4 第 2 项 `02` 的几何假设之一（`(O3)` 的环级核心）：`k[s,t] → k[s,t,a,b]/(W_{i,α})` 有限表示
 - **已做（本 PR，纯加法）**：`BirkarProblem6/StringTheory/WeierstrassFamilyBaseFlat.lean` 证出 **`ringHom_finitePresentation_chart : RingHom.FinitePresentation ((Ideal.Quotient.mk (weierstrassIdeal k f g p)).comp (baseIncl k))`**（任意交换环 `k`、任意 `f g : MvPolynomial (Fin 3) k`、任意 9 张卡之一 `p : Fin 3 × Fin 3`），以及 **`ringHom_finitePresentation_baseIncl : RingHom.FinitePresentation (baseIncl k)`**。链：`RingHom.FinitePresentation.comp_surjective` + `Ideal.Quotient.mk_surjective` 说明**不需要核计算**，只需 `baseIncl` 的有限表示性；用变量重编号 `Fin 4 ≃ Fin 2 ⊕ Fin 2` + `MvPolynomial.sumAlgEquiv` 把 `k[s,t,a,b]` 认成 `k[s,t][a,b]`（`chartVarEquiv`），`baseIncl` 即系数映射 `MvPolynomial.C`，而 `A[X,Y]` 作为 `A`-代数是有限表示（`algebra_finitePresentation_mvPolynomial_two`）＋双射环映射有限表示（`RingHom.FinitePresentation.of_bijective`）；商的核是主理想 `Ideal.span {W_p}`（`Submodule.fg_span_singleton`）。
 - **仍未做（诚实）**：**scheme 层组装** `LocallyOfFinitePresentation (weierstrassPiP2 k 3 hf hg)` 本 PR **未**合拢——只差 Lean 管线（`LocallyOfFinitePresentation` 是 `HasRingHomProperty _ RingHom.FinitePresentation`，源侧 Zariski 局部；需以 `Fin 3 × Fin 3` 为索引造 `X_{f,g}` 的 `OpenCover` 使 `weierstrassGlue_ι_pi` 原样可用，同时保住每张卡的 `IsOpenImmersion` 实例，并给出 `LocallyOfFinitePresentation ((p2Glue k).ι i)` 实例），数学部分（环级）已在本 PR 完成。**`Flat (weierstrassPiP2 k 3 hf hg)`（(O2)）** 需逐卡首一性论证（`α=2` 卡 `b²−a³−f_i a−g_i` 对 `b` 首一 2 次；`α=1` 卡 `b−a³−f_i a b²−g_i b³` 对 `a` 首一 3 次；`α=0` 卡由 `1 = b·(a²−f_i b−g_i b²)` 单位化 `b` 后得 `k[s,t,b,b⁻¹][a]/(a²−b⁻¹−f_i b−g_i b²)` 对 `a` 首一 2 次），本 PR 未做。**`IsProper (weierstrassPiP2 k 3 hf hg)`（(O1)）** 仍卡在 `bundleScheme ≅ Proj`／相对 `Proj` 缺基建。`R¹π_*`、`R^qπ_*𝒪_X = 0 (q ≥ 2)`、Leray 两列比较仍全缺（`02` §4.6 (O4)/(O7)）。
+## Vendor trim (2027-01, `agent/trim-vendor`)
+
+`BirkarProblem6/Vendor/OAI/**` carried 296 files (82,518 lines) of vendored `openai/math` material.
+Two parts of it were never read by anything in this repository:
+
+- **`Vendor/OAI/AlgebraicGeometry/**` (31 files, 3,131 lines)** — the vendored `Quotients/FiniteDescent`
+  (Seesaw) and `AbelianModuli`/`HilbertScheme` (IdealCoefficientBaseChange) bundle. Its only importer was
+  the root aggregator `BirkarProblem6.lean` (which has no body); no module, port, bridge, example or
+  citation record referred to it. **Deleted**, together with the 31 `import` lines in `BirkarProblem6.lean` and in the vendored-group
+  build root `BirkarProblem6/Props/External.lean` (301 → 264 vendored imports),
+  the 63 `#print axioms OAI.AlgebraicGeometry.*` directives that audited it (78 lines in `Audit.lean`) and
+  the two attribution sections that only covered it in `NOTICE`.
+- **Six unreachable `Vendor/OAI/NumberTheory` modules (1,211 lines)** — `Pressure/PL/{Conv,Cvx,Match}` and
+  `Price/Geometry/{Decompose,Generate,Lattice}`. A closure computation from both roots shows 6 of 479
+  modules unreachable, and those are exactly these; no declaration of theirs is referenced anywhere
+  (exact-name and dotted-suffix searches over every surviving `.lean` file, `Audit.lean` included).
+  **Deleted**; nothing else had to change.
+
+No declaration, statement, namespace or proof is touched: every retained vendor file remains byte-identical
+to upstream apart from the `BirkarProblem6.Vendor.OAI.*` import-path rewrite, and all eight audited upstream
+theorems (`Price.localProductFormula`, `ColdPrice.exists_pf`, `ColdPrice.ProductFormulaAt.exists_reduction`,
+`Price.Model.cold_limit`, `Price.exists_residue`, `Price.Height.heightObstruction`, `Cell.width_eq_angular`,
+`ColdPrice.cost_map_add_le`) are retained.
+
+| | before | after |
+|---|---:|---:|
+| `.lean` files | 489 | 452 |
+| `.lean` lines | 190,312 | 185,823 |
+| `Vendor/OAI/AlgebraicGeometry` files / lines | 31 / 3,131 | 0 / 0 |
+| `Vendor/OAI/NumberTheory` files / lines | 265 / 79,387 | 259 / 78,176 |
+| `ERH/Price` modules vendored | 60 / 60 | 57 / 60 |
+| `Audit.lean` `#print axioms` directives | 3,418 | 3,355 |
+| gate `Scanned … Lean files` | 488 | 451 |
+
+**Measured candidates deliberately not taken** (all verified by local `lean -j 1` to be load-bearing):
+
+1. The ERH/Price hub modules (`Price/TensorHeight`, `Price/Height/Close`, `Price/Joint/Convex`,
+   `Price/View/API`) `import` sibling branches their proofs never name (`StringTheory`-style closures of
+   5–15 files each) — dropping them would deaden 46 files / 17,079 lines, but the proofs do use what the
+   branches declare (`HasPanelCert.assemblyStep`, `HasOpenLift.assemblyStep`, `SparseGenus.assemblyStep`,
+   `Recut.assemblyStep`, `Host.assemblyStep`, `PatchImpliesCompression.assemblyStep`,
+   `Tropical.assemblyStepBlock`, `TensorPrice.of_estimates`, `TransferLaws.assemblyStep`,
+   `IsTarget.tp`, `exists_of_heightObstruction`, `Price.cost`, the re-exported `PlanePrice`,
+   `Shared.SpectralBooks.Rigidity`), so each "unused" import turned out to be needed and only a handful of
+   files could be removed — not worth editing vendored upstream source.
+2. Narrowing the 117 modules that `import Mathlib` (root, 8,530 Mathlib modules each) to the specific
+   `Mathlib.*` modules they use: this is the real cold-build lever (external closure of the live set is
+   10,062 modules), but it needs one `lake env lean` per module to re-verify each import set, and it
+   changes our own files rather than vendored ones. ~5–15 edited lines per module, ~2–3 h of local checks.
+3. `Ports/**` (44 files) and the five `Vendor/*.lean` singletons are genuinely used by our modules and are
+   not reducible without changing those modules.

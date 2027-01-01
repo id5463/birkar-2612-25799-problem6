@@ -4,46 +4,12 @@ import BirkarProblem6.Vendor.AffineLogThresholds
 import BirkarProblem6.Vendor.ExteriorPowerGrading
 import BirkarProblem6.Vendor.LogPairs
 import BirkarProblem6.Vendor.LogPairsWitness
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.IdealFunctoriality
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Ample.LineBundles
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Closed.Families
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.BaseChange
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.ClosedFamily.Transport
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Line.Bundles
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.LineBundle.Powers
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Local.ModuleIsomorphisms
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.MultilinearRestriction
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Power.Nonvanishing
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Projective.ProjectivePresentations
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Section.Nonvanishing
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.Isomorphisms
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.Powers
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Tensor.TensorRestriction
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.Maps
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.PowerSheaf
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.Presheaf
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.TensorPower.RestrictionMaps
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientBaseChange
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.Affine.IdealCoefficientTests
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.Closed.ImmersionIdealEmbedding
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.Ideal.PullbackVanishing
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.KernelFlatBaseChange
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.HilbertScheme.Presentations.SpectrumIdealCoordinates
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenCounit
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenModule
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.Quotients.FiniteDescent.OpenPullbackIs
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.Quotients.FiniteDescent.PullbackSectionRestrict
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.Quotients.FiniteDescent.Seesaw
-import BirkarProblem6.Vendor.OAI.AlgebraicGeometry.Quotients.FiniteDescent.StructurePullback
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Basic
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Gaussian
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Polar
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Width
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
-import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Conv
-import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Cvx
-import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Match
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Pair
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
@@ -64,9 +30,6 @@ import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Fl
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Axis
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Base
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
-import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Decompose
-import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Generate
-import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Lattice
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Global
 import BirkarProblem6.Vendor.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Amp
@@ -311,7 +274,7 @@ development, `Vendor.AffineLogThresholds`, the external citations / provenance r
 and the concrete `FunctorialDivisorRule` instance for the Weierstrass discriminant rule.
 
 Additive build root for the vendored / external proposition group; not imported by
-`BirkarProblem6.lean`. Largest but slowest-changing group: 301 vendored modules plus
+`BirkarProblem6.lean`. Largest but slowest-changing group: 264 vendored modules plus
 `ExternalCitations` and `Problem6Instance` (the latter imports `Core.DivisorRule` from
 `AxiomsA3` and `StringTheory.Weierstrass7Brane` from `CY3Geometry`).
 -/

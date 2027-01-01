@@ -165,91 +165,6 @@ files or portions containing upstream Apache-2.0 code that carry an upstream
 license notice, retain their respective upstream Apache-2.0 licenses and
 copyright notices.
 
-Additional third-party notice: OpenAI math Seesaw bundle port (Apache License 2.0)
-----------------------------------------------------------------------------------
-The 20 files below are ported from the OpenAI `openai/math` repository and retain
-their upstream copyright and license (Apache License 2.0). Only `OAI.*` import
-module paths were rewritten to `BirkarProblem6.Vendor.OAI.*` and a provenance
-comment block was added at the top of each file; namespaces and declarations
-are unchanged.
-
-  Upstream repository: https://github.com/openai/math
-  Exact commit:        25d68c071b4859f800ddbe07a3d51f37830104d2
-  Upstream license:    Apache License 2.0 (full text in LICENSES/Apache-2.0.txt
-                       and at http://www.apache.org/licenses/LICENSE-2.0)
-  Copyright (c) 2026 OpenAI. All rights reserved.
-  Released under Apache 2.0 license.
-  Authors: OpenAI
-
-  Ported files (upstream source path -> local port path):
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/LineBundles.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/LineBundles.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Line/Bundles.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Line/Bundles.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/LineBundle/Powers.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/LineBundle/Powers.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Local/ModuleIsomorphisms.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Local/ModuleIsomorphisms.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/MultilinearRestriction.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/MultilinearRestriction.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Power/Nonvanishing.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Power/Nonvanishing.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Section/Nonvanishing.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Section/Nonvanishing.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Isomorphisms.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Isomorphisms.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Powers.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/Powers.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/TensorRestriction.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Tensor/TensorRestriction.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Maps.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Maps.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/PowerSheaf.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/PowerSheaf.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Presheaf.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/Presheaf.lean
-    lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/RestrictionMaps.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/TensorPower/RestrictionMaps.lean
-    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenCounit.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenCounit.lean
-    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenModule.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenModule.lean
-    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenPullbackIs.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/OpenPullbackIs.lean
-    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/PullbackSectionRestrict.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/PullbackSectionRestrict.lean
-    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/Seesaw.lean
-    lean/OAI/AlgebraicGeometry/Quotients/FiniteDescent/StructurePullback.lean -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/Quotients/FiniteDescent/StructurePullback.lean
-
-These 20 ported files are licensed under the Apache License, Version 2.0.
-Full Apache-2.0 text is provided in LICENSES/Apache-2.0.txt.
-
-Additional third-party notice: OpenAI math IdealCoefficientBaseChange bundle port (Apache License 2.0)
-----------------------------------------------------------------------------------
-The 11 files listed below are ported from OpenAI's `openai/math` repository and
-retain their upstream copyright and license (Apache License 2.0):
-
-  Upstream repository: https://github.com/openai/math
-  Exact commit:        25d68c071b4859f800ddbe07a3d51f37830104d2
-
-  Copyright (c) 2026 OpenAI. All rights reserved.
-  Released under Apache 2.0 license.
-  Authors: OpenAI
-
-  Upstream source path -> local ported path:
-  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/IdealFunctoriality.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/IdealFunctoriality.lean
-  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Closed/Families.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Closed/Families.lean
-  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/BaseChange.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/BaseChange.lean
-  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/Transport.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/ClosedFamily/Transport.lean
-  lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Projective/ProjectivePresentations.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Projective/ProjectivePresentations.lean
-  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientBaseChange.lean
-  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientTests.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Affine/IdealCoefficientTests.lean
-  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Closed/ImmersionIdealEmbedding.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Closed/ImmersionIdealEmbedding.lean
-  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Ideal/PullbackVanishing.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/Ideal/PullbackVanishing.lean
-  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/KernelFlatBaseChange.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/KernelFlatBaseChange.lean
-  lean/OAI/AlgebraicGeometry/HilbertScheme/Presentations/SpectrumIdealCoordinates.lean
-    -> BirkarProblem6/Vendor/OAI/AlgebraicGeometry/HilbertScheme/Presentations/SpectrumIdealCoordinates.lean
-
-Only the import module paths were rewritten to `BirkarProblem6.Vendor.OAI.*`;
-all upstream namespaces and declarations are unchanged. Each ported file
-carries a provenance header recording its exact source commit and license.
-
-These 11 ported files are licensed under the Apache License, Version 2.0 (the
-full license text is provided in LICENSES/Apache-2.0.txt and is also available
-at http://www.apache.org/licenses/LICENSE-2.0).
-
 Additional third-party notice: PaperLib NeronSeveri and OpenAI math IntersectionTheory port (Apache License 2.0)
 ----------------------------------------------------------------------------------
 The module below contains material ported and adapted from `google-deepmind/formal-papers`
@@ -304,16 +219,41 @@ Aglib's canonical, purity, cohomology, and Serre-duality APIs in place of upstre
 changed hypotheses, and proof deviations are documented in each module's docstring,
 and attribution headers appear at the top of both files.
 
-Additionally, the complete 265-file transitive pure-Mathlib closure of
-`OAI.NumberTheory.ExtendedRiemannHypothesis.Price.*` (all 60/60 modules, including
-`Price.Global`, `Price.Residue`, `Price.Scale`, `Price.Tangent`, `Price.Geometry.*`,
-and `Price.View.*`, along with their `Angular/` and `Pressure/PL/` dependencies) is
-vendored verbatim (import paths rewritten to `BirkarProblem6.Vendor.OAI.*` only) under
+Additionally, the transitive pure-Mathlib closure of
+`OAI.NumberTheory.ExtendedRiemannHypothesis.Price.*` (PR #70-#73 vendored the complete
+265-file closure, all 60/60 modules, including `Price.Global`, `Price.Residue`,
+`Price.Scale`, `Price.Tangent`, `Price.Geometry.*`, and `Price.View.*`, along with
+their `Angular/` and `Pressure/PL/` dependencies) is vendored verbatim (import paths
+rewritten to `BirkarProblem6.Vendor.OAI.*` only) under
 `BirkarProblem6/Vendor/OAI/NumberTheory/` from `openai/math` commit
 `25d68c071b4859f800ddbe07a3d51f37830104d2` (Apache License 2.0, Copyright (c)
 2026 OpenAI). All upstream Apache-2.0 files retain their original license and
 notices.
 
+Trim note (2027-01, branch `agent/trim-vendor`): three of those files
+(`Price/Geometry/Decompose.lean`, `Price/Geometry/Generate.lean`,
+`Price/Geometry/Lattice.lean`) and the three `Pressure/PL/{Conv,Cvx,Match}.lean` files
+were removed because no module of this repository imports them, directly or
+transitively, and no retained file refers to any of their declarations. That leaves
+259 of the 265 files / 78,176 of the 79,387 lines and 57 of the 60 `ERH/Price`
+modules; every retained file is byte-identical to upstream apart from the
+`BirkarProblem6.Vendor.OAI.*` import-path rewrite (no declaration, namespace, statement
+or proof was touched), and all audited upstream theorems (`Price.localProductFormula`,
+`ColdPrice.exists_pf`, `ColdPrice.ProductFormulaAt.exists_reduction`,
+`Price.Model.cold_limit`, `Price.exists_residue`,
+`Price.Height.heightObstruction`, `Cell.width_eq_angular`,
+`ColdPrice.cost_map_add_le`) are retained and still audited in `Audit.lean`.
+
+The same trim removed the vendored `openai/math` `AlgebraicGeometry`
+`Quotients/FiniteDescent` (Seesaw) and `AbelianModuli`/`HilbertScheme`
+(IdealCoefficientBaseChange) bundle: 31 files / 3,131 lines that were imported only by
+the root aggregator `BirkarProblem6.lean` and never used by any proof, example,
+citation record or ported module of this repository. The corresponding 31 `import`
+lines in `BirkarProblem6.lean`, the 63 `#print axioms` directives that audited those
+vendored declarations in `Audit.lean`, and the two attribution sections covering them
+had no remaining referent and were removed in the same change; the upstream project
+and its Apache-2.0 license are still credited in the general `openai/math` bullet
+above.
 
 Additional third-party notice: constantterm/gln affine-basis descent port (Apache License 2.0)
 ----------------------------------------------------------------------------------
@@ -410,7 +350,6 @@ Apache-2.0 license and copyright notices of `constantterm/gln`.
 These ported files are licensed under the Apache License, Version 2.0 (the full license
 text is provided in LICENSES/Apache-2.0.txt and is also available at
 http://www.apache.org/licenses/LICENSE-2.0).
-
 
 Additional third-party notice: constantterm/gln open-locus and locally closed representability port (Apache License 2.0)
 -------------------------------------------------------------------------------------------------------------------
