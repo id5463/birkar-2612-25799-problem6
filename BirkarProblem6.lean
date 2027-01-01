@@ -213,3 +213,4 @@ import BirkarProblem6.Ports.Gln.FibreSections.GlobalSectionsH0
 import BirkarProblem6.Rules.WeierstrassKodairaStrata
 import BirkarProblem6.StringTheory.Cy3LctFNeZeroCancellation
 import BirkarProblem6.StringTheory.WeierstrassPushforwardZero
+import BirkarProblem6.StringTheory.WeierstrassFamilyBaseFlat
