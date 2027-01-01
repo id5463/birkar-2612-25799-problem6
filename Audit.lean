@@ -3627,6 +3627,54 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.NoLeadingCancel.ord_eq
 #print axioms BirkarProblem6.StringTheory.noLeadingCancel_D1
 
+-- StringTheory/Cy3Delta3Value.lean: the exact value `δ₃(ℙ²) = 1/60` on the `(4,6)`-minimal bounded
+-- class (parts L1-L5 of `t4-proofs/13-delta3-final-value.md` §6) — the two elementary
+-- multiplication bounds `ord₀ g ≤ 5 ⇒ ord_w g ≤ 5·max(c,d)` / `ord₀ f ≤ 3 ⇒ ord_w f ≤ 3·max(c,d)`,
+-- the log-discrepancy lower bounds `A ≥ 1 + n/30` and `A ≥ 1 + x/12`, the non-cancelling ratio
+-- bounds `A/ν ≥ 1/60 + 1/(2n)` and `A/ν ≥ 1/36 + 1/(3x)` (both strictly above `1/60`), the
+-- attaining family `f ≡ 0`, `g = t⁵` with `w_j = (10j, 15j, 1, 6j)` giving `A = j + 1`, `ν = 60j`,
+-- `σ(w_j) = (j+1)/(60j) ↓ 1/60`, the bounded-but-not-minimal witness `g = s¹⁸ + t¹⁸` with
+-- `σ = 1/(36c) → 0`, the origin-order bounds of Lemma 4 (`ord₀Δ = min (3·ord₀f) (2·ord₀g)` without
+-- any initial-form hypothesis; `ord₀Δ ≤ 10` resp. `≤ 9` on the two minimal branches) and the
+-- `II^*` fiber value `1/60`
+#print axioms BirkarProblem6.StringTheory.weightedOrd_le_mul_max_of_ord0
+#print axioms BirkarProblem6.StringTheory.ood_g_le_five_mul_max
+#print axioms BirkarProblem6.StringTheory.ood_f_le_three_mul_max
+#print axioms BirkarProblem6.StringTheory.nat_le_of_weightedOrd_le
+#print axioms BirkarProblem6.StringTheory.ord0_le_five_imp_ord_le
+#print axioms BirkarProblem6.StringTheory.ord0_le_three_imp_ord_le
+#print axioms BirkarProblem6.StringTheory.ood_g_five_mul_max_sharp
+#print axioms BirkarProblem6.StringTheory.wLogDisc
+#print axioms BirkarProblem6.StringTheory.six_mul_wLogDisc_add_M_ge
+#print axioms BirkarProblem6.StringTheory.A_ge_one_add_n_div_30
+#print axioms BirkarProblem6.StringTheory.A_ge_one_add_x_div_12
+#print axioms BirkarProblem6.StringTheory.ratio_ge_one_sixtieth_add_of_le_two_n
+#print axioms BirkarProblem6.StringTheory.ratio_ge_one_over_36_add_of_le_three_x
+#print axioms BirkarProblem6.StringTheory.delta3_lower_of_ord0_g_le_five
+#print axioms BirkarProblem6.StringTheory.delta3_lower_of_ord0_f_le_three
+#print axioms BirkarProblem6.StringTheory.delta3_strict_lower_of_ord0_g_le_five
+#print axioms BirkarProblem6.StringTheory.delta3_strict_lower_of_ord0_f_le_three
+#print axioms BirkarProblem6.StringTheory.delta3F
+#print axioms BirkarProblem6.StringTheory.delta3G
+#print axioms BirkarProblem6.StringTheory.weightedOrd_delta3G
+#print axioms BirkarProblem6.StringTheory.weightedOrd_disc_delta3G
+#print axioms BirkarProblem6.StringTheory.delta3G_ord0_le_five
+#print axioms BirkarProblem6.StringTheory.delta3_witness_A
+#print axioms BirkarProblem6.StringTheory.delta3_witness_n_nu
+#print axioms BirkarProblem6.StringTheory.delta3_witness_ratio
+#print axioms BirkarProblem6.StringTheory.delta3_witness_limit
+#print axioms BirkarProblem6.StringTheory.delta3NonMinG
+#print axioms BirkarProblem6.StringTheory.weightedOrd_delta3NonMinG
+#print axioms BirkarProblem6.StringTheory.weightedOrd_disc_delta3NonMinG
+#print axioms BirkarProblem6.StringTheory.delta3NonMin_A
+#print axioms BirkarProblem6.StringTheory.delta3NonMin_ratio
+#print axioms BirkarProblem6.StringTheory.delta3NonMin_tendsto_zero
+#print axioms BirkarProblem6.StringTheory.ord0_disc_eq_min
+#print axioms BirkarProblem6.StringTheory.ord0_disc_le_ten_of_minimal
+#print axioms BirkarProblem6.StringTheory.ord0_disc_le_nine_of_ord0_f_le_three_ord0_g_ge_six
+#print axioms BirkarProblem6.StringTheory.delta3_fiber_floor
+#print axioms BirkarProblem6.StringTheory.delta3_II_star_fiber_value
+
 -- StringTheory.DelPezzoLatticeCounts (the del Pezzo Lorentzian lattice `I_{1,r}`: `(-1)`-class
 -- and `(-2)`-root counts with the exact tables 0,1,3,6,10,16,27,56,240 and 0,0,2,8,20,40,72,126,240,
 -- the 6+15+6 = 27 decomposition and the anticanonical sum `-9 K_6` at r = 6, and the
