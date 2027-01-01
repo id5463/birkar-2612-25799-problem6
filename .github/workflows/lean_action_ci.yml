@@ -6,8 +6,102 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Every proposition group has an additive build root
+# `BirkarProblem6/Props/<Group>.lean` that only re-exports `import`s.
+# `props` builds one group per runner (fast, per-proposition feedback);
+# `gate` is the authoritative job: full root build + `gate.sh` axiom audit
+# + the `lean-oleans-<sha>` artifact the local tooling consumes.
+
 jobs:
-  build:
+  props:
+    name: props (${{ matrix.group }})
+    runs-on: ${{ vars.LEAN_CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - AxiomsA3
+          - KodairaStrata
+          - Thresholds
+          - DeMarking
+          - DelPezzo
+          - CY3Geometry
+          - Price
+          - Ports
+          - External
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure native Lake cache directory
+        shell: bash
+        run: |
+          echo "LAKE_CACHE_DIR=${RUNNER_TEMP}/lake-native-cache" >> "$GITHUB_ENV"
+
+      - name: Restore native Aglib artifacts across branches
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lake-native-cache
+          key: lake-native-aglib-1943d6ee-oai-price-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lake-native-aglib-1943d6ee-4f65be4e-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Setup Lean and Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+
+      - name: Import official Aglib native release cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          AGLIB_REV="4f65be4eafa8964bd1f7a83682e99aa8165bd418"
+          # Aglib 1943d6ee is 3 CI-only commits behind 4f65be4e (byte-identical .lean and lakefile.toml).
+          SEED_REV="1943d6eee4976a2d3a01b55e76d6d5890130ee63"
+          SEED_URL="https://github.com/kangxyz/aglib/releases/download/lean-native-${SEED_REV}/lake-native-cache-Linux-X64-d5edba4e4b8faad9-41959953274-1.tar"
+          ACTUAL_REV="$(python3 -c 'import json; pkgs=json.load(open("lake-manifest.json"))["packages"]; print(next((p["rev"] for p in pkgs if p["name"]=="Aglib"), ""))')"
+          if [ "$ACTUAL_REV" != "$AGLIB_REV" ]; then
+            echo "Aglib revision changed ($ACTUAL_REV != $AGLIB_REV); skipping pinned seed archive."
+            exit 0
+          fi
+          MARKER="${LAKE_CACHE_DIR}/.aglib-${SEED_REV}-imported"
+          if [ -f "$MARKER" ]; then
+            echo "Aglib native cache already restored from Actions cache."
+            exit 0
+          fi
+          mkdir -p "$LAKE_CACHE_DIR" "${RUNNER_TEMP}/aglib-stage"
+          echo "Downloading Aglib native cache from ${SEED_URL}..."
+          curl -fsSL "$SEED_URL" | tar -xf - -C "${RUNNER_TEMP}/aglib-stage"
+          # Ensure Lake has materialized the Aglib package metadata before unstaging.
+          lake cache unstage "${RUNNER_TEMP}/aglib-stage" Aglib
+          rm -rf "${RUNNER_TEMP}/aglib-stage"
+          touch "$MARKER"
+          echo "Imported Aglib native cache into ${LAKE_CACHE_DIR}."
+
+      - name: Restore project .lake/build
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build/lib/lean
+            .lake/build/ir/**/*.c
+          key: lakebuild-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'BirkarProblem6.lean') }}-${{ github.sha }}
+          restore-keys: |
+            lakebuild-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'BirkarProblem6.lean') }}-
+            lakebuild-${{ runner.os }}-
+
+      - name: Build proposition group
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build --rehash "BirkarProblem6.Props.${{ matrix.group }}"
+
+  gate:
+    name: gate (full build + axiom audit)
     runs-on: ${{ vars.LEAN_CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
