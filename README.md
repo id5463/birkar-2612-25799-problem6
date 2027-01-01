@@ -12,7 +12,7 @@
 - **验证状态**：PR #76 CI run [`51925345631`](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51925345631) 通过（`10479` jobs，`5m 46s`）：
   - `OK: Scanned 395 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.`
   - `OK: Audited 1708 declarations (51 axiom-free, 1657 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`
-- **代码规模**（2027-01 vendor trim 之后）：**452** 个 `.lean` 文件（根目录 `BirkarProblem6.lean` + `Audit.lean` + `BirkarProblem6/` 下 450 个模块），共 **185,823** 行；其中 **`Vendor/OAI/NumberTheory/`** 为 `openai/math` `ERH/Price` 及其 `Angular/`、`Pressure/PL/`、`Transcendence/` 依赖，共 **259** 个纯 Mathlib 文件（78,176 行，Apache-2.0；本 trim 删掉 6 个无人 import、无人引用的文件，见 [`NOTICE`](NOTICE) 与 §4）。
+- **代码规模**：**396** 个 `.lean` 文件（根目录 `BirkarProblem6.lean` + `Audit.lean` + `BirkarProblem6/` 下 394 个模块），共 **140,719** 行；其中 **`Vendor/OAI/NumberTheory/`** 为完整引入的 `openai/math` `ERH/Price` 全目录（**60/60** 模块）及 `Angular/`、`Pressure/PL/`、`Transcendence/` 依赖共 **265** 个纯 Mathlib 文件（79,387 行，Apache-2.0）。
 
 ---
 
@@ -48,8 +48,8 @@
   - [`StringTheory/WeierstrassQuasiFinite.lean`](BirkarProblem6/StringTheory/WeierstrassQuasiFinite.lean)（PR #63）、[`WeierstrassReconstructibility.lean`](BirkarProblem6/StringTheory/WeierstrassReconstructibility.lean)（PR #60）：`91, 190, 703, 281` 维数计数、`b` 由相交数恢复、$f = 0$ 二对一及解耦极化反例。
   - [`StringTheory/WeierstrassScalarDiscFamily.lean`](BirkarProblem6/StringTheory/WeierstrassScalarDiscFamily.lean)（PR #71）+ [`StringTheory/ScalarDiscConverse.lean`](BirkarProblem6/StringTheory/ScalarDiscConverse.lean)（PR #76，2,269 行，14 条审计声明）：特征 $0$ 下无需 Lang–Néron 黑箱公理的导数逆方向（`scalarDisc_derivation_converse`）以及 $\mathbb{A}^m, \mathbb{P}^m, \mathbb{P}^1, \mathbb{P}^2$ 上精确 `↔` 边界（`scalarDisc_homogeneous_boundary_iff_complex`、`scalarDisc_bounded_boundary_iff_complex`、`scalarDisc_P1_boundary_iff_complex`、`scalarDisc_P2_boundary_iff_complex`）。
 
-### 引擎 B：算术张量几何（ATG — 引入并审计 `openai/math` `ERH/Price/` + PR #75 锐紧性与盲区 No-Go）
-- **纯 Mathlib 闭包（PR #70–#73，Apache-2.0）**：[`BirkarProblem6/Vendor/OAI/NumberTheory/`](BirkarProblem6/Vendor/OAI/NumberTheory) 从 `openai/math` 提交 `25d68c071b4859f800ddbe07a3d51f37830104d2`（同为 `Lean v4.34.1` 与同提交 Mathlib）逐字引入（仅重写 `import` 路径，保留 Apache-2.0 版权头）`ERH/Price/` 上游 60 个模块中的 **57** 个（连同依赖共 **259** 个文件，78,176 行；完整引入时为 60/60 与 265 文件 / 79,387 行，2027-01 trim 删掉 6 个无人 import、无人引用的文件），并在 [`Audit.lean`](Audit.lean) 直接审计上游 `Price.localProductFormula`、`ColdPrice.exists_pf`、`ColdPrice.ProductFormulaAt.exists_reduction`、`Price.Model.cold_limit`、`Price.exists_residue`、`Price.Height.heightObstruction`、`Cell.width_eq_angular` 与 `ColdPrice.cost_map_add_le`（全部保留）。
+### 引擎 B：算术张量几何（ATG — 已完整引入 `openai/math` 60/60 `ERH/Price/` + PR #75 锐紧性与盲区 No-Go）
+- **完整纯 Mathlib 闭包（PR #70–#73，Apache-2.0）**：[`BirkarProblem6/Vendor/OAI/NumberTheory/`](BirkarProblem6/Vendor/OAI/NumberTheory) 从 `openai/math` 提交 `25d68c071b4859f800ddbe07a3d51f37830104d2`（同为 `Lean v4.34.1` 与同提交 Mathlib）逐字引入（仅重写 `import` 路径，保留 Apache-2.0 版权头）**全部 60/60 个 `ERH/Price/` 模块**（连同依赖共 **265** 个文件，79,387 行），并在 [`Audit.lean`](Audit.lean) 直接审计上游 `Price.localProductFormula`、`ColdPrice.exists_pf`、`ColdPrice.ProductFormulaAt.exists_reduction`、`Price.Model.cold_limit`、`Price.exists_residue`、`Price.Height.heightObstruction`、`Cell.width_eq_angular` 与 `ColdPrice.cost_map_add_le`。
 - **Weierstrass、约化、`72m+60` 与精确 `Price.arch`（PR #70–#73）**：[`ColdPriceWeierstrassBridge.lean`](BirkarProblem6/TensorGeometry/ColdPriceWeierstrassBridge.lean)、[`ColdPriceResidueBridge.lean`](BirkarProblem6/TensorGeometry/ColdPriceResidueBridge.lean)、[`Codim2WeightedPrice.lean`](BirkarProblem6/TensorGeometry/Codim2WeightedPrice.lean)、[`ColdPriceArchBridge.lean`](BirkarProblem6/TensorGeometry/ColdPriceArchBridge.lean)。
 - **PR #75 深化三件套（2,772 行，81 条审计声明）**：
   - [`TensorGeometry/ATGFiveGaps.lean`](BirkarProblem6/TensorGeometry/ATGFiveGaps.lean)（994 行，33 条）：紧 `C = 1/4` 三阶 `cayleyHyperdet`（`four_mul_abs_cayleyHyperdet_le_frobSq3_sq`、`cayleyHyperdet_sharpness_diagTensor3_one`）、余维 1 盲区 No-Go（`tangentIIstar_codim1_blind_spot_no_go`、`tangentIIstar_codim1_safe_fails_codim2`、`not_uniform_codim1_priceInput_implies_codim2_lct`）、`WeakSimAdelicInput`（`weakSimAdelic_implies_uniform_codim1_threshold`、`exists_bounded_weierstrass_weakSimAdelicInput`）、Kronecker/`tmul`/`tpow` 乘性（`kronecker_sylvesterCubic_det`、`coldPrice_sylvesterCubic_kronecker_productFormula`、`coldPrice_sylvesterCubic_tmul_and_tpow`、`diagLoss_sylvester_pair_tensor_add`）。
@@ -63,32 +63,32 @@
 
 1. **去标记剩余相交配对与 `hsecond`**：PR #76 已建成真概形层 `X_{f,g} ⊂ ℙ_{ℙ²_k}(𝒪 ⊕ 𝒪(2m) ⊕ 𝒪(3m))`、`𝒪_P(1)` 推前、`σ ≫ π = id`、纤维方程与 `div(v) = 3σ`；仍封装在 `WeierstrassCY3DemarkingResidual` 中的是真概形 `NS(X_{f,g})` 相交配对与 `hsecond`。
 2. **高维族层局稳性**：PR #76 已在 `minOpens46` 与 `I₀ ∪ I₁` 开子基上无条件证出字面量词 A3 与逐纤维 `slc`；但 Kollár 2023 高维族局部稳定判据（`Def–Thm 4.7`）与一般族 `klt` 开性尚未接入（`AxiomMath/MMP` 亦未包含）。
-3. **外部算术张量几何两条主定理**：已引入并审计 `ERH/Price/`（上游 60 个模块中的 57 个，trim 后 259 个 vendor 文件）与 PR #75 全部模块；但 `ATG` Corollary 5.9（不变 Hilbert 空间模谱泛函）与 `SimAdelic` Theorem 1.3（与张量无关的单一 Borel 概率律）仍未形式化（含原作者仓库）。
+3. **外部算术张量几何两条主定理**：已完整引入并审计 60/60 `ERH/Price/` 与 PR #75 全部模块；但 `ATG` Corollary 5.9（不变 Hilbert 空间模谱泛函）与 `SimAdelic` Theorem 1.3（与张量无关的单一 Borel 概率律）仍未形式化（含原作者仓库）。
 4. **一般复函数域 `Lang–Néron`**：PR #76 `ScalarDiscConverse` 已在特征 `0` 的 `𝔸^m`, `ℙ^m`, `ℙ¹`, `ℙ²` 上无黑箱证出 `Δ₀ ≠ λ h⁶ ↔` 有限纤维；其余 10 类光滑 del Pezzo 曲面与一般复函数域 `ℂ(B)` 的完整 `Lang–Néron` 定理（注意 `openai/math` 的 `FunctionFieldBSD` 仅针对有限域曲线，依赖 `Finite k` 与 `Northcott`，不适用于 `ℂ(B)`）仍未形式化。
 5. **冻结支线**：`d = 1` flex / `R₂(L)` 相关模块（实为 Birkar §6.31–6.33 特例）保持冻结归档，不再作为新规则。
 
 ---
 
-## 4. 模块统计（2027-01 vendor trim 之后：`452` 文件 / `185,823` 行 `.lean`）
+## 4. 模块统计（基于 `1e6c2f0`，396 文件 / 140,719 行 `.lean`）
 
 | 目录 / 模块组 | 文件数 | 行数 | 定位 / 许可 |
 | --- | ---: | ---: | --- |
-| `Vendor/OAI/NumberTheory/` | 259 | 78,176 | `openai/math` `ERH/Price`（60 中 57 个）+ `Angular/`、`Pressure/PL/`、`Transcendence/`（Apache-2.0；trim 前 265 文件 / 79,387 行） |
-| `StringTheory/`（含冻结 `d=1` flex 支线） | 75 | 63,089 | 引擎 A 核心、余维 2 碰撞、去标记、`I₀*` 双向边界与概形层 `X_{f,g}`（Apache-2.0） |
-| `Rules/` | 28 | 13,097 | 除子规则框架、相对和、幂组件与 `I₀ ∪ I₁` 字面 A3 / 逐纤维 `slc`（Apache-2.0） |
-| `Props/`（提案陈述/接口模块，PR #124） | 9 | 569 | 对外陈述与接口层（Apache-2.0） |
-| `TensorGeometry/` | 13 | 7,143 | 引擎 B 核心、`ColdPrice`/`Price.arch`/约化/`72m+60`、PR #75 锐紧/盲区 No-Go/`k(t)`（Apache-2.0） |
+| `Vendor/OAI/NumberTheory/` | 265 | 79,387 | `openai/math` **60/60** `ERH/Price` + `Angular/`、`Pressure/PL/`、`Transcendence/`（Apache-2.0） |
+| `StringTheory/`（含冻结 `d=1` flex 支线） | 39 | 30,505 | 引擎 A 核心、余维 2 碰撞、去标记、`I₀*` 双向边界与概形层 `X_{f,g}`（Apache-2.0） |
+| `Rules/` | 23 | 9,748 | 除子规则框架、相对和、幂组件与 `I₀ ∪ I₁` 字面 A3 / 逐纤维 `slc`（Apache-2.0） |
+| `TensorGeometry/` | 11 | 6,232 | 引擎 B 核心、`ColdPrice`/`Price.arch`/约化/`72m+60`、PR #75 锐紧/盲区 No-Go/`k(t)`（Apache-2.0） |
 | `UsageB/` | 10 | 4,111 | 外部桥接与接口验证（Apache-2.0） |
-| `Ports/` | 44 | 12,864 | `Adjunction`、`Intersection`、`Kodaira`（`AxiomMath/MMP` 改编）+ `Gln` 移植 39 文件（`constantterm/gln`）等（Apache-2.0） |
+| `Vendor/OAI/AlgebraicGeometry/` | 31 | 3,131 | `openai/math` P2 `Seesaw` / `IdealCoefficientBaseChange`（Apache-2.0） |
+| `Ports/` | 3 | 2,672 | `Adjunction`、`Intersection`、`Kodaira`（`AxiomMath/MMP` 改编，Apache-2.0） |
 | `Core/` | 5 | 1,666 | 基础结构与辅助工具（Apache-2.0） |
-| 其他（`Vendor/*.lean`、`ExternalCitations`、`Problem6Instance`、根 `BirkarProblem6.lean` / `Audit.lean`） | 9 | 5,108 | 第三方辅助（Apache-2.0）与审计入口（Apache-2.0） |
+| 其他（`Vendor/*.lean`、`ExternalCitations`、`Problem6Instance`、根 `BirkarProblem6.lean` / `Audit.lean`） | 9 | 3,267 | 第三方辅助（Apache-2.0）与审计入口（Apache-2.0） |
 
 ---
 
 ## 5. 防撞车索引与协作门禁
 
 - **Birkar 原文已覆盖（禁止包装为新规则）**：§6.1–§6.35（含 §6.11 K3、§6.16 加权 CY 超曲面、§6.21 Abelian 曲面、§6.27 Fano Hessian、§6.30 evaluation bundles、§6.31–6.33 亏格 1 Wronskian、§6.34 toric 簇）。全文 `Weierstrass` 命中 `0` 次。
-- **外部 Lean 生态（3 套独立奇点消解仓库范围交叉重叠，均高于本仓库 `v4.34.1`）**：`kangxyz/aglib`（`4f65be4e`，唯一 Lake 依赖）、`openai/math`（`25d68c07`，`v4.34.1`，已引入 **259** 文件 = 全为 NT 闭包；原 `296 = 31 AG + 265 NT`，2027-01 trim 删掉了无人 import 的 31 个 AG 文件与 6 个 NT 文件；其 `FunctionFieldBSD` 仅限有限域曲线）、`AxiomMath/MMP`（`v4.36.0`，基于 `AxiomMath/Stacks`，含特征 0 代数消解与 2D–4D MMP、已移植 2 文件，不含 `Def–Thm 4.7` / `Lang–Néron`）、`resolutionorg/hironaka`（`v4.35.0`，基于 Mathlib，含特征 0 代数与实/复解析空间消解）、`CBirkbeck/resolutionOfSingularities`（`v4.37.0-rc1`，Bhatt–Kollár 镜像，含正/混合特征声明但待独立审定）、`MichaelStollBayreuth/EllipticCurves`（数域 Mordell–Weil，无 `K/ℂ`-trace）。
+- **外部 Lean 生态（3 套独立奇点消解仓库范围交叉重叠，均高于本仓库 `v4.34.1`）**：`kangxyz/aglib`（`4f65be4e`，唯一 Lake 依赖）、`openai/math`（`25d68c07`，`v4.34.1`，已引入 **296** 文件 = 31 AG + 265 NT；其 `FunctionFieldBSD` 仅限有限域曲线）、`AxiomMath/MMP`（`v4.36.0`，基于 `AxiomMath/Stacks`，含特征 0 代数消解与 2D–4D MMP、已移植 2 文件，不含 `Def–Thm 4.7` / `Lang–Néron`）、`resolutionorg/hironaka`（`v4.35.0`，基于 Mathlib，含特征 0 代数与实/复解析空间消解）、`CBirkbeck/resolutionOfSingularities`（`v4.37.0-rc1`，Bhatt–Kollár 镜像，含正/混合特征声明但待独立审定）、`MichaelStollBayreuth/EllipticCurves`（数域 Mordell–Weil，无 `K/ℂ`-trace）。
 - **硬门禁**：`BirkarProblem6/` 与 `BirkarProblem6.lean` 零 `sorry`/`admit`/`axiom`/`implemented_by`/`extern`；`Audit.lean` + `gate.sh` 仅允许 `propext`、`Classical.choice`、`Quot.sound`；所有验证走 GitHub Actions 云端 CI（官方 Aglib 原生缓存键 `lake-native-aglib-1943d6ee-oai-price-v1-...`）。
 
 ## 构建与复现
