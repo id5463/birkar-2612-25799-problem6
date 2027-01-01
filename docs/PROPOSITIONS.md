@@ -73,7 +73,7 @@
 | **P08** | **①≡②（三恒等式脊的第一条）**：$\pi^*\Delta=\mathrm{Fitt}_0(\operatorname{coker}\Phi)$，且**加权阶相等** $w(\Delta)=w(\det\Phi)$——几何侧与代数侧给出同一个数。 | **①=②**: $\pi^*\Delta=\mathrm{Fitt}_0(\mathrm{coker}\,\Phi)$ and, at every weight, $w(\Delta)=w(\det\Phi)$: the geometric and the algebraic side give the same number. | `emultiplicity_det_eq_of_compat` · `Rules/CokernelAndMinors.lean:83`；`det_associated_of_compat` `:44`；`weierstrass_discriminant_and_sylvester_alignment` · `StringTheory/WeierstrassNumericalAlignment.lean:293`；`weierstrass_cokernelTarget_alignment` `:276`；`weierstrass_coefficients_mem_phiSet_inv` `:169`；`weierstrass_snf_simultaneous_comparison` · `StringTheory/WeierstrassBridge.lean:83` · #43 | `[PROVED]` | `[R]` |
 | **P09** | **③ 算术侧（接口层）**：在抽象 `PriceInput` 接口上，小 $t$ 稳定性**当且仅当** $t<t_0=\dfrac{1-\beta}{b\beta+qH_0}$；下确界与上确界都是这个数；坏位置界同样锐。 | **Arithmetic side (interface)**: on the abstract `PriceInput` interface, small-$t$ stability holds **iff** $t<t_0=\frac{1-\beta}{b\beta+qH_0}$; the infimum and the supremum are both $t_0$; the bad-place bound is sharp too. | `GeneralHMTCBridge.PriceInput` · `TensorGeometry/GeneralHMTCBridge.lean:392`；`PriceInput.toSimultaneousComparisonBound` `:409`；`uniform_family_codim1_klt_threshold` `:435`；`HMTCSharpness.hmtc_threshold_sharp_iff` `:156`、`hmtc_threshold_isLUB_and_sSup` `:191`、`hmtc_lc_threshold_isGreatest` `:236`、`hmtc_threshold_extremal_witness` `:104`、`bad_place_bound_sharp` `:309`、`diagLoss_const_sum` `:73` · #58/#75 | `[PROVED]`（接口层） | `[R]` |
 | **P10** | **②$\Rightarrow$③（只单向）+ 常数锐 + 跨中心盲点**：几何判别式阶 $\Rightarrow$ 接口阈值**只**给出单向界，且松弛常数精确是 $2/5$（$II^*$ 碰撞的预算比 $\frac{180m+150}{72m+60}$）与渐近 $5/3$；接口阈值在 $II^*$ 碰撞上**不锐**；跨中心（余维 1 `PriceInput` 一致高度有界 $\not\Rightarrow$ 一致正余维 2 lct 下界）的盲点在 $H_0=22$ 处定量。 | **②⇒③ is one-way only**: the exact slack constants are $2/5$ and asymptotic $5/3$; the interface threshold is **not** sharp on the $II^*$ collision; the cross-centre blind spot is quantified at $H_0=22$. | `weierstrass_bounded_family_diag_vs_sylvester_slack` · `TensorGeometry/HMTCSharpness.lean:527`；`weierstrass_iiStar_sylvester_nonsharp` `:437`；`weierstrass_sylvester_vs_disc_asymptotic_ratio` `:693`；`ATGFiveGaps.sylvesterCubic_price_arch_eq_and_le` · `TensorGeometry/ATGFiveGaps.lean:568`；`kronecker_sylvesterCubic_det` `:818` · #75；盲点 `thm:blind-spot`（§7，NL） | 单向界与常数 = `[PROVED]`；盲点（$H_0=22$）与「$\ZZ$ 模型 $10^{-1347}$ 对 $1/60$」= `[D]` | `[R]`+`[D]` |
-| **P11** | **外部输入 G 与 A**：**G = ATG Corollary 5.9**（`\label{modular:cor:hilbert}`，"Invariant Hilbert-space functionals"）与 **A = SimAdelic Theorem 1.3**（`\label{thm:A3}`，"Simultaneous adelic comparison"）——两者都是外部预印本的定理，本仓只把它们编码成接口结构（`PriceInput` / 高度界接口），**不是**我们的结果。 | **External inputs G and A**: G = ATG Corollary 5.9, A = SimAdelic Theorem 1.3; both are theorems of external preprints, encoded here only as interface structures — not our results. | 接口侧 `GeneralHMTCBridge.PriceInput`（承载 G/A 的字段）；原文定位见外部输入笔记（`11-external-inputs-G-A.md`，工作副本，**尚未**镜像进 `docs/tier4-proofs/`）；G/A 的 `\tex` 原文在 `openai/math` `preprints/Arithmetic-tensor-geometry-…/build/main.tex:1297` 与 `preprints/Simultaneous-adelic-…/build/main.tex:215` | `[INPUT]` | `[H]` |
+| **P11** | **外部输入 G 与 A**：**G = ATG Corollary 5.9**（`\label{modular:cor:hilbert}`，"Invariant Hilbert-space functionals"）与 **A = SimAdelic Theorem 1.3**（`\label{thm:A3}`，"Simultaneous adelic comparison"）——两者都是外部预印本的定理，本仓只把它们编码成接口结构（`PriceInput` / 高度界接口），**不是**我们的结果。 | **External inputs G and A**: G = ATG Corollary 5.9, A = SimAdelic Theorem 1.3; both are theorems of external preprints, encoded here only as interface structures — not our results. | 接口侧 `GeneralHMTCBridge.PriceInput`（承载 G/A 的字段）；原文定位见外部输入笔记 `docs/tier4-proofs/11-external-inputs-G-A.md`（PR #122 已镜像入仓）；G/A 的 `\tex` 原文在 `openai/math` `preprints/Arithmetic-tensor-geometry-…/build/main.tex:1297` 与 `preprints/Simultaneous-adelic-…/build/main.tex:215` | `[INPUT]` | `[H]` |
 
 ### C. 阈值与精确数（P12–P21）——论文 §5（`sec3.tex`），部分落 §7（`sec5.tex`）
 
@@ -227,8 +227,10 @@ P12 十类表 ──⇒ P13/P14 (碰撞) ; P54 [OPEN] 依赖 P12 的纤维层与
   再用一份与 `main` **blob sha 逐文件对齐**的工作副本（`Audit.lean` = `f68a949b…`、`BirkarProblem6.lean` = `1371f517…`、
   `docs/tier4-proofs/00-conditional-proofs.md` = `b6086d88…`）对每个标识符做**声明级正则 grep**
   （`(theorem|lemma|def|structure|abbrev|inductive) <name>`），并记录 `文件:行号`。本文件列的每个锚点都出自这份结果。
-* **核对时点**：`main` = `a0e437c4…`（PR #107）；随后 `main` 走到 `465cd666…`（PR #119 `docs/NOVELTY.md`）——
-  这两点之间 `main` 只改了 `docs/`（新增 `EVIDENCE.md`/`NOVELTY.md`/`README.md`），**Lean 树 479 个文件与 `Audit.lean` 未变**。
+* **核对窗口与之后的漂移**：本文件的每条锚点都在 `main` = `a0e437c4…`（PR #107）到 `ed16dc00…` 这个窗口里 grep 过，
+  窗口内 Lean 树恒为 **479** 个 `.lean`、`Audit.lean` 恒为 `f68a949b49fbc0424fbf2cf54579d779afe9b097`（268,995 字节）。
+  之后并行的 Lean PR（#120 `pi_* O_X = O_B`、#125 等）把树推到 **489** 个 `.lean`、`Audit.lean` = `113babb6…`（269,691 字节）——
+  **声明名不变，`Audit.lean` 与文件内的行号可能平移**；引用时以名字为准，行号只当「当时的位置」。
 * **未核到的名字（明确标出，不在本文件当锚点用）**：
   * `Rules.WeierstrassUnconditional.*` / `Rules.CartierZeroRule.*`：文件存在，但 `WeierstrassUnconditional`、`CartierZeroRule`
     在仓内只出现在注释/文件名里，**不是声明名**（本文件 P01 因此只按**文件**引用）。
@@ -239,8 +241,10 @@ P12 十类表 ──⇒ P13/P14 (碰撞) ; P54 [OPEN] 依赖 P12 的纤维层与
 * **两处同名不同物的坑**（写论文时别混）：`KodairaFiber` 在 `StringTheory/BlowupLogDiscrepancy.lean:196`（8 构造子，$I_{\text{star}}/IV_{\text{star}}/III_{\text{star}}/II_{\text{star}}$，
   $\operatorname{ord}(\Delta)\le24$ 地板 $\frac1{60}$）与 `StringTheory/MathQ1Q2Q3Certificates.lean:106`（带界 $I(n\le36)$/$I^*_{\!n}(n\le30)$，
   余维 1 界 $\frac1{72}$）是**两个不同 inductive**；`Kodaira`（`Ports/Gln/Kodaira/Defs.lean:88`，上游 8 构造子含 `Obj13`）是**第三个**。
-* 时间/工具事实（复现用）：本仓 `main` 的 PR 号见 §0.3；dossier 侧 `09`–`12` 四份**未**进 `docs/tier4-proofs/`（该目录在
-  `main` 上是 `00`–`07` + `README.md` 八份），所以本文件凡是引它们的地方一律标 `[D]` 而不是 `[R]`。
+* 时间/工具事实（复现用）：本仓 `main` 的 PR 号见 §0.3。dossier 的 `08`–`12` 五份现在**都在** `docs/tier4-proofs/` 里
+  （PR #122 `docs/tier4-proofs-08-12` 已镜像入仓，该目录现为 `00`–`12` + `README.md` 十四份）；本文件凡引用它们的地方
+  仍然一律标 `[D]`——理由**不是**「没入库」，而是**它们本身是自然语言 dossier、不是 Lean 声明**。
+  本轮 grep 的基准是 `main` 的 Lean 树（479 个 `.lean`，`Audit.lean` `f68a949b…`）+ 本地 dossier 工作副本。
 
 ---
 
