@@ -227,9 +227,10 @@ P12 十类表 ──⇒ P13/P14 (碰撞) ; P54 [OPEN] 依赖 P12 的纤维层与
   再用一份与 `main` **blob sha 逐文件对齐**的工作副本（`Audit.lean` = `f68a949b…`、`BirkarProblem6.lean` = `1371f517…`、
   `docs/tier4-proofs/00-conditional-proofs.md` = `b6086d88…`）对每个标识符做**声明级正则 grep**
   （`(theorem|lemma|def|structure|abbrev|inductive) <name>`），并记录 `文件:行号`。本文件列的每个锚点都出自这份结果。
-* **核对时点**：`main` = `a0e437c4…`（PR #107）；随后 `main` 走到 `465cd666…`（PR #119 `docs/NOVELTY.md`）、
-  `da55f5b1…`、`ed16dc00…`，再到本文件合并后的 `e12bd0e8…`。这些推进都只改 `docs/` 与并行 Lean 文件：
-  每次核对 Lean 树都是 **479** 个 `.lean`，`Audit.lean` 保持 `f68a949b49fbc0424fbf2cf54579d779afe9b097` 未变。
+* **核对窗口与之后的漂移**：本文件的每条锚点都在 `main` = `a0e437c4…`（PR #107）到 `ed16dc00…` 这个窗口里 grep 过，
+  窗口内 Lean 树恒为 **479** 个 `.lean`、`Audit.lean` 恒为 `f68a949b49fbc0424fbf2cf54579d779afe9b097`（268,995 字节）。
+  之后并行的 Lean PR（#120 `pi_* O_X = O_B`、#125 等）把树推到 **489** 个 `.lean`、`Audit.lean` = `113babb6…`（269,691 字节）——
+  **声明名不变，`Audit.lean` 与文件内的行号可能平移**；引用时以名字为准，行号只当「当时的位置」。
 * **未核到的名字（明确标出，不在本文件当锚点用）**：
   * `Rules.WeierstrassUnconditional.*` / `Rules.CartierZeroRule.*`：文件存在，但 `WeierstrassUnconditional`、`CartierZeroRule`
     在仓内只出现在注释/文件名里，**不是声明名**（本文件 P01 因此只按**文件**引用）。
