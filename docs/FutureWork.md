@@ -271,6 +271,14 @@ whose `import` lists were pruned by the same 37 entries. `BirkarProblem6/Props/E
 locally with `lean -j 1 -o` against a private olean set from which the 37 deleted modules' artifacts had been
 removed (exit 0), so no stale import survives.
 
+**Revert question closed (2027-01-01).** The repository owner confirmed 「可以删，但是必须确保其他的形式化证明
+能够跑通。可以更改他们的形式化证明。只要他们调用的模块可能是没有用的，但是不能更改原有意思」. Accordingly **PR #130
+(`revert-trim`, which would have restored all 37 files) was closed unmerged**: nothing needed reverting — the trim
+changes no declaration, statement, definition, public name or proof body (file deletions + `import` lines in the
+two body-less aggregators + the 63 AG audit directives), and `main` stays at the trimmed gate
+(`OK: Scanned 452 Lean files` / `OK: Audited 3376 declarations (119 axiom-free, 3257 standard)`). The 37-row
+per-file justification table is on PR #129 (comment `8284683938`).
+
 **Doc / paper follow-up for the next paper round** (nothing in the repository cites any of the 37 files
 individually — the only name-level hits anywhere are coincidental Mathlib/Aglib identifiers such as
 `pullbackClass`, `LineBundle.IsAmple`, `map_app`, `pushforward` — but four family-level paper sentences still

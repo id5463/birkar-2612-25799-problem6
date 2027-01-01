@@ -146,7 +146,7 @@
 | `BirkarProblem6/Ports/Gln/**` | `constantterm/gln` @ `9924a353`（Apache-2.0，**同 Lean/Mathlib pin**） | 只改命名空间与 import 路径（`AlgebraicGeometry.Resolution.*` → `BirkarProblem6.Ports.Gln.Resolution.*`；`Hironaka` 命名空间改名；一处 `comap_pow` 改名 `comap_pow_gln` 避让 Aglib）。声明本体不动。落地 PR：#101（affine-basis descent）、#102（Tate/Kodaira）、#103（方案层 blow-up，19 文件 / 287 声明）、#105（open-locus / locally-closed 表示）、#106（fibre-$h^0$ 半连续 + 两图 Čech） |
 | `BirkarProblem6/Ports/Kodaira/**` | 代数 Kodaira 消失 / Serre 对偶（射影空间） | 端口，PR #62 |
 | `BirkarProblem6/Ports/Adjunction` | `AxiomMath/MMP` → Aglib/Mathlib v4.34.1 | 端口，PR #53 |
-| `BirkarProblem6/Vendor/OAI/**`, `Vendor/OpenAILocalMultiplier` | `openai/math`（`v4.34.1`，Apache-2.0） | 端口/vendor：`ColdPrice.exists_pf` 的 242 文件闭包（PR #70）、`Price.Residue` 等（PR #71）、`60/60` ERH/Price 与 `Price.arch`（PR #73）、`IdealCoefficientBaseChange` bundle（PR #22）、Seesaw bundle（PR #20）、`CartierSections LocalMultiplier`（PR #17） |
+| `BirkarProblem6/Vendor/OAI/**`, `Vendor/OpenAILocalMultiplier` | `openai/math`（`v4.34.1`，Apache-2.0） | 端口/vendor：`ColdPrice.exists_pf` 的 242 文件闭包（PR #70）、`Price.Residue` 等（PR #71）、ERH/Price 与 `Price.arch`（PR #73）、`CartierSections LocalMultiplier`（PR #17）。**2027-01 vendor trim（#129，owner 授权）**：删掉 37 个无人引用的文件——`IdealCoefficientBaseChange` bundle（11，PR #22）与 Seesaw bundle（20，PR #20）整包已删，另删 6 个 `Price.Geometry.*` / `Pressure/PL/*` 文件 ⇒ `Vendor/` 301→**264** 文件、`Vendor/OAI/` 296→**259**、ERH/Price 60/60→**57/60**，`Audit.lean` 3,439→**3,376** 条指令（其中 `OAI.*` 79→**16**；`Vendor/` 的 63 条 AG 审计指令随包删除） |
 | `BirkarProblem6/Vendor/LogPairs` | `facebookresearch/atlas-lean`（v4.34.1 端口） | 端口（`IsKlt` 是 per-variety-over-a-field 且条件于 `HasModelCalculus`） |
 | `BirkarProblem6/Vendor/ExteriorPowerGrading` | Aglib 依赖 | 端口 |
 

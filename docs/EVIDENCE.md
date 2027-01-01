@@ -4,14 +4,15 @@
 > 门禁运行：<https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/53140497238>（`Lean Action CI`，`push` on `main`，`7m57s`）。从该运行日志读出的两行（**逐字**）：
 > `OK: Scanned 488 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.`
 > `OK: Audited 3418 declarations (119 axiom-free, 3299 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`
-> **写作时的历史快照**（本文档初版，PR #119）：`main` = `a0e437c4`，CI run `53022355049` = **478** / **3412**（119 / 3293）。数字变化来自后续 PR 新增的 Lean 模块（`WeierstrassPushforwardZero.lean`、9 个 `Props/*.lean`），**不是**本目录贡献的。
+> **写作时的历史快照**（本文档初版，PR #119）：`main` = `a0e437c4`，CI run `53022355049` = **478** / **3412**（119 / 3293）。数字变化来自后续 PR 新增的 Lean 模块（`WeierstrassPushforwardZero.lean`、9 个 `Props/*.lean`）与 **2027-01 vendor trim（#129，−37 文件 / −4,342 行 / −63 审计指令；`OAI.*` 79→16）**，**不是**本目录贡献的。
+> **当前（trim 后）**：`OK: Scanned 452 Lean files` / `OK: Audited 3376 declarations (119 axiom-free, 3257 …)`。
 >
 > 本文件是 `.md`：**不含一行 Lean、不改任何门禁数字**（`gate.sh` 只扫描 `BirkarProblem6/**/*.lean` 与根 `BirkarProblem6.lean`）。
 > 配套的新颖性论证见 [`docs/NOVELTY.md`](NOVELTY.md)。
 
 ## 0 一句话
 
-**已核的部分**：488 个 Lean 文件、3,418 条被审计声明（写作快照 478 / 3,412；见头部两行），零 `sorry`/`admit`/`axiom`/`implemented_by`/`extern`，全部只依赖 `propext` / `Classical.choice` / `Quot.sound`，由 CI 的 typechecker 对 `Audit.lean` 里每一条 `#print axioms` 逐条核过。
+**已核的部分**：488 个 Lean 文件、3,418 条被审计声明（写作快照 478 / 3,412；2027-01 trim 后 **452 文件 / 3,376 条**；见头部两行），零 `sorry`/`admit`/`axiom`/`implemented_by`/`extern`，全部只依赖 `propext` / `Classical.choice` / `Quot.sound`，由 CI 的 typechecker 对 `Audit.lean` 里每一条 `#print axioms` 逐条核过。
 **未核的部分**：条件定理的假设清单、两条外部输入 G / A、以及不进 gate 的 prose 记录。
 这份账本的全部意义是**把这两半分开写**（§3 逐条给锚点，§4 给独立交叉核对，§5 给「不算验证」的清单）。
 
