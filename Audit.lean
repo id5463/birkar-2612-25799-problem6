@@ -3792,3 +3792,11 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.DelPezzoLattice.delPezzo_lattice_anticanonicalDegree
 #print axioms BirkarProblem6.StringTheory.DelPezzoLattice.delPezzo_lattice_degree_eight
 #print axioms BirkarProblem6.StringTheory.DelPezzoLattice.delPezzo_lattice_alignment_six
+
+-- StringTheory/WeierstrassPushforwardZero.lean (d = 0 specialization: pi_* O_X(nH) = O_{P2}(n), pi_* O_X = O_B)
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.index_Icc_zero_eq_none
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.univ_option_Icc_zero_eq_singleton
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.pushTwist_zero_none
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.weierstrassPushIndex_iota_isIso
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.weierstrassPushforwardZeroIso
+#print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.weierstrassPushforwardSelfIso
