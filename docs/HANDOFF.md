@@ -57,7 +57,7 @@
 | | `OK: Audited 3376 declarations (119 axiom-free, 3257 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).` |
 | 上一个 main（trim 前） | `a629e9e72cbc98f58f6025522ab7d63071ced499`，run `53156626113`：**489** files / **3439** declarations（119 / 3320） |
 | PR 范围 | **#27 – #129 全部 merged**（#27 = `feat(Core): section-discriminant rule kσ + p π^*Δ as a FunctorialDivisorRule`，本体系的起点）；仓内 closed PR 总数 129 |
-| 开着的 PR | **0**（快照时刻）|
+| 开着的 PR | **快照时 2 个在飞**：#130 `revert-trim`（**撤掉 #129 的 trim**，等 must-keep 清单）、#131（= 本文档所在的 docs PR）。**⇒ 门禁数字可能回到 489 / 3439**，见下 |
 | tag | 无 |
 | `.lean` 文件 | **453** tracked = 452（gate 扫描：`BirkarProblem6/**/*.lean` + 根 `BirkarProblem6.lean`）+ `Audit.lean`（**gate 不扫它**） |
 | `Audit.lean` | 3747 行，**3376** 条 `#print axioms` 指令（== gate 解析出的 declaration 行数，见 §4.3）|
@@ -65,6 +65,12 @@
 **#129 `agent/trim-vendor` 落地了什么**（43 files，+95 / −4593）：删 37 个未被引用的 `Vendor/OAI/...` 文件；同步改了
 `BirkarProblem6.lean`、`Audit.lean`（−78 行）、`BirkarProblem6/Props/External.lean`（−38 行）。
 ⇒ 489→452 files / 3439→3376 declarations。**`Props/External.lean` 必须随 trim 同步**（见 §4.5）。
+
+> ⚠️ **在飞（in flight, 快照 2027-01-01 23:5x +08:00）**：**#130 `revert-trim`** 已开（"revert: restore the 37 vendored
+> files deleted in #129 (pending the must-keep list)"）——它要把 #129 删掉的 37 个文件**恢复**。
+> 若它合并：门禁回到 **489 / 3439（119 axiom-free / 3320）**，`Vendor` 从 264 回到 301，`Props/External.lean` 与
+> `BirkarProblem6.lean`、`Audit.lean` 要再同步一次。**拿数前先 `gh run list --branch main --limit 1` 复核**。
+> 同期 #131（本文档所在的 docs PR）在飞。
 
 **论文仓 `id5463/birkar-problem6-paper`**（public）
 
