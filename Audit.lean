@@ -3800,3 +3800,26 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.weierstrassPushIndex_iota_isIso
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.weierstrassPushforwardZeroIso
 #print axioms BirkarProblem6.StringTheory.WeierstrassPushforwardZero.weierstrassPushforwardSelfIso
+
+-- StringTheory/WeierstrassFamilyBaseFlat.lean (chart rings of the Weierstrass family are finitely presented k[s,t]-algebras; ring-level core of (O3))
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.finFourEquivSum
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.finFourEquivSum_zero
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.finFourEquivSum_one
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.finFourEquivSum_two
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.finFourEquivSum_three
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_X_zero
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_X_one
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_X_two
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_X_three
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_symm_C_X_zero
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_symm_C_X_one
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarEquiv_symm_C_X
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarCoordHom
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.chartVarCoordHom_apply
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.baseIncl_eq_chartVarEquiv
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.algebra_finitePresentation_mvPolynomial_two
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_C
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_chartVarCoordHom
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_baseIncl
+#print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_chart
