@@ -1,7 +1,7 @@
 # `docs/` 索引（index）
 
 > 本目录全部是 `.md` / `.json` / `.txt` —— **不含一行 Lean，不参与 `gate.sh`**（门禁只扫描 `BirkarProblem6/**/*.lean` 与根 `BirkarProblem6.lean`）。
-> 增删本目录的任何文件**不改变**门禁数字（`main` = `a0e437c4`：**478** Lean files / **3412** audited declarations，其中 **119** axiom-free、**3293** standard；CI run `53022355049`）。
+> 增删本目录的任何文件**不改变**门禁数字（`main` = `a0e437c4`：**478** Lean files / **3412** audited declarations，其中 **119** axiom-free、**3293** standard；CI run `53022355049`）。**2027-01 vendor trim（#129）后**：**453** tracked `.lean` = gate 扫描 **452** + `Audit.lean`（不扫），`OK: Audited 3376 declarations (119 axiom-free, 3257 standard)`。
 
 | 文件 | 内容 |
 |---|---|

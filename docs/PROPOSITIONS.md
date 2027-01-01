@@ -267,7 +267,7 @@ P11 ──⇒ P56（H 组汇总行：G/A 是 INPUT，不是我们的结果）
 * 时间/工具事实（复现用）：本仓 `main` 的 PR 号见 §0.3。dossier 的 `08`–`12` 五份现在**都在** `docs/tier4-proofs/` 里
   （PR #122 `docs/tier4-proofs-08-12` 已镜像入仓，该目录现为 `00`–`12` + `README.md` 十四份）；本文件凡引用它们的地方
   仍然一律标 `[D]`——理由**不是**「没入库」，而是**它们本身是自然语言 dossier、不是 Lean 声明**。
-  本轮 grep 的基准是 `main` 的 Lean 树（479 个 `.lean`，`Audit.lean` `f68a949b…`）+ 本地 dossier 工作副本。
+  本轮 grep 的基准是 `main` 的 Lean 树（479 个 `.lean`，`Audit.lean` `f68a949b…`）+ 本地 dossier 工作副本。**2027-01 vendor trim（#129）后**：Lean 树为 **453** 个 `.lean`（gate 扫描 452）、`Audit.lean` 3,747 行 / **3,376** 条 `#print axioms` 指令（−63 条 AG 指令）；详见 `docs/FutureWork.md` 的 trim 记录。
 
 ---
 
