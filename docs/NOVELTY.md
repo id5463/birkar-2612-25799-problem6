@@ -101,7 +101,7 @@
 
 * 提交信息 *"Add December 31 mathematics manuscripts and Lean formalizations"*（2026-12-31T22:34:17Z）。
 * 本轮扫了该批次**新增 1,990 个 blob**：**只有 2 个命中**，且两者都是 Berkovich 语境的 `WeierstrassDomain`（与我们的对象无关）。
-* 复现要用到的工具事实：`gh api repos/openai/math/git/trees/main?recursive=1` **是截断的**（`entries=54918`, `blobs=53300`, `truncated=true`，在 `lean/OAI/…` 中途截断），因此 `preprints/` 必须单独取子树（tree sha `1c52d9fd8876d2d960b99ab4b2f413af5bd4c69e`，16,720 条，未截断）。详见外部输入笔记 `11-external-inputs-G-A.md`（工作副本 `I:\birkar-paper-draft\t4-proofs\`，本轮写作时该文件**尚未**镜像进本仓 `docs/tier4-proofs/`；入库状态以该目录索引为准）§"两条工具事实"。
+* 复现要用到的工具事实：`gh api repos/openai/math/git/trees/main?recursive=1` **是截断的**（`entries=54918`, `blobs=53300`, `truncated=true`，在 `lean/OAI/…` 中途截断），因此 `preprints/` 必须单独取子树（tree sha `1c52d9fd8876d2d960b99ab4b2f413af5bd4c69e`，16,720 条，未截断）。详见外部输入笔记 [`docs/tier4-proofs/11-external-inputs-G-A.md`](tier4-proofs/11-external-inputs-G-A.md) §"两条工具事实"。
 
 ### 3.3 `openai/math`：本轮复核（`gh search code --repo openai/math`，2027-01-01）
 
@@ -152,8 +152,8 @@
 
 | 标签 | 精确出处 | 它说什么 | 我们的处境 |
 |---|---|---|---|
-| **G** | OpenAI, *Arithmetic tensor geometry*（`preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex` L1297，`\label{modular:cor:hilbert}`，Corollary 5.9 "Invariant Hilbert-space functionals"） | 每个有理张量在每个实 Hilbert 空间上存在一个模谱泛函，在有限构形上相容，值只依赖腿的带标距离 | **未被任何一方形式化**。本仓用 `PriceInput` / `UniformFamilyHeightBound` 编码成**假设结构**。逐字原文与编号核对见外部输入笔记 `11-external-inputs-G-A.md` §1（工作副本 `I:\birkar-paper-draft\t4-proofs\`；**尚未**镜像进本仓 `docs/tier4-proofs/`） |
-| **A** | OpenAI, *Simultaneous adelic comparison…*（`\cite{SimAdelic}`，Theorem 1.3，标签 `thm:A3`） | 每个素数一条与 $T,\lambda$ 无关的 Borel 概率律，支持内 $P_\lambda\le H$，全素数求和 $\le\lambda h_\infty(T)$ | 同上：`WeakSimAdelicInput` 是**假设结构**；OpenAI 的范围文档 `lean/docs/385.md` L14 自认**不覆盖**该族主结果。见同上外部输入笔记 `11-external-inputs-G-A.md` |
+| **G** | OpenAI, *Arithmetic tensor geometry*（`preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex` L1297，`\label{modular:cor:hilbert}`，Corollary 5.9 "Invariant Hilbert-space functionals"） | 每个有理张量在每个实 Hilbert 空间上存在一个模谱泛函，在有限构形上相容，值只依赖腿的带标距离 | **未被任何一方形式化**。本仓用 `PriceInput` / `UniformFamilyHeightBound` 编码成**假设结构**。逐字原文与编号核对见外部输入笔记 [`docs/tier4-proofs/11-external-inputs-G-A.md`](tier4-proofs/11-external-inputs-G-A.md) §1 |
+| **A** | OpenAI, *Simultaneous adelic comparison…*（`\cite{SimAdelic}`，Theorem 1.3，标签 `thm:A3`） | 每个素数一条与 $T,\lambda$ 无关的 Borel 概率律，支持内 $P_\lambda\le H$，全素数求和 $\le\lambda h_\infty(T)$ | 同上：`WeakSimAdelicInput` 是**假设结构**；OpenAI 的范围文档 `lean/docs/385.md` L14 自认**不覆盖**该族主结果。见 [`docs/tier4-proofs/11-external-inputs-G-A.md`](tier4-proofs/11-external-inputs-G-A.md) §2 |
 
 **没有任何一条本仓 Lean 定理把 G 或 A 当已证前提去证无条件结论。** 下游 headline（ERH/RH/GRH、abc、Beal、weakBSD）是 OpenAI 用**另一条** price 机器证的（`ColdPrice.exists_pf` 那条 242 文件闭包，我们 vendor 了它），**不用** G/A。
 
@@ -173,6 +173,6 @@
 * 封锁项总表与逐项状态：[`docs/FutureWork.md`](FutureWork.md)
 * 判别式几何的 lct 审计与 $1/3444$ 的枚举记录：[`docs/FTheoryEllipticRuleAndLctAudit.md`](FTheoryEllipticRuleAndLctAudit.md)
 * 自然语言证明（Leray / Math Q1–Q3）：[`docs/NaturalLanguageProofs_CB_Leray_MathQ1Q3.md`](NaturalLanguageProofs_CB_Leray_MathQ1Q3.md)
-* 外部输入 G / A 的逐字定位：工作副本 `I:\birkar-paper-draft\t4-proofs\11-external-inputs-G-A.md`（写作时**尚未**镜像进本仓 `docs/tier4-proofs/`；若已镜像，见该目录索引）
+* 外部输入 G / A 的逐字定位：[`docs/tier4-proofs/11-external-inputs-G-A.md`](tier4-proofs/11-external-inputs-G-A.md)
 * 检索底账（7 个 pass 的原始笔记）：`scout-notes.md`（工作副本 `I:\birkar-paper-draft\scout-notes.md`，3,164 行）
 * 论文仓镜像：`id5463/birkar-problem6-paper` 的 `tier4-proofs/NOVELTY.md`、`tier4-proofs/EVIDENCE.md`
