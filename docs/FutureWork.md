@@ -225,6 +225,9 @@ Ordered by (feasibility now) -> (cost) -> (how many conditions it removes). Exte
 - **docstring 更正（同 PR）**：`StringTheory/WeierstrassSnapperNS.lean` 第 42–44 句按 `02-r1-pushforward-leray.md` §4.2′/§8.0 重写为四句：补上 `R¹π_*𝒪_X(nH) = 𝒪_B(n−3)`、**`R¹π_*𝒪_X(aσ+bH) = 0`（`a ≥ 1`）**、`R^qπ_*𝒪_X = 0`（`q ≥ 2`），并写明 `a = 0` 分支是 `χ(𝒪_B(b)) − χ(𝒪_B(b−3))`（只读 `R⁰` 会得二次的 `(b+2)(b+1)/2`，减去 `χ(𝒪_B(b−3)) = (b−1)(b−2)/2` 才是闭式强制的线性 `3b`）。此更正**只是 docstring**：上述 `R¹`/`R^q` 诸句在仓库里仍无 Lean 声明。
 - **仍未做（诚实，未变）**：`Flat (weierstrassPiP2 k 3 hf hg)`、`LocallyOfFinitePresentation (weierstrassPiP2 k 3 hf hg)`、`IsProper (weierstrassPiP2 k 3 hf hg)` 三个几何假设实例**仍全缺**（`Flat` 需要 9 张卡的逐卡自由性：`α=2` 卡 `b²−a³−f_i a−g_i` 关于 `b` 首一（秩 2）、`α=1` 卡 `b−a³−f_i a b²−g_i b³` 关于 `a` 首一（秩 3）、`α=0` 卡用 `1 = b·(a²−f_i b−g_i b²)` 把 `b` 单位化后秩 2；`IsProper` 仍卡在 `bundleScheme ≅ Proj` / 相对 `Proj` 的缺基建，见 `02` §4.6 (O1) 与 §6 表第 14 项）；`R¹π_*` 的层对象、`R^qπ_*𝒪_X = 0 (q ≥ 2)`、Leray 两列比较也仍全缺（Mathlib 无 `R^q f_*`，Aglib 有 `rightDerived` 但未接上 `Sheaf.H`）。因此上面 docstring 里的 `R¹`/`R^q` 句子目前是 **prose 断言**，只有 `R⁰` 那一句（本 PR 的 `weierstrassPushforwardZeroIso`）是 Lean 定理。
 
+### Tier-4 第 2 项 `02` 的几何假设之一（`(O3)` 的环级核心）：`k[s,t] → k[s,t,a,b]/(W_{i,α})` 有限表示
+- **已做（本 PR，纯加法）**：`BirkarProblem6/StringTheory/WeierstrassFamilyBaseFlat.lean` 证出 **`ringHom_finitePresentation_chart : RingHom.FinitePresentation ((Ideal.Quotient.mk (weierstrassIdeal k f g p)).comp (baseIncl k))`**（任意交换环 `k`、任意 `f g : MvPolynomial (Fin 3) k`、任意 9 张卡之一 `p : Fin 3 × Fin 3`），以及 **`ringHom_finitePresentation_baseIncl : RingHom.FinitePresentation (baseIncl k)`**。链：`RingHom.FinitePresentation.comp_surjective` + `Ideal.Quotient.mk_surjective` 说明**不需要核计算**，只需 `baseIncl` 的有限表示性；用变量重编号 `Fin 4 ≃ Fin 2 ⊕ Fin 2` + `MvPolynomial.sumAlgEquiv` 把 `k[s,t,a,b]` 认成 `k[s,t][a,b]`（`chartVarEquiv`），`baseIncl` 即系数映射 `MvPolynomial.C`，而 `A[X,Y]` 作为 `A`-代数是有限表示（`algebra_finitePresentation_mvPolynomial_two`）＋双射环映射有限表示（`RingHom.FinitePresentation.of_bijective`）；商的核是主理想 `Ideal.span {W_p}`（`Submodule.fg_span_singleton`）。
+- **仍未做（诚实）**：**scheme 层组装** `LocallyOfFinitePresentation (weierstrassPiP2 k 3 hf hg)` 本 PR **未**合拢——只差 Lean 管线（`LocallyOfFinitePresentation` 是 `HasRingHomProperty _ RingHom.FinitePresentation`，源侧 Zariski 局部；需以 `Fin 3 × Fin 3` 为索引造 `X_{f,g}` 的 `OpenCover` 使 `weierstrassGlue_ι_pi` 原样可用，同时保住每张卡的 `IsOpenImmersion` 实例，并给出 `LocallyOfFinitePresentation ((p2Glue k).ι i)` 实例），数学部分（环级）已在本 PR 完成。**`Flat (weierstrassPiP2 k 3 hf hg)`（(O2)）** 需逐卡首一性论证（`α=2` 卡 `b²−a³−f_i a−g_i` 对 `b` 首一 2 次；`α=1` 卡 `b−a³−f_i a b²−g_i b³` 对 `a` 首一 3 次；`α=0` 卡由 `1 = b·(a²−f_i b−g_i b²)` 单位化 `b` 后得 `k[s,t,b,b⁻¹][a]/(a²−b⁻¹−f_i b−g_i b²)` 对 `a` 首一 2 次），本 PR 未做。**`IsProper (weierstrassPiP2 k 3 hf hg)`（(O1)）** 仍卡在 `bundleScheme ≅ Proj`／相对 `Proj` 缺基建。`R¹π_*`、`R^qπ_*𝒪_X = 0 (q ≥ 2)`、Leray 两列比较仍全缺（`02` §4.6 (O4)/(O7)）。
 ## Vendor trim (2027-01, `agent/trim-vendor`)
 
 `BirkarProblem6/Vendor/OAI/**` carried 296 files (82,518 lines) of vendored `openai/math` material.
@@ -233,7 +236,8 @@ Two parts of it were never read by anything in this repository:
 - **`Vendor/OAI/AlgebraicGeometry/**` (31 files, 3,131 lines)** — the vendored `Quotients/FiniteDescent`
   (Seesaw) and `AbelianModuli`/`HilbertScheme` (IdealCoefficientBaseChange) bundle. Its only importer was
   the root aggregator `BirkarProblem6.lean` (which has no body); no module, port, bridge, example or
-  citation record referred to it. **Deleted**, together with the 31 `import` lines in `BirkarProblem6.lean`,
+  citation record referred to it. **Deleted**, together with the 31 `import` lines in `BirkarProblem6.lean` and in the vendored-group
+  build root `BirkarProblem6/Props/External.lean` (301 → 264 vendored imports),
   the 63 `#print axioms OAI.AlgebraicGeometry.*` directives that audited it (78 lines in `Audit.lean`) and
   the two attribution sections that only covered it in `NOTICE`.
 - **Six unreachable `Vendor/OAI/NumberTheory` modules (1,211 lines)** — `Pressure/PL/{Conv,Cvx,Match}` and
@@ -251,7 +255,7 @@ theorems (`Price.localProductFormula`, `ColdPrice.exists_pf`, `ColdPrice.Product
 | | before | after |
 |---|---:|---:|
 | `.lean` files | 489 | 452 |
-| `.lean` lines | 190,312 | 185,860 |
+| `.lean` lines | 190,312 | 185,823 |
 | `Vendor/OAI/AlgebraicGeometry` files / lines | 31 / 3,131 | 0 / 0 |
 | `Vendor/OAI/NumberTheory` files / lines | 265 / 79,387 | 259 / 78,176 |
 | `ERH/Price` modules vendored | 60 / 60 | 57 / 60 |

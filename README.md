@@ -12,7 +12,7 @@
 - **验证状态**：PR #76 CI run [`51925345631`](https://github.com/id5463/birkar-2612-25799-problem6/actions/runs/51925345631) 通过（`10479` jobs，`5m 46s`）：
   - `OK: Scanned 395 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.`
   - `OK: Audited 1708 declarations (51 axiom-free, 1657 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).`
-- **代码规模**（2027-01 vendor trim 之后）：**452** 个 `.lean` 文件（根目录 `BirkarProblem6.lean` + `Audit.lean` + `BirkarProblem6/` 下 450 个模块），共 **185,860** 行；其中 **`Vendor/OAI/NumberTheory/`** 为 `openai/math` `ERH/Price` 及其 `Angular/`、`Pressure/PL/`、`Transcendence/` 依赖，共 **259** 个纯 Mathlib 文件（78,176 行，Apache-2.0；本 trim 删掉 6 个无人 import、无人引用的文件，见 [`NOTICE`](NOTICE) 与 §4）。
+- **代码规模**（2027-01 vendor trim 之后）：**452** 个 `.lean` 文件（根目录 `BirkarProblem6.lean` + `Audit.lean` + `BirkarProblem6/` 下 450 个模块），共 **185,823** 行；其中 **`Vendor/OAI/NumberTheory/`** 为 `openai/math` `ERH/Price` 及其 `Angular/`、`Pressure/PL/`、`Transcendence/` 依赖，共 **259** 个纯 Mathlib 文件（78,176 行，Apache-2.0；本 trim 删掉 6 个无人 import、无人引用的文件，见 [`NOTICE`](NOTICE) 与 §4）。
 
 ---
 
@@ -69,14 +69,14 @@
 
 ---
 
-## 4. 模块统计（2027-01 vendor trim 之后：`452` 文件 / `185,860` 行 `.lean`）
+## 4. 模块统计（2027-01 vendor trim 之后：`452` 文件 / `185,823` 行 `.lean`）
 
 | 目录 / 模块组 | 文件数 | 行数 | 定位 / 许可 |
 | --- | ---: | ---: | --- |
 | `Vendor/OAI/NumberTheory/` | 259 | 78,176 | `openai/math` `ERH/Price`（60 中 57 个）+ `Angular/`、`Pressure/PL/`、`Transcendence/`（Apache-2.0；trim 前 265 文件 / 79,387 行） |
 | `StringTheory/`（含冻结 `d=1` flex 支线） | 75 | 63,089 | 引擎 A 核心、余维 2 碰撞、去标记、`I₀*` 双向边界与概形层 `X_{f,g}`（Apache-2.0） |
 | `Rules/` | 28 | 13,097 | 除子规则框架、相对和、幂组件与 `I₀ ∪ I₁` 字面 A3 / 逐纤维 `slc`（Apache-2.0） |
-| `Props/`（提案陈述/接口模块，PR #127） | 9 | 606 | 对外陈述与接口层（Apache-2.0） |
+| `Props/`（提案陈述/接口模块，PR #124） | 9 | 569 | 对外陈述与接口层（Apache-2.0） |
 | `TensorGeometry/` | 13 | 7,143 | 引擎 B 核心、`ColdPrice`/`Price.arch`/约化/`72m+60`、PR #75 锐紧/盲区 No-Go/`k(t)`（Apache-2.0） |
 | `UsageB/` | 10 | 4,111 | 外部桥接与接口验证（Apache-2.0） |
 | `Ports/` | 44 | 12,864 | `Adjunction`、`Intersection`、`Kodaira`（`AxiomMath/MMP` 改编）+ `Gln` 移植 39 文件（`constantterm/gln`）等（Apache-2.0） |
