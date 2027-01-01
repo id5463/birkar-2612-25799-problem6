@@ -254,13 +254,42 @@ theorems (`Price.localProductFormula`, `ColdPrice.exists_pf`, `ColdPrice.Product
 
 | | before | after |
 |---|---:|---:|
-| `.lean` files | 489 | 452 |
-| `.lean` lines | 190,312 | 185,823 |
+| `.lean` files | 490 | 453 |
+| `.lean` lines | 190,562 | 186,074 |
 | `Vendor/OAI/AlgebraicGeometry` files / lines | 31 / 3,131 | 0 / 0 |
 | `Vendor/OAI/NumberTheory` files / lines | 265 / 79,387 | 259 / 78,176 |
 | `ERH/Price` modules vendored | 60 / 60 | 57 / 60 |
-| `Audit.lean` `#print axioms` directives | 3,418 | 3,355 |
-| gate `Scanned … Lean files` | 488 | 451 |
+| `Audit.lean` `#print axioms` directives | 3,439 | 3,376 |
+| gate `Scanned … Lean files` | 489 | 452 |
+
+Verified on `main` after the merge: **PR #129**, merge commit `604cc403`, CI run `53157835092` — the `gate`
+job (full build + `lake env lean Audit.lean`) and all **nine** `props (*)` matrix jobs are green:
+`OK: Scanned 452 Lean files` / `OK: Audited 3376 declarations (119 axiom-free, 3257 standard)`.
+No proof body, statement, definition or public name was changed by the trim; the only non-deletion edits were
+`import` lines in the two body-less aggregators (`BirkarProblem6.lean`, `BirkarProblem6/Props/External.lean`),
+whose `import` lists were pruned by the same 37 entries. `BirkarProblem6/Props/External.lean` was re-elaborated
+locally with `lean -j 1 -o` against a private olean set from which the 37 deleted modules' artifacts had been
+removed (exit 0), so no stale import survives.
+
+**Doc / paper follow-up for the next paper round** (nothing in the repository cites any of the 37 files
+individually — the only name-level hits anywhere are coincidental Mathlib/Aglib identifiers such as
+`pullbackClass`, `LineBundle.IsAmple`, `map_app`, `pushforward` — but four family-level paper sentences still
+carry the pre-trim counts):
+
+- `paper30b/sec7.tex:78`: "`Vendor/` 共 **301** 文件（含 `Vendor/OAI/` 的 **296** 个——含 `ERH/Price` 60/60 闭包
+  **265** 个与代数几何 **31** 个…）" → after the trim `Vendor/` = **264** files, `Vendor/OAI/` = **259** (all of
+  them `ERH/Price` closure, 0 algebraic-geometry files);
+- `paper30b/sec5.tex:173` and `:191`: "`ERH/Price` **60/60** 个模块（连同依赖共 265 个纯 Mathlib 文件）" →
+  **57/60** modules, **259** files / **78,176** lines;
+- `paper30b/sec0.tex:78`: "引入并审计其 60/60 价格机制" → 57/60;
+- `paper30b/appendixA.tex` is already synced to the post-trim gate (`604cc403`, `Scanned 452`,
+  `Audited 3376`, `OAI.* 16 条`, `308 个文件 = 264+44`, `453`), except its L118 still says "在 `3412` 条内"
+  (→ `3,376`);
+- `docs/NOVELTY.md:149` lists `BirkarProblem6/Vendor/OAI/**` as a family row (still true, just smaller);
+  `docs/FutureWork.md`, `docs/EVIDENCE.md`, `docs/PROPOSITIONS.md`, `docs/tier4-proofs/00–12` and the 44
+  `Ports/**` modules contain no per-file reference to any of the 37; the note corpus mentions them only in
+  build/inventory logs (`build-plan*.txt`, `our_linecount.txt`, `targets-light.txt`) and in one upstream-path
+  remark at `a3-extension-notes.md:340`.
 
 **Measured candidates deliberately not taken** (all verified by local `lean -j 1` to be load-bearing):
 
