@@ -90,7 +90,7 @@
 
 | 标签 | 出处 | 本仓如何编码 | 状态 |
 |---|---|---|---|
-| **G** | ATG Corollary 5.9（`modular:cor:hilbert`，`preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex` L1297） | `PriceInput` / `UniformFamilyHeightBound` 等**假设结构** | 未形式化；逐字原文见外部输入笔记 `11-external-inputs-G-A.md` §1（工作副本 `I:\birkar-paper-draft\t4-proofs\`；**尚未**镜像进本仓 `docs/tier4-proofs/`） |
+| **G** | ATG Corollary 5.9（`modular:cor:hilbert`，`preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex` L1297） | `PriceInput` / `UniformFamilyHeightBound` 等**假设结构** | 未形式化；逐字原文见外部输入笔记 [`docs/tier4-proofs/11-external-inputs-G-A.md`](tier4-proofs/11-external-inputs-G-A.md) §1 |
 | **A** | SimAdelic Theorem 1.3（标签 `thm:A3`） | `WeakSimAdelicInput` **假设结构** | 未形式化；OpenAI 自己的范围文档 `lean/docs/385.md` L14 自认**不覆盖**该族主结果 |
 | 经典输入 `[H]` | Grauert / EGA III §7.5–7.9 / Hartshorne III.12 / 相对 Serre 对偶 / Leray 谱序列 / Lefschetz (1,1) / Castelnuovo / Shioda–Tate / Kollár *FoVG* Def–Thm 4.7 / HMX | 一律记为假设或未形式化经典定理 | **未联网核对**（dossier 的 `[H]` 行统一声明） |
 
