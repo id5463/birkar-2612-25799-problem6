@@ -1,5 +1,11 @@
 # Future work and honest boundaries (snapshot after PR #78)
 
+## Proposition ledger
+See `docs/PROPOSITIONS.md` — the P-numbered ledger of every mathematical proposition in this repository:
+statement (Chinese + English), Lean anchor + file + PR, status `[PROVED]`/`[CONDITIONAL]`/`[FALSE]`/`[OPEN]`/`[INPUT]`,
+evidence `[R]`/`[D]`/`[H]`/`[G]`, and the dependencies between P items (54 entries, P01–P54).
+This file stays the **task** backlog; `docs/PROPOSITIONS.md` is the **statement** ledger. Read its status column before quoting anything as "proved".
+
 ## Deferred options
 (Option B partially advanced on the scheme model; see below.)
 **A. Extend `ScalarDiscConverse` to the other 10 smooth del Pezzo surfaces. DONE at the polynomial / linear-system model level (PR by `agent/scalardisc-delpezzo`).**
