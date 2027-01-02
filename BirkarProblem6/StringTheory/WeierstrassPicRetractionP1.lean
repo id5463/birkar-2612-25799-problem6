@@ -265,7 +265,7 @@ theorem picRetractionOfFiberDeg_weierstrassPicHom (k : Type) [Field k]
 /-- **Reduction of `residual5_hA'_of_pic_retraction` strictly to a fiber-degree functional**:
 given any `φ_F : PicardGroup X →+ ℤ` with `φ_F (weierstrassPicHom (d, n)) = d`, the numerical
 identity `wPolar 2 = r L' + (r K' + r K')` holds unconditionally. -/
-theorem residual5_hA'_of_fiberDeg (k : Type) [Field k] {f g : MvPolynomial (Fin 3) k}
+theorem residual5_hAPrime_of_fiberDeg (k : Type) [Field k] {f g : MvPolynomial (Fin 3) k}
     (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18)
     (φF : PicardGroup (weierstrassCY3 k hf hg) →+ ℤ)
     (hφF : ∀ d n : ℤ, φF (weierstrassPicHom k hf hg (d, n)) = d)
