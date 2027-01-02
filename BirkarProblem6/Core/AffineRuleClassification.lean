@@ -221,7 +221,7 @@ theorem isWeightedHomog46_of_equivariant {d : ℕ} {P : MvPolynomial (Fin 2) ℤ
         MvPolynomial.map (Int.castRingHom ℚ) q := by
       intro q
       induction q using MvPolynomial.induction_on with
-      | C a => simp [MvPolynomial.eval₂_C, MvPolynomial.map_C, eq_intCast]
+      | C a => simp [MvPolynomial.map_C, eq_intCast, map_intCast]
       | add p r ihp ihr => simp [map_add, ihp, ihr]
       | mul_X p i ihp => fin_cases i <;> simp [map_mul, ihp]
     rw [hmap P, MvPolynomial.coeff_map]
@@ -412,8 +412,8 @@ private theorem discPoly_mapQ_dvd_of_nodalEval_zero (P : MvPolynomial (Fin 2) �
         · have hj : j = 0 := Subsingleton.elim j 0
           subst hj
           simp only [map_mul, ihp, MvPolynomial.map_X, MvPolynomial.eval₂Hom_X',
-            Fin.succ_zero_eq_one, Matrix.cons_val_one, Matrix.head_cons, nodalEval,
-            Polynomial.map_mul, Polynomial.map_ofNat, Polynomial.map_pow, Polynomial.map_X]
+            Fin.succ_zero_eq_one, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero,
+            nodalEval, Polynomial.map_mul, Polynomial.map_ofNat, Polynomial.map_pow, Polynomial.map_X]
     rw [hcomm P, h, Polynomial.map_zero]
   let D : Polynomial (MvPolynomial (Fin 1) ℚ) :=
     Polynomial.X ^ 3 + Polynomial.C (MvPolynomial.C (27 / 4 : ℚ) * MvPolynomial.X 0 ^ 2)
