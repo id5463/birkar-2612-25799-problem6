@@ -61,7 +61,7 @@ theorem zeroLocus_nonMinimalProjSet46_subset_zero (k : Type) [Field k] [CharZero
   have hmem : mvHasseDeriv α (globalAttainingG k) ∈
       Ideal.span (nonMinimalProjSet46 (0 : MvPolynomial P2Idx k) (globalAttainingG k)) :=
     Ideal.subset_span (Or.inr ⟨α, hα, rfl⟩)
-  have hzero := (MvPolynomial.mem_zeroLocus_iff.mp hp) hmem
+  have hzero := (MvPolynomial.mem_zeroLocus_iff.mp hp) _ hmem
   have hpt : pt3 (p ⟨0⟩) (p ⟨1⟩) (p ⟨2⟩) = p := by
     ext i
     match i with
@@ -77,8 +77,9 @@ theorem X_mem_radical_nonMinimalProjSet46 (k : Type) [Field k] [CharZero k] [IsA
     (i : P2Idx) :
     (MvPolynomial.X i : MvPolynomial P2Idx k) ∈
       (Ideal.span (nonMinimalProjSet46 (0 : MvPolynomial P2Idx k) (globalAttainingG k))).radical := by
-  rw [← MvPolynomial.vanishingIdeal_zeroLocus_eq_radical]
-  rw [MvPolynomial.mem_vanishingIdeal_iff]
+  have hI_eq := MvPolynomial.vanishingIdeal_zeroLocus_eq_radical
+    (Ideal.span (nonMinimalProjSet46 (0 : MvPolynomial P2Idx k) (globalAttainingG k)))
+  rw [← hI_eq, MvPolynomial.mem_vanishingIdeal_iff]
   intro p hp
   have hp0 : p = 0 := zeroLocus_nonMinimalProjSet46_subset_zero k hp
   rw [hp0, MvPolynomial.eval_X]
@@ -100,12 +101,12 @@ theorem nonMinimalProjLocus46_globalAttainingG_eq_empty (k : Type) [Field k] [Ch
       b.asHomogeneousIdeal.toIdeal :=
     Ideal.span_le.mpr hS
   have hrad : (Ideal.span (nonMinimalProjSet46 (0 : MvPolynomial P2Idx k) (globalAttainingG k))).radical ≤
-      b.asHomogeneousIdeal.toIdeal := by
-    haveI : b.asHomogeneousIdeal.toIdeal.IsPrime := b.isPrime
-    exact (Ideal.radical_mono hI).trans (le_of_eq b.isPrime.radical)
+      b.asHomogeneousIdeal.toIdeal :=
+    (Ideal.radical_mono hI).trans (le_of_eq b.isPrime.radical)
   apply b.not_irrelevant_le
-  rw [← HomogeneousIdeal.toIdeal_le_toIdeal_iff,
-    MvPolynomial.irrelevant_homogeneousSubmodule_eq_idealOfVars]
+  change (HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule P2Idx k)).toIdeal ≤
+    b.asHomogeneousIdeal.toIdeal
+  rw [MvPolynomial.irrelevant_homogeneousSubmodule_eq_idealOfVars]
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
   exact hrad (X_mem_radical_nonMinimalProjSet46 k i)
