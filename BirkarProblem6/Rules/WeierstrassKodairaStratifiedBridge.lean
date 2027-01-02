@@ -47,6 +47,8 @@ open BirkarProblem6.StringTheory
 
 /-! ## 1. Char-free `shortDelta` depth bound on `ℙ^m_R` -/
 
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 private theorem mvTaylor_coeff_pow_eq_zero_of_lt {σ A : Type*} [CommRing A] [DecidableEq σ]
     (a : σ → A) (p : MvPolynomial σ A) (d : ℕ)
     (hp : ∀ α : σ →₀ ℕ, α.degree < d → (mvTaylor a p).coeff α = 0) :
@@ -55,7 +57,7 @@ private theorem mvTaylor_coeff_pow_eq_zero_of_lt {σ A : Type*} [CommRing A] [De
   | n + 1, α, hα => by
     rw [pow_succ, map_mul, MvPolynomial.coeff_mul]
     refine Finset.sum_eq_zero fun ⟨β, γ⟩ hmem => ?_
-    have hsum : β + γ = α := Finset.mem_antidiagonal.mp hmem
+    have hsum : β + γ = α := Finset.HasAntidiagonal.mem_antidiagonal.mp hmem
     have hdeg : β.degree + γ.degree = α.degree := by rw [← map_add, hsum]
     by_cases hγ : γ.degree < d
     · rw [hp γ hγ, mul_zero]
@@ -92,14 +94,14 @@ theorem depthProjLocus_subset_multProjLocus_shortDelta {R : Type u} [CommRing R]
   have hF0 : ∀ β : ULift.{u} (Fin (m + 1)) →₀ ℕ, β.degree < a →
       (mvTaylor ev0 (MvPolynomial.map φ F)).coeff β = 0 := by
     intro β hβ
-    rw [mvTaylor_coeff, ← mvHasseDeriv_map]
+    rw [mvTaylor_coeff, mvHasseDeriv_map]
     exact (hmem_iff _).mp (hpt (Or.inl ⟨β, hβ, rfl⟩))
   have hG0 : ∀ β : ULift.{u} (Fin (m + 1)) →₀ ℕ, β.degree < b →
       (mvTaylor ev0 (MvPolynomial.map φ G)).coeff β = 0 := by
     intro β hβ
-    rw [mvTaylor_coeff, ← mvHasseDeriv_map]
+    rw [mvTaylor_coeff, mvHasseDeriv_map]
     exact (hmem_iff _).mp (hpt (Or.inr ⟨β, hβ, rfl⟩))
-  rw [hmem_iff, mvHasseDeriv_map, ← mvTaylor_coeff]
+  rw [hmem_iff, ← mvHasseDeriv_map, ← mvTaylor_coeff]
   have hmapD : MvPolynomial.map φ (shortDelta F G) =
       MvPolynomial.C (φ 4) * (MvPolynomial.map φ F) ^ 3 +
         MvPolynomial.C (φ 27) * (MvPolynomial.map φ G) ^ 2 := by
