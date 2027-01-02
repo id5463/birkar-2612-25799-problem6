@@ -37,6 +37,7 @@ namespace BirkarProblem6.Rules.KodairaExactDiscValuation
 open WeierstrassCurve IsLocalRing
 open BirkarProblem6.Ports.Gln.Kodaira
 open BirkarProblem6.Rules.KodairaStratifiedBridge
+open BirkarProblem6.StringTheory
 
 section ShortDiscExact
 
