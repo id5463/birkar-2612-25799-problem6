@@ -153,6 +153,7 @@ import BirkarProblem6.Rules.WeierstrassNodalSLC
 import BirkarProblem6.StringTheory.ScalarDiscConverseRatFunc
 import BirkarProblem6.StringTheory.ScalarDiscConverseLangNeronFull
 import BirkarProblem6.StringTheory.WeierstrassModuliAndHigherDim
+import BirkarProblem6.StringTheory.JetRankDefect
 import BirkarProblem6.StringTheory.WeierstrassLineBundles
 import BirkarProblem6.StringTheory.WeierstrassAffPoleBound
 import BirkarProblem6.StringTheory.WeierstrassPushforwardIso

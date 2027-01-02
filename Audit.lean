@@ -3056,6 +3056,17 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.weierstrass_dc_ample_all_dim
 #print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.birkar_jet_obstruction_all_dim
 #print axioms BirkarProblem6.StringTheory.ModuliAndHigherDim.non_one_b_jet_rank_comparison
+-- StringTheory.JetRankDefect (non-tautological jet obstruction for N8)
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.r_one_left
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.r_one_left_gt
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.not_injective_fin_of_lt
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.det_submatrix_eq_zero_of_not_injective
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.maxMinorIdeal_eq_bot_of_card_lt
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.jetMatrix_fitt0_eq_bot
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.not_surjective_of_finrank_lt
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.jet_obstruction_fibre
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.non_one_b_jet_rank_comparison_ge
+#print axioms BirkarProblem6.StringTheory.JetRankDefect.one_b_jet_rank_gap
 #print axioms BirkarProblem6.StringTheory.WeierstrassLineBundles.secH_sup_secV_eq_u9
 #print axioms BirkarProblem6.StringTheory.WeierstrassLineBundles.weierstrassDivCover_iSup
 #print axioms BirkarProblem6.StringTheory.WeierstrassLineBundles.weierstrassDivCover_le_pi_coordinateOpen
