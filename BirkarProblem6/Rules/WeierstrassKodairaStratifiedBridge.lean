@@ -61,7 +61,7 @@ private theorem mvTaylor_coeff_pow_eq_zero_of_lt {σ A : Type*} [CommRing A] [De
     have hdeg : β.degree + γ.degree = α.degree := by rw [← map_add, hsum]
     by_cases hγ : γ.degree < d
     · rw [hp γ hγ, mul_zero]
-    · rw [mvTaylor_coeff_pow_eq_zero_of_lt a p d hp n β (by omega), zero_mul]
+    · rw [mvTaylor_coeff_pow_eq_zero_of_lt a p d hp n β (by rw [Nat.succ_mul] at hα; omega), zero_mul]
 
 universe u
 
@@ -79,9 +79,8 @@ theorem depthProjLocus_subset_multProjLocus_shortDelta {R : Type u} [CommRing R]
   let ev0 : ULift.{u} (Fin (m + 1)) → MvPolynomial (ULift.{u} (Fin (m + 1))) R ⧸ I :=
     fun i => q (MvPolynomial.X i)
   have hmem_iff : ∀ f : MvPolynomial (ULift.{u} (Fin (m + 1))) R,
-      f ∈ pt.asHomogeneousIdeal ↔ MvPolynomial.eval ev0 (MvPolynomial.map φ f) = 0 := by
+      f ∈ I ↔ MvPolynomial.eval ev0 (MvPolynomial.map φ f) = 0 := by
     intro f
-    change f ∈ I ↔ _
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     have hev : ∀ g : MvPolynomial (ULift.{u} (Fin (m + 1))) R,
         MvPolynomial.eval ev0 (MvPolynomial.map φ g) = q g := by
@@ -101,6 +100,7 @@ theorem depthProjLocus_subset_multProjLocus_shortDelta {R : Type u} [CommRing R]
     intro β hβ
     rw [mvTaylor_coeff, mvHasseDeriv_map]
     exact (hmem_iff _).mp (hpt (Or.inr ⟨β, hβ, rfl⟩))
+  change mvHasseDeriv α (shortDelta F G) ∈ I
   rw [hmem_iff, ← mvHasseDeriv_map, ← mvTaylor_coeff]
   have hmapD : MvPolynomial.map φ (shortDelta F G) =
       MvPolynomial.C (φ 4) * (MvPolynomial.map φ F) ^ 3 +
