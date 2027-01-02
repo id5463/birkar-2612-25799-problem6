@@ -195,5 +195,6 @@ import BirkarProblem6.Rules.KodairaExactDiscValuation
 import BirkarProblem6.StringTheory.Cy3LctFNeZeroCancellation
 import BirkarProblem6.StringTheory.Cy3Delta3Value
 import BirkarProblem6.StringTheory.Cy3Delta3Global
+import BirkarProblem6.StringTheory.Cy3Delta3L6
 import BirkarProblem6.StringTheory.WeierstrassPushforwardZero
 import BirkarProblem6.StringTheory.WeierstrassFamilyBaseFlat
