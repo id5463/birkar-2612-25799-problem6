@@ -221,7 +221,7 @@ theorem isWeightedHomog46_of_equivariant {d : ℕ} {P : MvPolynomial (Fin 2) ℤ
         MvPolynomial.map (Int.castRingHom ℚ) q := by
       intro q
       induction q using MvPolynomial.induction_on with
-      | C a => simp
+      | C a => simp [MvPolynomial.eval₂_C, MvPolynomial.map_C, eq_intCast]
       | add p r ihp ihr => simp [map_add, ihp, ihr]
       | mul_X p i ihp => fin_cases i <;> simp [map_mul, ihp]
     rw [hmap P, MvPolynomial.coeff_map]
@@ -388,10 +388,11 @@ private theorem discPoly_mapQ_dvd_of_nodalEval_zero (P : MvPolynomial (Fin 2) �
           show e (MvPolynomial.X (0 : Fin 2)) = Polynomial.X from MvPolynomial.finSuccEquiv_X_zero,
           ihp, hevT_X]
         simp
-      · fin_cases j
+      · have hj : j = 0 := Subsingleton.elim j 0
+        subst hj
         have hX1 : e (MvPolynomial.X (1 : Fin 2)) = Polynomial.C (MvPolynomial.X 0) :=
           MvPolynomial.finSuccEquiv_X_succ (R := ℚ) (n := 1) (j := 0)
-        rw [map_mul, map_mul, hX1, ihp, hevT_C]
+        rw [Fin.succ_zero_eq_one, map_mul, map_mul, hX1, ihp, hevT_C]
         simp [ev1]
   have hPQ_van : evT (e (MvPolynomial.map (Int.castRingHom ℚ) P)) = 0 := by
     rw [hevT_eq]
@@ -402,13 +403,14 @@ private theorem discPoly_mapQ_dvd_of_nodalEval_zero (P : MvPolynomial (Fin 2) �
       intro q
       induction q using MvPolynomial.induction_on with
       | C a => simp [nodalEval]
-      | add p r ihp ihr => simp only [map_add, ihp, ihr]
+      | add p r ihp ihr => simp only [map_add, Polynomial.map_add, ihp, ihr]
       | mul_X p i ihp =>
         rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
         · simp only [map_mul, ihp, MvPolynomial.map_X, MvPolynomial.eval₂Hom_X',
             Matrix.cons_val_zero, nodalEval, Polynomial.map_mul, Polynomial.map_neg,
             Polynomial.map_ofNat, Polynomial.map_pow, Polynomial.map_X]
-        · fin_cases j
+        · have hj : j = 0 := Subsingleton.elim j 0
+          subst hj
           simp only [map_mul, ihp, MvPolynomial.map_X, MvPolynomial.eval₂Hom_X',
             Fin.succ_zero_eq_one, Matrix.cons_val_one, Matrix.head_cons, nodalEval,
             Polynomial.map_mul, Polynomial.map_ofNat, Polynomial.map_pow, Polynomial.map_X]
@@ -734,6 +736,7 @@ theorem weight_twelve_classification (P : MvPolynomial (Fin 2) ℤ) :
       MvPolynomial.coeff_monomial, MvPolynomial.coeff_monomial,
       show Finsupp.single (0 : Fin 2) 3 = e0 from rfl,
       show Finsupp.single (1 : Fin 2) 2 = e1 from rfl]
+    have hne01 : e0 ≠ e1 := by intro h; have := congrArg (fun f => f 0) h; simp [e0, e1] at this
     by_cases hm : m ∈ P.support
     · have h12 := hw m hm
       have hcases : m = e0 ∨ m = e1 := by
@@ -741,7 +744,6 @@ theorem weight_twelve_classification (P : MvPolynomial (Fin 2) ℤ) :
         rcases hval with ⟨ha, hb⟩ | ⟨ha, hb⟩
         · left; ext i; fin_cases i <;> simp [e0, ha, hb]
         · right; ext i; fin_cases i <;> simp [e1, ha, hb]
-      have hne01 : e0 ≠ e1 := by intro h; have := congrArg (fun f => f 0) h; simp [e0, e1] at this
       rcases hcases with rfl | rfl
       · simp [hne01.symm]
       · simp [hne01]
@@ -749,10 +751,10 @@ theorem weight_twelve_classification (P : MvPolynomial (Fin 2) ℤ) :
       rw [h0]
       by_cases ha : e0 = m
       · subst ha
-        simp [h0]
+        simp [h0, hne01.symm]
       · by_cases hb : e1 = m
         · subst hb
-          simp [h0]
+          simp [h0, hne01]
         · simp [ha, hb]
   · rintro ⟨a, b, rfl⟩ m hm
     rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with h0 | h1
