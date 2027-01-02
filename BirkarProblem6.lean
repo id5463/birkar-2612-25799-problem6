@@ -74,6 +74,7 @@ import BirkarProblem6.UsageB.BirkarProblem6Synthesis
 import BirkarProblem6.UsageB.WeierstrassFlexUsageB
 import BirkarProblem6.Problem6Instance
 import BirkarProblem6.Core.WeierstrassSectionDiscriminantRule
+import BirkarProblem6.Core.DiscriminantVsJet
 import BirkarProblem6.Vendor.ExteriorPowerGrading
 import BirkarProblem6.Vendor.LogPairs
 import BirkarProblem6.Vendor.AffineLogThresholds
