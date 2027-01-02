@@ -124,7 +124,8 @@ theorem poly_eq_zero_of_vanishes_on_smooth_field (P : MvPolynomial (Fin 2) ℤ)
   have h0 := h (K := FractionRing (MvPolynomial (Fin 2) ℤ))
     (φ (MvPolynomial.X 0)) (φ (MvPolynomial.X 1)) weierstrassDiscriminant_frac_ne_zero
   rw [← map_eval₂_poly φ P (MvPolynomial.X 0) (MvPolynomial.X 1), vars_eval₂_eq_self P] at h0
-  exact IsFractionRing.injective (MvPolynomial (Fin 2) ℤ) _ (by simpa [map_zero] using h0)
+  exact IsFractionRing.injective (MvPolynomial (Fin 2) ℤ)
+    (FractionRing (MvPolynomial (Fin 2) ℤ)) (by simpa [φ, map_zero] using h0)
 
 /-- **Smooth-locus rigidity (`IsUnit Δ`)**: if `P` vanishes at every `(f, g)` over every
 commutative ring `R : Type` where `weierstrassDiscriminant f g` is a unit, then `P = 0`. -/
@@ -142,9 +143,7 @@ theorem rule_vanishes_on_unit_discriminant_eq_zero (P : MvPolynomial (Fin 2) ℤ
       IsUnit (weierstrassDiscriminant f g) →
         (affinePolyRule P).assign (Opposite.op (CommRingCat.of R)) (f, g) = 0) :
     P = 0 ∧ affinePolyRule P = affinePolyRule 0 := by
-  have hP : P = 0 := poly_eq_zero_of_vanishes_on_unit_discriminant P (fun f g hΔ => by
-    have := h f g hΔ
-    rwa [affinePolyRule_assign] at this)
+  have hP : P = 0 := poly_eq_zero_of_vanishes_on_unit_discriminant P (fun f g hΔ => h f g hΔ)
   exact ⟨hP, by rw [hP]⟩
 
 /-- **Smooth-locus visibility (`IsUnit Δ`)**: every non-zero `affinePolyRule P` is non-zero at a
@@ -156,7 +155,6 @@ theorem rule_visible_on_smooth_locus (P : MvPolynomial (Fin 2) ℤ) (hP : P ≠ 
   let φ := algebraMap (MvPolynomial (Fin 2) ℤ) smoothUnivRing
   refine ⟨smoothUnivRing, inferInstance, φ (MvPolynomial.X 0), φ (MvPolynomial.X 1),
     weierstrassDiscriminant_smoothUniv_isUnit, ?_⟩
-  rw [affinePolyRule_assign]
   change MvPolynomial.eval₂ (Int.castRingHom smoothUnivRing)
     ![φ (MvPolynomial.X 0), φ (MvPolynomial.X 1)] P ≠ 0
   rw [← map_eval₂_poly φ P (MvPolynomial.X 0) (MvPolynomial.X 1), vars_eval₂_eq_self P]
@@ -171,7 +169,6 @@ theorem rule_visible_on_smooth_field (P : MvPolynomial (Fin 2) ℤ) (hP : P ≠ 
   let φ := algebraMap (MvPolynomial (Fin 2) ℤ) (FractionRing (MvPolynomial (Fin 2) ℤ))
   refine ⟨FractionRing (MvPolynomial (Fin 2) ℤ), inferInstance,
     φ (MvPolynomial.X 0), φ (MvPolynomial.X 1), weierstrassDiscriminant_frac_ne_zero, ?_⟩
-  rw [affinePolyRule_assign]
   change MvPolynomial.eval₂ (Int.castRingHom (FractionRing (MvPolynomial (Fin 2) ℤ)))
     ![φ (MvPolynomial.X 0), φ (MvPolynomial.X 1)] P ≠ 0
   rw [← map_eval₂_poly φ P (MvPolynomial.X 0) (MvPolynomial.X 1), vars_eval₂_eq_self P]
@@ -212,8 +209,6 @@ theorem rule_visible_off_discriminant (P : MvPolynomial (Fin 2) ℤ) (hP : P ≠
       weierstrassDiscriminant f g ≠ 0 ∧
         (affinePolyRule P).assign (Opposite.op (CommRingCat.of R)) (f, g) ≠ 0 := by
   obtain ⟨R, inst, f, g, hΔ, hne⟩ := nonzero_poly_visible_off_discriminant P hP
-  refine ⟨R, inst, f, g, hΔ, ?_⟩
-  rw [affinePolyRule_assign]
-  exact hne
+  exact ⟨R, inst, f, g, hΔ, hne⟩
 
 end BirkarProblem6.Core.AffineRuleRigidity
