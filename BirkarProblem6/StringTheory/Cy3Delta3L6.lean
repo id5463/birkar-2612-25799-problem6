@@ -319,7 +319,8 @@ private theorem mason_stothers_one {K : Type*} [Field K] [CharZero K]
         rw [Polynomial.eq_C_of_natDegree_eq_zero (p := a) (by omega),
           Polynomial.eq_C_of_natDegree_eq_zero (p := b) (by omega)]
         simp)
-    have hmax := Polynomial.natDegree_sub_le (a * Polynomial.derivative b) (Polynomial.derivative a * b)
+    have hmax : W.natDegree ≤ max (a * Polynomial.derivative b).natDegree (Polynomial.derivative a * b).natDegree :=
+      Polynomial.natDegree_sub_le (a * Polynomial.derivative b) (Polynomial.derivative a * b)
     rcases le_max_iff.mp hmax with h | h <;> omega
   have ha_deg : a.natDegree ≤ (polyRad a).natDegree + ga.natDegree := by
     have hle := Polynomial.natDegree_le_of_dvd (self_dvd_polyRad_mul_gcd_derivative ha)
@@ -947,8 +948,10 @@ theorem disc_not_X_pow_31_dvd {K : Type*} [Field K] [CharZero K]
     intro hdvd
     have hfac : 4 * f ^ 3 + 27 * g ^ 2 =
         (4 * Polynomial.X ^ (3 * u - 2 * v) * f₀ ^ 3 + 27 * g₀ ^ 2) * Polynomial.X ^ (2 * v) := by
-      rw [hf_eq, hg_eq, mul_pow, mul_pow, ← pow_mul, ← pow_mul]
-      have hpow : Polynomial.X ^ (3 * u) = Polynomial.X ^ (3 * u - 2 * v) * Polynomial.X ^ (2 * v) := by
+      rw [hf_eq, hg_eq, mul_pow, mul_pow, ← pow_mul, ← pow_mul,
+        show u * 3 = 3 * u by ring, show v * 2 = 2 * v by ring]
+      have hpow : (Polynomial.X : Polynomial K) ^ (3 * u) =
+          Polynomial.X ^ (3 * u - 2 * v) * Polynomial.X ^ (2 * v) := by
         rw [← pow_add, Nat.sub_add_cancel (by omega)]
       rw [hpow]; ring
     have hX : Polynomial.X ∣ (4 * Polynomial.X ^ (3 * u - 2 * v) * f₀ ^ 3 + 27 * g₀ ^ 2) := by
@@ -1058,7 +1061,8 @@ theorem sliceT_ne_zero_iff (p : MvPolynomial (Fin 2) ℚ) (j : ℕ) :
 
 theorem toKt_coeff (p : MvPolynomial (Fin 2) ℚ) (j : ℕ) :
     (toKt p).coeff j = algebraMap (Polynomial ℚ) KRat (sliceT p j) := by
-  rw [MvPolynomial.as_sum p, map_sum, Polynomial.finset_sum_coeff, sliceT, map_sum]
+  conv_lhs => rw [MvPolynomial.as_sum p]
+  rw [map_sum, Polynomial.finset_sum_coeff, sliceT, map_sum]
   have hterm : ∀ m : Fin 2 →₀ ℕ,
       (toKt (MvPolynomial.monomial m (p.coeff m))).coeff j =
         if m 1 = j then algebraMap (Polynomial ℚ) KRat (Polynomial.monomial (m 0) (p.coeff m))
@@ -1179,15 +1183,7 @@ theorem exists_disc_coeff_t_le_30 {f g : MvPolynomial (Fin 2) ℚ}
       · intro hnot
         have hlt : (toKt (weierstrassDiscriminant f g)).natDegree < k := by
           rw [Finset.mem_range] at hnot; omega
-        rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlt]
-        symm
-        refine Finset.sum_eq_zero (f := fun j =>
-          (if 31 ≤ j then Polynomial.C ((toKt (weierstrassDiscriminant f g)).coeff j) *
-            Polynomial.X ^ (j - 31) else 0).coeff (k - 31)) fun j hj => ?_
-        have hjk : j < k := by rw [Finset.mem_range] at hj; omega
-        split_ifs with h31
-        · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_right (by omega), mul_zero]
-        · simp
+        simp [hk, Polynomial.coeff_eq_zero_of_natDegree_lt hlt]
     · rw [if_neg hk]
       exact hall k (by omega)
   obtain ⟨j, hj30, hne⟩ := hex
@@ -1344,6 +1340,7 @@ private theorem disc_s0_coeff_le {f g : MvPolynomial (Fin 2) ℚ} {d c ν : ℕ}
   rw [hwt] at hle
   exact ENat.natCast_le_natCast.mp hle
 
+set_option maxHeartbeats 800000 in
 private theorem fin_mul_bound_of_c_le_d
     {f g : MvPolynomial (Fin 2) ℚ} {a b c d M x n ν : ℕ}
     (hc : 1 ≤ c) (hd : 1 ≤ d) (hcd : c ≤ d)
@@ -1467,8 +1464,9 @@ private theorem fin_mul_bound_of_c_le_d
       have hp12 : p1 + p2 = 2 * v := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
       by_cases h1 : 3 * p2 ≤ 2 * v
       · rw [hfzero p2 h1, mul_zero]
-      · have hsq : ((evalS0 f) * (evalS0 f)).coeff p1 = 0 := by
-          rw [Polynomial.coeff_mul]
+      · dsimp only
+        have hsq : (∑ x ∈ Finset.HasAntidiagonal.antidiagonal p1,
+            (evalS0 f).coeff x.1 * (evalS0 f).coeff x.2) = 0 := by
           refine Finset.sum_eq_zero fun ⟨q1, q2⟩ hq => ?_
           have hq12 : q1 + q2 = p1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
           by_cases hq1 : 3 * q1 ≤ 2 * v
@@ -1530,9 +1528,8 @@ private theorem fin_mul_bound_of_c_le_d
         · rw [humin p2 hp2, mul_zero]
         · have hp1 : p1 < 2 * u := by
             by_contra h; exact hne (by ext <;> omega)
-          dsimp only
-          have hsq : (∑ x ∈ Finset.HasAntidiagonal.antidiagonal p1,
-              (evalS0 f).coeff x.1 * (evalS0 f).coeff x.2) = 0 := by
+          have hsq : ((evalS0 f) * (evalS0 f)).coeff p1 = 0 := by
+            rw [Polynomial.coeff_mul]
             refine Finset.sum_eq_zero fun ⟨q1, q2⟩ hq => ?_
             have hq12 : q1 + q2 = p1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
             by_cases h1 : q1 < u
@@ -1688,9 +1685,13 @@ private theorem fin_mul_bound_of_c_le_d
             · intro ⟨p1, p2⟩ hp hne
               have hadd := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
               have hi_sum : p1 0 + p2 0 = 2 := by
-                have := congrArg (fun f : Fin 2 →₀ ℕ => f 0) hadd; simpa using this
+                have h0 := congrArg (fun f : Fin 2 →₀ ℕ => f 0) hadd
+                rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply] at h0
+                simpa using h0
               have hj_sum : p1 1 + p2 1 = 2 * u := by
-                have := congrArg (fun f : Fin 2 →₀ ℕ => f 1) hadd; simpa using this
+                have h1 := congrArg (fun f : Fin 2 →₀ ℕ => f 1) hadd
+                rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply] at h1
+                simpa using h1
               have hp1_eq : p1 = Finsupp.single 0 (p1 0) + Finsupp.single 1 (p1 1) := by
                 ext k; fin_cases k <;> simp
               have hp2_eq : p2 = Finsupp.single 0 (p2 0) + Finsupp.single 1 (p2 1) := by
@@ -1738,11 +1739,13 @@ private theorem swapST_totalDegree (p : MvPolynomial (Fin 2) ℚ) :
     | C r => simp [swapST]
     | add a b iha ihb => simp [map_add, iha, ihb]
     | mul_X a i iha =>
+      have hX : ∀ j : Fin 2, swapST (MvPolynomial.X j) = MvPolynomial.X (Equiv.swap (0 : Fin 2) 1 j) :=
+        fun j => by simp [swapST]
       calc swapST (swapST (a * MvPolynomial.X i))
           = swapST (swapST a * MvPolynomial.X (Equiv.swap (0 : Fin 2) 1 i)) := by
-              rw [map_mul]; rfl
+              rw [map_mul, hX]
         _ = swapST (swapST a) * MvPolynomial.X (Equiv.swap (0 : Fin 2) 1 (Equiv.swap 0 1 i)) := by
-              rw [map_mul]; rfl
+              rw [map_mul, hX]
         _ = a * MvPolynomial.X i := by rw [iha, Equiv.swap_apply_self]
   have h := hle (swapST p); rwa [hinv] at h
 
