@@ -73,11 +73,11 @@ private theorem dvd_iff_of_unit_mul {u x y : R} (hu : IsUnit u) : x ∣ u * y �
     calc y = ((w⁻¹ : Rˣ) : R) * (w * y) := by rw [← mul_assoc, Units.inv_mul, one_mul]
       _ = ((w⁻¹ : Rˣ) : R) * (x * z) := by rw [hz]
       _ = x * (((w⁻¹ : Rˣ) : R) * z) := by ring
-  · exact dvd_mul_of_dvd_right
+  · exact fun h => dvd_mul_of_dvd_right h (w : R)
 
 include hπ in
 private theorem not_pow_succ_dvd_of_not_dvd {a : ℕ} {x : R}
-    (hx : π ^ a ∣ x) (hns : ¬ π ^ (a + 1) ∣ x) {e : ℕ} {u : R} (hu : IsUnit u) (he : e ≥ 1) :
+    (hx : π ^ a ∣ x) (hns : ¬ π ^ (a + 1) ∣ x) {e : ℕ} {u : R} (hu : IsUnit u) (_he : e ≥ 1) :
     π ^ (e * a) ∣ u * x ^ e ∧ ¬ π ^ (e * a + 1) ∣ u * x ^ e := by
   obtain ⟨x₀, rfl⟩ := hx
   have hx0_ndvd : ¬ π ∣ x₀ := fun ⟨q, hq⟩ => hns ⟨q, by rw [hq, pow_succ]; ring⟩
@@ -178,7 +178,7 @@ theorem ord_delta_six_iff_of_star {f₂ g₃ : R} :
   · intro hnd
     by_contra hnu
     have hmem : 4 * f₂ ^ 3 + 27 * g₃ ^ 2 ∈ IsLocalRing.maximalIdeal R :=
-      IsLocalRing.mem_maximalIdeal (R := R) |>.mpr hnu
+      (IsLocalRing.mem_maximalIdeal (R := R) _).mpr hnu
     have hmax : IsLocalRing.maximalIdeal R = Ideal.span {π} :=
       IsDiscreteValuationRing.irreducible_iff_uniformizer π |>.mp hπ
     rw [hmax, Ideal.mem_span_singleton] at hmem
@@ -222,12 +222,11 @@ over a DVR with `2, 3 ∈ Rˣ`, each rigid additive Kodaira type `T ∈ {II, III
 has exact discriminant valuation `v_π(Δ) = ordDelta T` (equal to `2, 3, 4, 8, 9, 10`) and
 `1 / 60 ≤ deltaLct (toKodairaFiber T)`. -/
 theorem rigid_additive_exact_ord_and_bound {f g : R} {T : Kodaira}
-    (hT : T ∈ ({.II, .III, .IV, .IVstar, .Obj13, .IIstar} : Finset Kodaira))
+    (hT : T = .II ∨ T = .III ∨ T = .IV ∨ T = .IVstar ∨ T = .Obj13 ∨ T = .IIstar)
     (ht : IsType π (WeierstrassCurve.mk 0 0 0 f g) T) :
     π ^ (toKodairaFiber T).ordDelta ∣ (WeierstrassCurve.mk (0 : R) 0 0 f g).Δ ∧
       ¬ π ^ ((toKodairaFiber T).ordDelta + 1) ∣ (WeierstrassCurve.mk (0 : R) 0 0 f g).Δ ∧
       (1 / 60 : ℚ) ≤ (toKodairaFiber T).deltaLct := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hT
   rcases hT with rfl | rfl | rfl | rfl | rfl | rfl
   · obtain ⟨h1, h2'⟩ := isType_II_exact_ord_delta hπ h2 h3 ht
     exact ⟨h1, h2', by norm_num [toKodairaFiber, KodairaFiber.deltaLct, KodairaFiber.fiberLct, KodairaFiber.ordDelta]⟩
