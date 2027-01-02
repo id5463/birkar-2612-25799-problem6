@@ -4023,3 +4023,7 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.Cy3Delta3L6.sliceS_coeff
 #print axioms BirkarProblem6.StringTheory.Cy3Delta3L6.delta3_L6_unconditional
 #print axioms BirkarProblem6.StringTheory.Cy3Delta3L6.delta3_exact_infimum
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3GlobalScheme.zeroLocus_nonMinimalProjSet46_subset_zero
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3GlobalScheme.X_mem_radical_nonMinimalProjSet46
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3GlobalScheme.nonMinimalProjLocus46_globalAttainingG_eq_empty
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3GlobalScheme.minOpens46_globalAttainingG_eq_top
