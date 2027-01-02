@@ -7,6 +7,7 @@ import BirkarProblem6.Core.DiscriminantVsJet
 import BirkarProblem6.Core.AffineRuleYoneda
 import BirkarProblem6.Core.AffineRuleFamily
 import BirkarProblem6.Core.AffineRuleRigidity
+import BirkarProblem6.Core.AffineRuleClassification
 import BirkarProblem6.Rules.CartierDivisorRuleInstance
 import BirkarProblem6.Rules.CartierDivisorSum
 import BirkarProblem6.Rules.CartierZeroDivisorSum

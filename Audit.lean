@@ -870,6 +870,37 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Core.AffineRuleRigidity.nonzero_poly_visible_off_discriminant
 #print axioms BirkarProblem6.Core.AffineRuleRigidity.rule_visible_off_discriminant
 
+-- Core.AffineRuleClassification  (full Yoneda equiv, (4,6)-equivariance, Z[X0,X1] discPoly ideal, weight-12 uniqueness, fΔ/gΔ rules)
+#print axioms BirkarProblem6.Core.AffineRuleClassification.AffineWeierstrassRule
+#print axioms BirkarProblem6.Core.AffineRuleClassification.HasCanonicalPullback
+#print axioms BirkarProblem6.Core.AffineRuleClassification.classifyingPoly
+#print axioms BirkarProblem6.Core.AffineRuleClassification.rule_assign_eq_eval₂
+#print axioms BirkarProblem6.Core.AffineRuleClassification.rule_assign_eq_affinePolyRule
+#print axioms BirkarProblem6.Core.AffineRuleClassification.affinePolyRule_hasCanonicalPullback
+#print axioms BirkarProblem6.Core.AffineRuleClassification.classifyingPoly_affinePolyRule
+#print axioms BirkarProblem6.Core.AffineRuleClassification.RealizableAssign
+#print axioms BirkarProblem6.Core.AffineRuleClassification.affineRuleAssignEquiv
+#print axioms BirkarProblem6.Core.AffineRuleClassification.IsWeightedHomog46
+#print axioms BirkarProblem6.Core.AffineRuleClassification.IsEquivariantRule
+#print axioms BirkarProblem6.Core.AffineRuleClassification.equivariant_of_isWeightedHomog46
+#print axioms BirkarProblem6.Core.AffineRuleClassification.isWeightedHomog46_of_equivariant
+#print axioms BirkarProblem6.Core.AffineRuleClassification.affinePolyRule_equivariant_iff
+#print axioms BirkarProblem6.Core.AffineRuleClassification.discPoly_isWeightedHomog46
+#print axioms BirkarProblem6.Core.AffineRuleClassification.nodalEval
+#print axioms BirkarProblem6.Core.AffineRuleClassification.nodalEval_discPoly
+#print axioms BirkarProblem6.Core.AffineRuleClassification.nodalEval_eq_zero_iff_discPoly_dvd
+#print axioms BirkarProblem6.Core.AffineRuleClassification.weight_lt_twelve_vanishing_on_nodal_eq_zero
+#print axioms BirkarProblem6.Core.AffineRuleClassification.weight_twelve_classification
+#print axioms BirkarProblem6.Core.AffineRuleClassification.discPoly_unique_in_weight_twelve
+#print axioms BirkarProblem6.Core.AffineRuleClassification.fTimesDiscPoly
+#print axioms BirkarProblem6.Core.AffineRuleClassification.gTimesDiscPoly
+#print axioms BirkarProblem6.Core.AffineRuleClassification.fTimesDiscPoly_isWeightedHomog46
+#print axioms BirkarProblem6.Core.AffineRuleClassification.gTimesDiscPoly_isWeightedHomog46
+#print axioms BirkarProblem6.Core.AffineRuleClassification.fTimesDiscPoly_vanishes_on_nodal
+#print axioms BirkarProblem6.Core.AffineRuleClassification.gTimesDiscPoly_vanishes_on_nodal
+#print axioms BirkarProblem6.Core.AffineRuleClassification.fTimesDiscPoly_rule_ne_discPoly_rule
+#print axioms BirkarProblem6.Core.AffineRuleClassification.fTimesDiscPoly_ne_jet_fitt0
+
 -- Rules.WeierstrassDiscriminantRuleScheme  (scheme-level universal discriminant rule)
 #print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme
 #print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme_toNatTrans
