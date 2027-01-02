@@ -3715,6 +3715,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_IIIstar_short_iff
 #print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_IIstar_short_iff
 #print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.short_IIstar_attains_one_sixtieth
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.isType_II_exact_ord_delta
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.isType_III_exact_ord_delta
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.isType_IV_exact_ord_delta
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.ord_delta_six_iff_of_star
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.isType_IVstar_exact_ord_delta
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.isType_IIIstar_exact_ord_delta
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.isType_IIstar_exact_ord_delta
+#print axioms BirkarProblem6.Rules.KodairaExactDiscValuation.rigid_additive_exact_ord_and_bound
 
 -- StringTheory.Cy3LctFNeZeroCancellation: the f ≠ 0 cancellation case (M_B ≠ 0) — the
 -- initial-form decomposition of Δ = 4 f³ + 27 g², the non-cancellation / cancellation criteria,
