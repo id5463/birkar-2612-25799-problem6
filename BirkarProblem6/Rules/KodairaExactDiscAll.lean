@@ -75,7 +75,7 @@ private theorem isUnit_of_not_dvd {x : R} (hx : ¬ π ∣ x) : IsUnit x := by
   apply IsLocalRing.notMem_maximalIdeal.mp
   intro hm
   apply hx
-  rw [← hπ.maximalIdeal_eq, Ideal.mem_span_singleton] at hm
+  rw [hπ.maximalIdeal_eq, Ideal.mem_span_singleton] at hm
   exact hm
 
 include hπ in
@@ -131,7 +131,7 @@ theorem isType_Istar_pos_exact_ord_delta {V : WeierstrassCurve R} {n : ℕ} (hn 
     rw [h1, WeierstrassCurve.variableChange_Δ, ← Units.val_pow_eq_pow_val, Units.dvd_mul_left]
   have hW'_a1 : W'.a₁ = 0 := by
     dsimp only [W', γ₀]
-    simp only [variableChange_def, inv_one, Units.val_one, one_pow, one_mul, add_zero]
+    simp only [variableChange_def, inv_one, Units.val_one, one_pow, one_mul]
     linear_combination -W.a₁ * h2inv
   have hW'_a3 : W'.a₃ = 0 := by
     dsimp only [W', γ₀]
@@ -146,7 +146,7 @@ theorem isType_Istar_pos_exact_ord_delta {V : WeierstrassCurve R} {n : ℕ} (hn 
     have ha1_sq : π ^ 1 ∣ W.a₁ ^ 2 := dvd_of_le_pow (by decide : 1 ≤ 2) (pow_dvd_pow_mul' hγ1)
     exact dvd_sub (dvd_add hγ2 (dvd_mul_of_dvd_right ha1_sq _)) (dvd_mul_of_dvd_right ha1_sq _)
   have hW'_a4 : π ^ ((n + 5) / 2) ∣ W'.a₄ := by
-    have heq : W'.a₄ = W.a₄ + inv2 * (W.a₁ * W.a₃) - 2 * inv2 ^ 2 * (W.a₁ * W.a₃) := by
+    have heq : W'.a₄ = W.a₄ + 2 * inv2 * (W.a₁ * W.a₃) - 2 * inv2 ^ 2 * (W.a₁ * W.a₃) := by
       dsimp only [W', γ₀]
       simp only [variableChange_def, inv_one, Units.val_one, one_pow, one_mul]
       ring
@@ -169,18 +169,18 @@ theorem isType_Istar_pos_exact_ord_delta {V : WeierstrassCurve R} {n : ℕ} (hn 
     apply hnot_d7
     refine ⟨γ₀ * γ, ?_, ?_, ?_, ?_, ?_⟩
     · show π ^ 1 ∣ ((γ₀ * γ) • V).a₁
-      rw [mul_smul, show (γ₀ * γ) • V = W' from rfl, hW'_a1]; exact dvd_zero _
+      rw [mul_smul, show γ₀ • γ • V = W' from rfl, hW'_a1]; exact dvd_zero _
     · show π ^ 2 ∣ ((γ₀ * γ) • V).a₂
-      rw [mul_smul, show (γ₀ * γ) • V = W' from rfl]; exact h2d
+      rw [mul_smul, show γ₀ • γ • V = W' from rfl]; exact h2d
     · show π ^ 2 ∣ ((γ₀ * γ) • V).a₃
-      rw [mul_smul, show (γ₀ * γ) • V = W' from rfl, hW'_a3]; exact dvd_zero _
+      rw [mul_smul, show γ₀ • γ • V = W' from rfl, hW'_a3]; exact dvd_zero _
     · show π ^ 3 ∣ ((γ₀ * γ) • V).a₄
-      rw [mul_smul, show (γ₀ * γ) • V = W' from rfl]
+      rw [mul_smul, show γ₀ • γ • V = W' from rfl]
       exact dvd_of_le_pow (by omega : 3 ≤ (n + 5) / 2) hW'_a4
     · show π ^ 4 ∣ ((γ₀ * γ) • V).a₆
-      rw [mul_smul, show (γ₀ * γ) • V = W' from rfl]
+      rw [mul_smul, show γ₀ • γ • V = W' from rfl]
       exact dvd_of_le_pow (by omega : 4 ≤ n + 3) hW'_a6
-  obtain ⟨u2, hu2⟩ : ∃ u2 : R, W'.a₂ = π * u2 := by simpa using hW'_a2
+  obtain ⟨u2, hu2⟩ : ∃ u2 : R, W'.a₂ = π * u2 := by simpa only [pow_one] using hW'_a2
   have hu2_ndvd : ¬ π ∣ u2 := fun ⟨q, hq⟩ => hW'_a2_not2 ⟨q, by rw [hu2, hq, pow_two]; ring⟩
   have hu2_unit : IsUnit u2 := isUnit_of_not_dvd hπ hu2_ndvd
   have hW'_Δ : W'.Δ = -64 * W'.a₂ ^ 3 * W'.a₆ + 16 * W'.a₂ ^ 2 * W'.a₄ ^ 2 -
@@ -390,11 +390,12 @@ theorem isType_I0_short_iff (f g : R) :
   · intro ht
     simpa using ((ht.2.2 0).1 rfl).2
   · intro hndvd
-    refine ⟨by
-      refine ⟨1, ?_, ?_, ?_, ?_, ?_⟩ <;> simp, ?_, ?_⟩
+    refine ⟨⟨1, by norm_num [Kodaira.depth], by norm_num [Kodaira.depth],
+      by norm_num [Kodaira.depth], by norm_num [Kodaira.depth],
+      by norm_num [Kodaira.depth]⟩, ?_, ?_⟩
     · intro hd
       have := dvd_Δ_of_depth hd
-      exact hndvd (by simpa using this)
+      exact hndvd (by simpa [Kodaira.depth] using this)
     · intro m
       refine ⟨fun hm => ?_, fun hm => by cases hm⟩
       cases hm
@@ -426,13 +427,15 @@ theorem isType_I_pos_short_iff {n : ℕ} (hn : 1 ≤ n) (f g : R) :
   constructor
   · intro ht
     obtain ⟨hdn, hdns⟩ := (ht.2.2 n).1 rfl
-    have hbad : π ∣ V.Δ := dvd_of_le_pow hn hdn
+    have hbad : π ∣ V.Δ := by simpa only [pow_one] using dvd_of_le_pow hn hdn
     have hnot_fg : ¬ (π ∣ f ∧ π ∣ g) := hd1.mp ht.2.1
     have hnf : ¬ π ∣ f := fun hf => hnot_fg ⟨hf, (hfg_of_dvd hbad).mp hf⟩
     have hng : ¬ π ∣ g := fun hg => hnot_fg ⟨(hfg_of_dvd hbad).mpr hg, hg⟩
     exact ⟨hnf, hng, hdn, hdns⟩
   · rintro ⟨hnf, _, hdn, hdns⟩
-    refine ⟨⟨1, by simp, by simp, by simp, by simp, by simp⟩,
+    refine ⟨⟨1, by norm_num [Kodaira.depth], by norm_num [Kodaira.depth],
+        by norm_num [Kodaira.depth], by norm_num [Kodaira.depth],
+        by norm_num [Kodaira.depth]⟩,
       hd1.mpr (fun h => hnf h.1), ?_⟩
     intro m
     refine ⟨fun hm => ?_, fun hm => by cases hm⟩
@@ -634,7 +637,7 @@ theorem short_ord_delta_ten_additive_iff_IIstar {f g : R} {T : Kodaira}
     | I n =>
       change n = 10 at hord; subst hord
       exact ((isType_I_pos_short_iff hπ h2 h3 (by decide) f g).mp ht).1
-        (dvd_of_le_pow (by decide : 1 ≤ 3) hf3) |>.elim
+        (by simpa only [pow_one] using dvd_of_le_pow (by decide : 1 ≤ 3) hf3) |>.elim
     | II => norm_num [toKodairaFiber, KodairaFiber.ordDelta] at hord
     | III => norm_num [toKodairaFiber, KodairaFiber.ordDelta] at hord
     | IV => norm_num [toKodairaFiber, KodairaFiber.ordDelta] at hord
