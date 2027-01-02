@@ -76,7 +76,7 @@ theorem polyRad_dvd_self {K : Type*} [Field K] {p : Polynomial K} (hp : p ≠ 0)
   have hdvd : ((UniqueFactorizationMonoid.normalizedFactors p).toFinset.val).prod ∣
       (UniqueFactorizationMonoid.normalizedFactors p).prod :=
     Multiset.prod_dvd_prod_of_le hle
-  change (UniqueFactorizationMonoid.normalizedFactors p).toFinset.val.prod ∣ p
+  rw [polyRad, Finset.prod_eq_multiset_prod]
   exact hdvd.trans (UniqueFactorizationMonoid.prod_normalizedFactors hp).dvd
 
 theorem polyRad_natDegree_le {K : Type*} [Field K] {p : Polynomial K} (hp : p ≠ 0) :
@@ -1709,7 +1709,9 @@ private theorem fin_mul_bound_of_c_le_d
               · have h11 : p1 0 = 1 ∧ p2 0 = 1 := by omega
                 have hj_ne : p1 1 ≠ u ∨ p2 1 ≠ u := by
                   by_contra h; push Not at h
-                  exact hne (by ext k; fin_cases k <;> simp [target, h11.1, h11.2, h.1, h.2])
+                  exact hne (Prod.ext
+                    (by ext k; fin_cases k <;> simp [target, h11.1, h.1])
+                    (by ext k; fin_cases k <;> simp [target, h11.2, h.2]))
                 rcases hj_ne with h1 | h2
                 · by_cases hlt' : p1 1 < u
                   · rw [hp1_eq, h11.1, ← sliceS_coeff, hu_min _ hlt', zero_mul]
@@ -1722,6 +1724,8 @@ private theorem fin_mul_bound_of_c_le_d
           rw [hf_zero, zero_add]; exact hg_ne
         have hν_le := hle_ν _ hΔ2u
         simp at hν_le
+        have hn14 : n ≤ c + 4 * d := by simpa [hi1, hj4] using hnm
+        have hud : 2 * u * d ≤ 8 * d := Nat.mul_le_mul_right d (by omega)
         omega
 
 /-- Swap variables `s ↔ t` in `ℚ[s, t]`. -/
