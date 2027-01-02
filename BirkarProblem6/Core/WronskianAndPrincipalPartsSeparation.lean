@@ -107,7 +107,7 @@ theorem every_nonzero_affine_rule_separated_from_R2 {P : MvPolynomial (Fin 2) �
       weierstrassDiscriminant f g ≠ 0 ∧
       y₀ ^ 2 = x₀ ^ 3 + (f : K) * x₀ + (g : K) ∧
       Ideal.span ({(scaledSecondJetMatrix (f : K) (g : K) x₀ y₀).det} : Set K) ≠
-        Ideal.span ({(MvPolynomial.eval₂ (Int.castRingHom ℤ) ![f, g] P : K)} : Set K) := by
+        Ideal.span ({((MvPolynomial.eval₂ (Int.castRingHom ℤ) ![f, g] P : ℤ) : K)} : Set K) := by
   intro K
   obtain ⟨f, g, hΔ, hne⟩ := exists_smooth_int_eval_ne_zero hP
   let ψ : Polynomial K := (shortWeierstrassCurve (f : K) (g : K)).Ψ₃
