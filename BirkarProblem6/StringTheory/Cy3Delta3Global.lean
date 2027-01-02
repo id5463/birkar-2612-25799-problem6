@@ -322,7 +322,7 @@ theorem lineEval_eq_comp_mvTaylor {σ k : Type*} [CommRing k] (a v : σ → k)
       simp only [lineEval, mvTaylor, MvPolynomial.aeval_X, map_add,
         MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X']
       ring
-    rw [map_mul, map_mul, ihp, hX]
+    rw [map_mul, map_mul, ihp, hX, ← map_mul]
 
 /-- **Multiplicity criterion via `mvHasseDeriv`**: if `X ^ r ∤ lineEval a v p` in `k[X]`, then
 some Hasse derivative `mvHasseDeriv α p` of degree `< r` does NOT vanish at `a`. -/
@@ -331,7 +331,7 @@ theorem exists_mvHasseDeriv_ne_zero_of_not_dvd_line {σ k : Type*} [CommRing k]
     (hndvd : ¬ Polynomial.X ^ r ∣ lineEval a v p) :
     ∃ α : σ →₀ ℕ, α.degree < r ∧ MvPolynomial.eval a (mvHasseDeriv α p) ≠ 0 := by
   by_contra hall
-  push_neg at hall
+  push Not at hall
   apply hndvd
   rw [lineEval_eq_comp_mvTaylor]
   have hsum : mvTaylor a p =
@@ -364,6 +364,7 @@ theorem exists_mvHasseDeriv_ne_zero_of_not_dvd_line {σ k : Type*} [CommRing k]
 /-- If `lineEval a v L = C (v_L) * X` with `v_L ≠ 0`, then `X ∣` holds; if `L(a) ≠ 0`,
 `¬ X ∣ lineEval a v L`. Thus a product of linear factors with `c` vanishing at `a` and `L(v) ≠ 0`
 for every vanishing factor is NOT divisible by `X ^ (c + 1)`. -/
+set_option maxHeartbeats 400000 in
 private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k] [DecidableEq k]
     (s : Finset ι) (c0 d0 : ι → k)
     (hv : ∀ i ∈ s, c0 i = 0 → d0 i ≠ 0) :
@@ -403,8 +404,10 @@ private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k] [DecidableEq 
        (∏ i ∈ s1,
           (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X))) :=
     (mul_dvd_mul_iff_left (pow_ne_zero n Polynomial.X_ne_zero)).mp hdvd
-  have he0 := (Polynomial.dvd_iff_isRoot).mp hX
-  rw [Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_prod] at he0
+  obtain ⟨q, hq⟩ := hX
+  have he0 := congrArg (Polynomial.eval (0 : k)) hq
+  rw [Polynomial.eval_mul, Polynomial.eval_X, zero_mul,
+    Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_prod] at he0
   have h1 : ∏ i ∈ s0, (Polynomial.C (d0 i)).eval 0 ≠ 0 := by
     refine Finset.prod_ne_zero_iff.mpr fun i hi => ?_
     simp only [Polynomial.eval_C]
@@ -484,9 +487,10 @@ theorem origin_exists_mvHasseDeriv_lt_six_ne_zero (k : Type) [Field k] :
       ∏ t ∈ Finset.Icc (1 : ℕ) 13,
         (Polynomial.C ((1 : k) - (t : k) * 0 - (t : k) ^ 2 * 0) +
           Polynomial.C ((0 : k) - (t : k) * 1 - (t : k) ^ 2 * 0) * Polynomial.X) := by
-    rw [Polynomial.dvd_iff_isRoot, Polynomial.IsRoot, Polynomial.eval_prod]
-    refine Finset.prod_ne_zero_iff.mpr fun t _ => ?_
-    simp
+    rintro ⟨q, hq⟩
+    have he0 := congrArg (Polynomial.eval (0 : k)) hq
+    rw [Polynomial.eval_mul, Polynomial.eval_X, zero_mul, Polynomial.eval_prod] at he0
+    refine Finset.prod_ne_zero_iff.mpr (fun t _ => by simp) he0
   have hO_ndvd : ¬ Polynomial.X ^ 6 ∣
       ∏ j ∈ Finset.range 5,
         (Polynomial.C ((0 : k) - (j : k) * 0) +
