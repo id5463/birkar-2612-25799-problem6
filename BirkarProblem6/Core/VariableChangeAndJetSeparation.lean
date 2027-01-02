@@ -79,7 +79,7 @@ theorem equivariant_rule_iff_variableChange (d : ℕ) (r : AffineWeierstrassRule
 theorem exists_int_eval_ne_zero_poly {p : Polynomial ℤ} (hp : p ≠ 0) :
     ∃ x : ℤ, p.eval x ≠ 0 := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hsub : Set.univ ⊆ (p.roots.toFinset : Set ℤ) := by
     intro x _
     simp only [Finset.mem_coe, Multiset.mem_toFinset]
@@ -111,7 +111,9 @@ theorem exists_int_eval_ne_zero {P : MvPolynomial (Fin 2) ℤ} (hP : P ≠ 0) :
     | mul_X p i ihp =>
       have hi : i = 0 := Subsingleton.elim i 0
       subst hi
-      simp [ev1, ψ, map_mul, ihp]
+      rw [map_mul, map_mul, Polynomial.eval_mul, ihp]
+      congr 1
+      simp [ev1, ψ]
   let pg : Polynomial ℤ := (e P).map ev1
   have hpg_ne : pg ≠ 0 := by
     intro hz
@@ -125,11 +127,10 @@ theorem exists_int_eval_ne_zero {P : MvPolynomial (Fin 2) ℤ} (hP : P ≠ 0) :
     intro q
     induction q using MvPolynomial.induction_on with
     | C a =>
-      rw [show e (MvPolynomial.C a) = Polynomial.C (MvPolynomial.C a) by
-        simp [e, MvPolynomial.finSuccEquiv_apply]]
+      rw [show e (MvPolynomial.C a) = Polynomial.C (MvPolynomial.C a) by simp [e]]
       simp [ev1]
     | add p r ihp ihr =>
-      simp only [map_add, Polynomial.map_add, Polynomial.eval_add, ihp, ihr]
+      simp only [map_add, Polynomial.map_add, Polynomial.eval_add, ihp, ihr, MvPolynomial.eval₂_add]
     | mul_X p i ihp =>
       rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
       · rw [map_mul,
@@ -221,37 +222,50 @@ private theorem eq_monomial_of_unique_weight {d : ℕ} {e : Fin 2 →₀ ℕ}
 
 theorem isWeightedHomog46_zero_iff (P : MvPolynomial (Fin 2) ℤ) :
     IsWeightedHomog46 0 P ↔ ∃ c : ℤ, P = MvPolynomial.C c := by
-  simpa [MvPolynomial.C_eq_monomial] using
-    eq_monomial_of_unique_weight (d := 0) (e := 0) (by simp)
-      (fun m hm => by ext i; fin_cases i <;> simp <;> omega) P
+  have h := eq_monomial_of_unique_weight (d := 0) (e := 0) (by simp)
+    (fun m hm => by ext i; fin_cases i <;> simp <;> omega) P
+  refine h.trans (exists_congr fun c => ?_)
+  have hc : (MvPolynomial.monomial (0 : Fin 2 →₀ ℕ) c : MvPolynomial (Fin 2) ℤ) =
+      MvPolynomial.C c := by
+    ext m; simp [MvPolynomial.coeff_monomial, MvPolynomial.coeff_C, eq_comm]
+  simp only [hc]
 
 theorem isWeightedHomog46_four_iff (P : MvPolynomial (Fin 2) ℤ) :
     IsWeightedHomog46 4 P ↔ ∃ a : ℤ, P = MvPolynomial.C a * MvPolynomial.X 0 := by
   have h := eq_monomial_of_unique_weight (d := 4) (e := Finsupp.single (0 : Fin 2) 1)
     (by simp)
     (fun m hm => by ext i; fin_cases i <;> simp <;> omega) P
-  convert h using 2
-  rw [show MvPolynomial.C _ * MvPolynomial.X (0 : Fin 2) =
-    MvPolynomial.C _ * MvPolynomial.X (0 : Fin 2) ^ 1 by simp,
-    MvPolynomial.C_mul_X_pow_eq_monomial]
+  refine h.trans (exists_congr fun a => ?_)
+  have heq : (MvPolynomial.C a * MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℤ) =
+      MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 1) a := by
+    rw [show MvPolynomial.C a * MvPolynomial.X (0 : Fin 2) =
+      MvPolynomial.C a * MvPolynomial.X (0 : Fin 2) ^ 1 by simp,
+      MvPolynomial.C_mul_X_pow_eq_monomial]
+  simp only [heq]
 
 theorem isWeightedHomog46_six_iff (P : MvPolynomial (Fin 2) ℤ) :
     IsWeightedHomog46 6 P ↔ ∃ a : ℤ, P = MvPolynomial.C a * MvPolynomial.X 1 := by
   have h := eq_monomial_of_unique_weight (d := 6) (e := Finsupp.single (1 : Fin 2) 1)
     (by simp)
     (fun m hm => by ext i; fin_cases i <;> simp <;> omega) P
-  convert h using 2
-  rw [show MvPolynomial.C _ * MvPolynomial.X (1 : Fin 2) =
-    MvPolynomial.C _ * MvPolynomial.X (1 : Fin 2) ^ 1 by simp,
-    MvPolynomial.C_mul_X_pow_eq_monomial]
+  refine h.trans (exists_congr fun a => ?_)
+  have heq : (MvPolynomial.C a * MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℤ) =
+      MvPolynomial.monomial (Finsupp.single (1 : Fin 2) 1) a := by
+    rw [show MvPolynomial.C a * MvPolynomial.X (1 : Fin 2) =
+      MvPolynomial.C a * MvPolynomial.X (1 : Fin 2) ^ 1 by simp,
+      MvPolynomial.C_mul_X_pow_eq_monomial]
+  simp only [heq]
 
 theorem isWeightedHomog46_eight_iff (P : MvPolynomial (Fin 2) ℤ) :
     IsWeightedHomog46 8 P ↔ ∃ a : ℤ, P = MvPolynomial.C a * MvPolynomial.X 0 ^ 2 := by
   have h := eq_monomial_of_unique_weight (d := 8) (e := Finsupp.single (0 : Fin 2) 2)
     (by simp)
     (fun m hm => by ext i; fin_cases i <;> simp <;> omega) P
-  convert h using 2
-  rw [MvPolynomial.C_mul_X_pow_eq_monomial]
+  refine h.trans (exists_congr fun a => ?_)
+  have heq : (MvPolynomial.C a * MvPolynomial.X (0 : Fin 2) ^ 2 : MvPolynomial (Fin 2) ℤ) =
+      MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 2) a :=
+    MvPolynomial.C_mul_X_pow_eq_monomial
+  simp only [heq]
 
 theorem isWeightedHomog46_ten_iff (P : MvPolynomial (Fin 2) ℤ) :
     IsWeightedHomog46 10 P ↔ ∃ a : ℤ, P = MvPolynomial.C a * (MvPolynomial.X 0 * MvPolynomial.X 1) := by
@@ -259,13 +273,16 @@ theorem isWeightedHomog46_ten_iff (P : MvPolynomial (Fin 2) ℤ) :
   have h := eq_monomial_of_unique_weight (d := 10) (e := e)
     (by simp [e])
     (fun m hm => by ext i; fin_cases i <;> simp [e] <;> omega) P
-  convert h using 2
-  rw [show (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℤ) * MvPolynomial.X 1 =
-    MvPolynomial.monomial e 1 by
-      change MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 1) 1 *
-        MvPolynomial.monomial (Finsupp.single (1 : Fin 2) 1) 1 = MvPolynomial.monomial e 1
-      rw [MvPolynomial.monomial_mul_monomial, mul_one],
-    MvPolynomial.C_mul_monomial, mul_one]
+  refine h.trans (exists_congr fun a => ?_)
+  have heq : (MvPolynomial.C a * (MvPolynomial.X (0 : Fin 2) * MvPolynomial.X 1) :
+      MvPolynomial (Fin 2) ℤ) = MvPolynomial.monomial e a := by
+    rw [show (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℤ) * MvPolynomial.X 1 =
+      MvPolynomial.monomial e 1 by
+        change MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 1) 1 *
+          MvPolynomial.monomial (Finsupp.single (1 : Fin 2) 1) 1 = MvPolynomial.monomial e 1
+        rw [MvPolynomial.monomial_mul_monomial, mul_one],
+      MvPolynomial.C_mul_monomial, mul_one]
+  simp only [heq]
 
 /-- **Weight preservation under `discPoly` division**: if `discPoly * Q` is `(4, 6)`-weighted
 homogeneous of degree `d` and `Q ≠ 0`, then `12 ≤ d` and `Q` is `(4, 6)`-weighted homogeneous
