@@ -95,22 +95,30 @@ def globalAttainingG (k : Type) [CommRing k] : MvPolynomial P2Idx k :=
 /-! ## 2. Homogeneity of degree `18` -/
 
 private theorem weight_one_eq_sum {σ : Type*} (β : σ →₀ ℕ) :
-    Finsupp.weight (1 : σ → ℕ) β = ∑ i ∈ β.support, β i := by
+    Finsupp.weight (fun _ : σ => (1 : ℕ)) β = ∑ i ∈ β.support, β i := by
   simp [Finsupp.weight_apply, Finsupp.sum]
 
-private theorem isHomogeneous_C_mul_X {σ R : Type*} [CommRing R] (c : R) (i : σ) :
-    (MvPolynomial.C c * MvPolynomial.X i).IsHomogeneous 1 := by
-  have h := (MvPolynomial.isHomogeneous_C σ c).mul (MvPolynomial.isHomogeneous_X R i)
-  rwa [zero_add] at h
-
 theorem originLine_isHomogeneous (k : Type) [CommRing k] (j : ℕ) :
-    (originLine k j).IsHomogeneous 1 :=
-  (MvPolynomial.isHomogeneous_X k (⟨0⟩ : P2Idx)).sub (isHomogeneous_C_mul_X (j : k) ⟨1⟩)
+    (originLine k j).IsHomogeneous 1 := by
+  unfold originLine xVar yVar
+  have h1 : (MvPolynomial.C (j : k) * MvPolynomial.X (⟨1⟩ : P2Idx)).IsHomogeneous 1 := by
+    have h := (MvPolynomial.isHomogeneous_C P2Idx (j : k)).mul
+      (MvPolynomial.isHomogeneous_X k (⟨1⟩ : P2Idx))
+    exact Nat.zero_add 1 ▸ h
+  exact (MvPolynomial.isHomogeneous_X k (⟨0⟩ : P2Idx)).sub h1
 
 theorem generalLine_isHomogeneous (k : Type) [CommRing k] (t : ℕ) :
-    (generalLine k t).IsHomogeneous 1 :=
-  ((MvPolynomial.isHomogeneous_X k (⟨2⟩ : P2Idx)).sub (isHomogeneous_C_mul_X (t : k) ⟨0⟩)).sub
-    (isHomogeneous_C_mul_X ((t : k) ^ 2) ⟨1⟩)
+    (generalLine k t).IsHomogeneous 1 := by
+  unfold generalLine xVar yVar zVar
+  have h1 : (MvPolynomial.C (t : k) * MvPolynomial.X (⟨0⟩ : P2Idx)).IsHomogeneous 1 := by
+    have h := (MvPolynomial.isHomogeneous_C P2Idx (t : k)).mul
+      (MvPolynomial.isHomogeneous_X k (⟨0⟩ : P2Idx))
+    exact Nat.zero_add 1 ▸ h
+  have h2 : (MvPolynomial.C ((t : k) ^ 2) * MvPolynomial.X (⟨1⟩ : P2Idx)).IsHomogeneous 1 := by
+    have h := (MvPolynomial.isHomogeneous_C P2Idx ((t : k) ^ 2)).mul
+      (MvPolynomial.isHomogeneous_X k (⟨1⟩ : P2Idx))
+    exact Nat.zero_add 1 ▸ h
+  exact ((MvPolynomial.isHomogeneous_X k (⟨2⟩ : P2Idx)).sub h1).sub h2
 
 private theorem prod_isHomogeneous_card {ι σ R : Type*} [CommRing R]
     (s : Finset ι) (f : ι → MvPolynomial σ R) (hf : ∀ i ∈ s, (f i).IsHomogeneous 1) :
@@ -168,7 +176,8 @@ theorem globalAttainingG_ne_zero (k : Type) [Field k] [CharZero k] :
     have hni : (-1 : ℤ) - (t : ℤ) + (t : ℤ) ^ 2 ≠ 0 := by
       by_cases ht1' : t = 1
       · subst ht1'; norm_num
-      · nlinarith
+      · have ht2 : (2 : ℤ) ≤ (t : ℤ) := by omega
+        nlinarith
     have hcast : (-1 : k) - (t : k) * 1 - (t : k) ^ 2 * (-1 : k) =
         (((-1 : ℤ) - (t : ℤ) + (t : ℤ) ^ 2 : ℤ) : k) := by push_cast; ring
     rw [hcast]
@@ -307,8 +316,9 @@ theorem lineEval_eq_comp_mvTaylor {σ k : Type*} [CommRing k] (a v : σ → k)
   | C r => simp [lineEval, mvTaylor]
   | add p q ihp ihq => simp [map_add, ihp, ihq]
   | mul_X p i ihp =>
-    simp only [lineEval, mvTaylor, map_mul, ihp, MvPolynomial.eval₂Hom_X',
-      MvPolynomial.aeval_X, map_add, MvPolynomial.eval₂Hom_C]
+    rw [map_mul, map_mul, ihp]
+    simp only [lineEval, mvTaylor, MvPolynomial.aeval_X, map_add,
+      MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X']
     ring
 
 /-- **Multiplicity criterion via `mvHasseDeriv`**: if `X ^ r ∤ lineEval a v p` in `k[X]`, then
@@ -351,7 +361,7 @@ theorem exists_mvHasseDeriv_ne_zero_of_not_dvd_line {σ k : Type*} [CommRing k]
 /-- If `lineEval a v L = C (v_L) * X` with `v_L ≠ 0`, then `X ∣` holds; if `L(a) ≠ 0`,
 `¬ X ∣ lineEval a v L`. Thus a product of linear factors with `c` vanishing at `a` and `L(v) ≠ 0`
 for every vanishing factor is NOT divisible by `X ^ (c + 1)`. -/
-private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k]
+private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k] [DecidableEq k]
     (s : Finset ι) (c0 d0 : ι → k)
     (hv : ∀ i ∈ s, c0 i = 0 → d0 i ≠ 0) :
     ¬ Polynomial.X ^ ((s.filter (fun i => c0 i = 0)).card + 1) ∣
@@ -398,9 +408,9 @@ private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k]
 /-- Unified evaluation of `lineEval` on `globalAttainingG`. -/
 private theorem lineEval_globalAttainingG {k : Type} [CommRing k] (a b c vx vy vz : k) :
     lineEval (pt3 a b c) (pt3 vx vy vz) (globalAttainingG k) =
-      (∏ j ∈ Finset.range 5,
+      (∏ j ∈ (Finset.range 5 : Finset ℕ),
         (Polynomial.C (a - (j : k) * b) + Polynomial.C (vx - (j : k) * vy) * Polynomial.X)) *
-      (∏ t ∈ Finset.Icc 1 13,
+      (∏ t ∈ (Finset.Icc 1 13 : Finset ℕ),
         (Polynomial.C (c - (t : k) * a - (t : k) ^ 2 * b) +
           Polynomial.C (vz - (t : k) * vx - (t : k) ^ 2 * vy) * Polynomial.X)) := by
   rw [globalAttainingG, map_mul, originProd, generalProd, map_prod, map_prod]
@@ -434,7 +444,8 @@ theorem origin_mvHasseDeriv_eq_zero_of_lt_five (k : Type) [Field k]
   have hO_deg : ∀ β ∈ (originProd k).support, 5 ≤ β.degree := by
     intro β hβ
     have hsum := (originProd_isHomogeneous k) (MvPolynomial.mem_support_iff.mp hβ)
-    rw [Finsupp.degree_eq_weight_one]
+    rw [Finsupp.degree_eq_weight_one, weight_one_eq_sum]
+    have h5 : ∑ i ∈ β.support, β i = 5 := (weight_one_eq_sum β).symm.trans hsum
     omega
   -- Write as sum of products of monomials; every term has degree ≥ 5 > α.degree
   rw [MvPolynomial.as_sum (originProd k), Finset.sum_mul, MvPolynomial.coeff_sum]
@@ -490,7 +501,7 @@ theorem away_from_origin_exists_mvHasseDeriv_lt_three_ne_zero {k : Type} [Field 
   classical
   let S_O : Finset ℕ := (Finset.range 5).filter (fun j : ℕ => a - (j : k) * b = 0)
   let S_G : Finset ℕ := (Finset.Icc 1 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)
-  have hSO_le : S_O.card ≤ 1 := origin_vanish_card_le_one hab
+  have hSO_le : S_O.card ≤ 1 := origin_vanish_card_le_one (c := c) hab
   have hSG_le : S_G.card ≤ 2 := general_vanish_card_le_two hab
   -- Choose direction `v` avoiding ALL vanishing factors (at most 2!).
   have ⟨vx, vy, vz, hvO, hvG⟩ :
