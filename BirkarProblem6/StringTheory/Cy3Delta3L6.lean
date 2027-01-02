@@ -77,7 +77,7 @@ theorem polyRad_dvd_self {K : Type*} [Field K] {p : Polynomial K} (hp : p ≠ 0)
       (UniqueFactorizationMonoid.normalizedFactors p).prod :=
     Multiset.prod_dvd_prod_of_le hle
   rw [polyRad, Finset.prod_eq_multiset_prod]
-  exact hdvd.trans (UniqueFactorizationMonoid.prod_normalizedFactors hp).dvd
+  simpa only [Multiset.map_id'] using hdvd.trans (UniqueFactorizationMonoid.prod_normalizedFactors hp).dvd
 
 theorem polyRad_natDegree_le {K : Type*} [Field K] {p : Polynomial K} (hp : p ≠ 0) :
     (polyRad p).natDegree ≤ p.natDegree :=
