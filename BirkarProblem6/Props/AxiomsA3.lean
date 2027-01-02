@@ -4,6 +4,7 @@ import BirkarProblem6.Core.NumericalData
 import BirkarProblem6.Core.WeierstrassPriceExample
 import BirkarProblem6.Core.WeierstrassSectionDiscriminantRule
 import BirkarProblem6.Core.DiscriminantVsJet
+import BirkarProblem6.Core.AffineRuleYoneda
 import BirkarProblem6.Rules.CartierDivisorRuleInstance
 import BirkarProblem6.Rules.CartierDivisorSum
 import BirkarProblem6.Rules.CartierZeroDivisorSum
