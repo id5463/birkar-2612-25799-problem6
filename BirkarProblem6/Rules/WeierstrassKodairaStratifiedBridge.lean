@@ -41,12 +41,13 @@ namespace BirkarProblem6.Rules.KodairaStratifiedBridge
 open WeierstrassCurve IsLocalRing
 open BirkarProblem6.Rules
 open BirkarProblem6.Rules.KodairaStrata
+open BirkarProblem6.Rules.MultStratification
 open BirkarProblem6.Ports.Gln.Kodaira
 open BirkarProblem6.StringTheory
 
 /-! ## 1. Char-free `shortDelta` depth bound on `ℙ^m_R` -/
 
-private theorem mvTaylor_coeff_pow_eq_zero_of_lt {σ A : Type*} [CommRing A]
+private theorem mvTaylor_coeff_pow_eq_zero_of_lt {σ A : Type*} [CommRing A] [DecidableEq σ]
     (a : σ → A) (p : MvPolynomial σ A) (d : ℕ)
     (hp : ∀ α : σ →₀ ℕ, α.degree < d → (mvTaylor a p).coeff α = 0) :
     ∀ (n : ℕ) (α : σ →₀ ℕ), α.degree < n * d → (mvTaylor a (p ^ n)).coeff α = 0
@@ -213,8 +214,8 @@ theorem not_depth_12_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : 
 theorem isType_II_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)) (f g : R) :
     IsType π (WeierstrassCurve.mk (0 : R) 0 0 f g) .II ↔
       π ∣ f ∧ π ∣ g ∧ ¬ π ^ 2 ∣ g := by
-  rw [IsType, depth_short_iff h2 h3 f g 2, depth_short_iff h2 h3 f g 3]
-  simp only [Kodaira.depth, reduceCtorEq, false_implies, and_true, forall_const, pow_one]
+  rw [IsType, show Kodaira.II.depth = 2 from rfl, show 2 + 1 = 3 from rfl, depth_short_iff h2 h3 f g 2, depth_short_iff h2 h3 f g 3]
+  simp only [reduceCtorEq, false_implies, and_true, forall_const, pow_one]
   norm_num
   tauto
 
@@ -222,8 +223,8 @@ theorem isType_II_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R))
 theorem isType_III_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)) (f g : R) :
     IsType π (WeierstrassCurve.mk (0 : R) 0 0 f g) .III ↔
       π ∣ f ∧ ¬ π ^ 2 ∣ f ∧ π ^ 2 ∣ g := by
-  rw [IsType, depth_short_iff h2 h3 f g 3, depth_short_iff h2 h3 f g 4]
-  simp only [Kodaira.depth, reduceCtorEq, false_implies, and_true, forall_const, pow_one]
+  rw [IsType, show Kodaira.III.depth = 3 from rfl, show 3 + 1 = 4 from rfl, depth_short_iff h2 h3 f g 3, depth_short_iff h2 h3 f g 4]
+  simp only [reduceCtorEq, false_implies, and_true, forall_const, pow_one]
   norm_num
   tauto
 
@@ -231,8 +232,8 @@ theorem isType_III_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)
 theorem isType_IV_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)) (f g : R) :
     IsType π (WeierstrassCurve.mk (0 : R) 0 0 f g) .IV ↔
       π ^ 2 ∣ f ∧ π ^ 2 ∣ g ∧ ¬ π ^ 3 ∣ g := by
-  rw [IsType, depth_short_iff h2 h3 f g 4, depth_short_iff h2 h3 f g 5]
-  simp only [Kodaira.depth, reduceCtorEq, false_implies, and_true, forall_const]
+  rw [IsType, show Kodaira.IV.depth = 4 from rfl, show 4 + 1 = 5 from rfl, depth_short_iff h2 h3 f g 4, depth_short_iff h2 h3 f g 5]
+  simp only [reduceCtorEq, false_implies, and_true, forall_const]
   norm_num
   tauto
 
@@ -240,8 +241,8 @@ theorem isType_IV_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R))
 theorem isType_IVstar_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)) (f g : R) :
     IsType π (WeierstrassCurve.mk (0 : R) 0 0 f g) .IVstar ↔
       π ^ 3 ∣ f ∧ π ^ 4 ∣ g ∧ ¬ π ^ 5 ∣ g := by
-  rw [IsType, depth_short_iff h2 h3 f g 8, depth_short_iff h2 h3 f g 9]
-  simp only [Kodaira.depth, reduceCtorEq, false_implies, and_true, forall_const]
+  rw [IsType, show Kodaira.IVstar.depth = 8 from rfl, show 8 + 1 = 9 from rfl, depth_short_iff h2 h3 f g 8, depth_short_iff h2 h3 f g 9]
+  simp only [reduceCtorEq, false_implies, and_true, forall_const]
   norm_num
   tauto
 
@@ -249,8 +250,8 @@ theorem isType_IVstar_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 :
 theorem isType_IIIstar_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)) (f g : R) :
     IsType π (WeierstrassCurve.mk (0 : R) 0 0 f g) .Obj13 ↔
       π ^ 3 ∣ f ∧ ¬ π ^ 4 ∣ f ∧ π ^ 5 ∣ g := by
-  rw [IsType, depth_short_iff h2 h3 f g 9, depth_short_iff h2 h3 f g 10]
-  simp only [Kodaira.depth, reduceCtorEq, false_implies, and_true, forall_const]
+  rw [IsType, show Kodaira.Obj13.depth = 9 from rfl, show 9 + 1 = 10 from rfl, depth_short_iff h2 h3 f g 9, depth_short_iff h2 h3 f g 10]
+  simp only [reduceCtorEq, false_implies, and_true, forall_const]
   norm_num
   tauto
 
@@ -258,8 +259,8 @@ theorem isType_IIIstar_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 
 theorem isType_IIstar_short_iff {π : R} (h2 : IsUnit (2 : R)) (h3 : IsUnit (3 : R)) (f g : R) :
     IsType π (WeierstrassCurve.mk (0 : R) 0 0 f g) .IIstar ↔
       π ^ 4 ∣ f ∧ π ^ 5 ∣ g ∧ ¬ π ^ 6 ∣ g := by
-  rw [IsType, depth_short_iff h2 h3 f g 10, depth_short_iff h2 h3 f g 11]
-  simp only [Kodaira.depth, reduceCtorEq, false_implies, and_true, forall_const]
+  rw [IsType, show Kodaira.IIstar.depth = 10 from rfl, show 10 + 1 = 11 from rfl, depth_short_iff h2 h3 f g 10, depth_short_iff h2 h3 f g 11]
+  simp only [reduceCtorEq, false_implies, and_true, forall_const]
   norm_num
   tauto
 
@@ -297,7 +298,7 @@ theorem short_IIstar_attains_one_sixtieth {π : R} (hπ : Irreducible π)
     have hq2 : π ∣ q ^ 2 := (mul_dvd_mul_iff_left (pow_ne_zero 10 hπ.ne_zero)).mp hg2
     obtain ⟨r, hr⟩ := hπ.prime.dvd_of_dvd_pow hq2
     exact hg6 ⟨r, by rw [hq, hr]; ring⟩
-  exact ⟨hT, h10, h11, (kodaira_delta_lct_eq_one_sixtieth_iff _ (by decide) (by decide)).mpr rfl⟩
+  exact ⟨hT, h10, h11, (kodaira_delta_lct_eq_one_sixtieth_iff _ (by simp [toKodairaFiber, KodairaFiber.isSingular]) (by simp [toKodairaFiber, KodairaFiber.ordDelta])).mpr rfl⟩
 
 end ShortFormDVR
 
