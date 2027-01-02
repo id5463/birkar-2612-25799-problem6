@@ -41,6 +41,7 @@ open AlgebraicGeometry CategoryTheory
 open BirkarProblem6.Rules
 open BirkarProblem6.StringTheory
 open BirkarProblem6.Core.AffineRuleFamily
+open BirkarProblem6.Core.AffineRuleYoneda
 open BirkarProblem6.Core.AffineRuleClassification
 open BirkarProblem6.Core.VariableChangeAndJetSeparation
 
@@ -53,19 +54,17 @@ theorem eval_gmScaleRingHom {R : Type u} [CommRing R] (u : Rˣ) (f g : R)
     (P : MvPolynomial (Fin 2) R) :
     MvPolynomial.eval ![f, g] (gmScaleRingHom u P) =
       MvPolynomial.eval ![(u : R) ^ 4 * f, (u : R) ^ 6 * g] P := by
-  induction P using MvPolynomial.induction_on with
-  | C r => simp [gmScaleRingHom]
-  | add p q ihp ihq => simp [map_add, ihp, ihq]
-  | mul_X p i ihp =>
-    rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
-    · simp [gmScaleRingHom, gmScaleVec, map_mul, ihp]
-    · have hj : j = 0 := Subsingleton.elim j 0
-      subst hj
-      simp [Fin.succ_zero_eq_one, gmScaleRingHom, gmScaleVec, map_mul, ihp]
+  have h : (MvPolynomial.eval ![f, g]).comp (gmScaleRingHom u) =
+      MvPolynomial.eval ![(u : R) ^ 4 * f, (u : R) ^ 6 * g] := by
+    apply MvPolynomial.ringHom_ext
+    · intro r; simp [gmScaleRingHom]
+    · intro i
+      fin_cases i <;> simp [gmScaleRingHom, gmScaleVec]
+  exact congrArg (fun φ : MvPolynomial (Fin 2) R →+* R => φ P) h
 
 /-- Evaluating `gmScaleRingHom u (P.map (Int.castRingHom R))` at `(f, g)` equals applying
 `affinePolyRule P` to the `shortScale u`-transformed short Weierstrass curve. -/
-theorem eval_gmScaleRingHom_eq_shortScale {R : Type u} [CommRing R] (u : Rˣ) (f g : R)
+theorem eval_gmScaleRingHom_eq_shortScale {R : Type} [CommRing R] (u : Rˣ) (f g : R)
     (P : MvPolynomial (Fin 2) ℤ) :
     let W := shortScale u • WeierstrassCurve.mk (0 : R) 0 0 f g
     MvPolynomial.eval ![f, g] (gmScaleRingHom u (MvPolynomial.map (Int.castRingHom R) P)) =
@@ -82,15 +81,13 @@ theorem gmScaleRingHom_map {R S : Type u} [CommRing R] [CommRing S]
     (φ : R →+* S) (u : Rˣ) (P : MvPolynomial (Fin 2) R) :
     MvPolynomial.map φ (gmScaleRingHom u P) =
       gmScaleRingHom (Units.map φ.toMonoidHom u) (MvPolynomial.map φ P) := by
-  induction P using MvPolynomial.induction_on with
-  | C r => simp [gmScaleRingHom]
-  | add p q ihp ihq => simp [map_add, ihp, ihq]
-  | mul_X p i ihp =>
-    rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
-    · simp [gmScaleRingHom, gmScaleVec, map_mul, ihp]
-    · have hj : j = 0 := Subsingleton.elim j 0
-      subst hj
-      simp [Fin.succ_zero_eq_one, gmScaleRingHom, gmScaleVec, map_mul, ihp]
+  have h : (MvPolynomial.map φ).comp (gmScaleRingHom u) =
+      (gmScaleRingHom (Units.map φ.toMonoidHom u)).comp (MvPolynomial.map φ) := by
+    apply MvPolynomial.ringHom_ext
+    · intro r; simp [gmScaleRingHom]
+    · intro i
+      fin_cases i <;> simp [gmScaleRingHom, gmScaleVec]
+  exact congrArg (fun ψ : MvPolynomial (Fin 2) R →+* MvPolynomial (Fin 2) S => ψ P) h
 
 /-! ## 2. Exact equivalence between `IsWeightedHomog46` and `gmScaleRingHom` -/
 
@@ -119,19 +116,13 @@ theorem gmScaleRingHom_monomial {R : Type u} [CommRing R] (u : Rˣ)
                 MvPolynomial.C 1 * MvPolynomial.X 1 ^ (m 1) by simp,
                 MvPolynomial.C_mul_X_pow_eq_monomial],
           MvPolynomial.monomial_mul_monomial, mul_one]
-      congr 1; ext i
-      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
-      · simp
-      · have hj : j = 0 := Subsingleton.elim j 0
-        subst hj; simp [Fin.succ_zero_eq_one]
+      congr 1; apply Finsupp.ext; intro i
+      fin_cases i <;> simp
     rw [hm]
     simp only [gmScaleVec, mul_pow, ← pow_mul, ← map_pow, pow_add, map_mul]
     ring
-  rw [gmScaleRingHom, MvPolynomial.eval₂Hom_monomial, hprod, MvPolynomial.C_mul_monomial, mul_one]
-  calc MvPolynomial.C a * (MvPolynomial.C ((u : R) ^ (4 * m 0 + 6 * m 1)) * MvPolynomial.monomial m 1)
-      = MvPolynomial.C ((u : R) ^ (4 * m 0 + 6 * m 1)) * (MvPolynomial.C a * MvPolynomial.monomial m 1) := by ring
-    _ = MvPolynomial.C ((u : R) ^ (4 * m 0 + 6 * m 1)) * MvPolynomial.monomial m a := by
-        rw [MvPolynomial.C_mul_monomial, mul_one]
+  rw [gmScaleRingHom, MvPolynomial.eval₂Hom_monomial, hprod,
+    ← mul_assoc, mul_comm (MvPolynomial.C a), mul_assoc, MvPolynomial.C_mul_monomial, mul_one]
 
 /-- Coefficient formula for `gmScaleRingHom u P`. -/
 theorem coeff_gmScaleRingHom {R : Type u} [CommRing R] (u : Rˣ)
@@ -184,7 +175,7 @@ theorem isWeightedHomog46_iff_gmScaleRingHom_rat (d : ℕ) (P : MvPolynomial (Fi
     exact gmScaleRingHom_of_isWeightedHomog46 u hw
   · intro heq m hm
     let u2 : ℚˣ := Units.mk0 2 (by norm_num)
-    have hcoeff := congrArg (MvPolynomial.coeff m) (heq u2)
+    have hcoeff := congrArg (fun q : MvPolynomial (Fin 2) ℚ => q.coeff m) (heq u2)
     rw [coeff_gmScaleRingHom, show MvPolynomial.C (u2 : ℚ) ^ d = MvPolynomial.C ((u2 : ℚ) ^ d) by
         rw [map_pow], MvPolynomial.coeff_C_mul, MvPolynomial.coeff_map] at hcoeff
     have hne : ((P.coeff m : ℤ) : ℚ) ≠ 0 := by
@@ -196,10 +187,7 @@ theorem isWeightedHomog46_iff_gmScaleRingHom_rat (d : ℕ) (P : MvPolynomial (Fi
 
 /-- Direct link between `affinePolyRule_equivariant_iff` and `gmScaleRingHom`. -/
 theorem affinePolyRule_equivariant_iff_gmScaleRingHom (d : ℕ) (P : MvPolynomial (Fin 2) ℤ) :
-    (∀ (R : Type) [CommRing R] (u : Rˣ) (f g : R),
-        (affinePolyRule P).assign (Opposite.op (CommRingCat.of R))
-          ((u : R) ^ 4 * f, (u : R) ^ 6 * g) =
-          (u : R) ^ d * (affinePolyRule P).assign (Opposite.op (CommRingCat.of R)) (f, g)) ↔
+    IsEquivariantRule d (affinePolyRule P) ↔
       ∀ u : ℚˣ, gmScaleRingHom u (MvPolynomial.map (Int.castRingHom ℚ) P) =
         MvPolynomial.C (u : ℚ) ^ d * MvPolynomial.map (Int.castRingHom ℚ) P := by
   rw [affinePolyRule_equivariant_iff, isWeightedHomog46_iff_gmScaleRingHom_rat]
@@ -212,12 +200,18 @@ theorem map_discPoly_eq_universal_discriminant (R : Type u) [CommRing R] :
       weierstrassDiscriminant (MvPolynomial.X 0 : MvPolynomial (Fin 2) R) (MvPolynomial.X 1) := by
   rw [discPoly_eq_C_mul]
   unfold weierstrassDiscriminant
-  simp [map_add, map_mul, map_pow, MvPolynomial.map_C]
+  simp [map_add, map_mul, map_pow]
+
+/-- The distinguished open `D(P) ⊆ Spec R[f, g]` for `P ∈ ℤ[X₀, X₁]`, typed directly as a
+scheme open matching `weierstrassSmoothOpensOver`. -/
+abbrev basicOpenOver (R : Type u) [CommRing R] (P : MvPolynomial (Fin 2) ℤ) :
+    (Spec (CommRingCat.of (MvPolynomial (Fin 2) R))).Opens :=
+  PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) P)
 
 private theorem basicOpen_unit_mul {A : Type*} [CommRing A] {w : A} (hw : IsUnit w) (a : A) :
     PrimeSpectrum.basicOpen (w * a) = PrimeSpectrum.basicOpen a := by
   ext p
-  simp only [PrimeSpectrum.mem_basicOpen]
+  change w * a ∉ p.asIdeal ↔ a ∉ p.asIdeal
   constructor
   · intro h ha; exact h (p.asIdeal.mul_mem_left w ha)
   · intro ha hwa
@@ -230,9 +224,7 @@ strictly preserved by `gmScaleSpecAut u`. -/
 theorem gmScaleSpecAut_preimage_basicOpen_of_isWeightedHomog46
     {R : Type u} [CommRing R] (u : Rˣ) {d : ℕ} {P : MvPolynomial (Fin 2) ℤ}
     (hw : IsWeightedHomog46 d P) :
-    (gmScaleSpecAut u).hom ⁻¹ᵁ
-      PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) P) =
-      PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) P) := by
+    (gmScaleSpecAut u).hom ⁻¹ᵁ basicOpenOver R P = basicOpenOver R P := by
   change Spec.map (CommRingCat.ofHom (gmScaleRingHom u)) ⁻¹ᵁ PrimeSpectrum.basicOpen _ = _
   rw [SpecMap_preimage_basicOpen]
   change PrimeSpectrum.basicOpen (gmScaleRingHom u (MvPolynomial.map (Int.castRingHom R) P)) = _
@@ -245,12 +237,8 @@ theorem gmScaleSpecAut_preimage_basicOpen_of_isWeightedHomog46
 a genuine scheme automorphism of `D(P) ⊆ Spec R[f, g]` (generalizing `gmScaleSmoothAut` on `D(Δ)`). -/
 def gmScaleBasicOpenAut {R : Type u} [CommRing R] (u : Rˣ)
     {d : ℕ} {P : MvPolynomial (Fin 2) ℤ} (hw : IsWeightedHomog46 d P) :
-    (PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) P) :
-        (Spec (CommRingCat.of (MvPolynomial (Fin 2) R))).Opens).toScheme ≅
-      (PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) P) :
-        (Spec (CommRingCat.of (MvPolynomial (Fin 2) R))).Opens).toScheme :=
-  let U : (Spec (CommRingCat.of (MvPolynomial (Fin 2) R))).Opens :=
-    PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) P)
+    (basicOpenOver R P).toScheme ≅ (basicOpenOver R P).toScheme :=
+  let U := basicOpenOver R P
   have hrange : ∀ v : Rˣ, Set.range (U.ι ≫ (gmScaleSpecAut v).hom) ⊆ Set.range U.ι := by
     intro v
     rw [Scheme.Opens.range_ι]
@@ -276,8 +264,9 @@ coincides with the smooth locus `weierstrassSmoothOpensOver R = D(Δ)` (matching
 `weight_twelve_classification`). -/
 theorem basicOpen_C_mul_discPoly_eq_smooth {R : Type u} [CommRing R]
     {c : ℤ} (hc : IsUnit (c : R)) :
-    PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) (MvPolynomial.C c * discPoly)) =
+    basicOpenOver R (MvPolynomial.C c * discPoly) =
       weierstrassSmoothOpensOver R := by
+  change PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) (MvPolynomial.C c * discPoly)) = _
   rw [map_mul, MvPolynomial.map_C, map_discPoly_eq_universal_discriminant]
   have hunit : IsUnit (MvPolynomial.C ((Int.castRingHom R) c) : MvPolynomial (Fin 2) R) :=
     IsUnit.map MvPolynomial.C hc
@@ -285,9 +274,7 @@ theorem basicOpen_C_mul_discPoly_eq_smooth {R : Type u} [CommRing R]
 
 /-- `D(jNumPoly) = D(f³)` is strictly `𝔾_m`-invariant on `Spec R[f, g]`. -/
 theorem gmScaleSpecAut_preimage_jNumPoly {R : Type u} [CommRing R] (u : Rˣ) :
-    (gmScaleSpecAut u).hom ⁻¹ᵁ
-      PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) jNumPoly) =
-      PrimeSpectrum.basicOpen (MvPolynomial.map (Int.castRingHom R) jNumPoly) :=
+    (gmScaleSpecAut u).hom ⁻¹ᵁ basicOpenOver R jNumPoly = basicOpenOver R jNumPoly :=
   gmScaleSpecAut_preimage_basicOpen_of_isWeightedHomog46 u jNumPoly_isWeightedHomog46
 
 end BirkarProblem6.Rules.GmScaleAffineBridge
