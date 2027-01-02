@@ -53,24 +53,24 @@
 | `main` | `604cc403a1ac5dbdc5bdf70499d3aa7a1db9f8ea`（2027-01-01T15:20:04Z） |
 | `main` 的提交 | `Merge pull request #129 from id5463/agent/trim-vendor` |
 | CI run | `53157835092`，`conclusion=success` |
-| **gate 行（当前 main）** | `OK: Scanned 455 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.` |
-| | `OK: Audited 3429 declarations (120 axiom-free, 3309 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).` |
+| **gate 行（当前 main）** | `OK: Scanned 456 Lean files; zero sorry/admit/axiom/implemented_by/extern in code.` |
+| | `OK: Audited 3438 declarations (120 axiom-free, 3318 using only subsets of ['Classical.choice', 'Quot.sound', 'propext']).` |
 | 上一个 main（trim 前） | `a629e9e72cbc98f58f6025522ab7d63071ced499`，run `53156626113`：**489** files / **3439** declarations（119 / 3320） |
 | PR 范围 | **#27 – #129 全部 merged**（#27 = `feat(Core): section-discriminant rule kσ + p π^*Δ as a FunctorialDivisorRule`，本体系的起点）；仓内 closed PR 总数 129 |
 | 开着的 PR | **0** —— #129 的 trim 经 owner 确认保留（「可以删，但是必须确保其他的形式化证明能够跑通；可以更改他们的形式化证明；不能更改原有意思」），**#130 `revert-trim` 已关闭、未合并**；#131 已合并（= 本文档）。门禁稳定在 **452 / 3376** |
 | tag | 无 |
-| `.lean` 文件 | **456** tracked = 455（gate 扫描：`BirkarProblem6/**/*.lean` + 根 `BirkarProblem6.lean`）+ `Audit.lean`（**gate 不扫它**） |
-| `Audit.lean` | **3429** 条 `#print axioms` 指令（== gate 解析出的 declaration 行数，见 §4.3）|
+| `.lean` 文件 | **457** tracked = 456（gate 扫描：`BirkarProblem6/**/*.lean` + 根 `BirkarProblem6.lean`）+ `Audit.lean`（**gate 不扫它**） |
+| `Audit.lean` | **3438** 条 `#print axioms` 指令（== gate 解析出的 declaration 行数，见 §4.3）|
 
 **#129 `agent/trim-vendor` 落地了什么**（43 files，+95 / −4593）：删 37 个未被引用的 `Vendor/OAI/...` 文件；同步改了
 `BirkarProblem6.lean`、`Audit.lean`（−78 行）、`BirkarProblem6/Props/External.lean`（−38 行）。
-⇒ 489→452 files / 3439→3376 declarations（#135 后 = **454 / 3423**；#137 后 = **455 / 3429**）。**`Props/External.lean` 必须随 trim 同步**（见 §4.5）。
+⇒ 489→452 files / 3439→3376 declarations（#135 后 = **454 / 3423**；#137 后 = **455 / 3429**；#139 后 = **456 / 3438**）。**`Props/External.lean` 必须随 trim 同步**（见 §4.5）。
 
 > ✅ **已决（2027-01-01）**：**#130 `revert-trim` 已关闭、未合并**。Owner 的决定是「可以删，但是必须确保其他的
 > 形式化证明能够跑通；可以更改他们的形式化证明；只要他们调用的模块可能是没有用的，但是不能更改原有意思」；而 #129 的
 > trim 没有改任何声明 / 定理 / 定义 / 公开名 / 证明体（只删 37 个无人引用的文件 + 两个无体聚合模块里的 `import` 行 +
 > 63 条 AG 审计指令），所以**不需要** revert：`main` 保持在 trim 后的状态（其后的 PR 只改 `.md`），门禁
-> **455 / 3429（120 axiom-free / 3309 standard）**，`Vendor/` = 264，`Props/External.lean` 已随 trim 同步。
+> **456 / 3438（120 axiom-free / 3318 standard）**，`Vendor/` = 264，`Props/External.lean` 已随 trim 同步。
 
 **论文仓 `id5463/birkar-problem6-paper`**（public）
 
@@ -262,7 +262,7 @@
 ## 4 工具与约定（别重新踩）
 
 1. **门禁 `gate.sh` 三步**（CI job `gate (full build + axiom audit)`）：① 剥注释/字符串后扫 `sorry|admit|axiom|implemented_by|extern`；
-   ② `lake env lean Audit.lean` 跑 3429 条 `#print axioms`；③ 解析输出、只允许 `propext`/`Classical.choice`/`Quot.sound`，
+   ② `lake env lean Audit.lean` 跑 3438 条 `#print axioms`；③ 解析输出、只允许 `propext`/`Classical.choice`/`Quot.sound`，
    并**交叉核对** directive 数 == 解析行数。**改了 `Audit.lean` 的指令数就必须同步改扫描结论**——否则 gate 会以"declares N directives but only M parsed"失败。
 2. **`gate.sh` 的扫描范围**：`BirkarProblem6/**/*.lean` + 根 `BirkarProblem6.lean`（**不含 `Audit.lean`、不含 `docs/`**）。
    所以 453 tracked `.lean` = 452 scanned + `Audit.lean`。`docs/` 的增删**不改变**门禁数字。
@@ -318,7 +318,7 @@ gh run list --repo id5463/birkar-2612-25799-problem6 --branch main --limit 1 --j
 gh run view 53157835092 --repo id5463/birkar-2612-25799-problem6 --log > run.log
 Select-String -Path run.log -Pattern 'OK: Scanned|OK: Audited'
 ```
-期望（快照时）：`Scanned 455` / `Audited 3429 declarations (120 axiom-free, 3309 …)`。
+期望（快照时）：`Scanned 456` / `Audited 3438 declarations (120 axiom-free, 3318 …)`。
 
 ### 5.4 提一个 docs PR（本机标准流程）
 

@@ -50,7 +50,7 @@
 
 ---
 
-## 1 总表：58 条命题（P01–P58）
+## 1 总表：59 条命题（P01–P59）
 
 一行 = 一条命题；一条命题可以捆多条 Lean 声明（anchors 列全列出）。分组按论文结构：
 **A** 体系/公理 · **B** 判别式三侧面 · **C** 阈值与精确数 · **D** CY3 几何 · **E** 去标记 Residual 链 ·
@@ -175,6 +175,7 @@
 |---|---|---|---|---|---|
 | **P57** | **jet 秩亏（N8 的恒真修）**：在 `(1,b)`-极化纤维上 `r_{1,m} = m+1 > m = h⁰` ⇒ 任何 `k`-线性 `m`-jet 评估映射都不满射；`(m+1)×m` 呈现矩阵的 `Fitt₀(coker Φ)` 是零理想。 | **(N8 fix)** `r_{1,m} = m+1 > m = h⁰` ⇒ no `k`-linear `m`-jet evaluation map is surjective; the `(m+1)×m` jet presentation has `Fitt₀ = ⊥`. | `StringTheory.JetRankDefect.jet_obstruction_fibre`, `jetMatrix_fitt0_eq_bot`, `maxMinorIdeal_eq_bot_of_card_lt`, `not_surjective_of_finrank_lt`, `r_one_left`, `not_injective_fin_of_lt`, `one_b_jet_rank_gap` · `StringTheory/JetRankDefect.lean` · #135 | `[PROVED]` | `[R]` |
 | **P58** | **判别式规则 ≠ jet 型规则**：在 `(f,g)=(1,0)` over ℤ，判别式规则的 `Fitt₀ = ⟨4⟩ ≠ ⊥`，而任何 jet 呈现的 `Fitt₀ = ⊥`；故两条规则在该测试对象上取不同值，不是同一条规则（affine 模型）。 | **Discriminant ≠ jet-type**: at `(f,g)=(1,0)` over ℤ the discriminant rule's `Fitt₀ = ⟨4⟩ ≠ ⊥` while any jet presentation has `Fitt₀ = ⊥`; the two rules differ at that test object (affine model). | `Core.DiscriminantVsJet.jet_fitt0_ne_discriminantIdeal`, `discriminant_ideal_ne_bot`, `weierstrassDiscriminant_one_zero`, `jet_fitt0_ne_principalIdeal_of_ne_zero` · `Core/DiscriminantVsJet.lean` · #137 | `[PROVED]` | `[R]` |
+| **P59** | **仿射规则分类**：`Div S = R` 的模型里每条规则由**一个** `P ∈ ℤ[X₀,X₁]` 决定（assign = `eval₂ P (f,g)`），分类多项式唯一；判别式规则是 `P = 4X₀³+27X₁² ≠ 0`，jet 型规则是 `P = 0`。 | **Affine rule classification**: a rule is one polynomial in ℤ[X₀,X₁]; the classifying polynomial is unique; discriminant = `4X₀³+27X₁² ≠ 0`, jet-type = `0`. | `Core.AffineRuleYoneda.poly_classification_unique`, `vars_eval₂_eq_self`, `discriminantRule_is_poly_eval`, `discPoly_ne_zero`, `zeroRule_is_poly_eval` · `Core/AffineRuleYoneda.lean` · #139 | `[PROVED]` | `[R]` |
 
 ## 2 依赖图（文字形式）
 
@@ -284,12 +285,12 @@ P11 ──⇒ P56（H 组汇总行：G/A 是 INPUT，不是我们的结果）
 
 | 状态 | 条数（按状态列**最先出现**的标签计） | P 号 |
 |---|---|---|
-| `[PROVED]` | **43** |（含本文 I 组新增的 P57/P58） P01、P02、P04、P05、P06、P07、P08、P09、P10、P12、P13、P14、P15、P16、P17、P18、P20、P21、P22、P23、P24、P27、P28、P29、P31、P33、P34、P35、P36、P38、P39、P40、P41、P42、P43、P45、P46、P47、P48、P49、P50 |
+| `[PROVED]` | **44** |（含本文 I 组新增的 P57/P58） P01、P02、P04、P05、P06、P07、P08、P09、P10、P12、P13、P14、P15、P16、P17、P18、P20、P21、P22、P23、P24、P27、P28、P29、P31、P33、P34、P35、P36、P38、P39、P40、P41、P42、P43、P45、P46、P47、P48、P49、P50 |
 | `[CONDITIONAL]` | **5** | P25（库有机器但本仓未接）、P26、P32、P37、P44 |
 | `[FALSE]` | **4** | P03（等号句）、P30（`Pic` 满射）、P51（无次数界的一致 $\delta_3$）、P55（`Pic` 满射汇总行） |
 | `[OPEN]` | **4** | P19（作为定理）、P52（有界类 $\delta_3>0$）、P53（三重 Torelli/粗模空间）、P54（族层 `IsSlc`/`IsKlt` 开性） |
 | `[INPUT]` | **2** | P11（G = ATG Cor 5.9、A = SimAdelic Thm 1.3）、P56（G/A 汇总行） |
-| **合计** | **58** | P01–P58（P57/P58 = **I 组**：jet 秩亏 + 判別式与 jet 型规则的形式分离） |
+| **合计** | **59** | P01–P59（P57–P59 = **I 组**：jet 秩亏 + 判别式与 jet 型规则的形式分离 + 仿射分类） |
 
 **17 行同时带两个或三个状态标签**（同一条命题的不同读法/不同层），按行内文字读，别只读第一个：
 P01（带标记 `[PROVED]` / 无标记 `[CONDITIONAL]`）、P02（受限 `[PROVED]` / 全体源类上字面 `[OPEN]`）、
