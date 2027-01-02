@@ -1247,6 +1247,15 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.weierstrassSigmaP2_pullback_wPolar_two
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual4_sigma_self_intersection
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual5_hA'_of_pic_retraction
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.p1ToP2
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.p1ToP2_preimage_coordinateOpen
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.p1ToP2_appLE_coordinateTransitionOn
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.p1ToP2_pullback_twistClassHom
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.phiLine
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.phiLine_weierstrassPicHom
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.picRetractionOfFiberDeg
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.picRetractionOfFiberDeg_weierstrassPicHom
+#print axioms BirkarProblem6.StringTheory.WeierstrassPicRetractionP1.residual5_hAPrime_of_fiberDeg
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual5_h0_r_sigma_eq_one
 -- StringTheory.WeierstrassResidualGeometricBridge (T1-a third pass follow-up: Residual6 transport/core/self de-marking; the adjunction pullback = Snapper-Kleiman triple intersection sigma.(dsigma+nH).H = n-3d and the hA' polarisation in triple degrees)
 #print axioms BirkarProblem6.StringTheory.WeierstrassScheme.residual6_sigma_ne_impossible
