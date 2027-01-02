@@ -140,7 +140,7 @@ theorem every_nonzero_affine_rule_separated_from_R2 {P : MvPolynomial (Fin 2) �
   obtain ⟨x₀, hx₀⟩ := IsAlgClosed.exists_root ψ (ne_of_gt hdeg_pos)
   let q : Polynomial K := Polynomial.X ^ 2 - Polynomial.C (x₀ ^ 3 + (f : K) * x₀ + (g : K))
   have hq_deg : q.degree ≠ 0 := by
-    have : q.natDegree = 2 := Polynomial.natDegree_X_pow_sub_C (by decide : 0 < 2) _
+    have : q.natDegree = 2 := Polynomial.natDegree_X_pow_sub_C
     rw [Polynomial.degree_eq_natDegree (by intro hz; rw [hz, Polynomial.natDegree_zero] at this; omega),
       this]
     decide
