@@ -1410,6 +1410,17 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.tamagawa
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.ramGroup
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.divisionField
+
+-- Ports.Gln.Kodaira.ThresholdBridge (end-to-end Tate algorithm / IsType -> ordDelta & deltaLct >= 1/60)
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.dvd_Δ_of_reach
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.dvd_Δ_of_depth
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.dvd_Δ_of_star
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.isType_dvd_ordDelta_Δ
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.isType_isSingular_of_dvd_Δ
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.isType_ordDelta_le_of_not_dvd_Δ
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.kodaira_delta_lct_eq_one_sixtieth_iff
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.isType_delta_lct_bound
+#print axioms BirkarProblem6.Ports.Gln.Kodaira.tate_exists_delta_lct_bound
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.tameConductor
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.wildConductor
 #print axioms BirkarProblem6.Ports.Gln.Kodaira.LocallyTrivial
