@@ -1,3 +1,5 @@
+> **⚠️ 历史文档提醒**：本文为手工维护的历史快照，其中文件数、声明数、PR 号与状态汇总可能已过期或与最新 `main` 不符。**仓库实时事实源仅为 [`docs/FILE_MAP.md`](FILE_MAP.md)（由 `python3 scripts/repo_audit.py --write` 生成）、`BirkarProblem6/**/*.lean` 源码、`Audit.lean` 及 GitHub Actions CI。**
+
 # PROPOSITIONS.md — 命题账本（P 编号 · 陈述 · 状态 · 证据 · 依赖）
 
 > **这个文件是什么。** 把 `id5463/birkar-2612-25799-problem6` 关于 Birkar Problem (6) 在 Weierstrass 椭圆
