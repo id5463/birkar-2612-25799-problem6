@@ -16,7 +16,7 @@ characteristic `0`** (including `ℚ` and `ℂ`):
 
     globalAttainingG k :=
       (∏ j ∈ Finset.range 5, (x - j * y)) *
-      (∏ t ∈ Finset.Icc 1 13, (z - t * x - t² * y))
+      (∏ t ∈ Finset.Icc (1 : ℕ) 13, (z - t * x - t² * y))
 
 where `x = X 0`, `y = X 1`, `z = X 2` (in `ULift (Fin 3)` matching `WeierstrassFamilySlcAndLiteralA3`):
 
@@ -86,7 +86,7 @@ def originProd (k : Type) [CommRing k] : MvPolynomial P2Idx k :=
 
 /-- Product of the 13 general-position lines missing `[0 : 0 : 1]`. -/
 def generalProd (k : Type) [CommRing k] : MvPolynomial P2Idx k :=
-  ∏ t ∈ Finset.Icc 1 13, generalLine k t
+  ∏ t ∈ Finset.Icc (1 : ℕ) 13, generalLine k t
 
 /-- The global degree-`18` polynomial `g` on `ℙ²_k` (paired with `f = 0`). -/
 def globalAttainingG (k : Type) [CommRing k] : MvPolynomial P2Idx k :=
@@ -139,7 +139,7 @@ theorem originProd_isHomogeneous (k : Type) [CommRing k] :
 
 theorem generalProd_isHomogeneous (k : Type) [CommRing k] :
     (generalProd k).IsHomogeneous 13 := by
-  simpa [generalProd] using prod_isHomogeneous_card (Finset.Icc 1 13) (generalLine k)
+  simpa [generalProd] using prod_isHomogeneous_card (Finset.Icc (1 : ℕ) 13) (generalLine k)
     (fun t _ => generalLine_isHomogeneous k t)
 
 /-- `globalAttainingG k` is homogeneous of exact degree `18`. -/
@@ -166,7 +166,7 @@ theorem globalAttainingG_ne_zero (k : Type) [Field k] [CharZero k] :
     have hcast : (1 : k) - (j : k) * (-1 : k) = ((1 + (j : ℤ) : ℤ) : k) := by push_cast; ring
     rw [hcast]
     exact Int.cast_ne_zero.mpr hpos
-  have hG : ∏ t ∈ Finset.Icc 1 13,
+  have hG : ∏ t ∈ Finset.Icc (1 : ℕ) 13,
       (MvPolynomial.eval fun i : P2Idx =>
         match i.down with | ⟨0, _⟩ => (1 : k) | ⟨1, _⟩ => (-1 : k) | ⟨2, _⟩ => (-1 : k))
         (generalLine k t) ≠ 0 := by
@@ -218,7 +218,7 @@ theorem eval_generalLine {k : Type} [CommRing k] (a b c : k) (t : ℕ) :
 /-- At `[0 : 0 : 1]`, all 5 origin lines vanish and none of the 13 general lines vanish. -/
 theorem exact_five_through_origin (k : Type) [Field k] :
     (∀ j ∈ Finset.range 5, MvPolynomial.eval (pt3 (0 : k) 0 1) (originLine k j) = 0) ∧
-    (∀ t ∈ Finset.Icc 1 13, MvPolynomial.eval (pt3 (0 : k) 0 1) (generalLine k t) ≠ 0) := by
+    (∀ t ∈ Finset.Icc (1 : ℕ) 13, MvPolynomial.eval (pt3 (0 : k) 0 1) (generalLine k t) ≠ 0) := by
   constructor
   · intro j _; simp [eval_originLine]
   · intro t _; simp [eval_generalLine]
@@ -241,7 +241,7 @@ theorem origin_vanish_card_le_one {k : Type} [Field k] [CharZero k] {a b c : k}
 nonzero polynomial `c - a T - b T²`). -/
 theorem general_vanish_card_le_two {k : Type} [Field k] [CharZero k] [DecidableEq k] {a b c : k}
     (hab : a ≠ 0 ∨ b ≠ 0) :
-    ((Finset.Icc 1 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)).card ≤ 2 := by
+    ((Finset.Icc (1 : ℕ) 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)).card ≤ 2 := by
   let q : Polynomial k :=
     Polynomial.C c - Polynomial.C a * Polynomial.X - Polynomial.C b * Polynomial.X ^ 2
   have hq_ne : q ≠ 0 := by
@@ -259,7 +259,7 @@ theorem general_vanish_card_le_two {k : Type} [Field k] [CharZero k] [DecidableE
       · simp
       · exact (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
     · exact (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
-  let S : Finset ℕ := (Finset.Icc 1 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)
+  let S : Finset ℕ := (Finset.Icc (1 : ℕ) 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)
   have hsub : S.image (fun t : ℕ => (t : k)) ⊆ q.roots.toFinset := by
     intro x hx
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hx
@@ -280,7 +280,7 @@ theorem general_vanish_card_le_two {k : Type} [Field k] [CharZero k] [DecidableE
 for `j ∈ {0..4}` and distinct `t₁, t₂ ∈ {1..13}`, the three lines never share a point with
 `(a, b) ≠ (0, 0)`. -/
 theorem no_origin_general_triple {k : Type} [Field k] [CharZero k] {a b c : k}
-    (hab : a ≠ 0 ∨ b ≠ 0) {j t₁ t₂ : ℕ} (ht₁ : t₁ ∈ Finset.Icc 1 13) (ht₂ : t₂ ∈ Finset.Icc 1 13)
+    (hab : a ≠ 0 ∨ b ≠ 0) {j t₁ t₂ : ℕ} (ht₁ : t₁ ∈ Finset.Icc (1 : ℕ) 13) (ht₂ : t₂ ∈ Finset.Icc (1 : ℕ) 13)
     (hne : t₁ ≠ t₂)
     (hj0 : a - (j : k) * b = 0)
     (h1 : c - (t₁ : k) * a - (t₁ : k) ^ 2 * b = 0)
@@ -316,10 +316,13 @@ theorem lineEval_eq_comp_mvTaylor {σ k : Type*} [CommRing k] (a v : σ → k)
   | C r => simp [lineEval, mvTaylor]
   | add p q ihp ihq => simp [map_add, ihp, ihq]
   | mul_X p i ihp =>
-    rw [map_mul, map_mul, ihp]
-    simp only [lineEval, mvTaylor, MvPolynomial.aeval_X, map_add,
-      MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X']
-    ring
+    have hX : lineEval a v (MvPolynomial.X i) =
+        MvPolynomial.eval₂Hom Polynomial.C (fun j => Polynomial.C (v j) * Polynomial.X)
+          (mvTaylor a (MvPolynomial.X i)) := by
+      simp only [lineEval, mvTaylor, MvPolynomial.aeval_X, map_add,
+        MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X']
+      ring
+    rw [map_mul, map_mul, ihp, hX]
 
 /-- **Multiplicity criterion via `mvHasseDeriv`**: if `X ^ r ∤ lineEval a v p` in `k[X]`, then
 some Hasse derivative `mvHasseDeriv α p` of degree `< r` does NOT vanish at `a`. -/
@@ -366,38 +369,47 @@ private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k] [DecidableEq 
     (hv : ∀ i ∈ s, c0 i = 0 → d0 i ≠ 0) :
     ¬ Polynomial.X ^ ((s.filter (fun i => c0 i = 0)).card + 1) ∣
       ∏ i ∈ s, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X) := by
-  classical
-  set n := (s.filter (fun i => c0 i = 0)).card
+  let s0 := s.filter (fun i => c0 i = 0)
+  let s1 := s.filter (fun i => c0 i ≠ 0)
+  let n := s0.card
   have hsplit : (∏ i ∈ s, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) =
       Polynomial.X ^ n *
-        ((∏ i ∈ s.filter (fun i => c0 i = 0), Polynomial.C (d0 i)) *
-         (∏ i ∈ s.filter (fun i => c0 i ≠ 0),
-            (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X))) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not s (fun i => c0 i = 0)]
-    have hz : (∏ i ∈ s.filter (fun i => c0 i = 0),
-        (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) =
-        Polynomial.X ^ n * ∏ i ∈ s.filter (fun i => c0 i = 0), Polynomial.C (d0 i) := by
-      have : (∏ i ∈ s.filter (fun i => c0 i = 0),
-          (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) =
-          ∏ i ∈ s.filter (fun i => c0 i = 0), (Polynomial.X * Polynomial.C (d0 i)) := by
+        ((∏ i ∈ s0, Polynomial.C (d0 i)) *
+         (∏ i ∈ s1, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X))) := by
+    have hp := (Finset.prod_filter_mul_prod_filter_not s (fun i => c0 i = 0)
+      (fun i => Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)).symm
+    have hz : (∏ i ∈ s0, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) =
+        Polynomial.X ^ n * ∏ i ∈ s0, Polynomial.C (d0 i) := by
+      have hcongr : (∏ i ∈ s0, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) =
+          ∏ i ∈ s0, ((Polynomial.X : Polynomial k) * Polynomial.C (d0 i)) := by
         refine Finset.prod_congr rfl fun i hi => ?_
         rw [(Finset.mem_filter.mp hi).2, map_zero, zero_add, mul_comm]
-      rw [this, Finset.prod_mul_distrib, Finset.prod_const]
-    rw [hz, mul_assoc]
+      rw [hcongr, Finset.prod_mul_distrib]
+      have hpow : (∏ _i ∈ s0, (Polynomial.X : Polynomial k)) = Polynomial.X ^ n :=
+        Finset.prod_const Polynomial.X
+      rw [hpow]
+    calc (∏ i ∈ s, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X))
+        = (∏ i ∈ s0, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) *
+          (∏ i ∈ s1, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) := hp
+      _ = (Polynomial.X ^ n * ∏ i ∈ s0, Polynomial.C (d0 i)) *
+          (∏ i ∈ s1, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) := by rw [hz]
+      _ = Polynomial.X ^ n *
+          ((∏ i ∈ s0, Polynomial.C (d0 i)) *
+           (∏ i ∈ s1, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X))) := mul_assoc _ _ _
   intro hdvd
   rw [hsplit, pow_succ] at hdvd
   have hX : Polynomial.X ∣
-      ((∏ i ∈ s.filter (fun i => c0 i = 0), Polynomial.C (d0 i)) *
-       (∏ i ∈ s.filter (fun i => c0 i ≠ 0),
+      ((∏ i ∈ s0, Polynomial.C (d0 i)) *
+       (∏ i ∈ s1,
           (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X))) :=
     (mul_dvd_mul_iff_left (pow_ne_zero n Polynomial.X_ne_zero)).mp hdvd
   have he0 := (Polynomial.dvd_iff_isRoot).mp hX
   rw [Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_prod] at he0
-  have h1 : ∏ i ∈ s.filter (fun i => c0 i = 0), (Polynomial.C (d0 i)).eval 0 ≠ 0 := by
+  have h1 : ∏ i ∈ s0, (Polynomial.C (d0 i)).eval 0 ≠ 0 := by
     refine Finset.prod_ne_zero_iff.mpr fun i hi => ?_
     simp only [Polynomial.eval_C]
     exact hv i (Finset.mem_filter.mp hi).1 (Finset.mem_filter.mp hi).2
-  have h2 : ∏ i ∈ s.filter (fun i => c0 i ≠ 0),
+  have h2 : ∏ i ∈ s1,
       (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X).eval 0 ≠ 0 := by
     refine Finset.prod_ne_zero_iff.mpr fun i hi => ?_
     simp only [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul,
@@ -410,7 +422,7 @@ private theorem lineEval_globalAttainingG {k : Type} [CommRing k] (a b c vx vy v
     lineEval (pt3 a b c) (pt3 vx vy vz) (globalAttainingG k) =
       (∏ j ∈ (Finset.range 5 : Finset ℕ),
         (Polynomial.C (a - (j : k) * b) + Polynomial.C (vx - (j : k) * vy) * Polynomial.X)) *
-      (∏ t ∈ (Finset.Icc 1 13 : Finset ℕ),
+      (∏ t ∈ (Finset.Icc (1 : ℕ) 13 : Finset ℕ),
         (Polynomial.C (c - (t : k) * a - (t : k) ^ 2 * b) +
           Polynomial.C (vz - (t : k) * vx - (t : k) ^ 2 * vy) * Polynomial.X)) := by
   rw [globalAttainingG, map_mul, originProd, generalProd, map_prod, map_prod]
@@ -464,11 +476,12 @@ theorem origin_mvHasseDeriv_eq_zero_of_lt_five (k : Type) [Field k]
 theorem origin_exists_mvHasseDeriv_lt_six_ne_zero (k : Type) [Field k] :
     ∃ α : P2Idx →₀ ℕ, α.degree < 6 ∧
       MvPolynomial.eval (pt3 (0 : k) 0 1) (mvHasseDeriv α (globalAttainingG k)) ≠ 0 := by
+  classical
   refine exists_mvHasseDeriv_ne_zero_of_not_dvd_line (pt3 (0 : k) 0 1) (pt3 (1 : k) 0 0)
     (globalAttainingG k) 6 ?_
   rw [lineEval_globalAttainingG]
   have hG_ndvd : ¬ Polynomial.X ∣
-      ∏ t ∈ Finset.Icc 1 13,
+      ∏ t ∈ Finset.Icc (1 : ℕ) 13,
         (Polynomial.C ((1 : k) - (t : k) * 0 - (t : k) ^ 2 * 0) +
           Polynomial.C ((0 : k) - (t : k) * 1 - (t : k) ^ 2 * 0) * Polynomial.X) := by
     rw [Polynomial.dvd_iff_isRoot, Polynomial.IsRoot, Polynomial.eval_prod]
@@ -479,12 +492,16 @@ theorem origin_exists_mvHasseDeriv_lt_six_ne_zero (k : Type) [Field k] :
         (Polynomial.C ((0 : k) - (j : k) * 0) +
           Polynomial.C ((1 : k) - (j : k) * 0) * Polynomial.X) := by
     have h := not_dvd_X_pow_prod_linear (Finset.range 5)
-      (fun j => (0 : k) - (j : k) * 0) (fun j => (1 : k) - (j : k) * 0)
+      (fun j : ℕ => (0 : k) - (j : k) * 0) (fun j : ℕ => (1 : k) - (j : k) * 0)
       (fun j _ _ => by simp)
-    simpa [Finset.filter_true_of_mem] using h
+    have hcard : ((Finset.range 5).filter (fun j : ℕ => (0 : k) - (j : k) * 0 = 0)).card = 5 := by
+      have : (Finset.range 5).filter (fun j : ℕ => (0 : k) - (j : k) * 0 = 0) = Finset.range 5 :=
+        Finset.filter_true_of_mem (fun j _ => by simp)
+      rw [this, Finset.card_range]
+    rwa [hcard] at h
   intro hdvd
   have hcop : IsCoprime (Polynomial.X ^ 6 : Polynomial k)
-      (∏ t ∈ Finset.Icc 1 13,
+      (∏ t ∈ Finset.Icc (1 : ℕ) 13,
         (Polynomial.C ((1 : k) - (t : k) * 0 - (t : k) ^ 2 * 0) +
           Polynomial.C ((0 : k) - (t : k) * 1 - (t : k) ^ 2 * 0) * Polynomial.X)) := by
     refine IsCoprime.pow_left ?_
@@ -500,7 +517,7 @@ theorem away_from_origin_exists_mvHasseDeriv_lt_three_ne_zero {k : Type} [Field 
       MvPolynomial.eval (pt3 a b c) (mvHasseDeriv α (globalAttainingG k)) ≠ 0 := by
   classical
   let S_O : Finset ℕ := (Finset.range 5).filter (fun j : ℕ => a - (j : k) * b = 0)
-  let S_G : Finset ℕ := (Finset.Icc 1 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)
+  let S_G : Finset ℕ := (Finset.Icc (1 : ℕ) 13).filter (fun t : ℕ => c - (t : k) * a - (t : k) ^ 2 * b = 0)
   have hSO_le : S_O.card ≤ 1 := origin_vanish_card_le_one (c := c) hab
   have hSG_le : S_G.card ≤ 2 := general_vanish_card_le_two hab
   -- Choose direction `v` avoiding ALL vanishing factors (at most 2!).
@@ -553,7 +570,7 @@ theorem away_from_origin_exists_mvHasseDeriv_lt_three_ne_zero {k : Type} [Field 
   have hcard : S_O.card + S_G.card + 1 ≤ 3 := by omega
   intro hdvd
   let sO : Finset (ℕ ⊕ ℕ) := (Finset.range 5).image Sum.inl
-  let sG : Finset (ℕ ⊕ ℕ) := (Finset.Icc 1 13).image Sum.inr
+  let sG : Finset (ℕ ⊕ ℕ) := (Finset.Icc (1 : ℕ) 13).image Sum.inr
   let s : Finset (ℕ ⊕ ℕ) := sO ∪ sG
   have hdisj : Disjoint sO sG := by
     refine Finset.disjoint_left.mpr fun x h1 h2 => ?_
@@ -575,7 +592,7 @@ theorem away_from_origin_exists_mvHasseDeriv_lt_three_ne_zero {k : Type} [Field 
       (∏ i ∈ s, (Polynomial.C (c0 i) + Polynomial.C (d0 i) * Polynomial.X)) =
       (∏ j ∈ Finset.range 5,
         (Polynomial.C (a - (j : k) * b) + Polynomial.C (vx - (j : k) * vy) * Polynomial.X)) *
-      (∏ t ∈ Finset.Icc 1 13,
+      (∏ t ∈ Finset.Icc (1 : ℕ) 13,
         (Polynomial.C (c - (t : k) * a - (t : k) ^ 2 * b) +
           Polynomial.C (vz - (t : k) * vx - (t : k) ^ 2 * vy) * Polynomial.X)) := by
     rw [show s = sO ∪ sG from rfl, Finset.prod_union hdisj,
@@ -601,7 +618,7 @@ theorem globalAttainingG_pointwise_minimal (k : Type) [Field k] [CharZero k]
   by_cases hab : a ≠ 0 ∨ b ≠ 0
   · obtain ⟨α, hα, hval⟩ := away_from_origin_exists_mvHasseDeriv_lt_three_ne_zero (c := c) hab
     exact ⟨α, by omega, hval⟩
-  · push_neg at hab
+  · push Not at hab
     rcases hab with ⟨rfl, rfl⟩
     have hc : c ≠ 0 := by rcases hne with h | h | h <;> simp_all
     obtain ⟨α, hα, hval⟩ := origin_exists_mvHasseDeriv_lt_six_ne_zero k
