@@ -129,6 +129,7 @@ import BirkarProblem6.Ports.Gln.Kodaira.TateComponentLabels
 import BirkarProblem6.Ports.Gln.Kodaira.TateMultiplicativeIndex
 import BirkarProblem6.Ports.Gln.Kodaira.TateAdditiveIndex
 import BirkarProblem6.Ports.Gln.Kodaira.FiberBridge
+import BirkarProblem6.Ports.Gln.Kodaira.ThresholdBridge
 import BirkarProblem6.StringTheory.WeierstrassDemarkingDischarge2
 import BirkarProblem6.StringTheory.WeierstrassQuasiFinite
 import BirkarProblem6.TensorGeometry.ColdPriceWeierstrassBridge

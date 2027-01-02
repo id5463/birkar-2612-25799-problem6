@@ -11,6 +11,7 @@ import BirkarProblem6.Ports.Gln.Kodaira.CoordinateScaling
 import BirkarProblem6.Ports.Gln.Kodaira.Defs
 import BirkarProblem6.Ports.Gln.Kodaira.ExtensionFieldPoints
 import BirkarProblem6.Ports.Gln.Kodaira.FiberBridge
+import BirkarProblem6.Ports.Gln.Kodaira.ThresholdBridge
 import BirkarProblem6.Ports.Gln.Kodaira.LiouvilleTheorem
 import BirkarProblem6.Ports.Gln.Kodaira.Reduction
 import BirkarProblem6.Ports.Gln.Kodaira.TateAdditiveIndex
