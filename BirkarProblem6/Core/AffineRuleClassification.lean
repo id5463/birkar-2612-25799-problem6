@@ -181,10 +181,10 @@ theorem isWeightedHomog46_of_equivariant {d : ℕ} {P : MvPolynomial (Fin 2) ℤ
   have heq := h (Opposite.op (CommRingCat.of Q2)) u (MvPolynomial.X 0) (MvPolynomial.X 1)
   change MvPolynomial.eval₂ (Int.castRingHom Q2) ![u0 ^ 4 * MvPolynomial.X 0, u0 ^ 6 * MvPolynomial.X 1] P =
     u0 ^ d * MvPolynomial.eval₂ (Int.castRingHom Q2) ![MvPolynomial.X 0, MvPolynomial.X 1] P at heq
-  have hcoeff := congrArg (MvPolynomial.coeff m) heq
+  have hcoeff := congrArg (fun p : Q2 => p.coeff m) heq
   -- compute both coefficients cleanly
-  have hL : MvPolynomial.coeff m (MvPolynomial.eval₂ (Int.castRingHom Q2)
-      ![u0 ^ 4 * MvPolynomial.X 0, u0 ^ 6 * MvPolynomial.X 1] P) =
+  have hL : (MvPolynomial.eval₂ (Int.castRingHom Q2)
+      ![u0 ^ 4 * MvPolynomial.X 0, u0 ^ 6 * MvPolynomial.X 1] P).coeff m =
       (P.coeff m : ℚ) * (2 : ℚ) ^ (4 * m 0 + 6 * m 1) := by
     have hterm_eq : ∀ k : Fin 2 →₀ ℕ,
         (P.coeff k : Q2) * (u0 ^ 4 * MvPolynomial.X 0) ^ k 0 *
@@ -211,8 +211,8 @@ theorem isWeightedHomog46_of_equivariant {d : ℕ} {P : MvPolynomial (Fin 2) ℤ
     · intro k _ hkm
       rw [hterm_eq k, MvPolynomial.coeff_monomial, if_neg hkm]
     · intro hnot; exact (hnot hm).elim
-  have hR : MvPolynomial.coeff m (u0 ^ d * MvPolynomial.eval₂ (Int.castRingHom Q2)
-      ![MvPolynomial.X 0, MvPolynomial.X 1] P) =
+  have hR : (u0 ^ d * MvPolynomial.eval₂ (Int.castRingHom Q2)
+      ![MvPolynomial.X 0, MvPolynomial.X 1] P).coeff m =
       (P.coeff m : ℚ) * (2 : ℚ) ^ d := by
     rw [show u0 ^ d = MvPolynomial.C ((2 : ℚ) ^ d) by simp [u0]]
     rw [MvPolynomial.coeff_C_mul]
@@ -274,8 +274,7 @@ private theorem coeff_comp_two_X_cubed (a : Polynomial ℚ) (n : ℕ) :
     rw [Polynomial.monomial_comp, mul_pow, ← pow_mul]
     rw [show Polynomial.C c * ((2 : Polynomial ℚ) ^ k * Polynomial.X ^ (3 * k)) =
           Polynomial.C (c * (2 : ℚ) ^ k) * Polynomial.X ^ (3 * k) by
-        rw [show (2 : Polynomial ℚ) ^ k = Polynomial.C ((2 : ℚ) ^ k) by
-          rw [map_pow]; congr 1; simp]
+        rw [show (2 : Polynomial ℚ) ^ k = Polynomial.C ((2 : ℚ) ^ k) by simp [map_pow]]
         rw [map_mul]; ring]
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Polynomial.coeff_monomial]
     by_cases h3 : 3 ∣ n
@@ -299,16 +298,16 @@ private theorem coeff_eq_zero_of_mod3_combo {a b c : Polynomial ℚ}
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow_mul',
       Polynomial.coeff_zero, coeff_comp_two_X_cubed] at hc
     have h1 : 3 ∣ 3 * k := dvd_mul_right 3 k
-    have h2 : ¬ (3 ∣ 3 * k - 2) := by rintro ⟨q, hq⟩; omega
-    have h3 : ¬ (3 ∣ 3 * k - 4) := by rintro ⟨q, hq⟩; omega
     rw [if_pos h1] at hc
     have ht2 : (if 2 ≤ 3 * k then if 3 ∣ 3 * k - 2 then b.coeff ((3 * k - 2) / 3) * (2 : ℚ) ^ ((3 * k - 2) / 3) else 0 else 0) = 0 := by
       by_cases hle : 2 ≤ 3 * k
-      · rw [if_pos hle, if_neg h2]
+      · have h2 : ¬ (3 ∣ 3 * k - 2) := by rintro ⟨q, hq⟩; omega
+        rw [if_pos hle, if_neg h2]
       · rw [if_neg hle]
     have ht3 : (if 4 ≤ 3 * k then if 3 ∣ 3 * k - 4 then c.coeff ((3 * k - 4) / 3) * (2 : ℚ) ^ ((3 * k - 4) / 3) else 0 else 0) = 0 := by
       by_cases hle : 4 ≤ 3 * k
-      · rw [if_pos hle, if_neg h3]
+      · have h3 : ¬ (3 ∣ 3 * k - 4) := by rintro ⟨q, hq⟩; omega
+        rw [if_pos hle, if_neg h3]
       · rw [if_neg hle]
     rw [ht2, ht3, mul_zero, mul_zero, add_zero, add_zero] at hc
     have hdiv : 3 * k / 3 = k := Nat.mul_div_cancel_left k (by decide : 0 < 3)
@@ -417,7 +416,16 @@ private theorem discPoly_mapQ_dvd_of_nodalEval_zero (P : MvPolynomial (Fin 2) �
   have hevT_D : evT D = 0 := by
     simp only [D, map_add, map_pow, hevT_X, hevT_C, ev1, map_mul,
       MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X', Matrix.cons_val_zero]
-    ring_nf
+    have hcoeff27 : (Polynomial.C (27 / 4 : ℚ)) * (2 * Polynomial.X ^ 3) ^ 2 =
+        (27 : Polynomial ℚ) * Polynomial.X ^ 6 := by
+      rw [show (27 : Polynomial ℚ) = Polynomial.C (27 : ℚ) by simp]
+      rw [mul_pow, ← pow_mul]
+      rw [show (2 : Polynomial ℚ) ^ 2 = Polynomial.C (4 : ℚ) by
+        rw [show (2 : Polynomial ℚ) = Polynomial.C 2 by simp, ← map_pow]; norm_num]
+      rw [← mul_assoc, ← map_mul]
+      norm_num
+    rw [hcoeff27]
+    ring
   let f := e (MvPolynomial.map (Int.castRingHom ℚ) P)
   let rem := f %ₘ D
   let quot := f /ₘ D
@@ -471,10 +479,15 @@ private theorem discPoly_mapQ_dvd_of_nodalEval_zero (P : MvPolynomial (Fin 2) �
         ((4 : MvPolynomial (Fin 2) ℤ) * MvPolynomial.X 0 ^ 3 + 27 * MvPolynomial.X 1 ^ 2) =
         MvPolynomial.C (4 : ℚ) * MvPolynomial.X 0 ^ 3 +
           MvPolynomial.C (27 : ℚ) * MvPolynomial.X 1 ^ 2 := by
-      simp [map_add, map_mul, map_pow]
+      simp only [map_add, map_mul, map_pow, MvPolynomial.map_X, map_ofNat]
+      simp only [map_ofNat]
+      rfl
     rw [hmapD]
-    simp only [e, D, map_add, map_mul, map_pow, MvPolynomial.finSuccEquiv_X_zero,
-      MvPolynomial.finSuccEquiv_C]
+    simp only [e, D, map_add, map_mul, map_pow, MvPolynomial.finSuccEquiv_X_zero]
+    rw [show (MvPolynomial.finSuccEquiv ℚ 1) (MvPolynomial.C (4 : ℚ)) =
+          Polynomial.C (MvPolynomial.C (4 : ℚ)) by simp [MvPolynomial.finSuccEquiv_apply]]
+    rw [show (MvPolynomial.finSuccEquiv ℚ 1) (MvPolynomial.C (27 : ℚ)) =
+          Polynomial.C (MvPolynomial.C (27 : ℚ)) by simp [MvPolynomial.finSuccEquiv_apply]]
     rw [show (MvPolynomial.finSuccEquiv ℚ 1) (MvPolynomial.X (1 : Fin 2)) =
           Polynomial.C (MvPolynomial.X 0) from hX1]
     simp only [mul_add, ← map_mul, ← mul_assoc]
@@ -488,7 +501,7 @@ private theorem discPoly_mapQ_dvd_of_nodalEval_zero (P : MvPolynomial (Fin 2) �
   rw [map_mul, AlgEquiv.apply_symm_apply, he_disc]
   have h4 : (Polynomial.C (MvPolynomial.C (4 : ℚ)) : Polynomial (MvPolynomial (Fin 1) ℚ)) *
       Polynomial.C (MvPolynomial.C (1 / 4 : ℚ)) = 1 := by
-    rw [← map_mul, ← map_mul]; norm_num
+    rw [← map_mul, ← map_mul]; norm_num; rfl
   calc f = D * quot := hdiv.symm
     _ = 1 * (D * quot) := (one_mul _).symm
     _ = (Polynomial.C (MvPolynomial.C (4 : ℚ)) * Polynomial.C (MvPolynomial.C (1 / 4 : ℚ))) *
@@ -527,11 +540,10 @@ private theorem clear_denom_mul (q : MvPolynomial (Fin 2) ℚ) :
       have hdvd : (q.coeff m).den ∣ d := Finset.dvd_lcm hm
       have hmul : (q.coeff m).den * (d / (q.coeff m).den) = d := Nat.mul_div_cancel' hdvd
       have hden_ne : ((q.coeff m).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (q.coeff m).den_pos)
-      push_cast
-      conv_rhs => rw [← Rat.num_div_den (q.coeff m)]
       have hmulQ : (d : ℚ) = ((q.coeff m).den : ℚ) * ((d / (q.coeff m).den : ℕ) : ℚ) := by
         exact_mod_cast hmul.symm
-      rw [hmulQ]
+      conv_rhs => rw [← Rat.num_div_den (q.coeff m), hmulQ]
+      push_cast
       field_simp [hden_ne]
     · intro k _ hkm; rw [MvPolynomial.coeff_monomial, if_neg hkm]
     · intro hnot; exact (hnot hm).elim
@@ -640,8 +652,10 @@ theorem nodalEval_eq_zero_iff_discPoly_dvd (P : MvPolynomial (Fin 2) ℤ) :
     have hmap_eq : MvPolynomial.map (Int.castRingHom ℚ) (discPoly * qZ) =
         MvPolynomial.map (Int.castRingHom ℚ) (MvPolynomial.C (d : ℤ) * P) := by
       rw [map_mul, map_mul, hqZ]
-      have hmapC : MvPolynomial.map (Int.castRingHom ℚ) (MvPolynomial.C (d : ℤ)) =
-          MvPolynomial.C (d : ℚ) := by simp
+      have hmapC : MvPolynomial.map (Int.castRingHom ℚ)
+          (MvPolynomial.C (d : ℤ) : MvPolynomial (Fin 2) ℤ) =
+          (MvPolynomial.C (d : ℚ) : MvPolynomial (Fin 2) ℚ) := by
+        simp [MvPolynomial.map_C]
       rw [hmapC, hqQ]; ring
     have hZ : discPoly * qZ = MvPolynomial.C (d : ℤ) * P :=
       MvPolynomial.map_injective (Int.castRingHom ℚ) Int.cast_injective hmap_eq
@@ -722,17 +736,21 @@ theorem weight_twelve_classification (P : MvPolynomial (Fin 2) ℤ) :
         rcases hval with ⟨ha, hb⟩ | ⟨ha, hb⟩
         · left; ext i; fin_cases i <;> simp [e0, ha, hb]
         · right; ext i; fin_cases i <;> simp [e1, ha, hb]
+      have hne01 : e0 ≠ e1 := by intro h; have := congrArg (fun f => f 0) h; simp [e0, e1] at this
       rcases hcases with rfl | rfl
-      · have hne : e1 ≠ e0 := by intro h; have := congrArg (fun f => f 0) h; simp [e0, e1] at this
-        simp [hne]
-      · have hne : e0 ≠ e1 := by intro h; have := congrArg (fun f => f 0) h; simp [e0, e1] at this
-        simp [hne]
+      · rw [if_pos rfl, if_neg hne01, add_zero]
+      · rw [if_neg hne01.symm, if_pos rfl, zero_add]
     · have h0 : P.coeff m = 0 := by simpa [MvPolynomial.mem_support_iff] using hm
       rw [h0]
-      split_ifs with ha hb
-      · subst ha; exact h0.symm
-      · subst hb; exact h0.symm
-      · simp
+      by_cases ha : e0 = m
+      · rw [if_pos ha, ha, h0, zero_add]
+        split_ifs with hb
+        · rw [hb, h0]
+        · rfl
+      · rw [if_neg ha, zero_add]
+        by_cases hb : e1 = m
+        · rw [if_pos hb, hb, h0]
+        · rw [if_neg hb]
   · rintro ⟨a, b, rfl⟩ m hm
     rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with h0 | h1
     · rw [MvPolynomial.C_mul_X_pow_eq_monomial] at h0
@@ -756,8 +774,7 @@ theorem discPoly_unique_in_weight_twelve (P : MvPolynomial (Fin 2) ℤ)
     MvPolynomial.eval₂_pow, MvPolynomial.eval₂_pow,
     MvPolynomial.eval₂_C, MvPolynomial.eval₂_C,
     MvPolynomial.eval₂_X, MvPolynomial.eval₂_X] at hnode
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-    Int.castRingHom_eq_id, RingHom.id_apply] at hnode
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, eq_intCast, Int.cast_id] at hnode
   have hab : 4 * b = 27 * a := by norm_num at hnode; linarith
   have h4a : (4 : ℤ) ∣ a := by
     have : (4 : ℤ) ∣ 27 * a := ⟨b, hab.symm⟩
@@ -812,9 +829,8 @@ theorem fTimesDiscPoly_rule_ne_discPoly_rule :
   intro h
   have hp := affinePolyRule_injective h
   have he := congrArg (MvPolynomial.eval₂ (Int.castRingHom ℤ) ![(2 : ℤ), 0]) hp
-  rw [fTimesDiscPoly, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X, eval_discPoly,
-    eval_discPoly] at he
-  simp only [Matrix.cons_val_zero, weierstrassDiscriminant] at he
+  rw [fTimesDiscPoly, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X, eval_discPoly] at he
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, weierstrassDiscriminant] at he
   norm_num at he
 
 theorem fTimesDiscPoly_ne_jet_fitt0 (m : ℕ) (Φ : Matrix (Fin (r 1 m)) (Fin m) ℤ) :
