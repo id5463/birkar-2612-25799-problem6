@@ -48,6 +48,8 @@ open AlgebraicGeometry.ProjectiveSpace
 open BirkarProblem6.StringTheory.WeierstrassLineBundles
 open BirkarProblem6.StringTheory.WeierstrassScheme
 
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 /-- Coordinate inclusion `ULift.{0} (Fin 2) ↪ Fin 3` selecting `x₀, x₁` (cutting out `x₂ = 0`). -/
 def p1ToP2Idx : ULift.{0} (Fin 2) → Fin 3 := fun i => i.down.castSucc
 
@@ -65,7 +67,9 @@ def p1ToP2 (k : Type) [Field k] : Line.nativeP1 k ⟶ ProjectiveSpace k (Fin 3) 
 theorem gradedKillCompl_p1ToP2_X_castSucc (k : Type) [Field k] (i : ULift.{0} (Fin 2)) :
     MvPolynomial.gradedKillCompl k p1ToP2Idx_injective (MvPolynomial.X (p1ToP2Idx i)) =
       MvPolynomial.X i := by
-  simp [MvPolynomial.gradedKillCompl_apply, MvPolynomial.killCompl_X]
+  rw [MvPolynomial.gradedKillCompl_apply]
+  have h := MvPolynomial.killCompl_rename_app (R := k) p1ToP2Idx_injective (MvPolynomial.X i)
+  simpa [MvPolynomial.rename_X] using h
 
 theorem gradedKillCompl_p1ToP2_X_last (k : Type) [Field k] :
     MvPolynomial.gradedKillCompl k p1ToP2Idx_injective (MvPolynomial.X (2 : Fin 3)) = 0 := by
@@ -126,8 +130,11 @@ theorem p1ToP2_appLE_coordinateTransitionOn (k : Type) [Field k]
     change V ≤ p1ToP2 k ⁻¹ᵁ Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin 3) k) s
     exact e.trans (fun x hx => hW hx)
   have hgs : g s = MvPolynomial.X i₁ * MvPolynomial.X i₂ := by
-    dsimp [g, s]
-    rw [map_mul, gradedKillCompl_p1ToP2_X_castSucc, gradedKillCompl_p1ToP2_X_castSucc]
+    rw [show s = MvPolynomial.X (p1ToP2Idx i₁) * MvPolynomial.X (p1ToP2Idx i₂) from rfl,
+      map_mul]
+    change MvPolynomial.gradedKillCompl k p1ToP2Idx_injective (MvPolynomial.X (p1ToP2Idx i₁)) *
+      MvPolynomial.gradedKillCompl k p1ToP2Idx_injective (MvPolynomial.X (p1ToP2Idx i₂)) = _
+    rw [gradedKillCompl_p1ToP2_X_castSucc, gradedKillCompl_p1ToP2_X_castSucc]
   have h₁ := congrArg (fun φ => φ.hom ((Proj.awayToSection
       (MvPolynomial.homogeneousSubmodule (Fin 3) k) s).hom
         (coordinateOverlapRatio k (Fin 3) (p1ToP2Idx i₁) (p1ToP2Idx i₂) (p1ToP2Idx i₁))))
@@ -206,15 +213,19 @@ theorem p1ToP2_pullback_twistClassHom (k : Type) [Field k] (m : ℤ) :
             coordinateOpen k (Fin 3) (p1ToP2Idx j)) :=
         le_inf (inf_le_left.trans (hρ i)) (inf_le_right.trans (hρ j))
       have hmap := congrArg (fun φ => φ.hom
-          (coordinateTransitionOn k (Fin 3) (p1ToP2Idx i) (p1ToP2Idx j)
-            inf_le_left inf_le_right : Γ(ProjectiveSpace k (Fin 3), _)))
+          ((coordinateTransitionOn k (Fin 3) (p1ToP2Idx i) (p1ToP2Idx j)
+            (inf_le_left : coordinateOpen k (Fin 3) (p1ToP2Idx i) ⊓
+              coordinateOpen k (Fin 3) (p1ToP2Idx j) ≤ _)
+            (inf_le_right : coordinateOpen k (Fin 3) (p1ToP2Idx i) ⊓
+              coordinateOpen k (Fin 3) (p1ToP2Idx j) ≤ _) :
+            (Γ(ProjectiveSpace k (Fin 3), _))ˣ).val))
         (Scheme.Hom.appLE_map (p1ToP2 k) (le_rfl : _ ≤ p1ToP2 k ⁻¹ᵁ _) (homOfLE he).op)
       refine hmap.symm.trans ?_
       exact p1ToP2_appLE_coordinateTransitionOn k i j inf_le_left inf_le_right
         inf_le_left inf_le_right he
     dsimp only [cP1, cP2, cPull, UnitCocycle.pullbackCocycle]
     simp only [UnitCocycle.zpow_transition, map_zpow]
-    exact congrArg (fun u => u ^ (-m)) h1
+    exact congrArg Units.val (congrArg (fun u => u ^ (-m)) h1)
   have hiso := refinementIso (iSup_coordinateOpen_eq_top k (ULift.{0} (Fin 2))) p1ToP2Idx hρ
     cPull cP1 htr
   exact (class_eq_iff (Line.nativeP1 k) _ _).mpr ⟨hiso⟩
@@ -234,8 +245,8 @@ theorem phiLine_weierstrassPicHom (k : Type) [Field k] {f g : MvPolynomial (Fin 
     (hf : f.IsHomogeneous 12) (hg : g.IsHomogeneous 18) (d n : ℤ) :
     phiLine k hf hg (weierstrassPicHom k hf hg (d, n)) = n - 3 * d := by
   dsimp only [phiLine, AddMonoidHom.comp_apply]
-  rw [PullbackTensor.Local.pullbackHom_apply, weierstrassSigmaP2_pullback_picHom,
-    PullbackTensor.Local.pullbackHom_apply, p1ToP2_pullback_twistClassHom,
+  rw [PullbackTensor.Local.pullbackHom_apply, PullbackTensor.Local.pullbackHom_apply,
+    weierstrassSigmaP2_pullback_picHom, p1ToP2_pullback_twistClassHom,
     ProjectiveSpace.twistClassHom_apply]
   exact Line.degree_twist k (n - 3 * d)
 
