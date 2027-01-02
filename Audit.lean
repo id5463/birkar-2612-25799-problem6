@@ -3858,3 +3858,35 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_chartVarCoordHom
 #print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_baseIncl
 #print axioms BirkarProblem6.StringTheory.WeierstrassFamilyBase.ringHom_finitePresentation_chart
+
+-- StringTheory/Cy3Delta3Global.lean (global P^2 18-line attaining family for delta_3 = 1/60)
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.P2Idx
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.xVar
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.yVar
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.zVar
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.originLine
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.generalLine
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.originProd
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.generalProd
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.globalAttainingG
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.originLine_isHomogeneous
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.generalLine_isHomogeneous
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.originProd_isHomogeneous
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.generalProd_isHomogeneous
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.globalAttainingG_isHomogeneous
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.globalAttainingG_ne_zero
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.globalAttainingG_totalDegree
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.pt3
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.eval_originLine
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.eval_generalLine
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.exact_five_through_origin
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.origin_vanish_card_le_one
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.general_vanish_card_le_two
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.no_origin_general_triple
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.lineEval
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.lineEval_eq_comp_mvTaylor
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.exists_mvHasseDeriv_ne_zero_of_not_dvd_line
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.origin_mvHasseDeriv_eq_zero_of_lt_five
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.origin_exists_mvHasseDeriv_lt_six_ne_zero
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.away_from_origin_exists_mvHasseDeriv_lt_three_ne_zero
+#print axioms BirkarProblem6.StringTheory.Cy3Delta3Global.globalAttainingG_pointwise_minimal
