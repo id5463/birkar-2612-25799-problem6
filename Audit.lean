@@ -846,6 +846,14 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Core.AffineRuleYoneda.discPoly_ne_zero
 #print axioms BirkarProblem6.Core.AffineRuleYoneda.zeroRule_is_poly_eval
 
+-- Core.AffineRuleFamily  (A-type: a new FunctorialDivisorRule per polynomial, plus injectivity)
+#print axioms BirkarProblem6.Core.AffineRuleFamily.map_eval₂_poly
+#print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule
+#print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule_assign
+#print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule_discPoly_assign
+#print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule_injective
+#print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule_eq_iff
+
 -- Rules.WeierstrassDiscriminantRuleScheme  (scheme-level universal discriminant rule)
 #print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme
 #print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme_toNatTrans
