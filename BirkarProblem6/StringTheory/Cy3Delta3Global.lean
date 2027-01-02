@@ -321,7 +321,6 @@ theorem lineEval_eq_comp_mvTaylor {σ k : Type*} [CommRing k] (a v : σ → k)
           (mvTaylor a (MvPolynomial.X i)) := by
       simp only [lineEval, mvTaylor, MvPolynomial.aeval_X, map_add,
         MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X']
-      ring
     rw [map_mul, map_mul, ihp, hX, ← map_mul]
 
 /-- **Multiplicity criterion via `mvHasseDeriv`**: if `X ^ r ∤ lineEval a v p` in `k[X]`, then
@@ -341,7 +340,7 @@ theorem exists_mvHasseDeriv_ne_zero_of_not_dvd_line {σ k : Type*} [CommRing k]
   refine Finset.dvd_sum fun α hα => ?_
   have hge : r ≤ α.degree := by
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hc : (mvTaylor a p).coeff α = 0 := by
       rw [mvTaylor_coeff]
       exact hall α hlt
@@ -361,10 +360,10 @@ theorem exists_mvHasseDeriv_ne_zero_of_not_dvd_line {σ k : Type*} [CommRing k]
     exact ⟨∏ i ∈ α.support, Polynomial.C (v i) ^ α i, mul_comm _ _⟩
   exact dvd_mul_of_dvd_right ((pow_dvd_pow Polynomial.X hge).trans hprod_dvd) _
 
+set_option maxHeartbeats 400000 in
 /-- If `lineEval a v L = C (v_L) * X` with `v_L ≠ 0`, then `X ∣` holds; if `L(a) ≠ 0`,
 `¬ X ∣ lineEval a v L`. Thus a product of linear factors with `c` vanishing at `a` and `L(v) ≠ 0`
 for every vanishing factor is NOT divisible by `X ^ (c + 1)`. -/
-set_option maxHeartbeats 400000 in
 private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k] [DecidableEq k]
     (s : Finset ι) (c0 d0 : ι → k)
     (hv : ∀ i ∈ s, c0 i = 0 → d0 i ≠ 0) :
@@ -406,8 +405,8 @@ private theorem not_dvd_X_pow_prod_linear {ι k : Type*} [Field k] [DecidableEq 
     (mul_dvd_mul_iff_left (pow_ne_zero n Polynomial.X_ne_zero)).mp hdvd
   obtain ⟨q, hq⟩ := hX
   have he0 := congrArg (Polynomial.eval (0 : k)) hq
-  rw [Polynomial.eval_mul, Polynomial.eval_X, zero_mul,
-    Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_prod] at he0
+  rw [Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_prod,
+    Polynomial.eval_mul, Polynomial.eval_X, zero_mul] at he0
   have h1 : ∏ i ∈ s0, (Polynomial.C (d0 i)).eval 0 ≠ 0 := by
     refine Finset.prod_ne_zero_iff.mpr fun i hi => ?_
     simp only [Polynomial.eval_C]
