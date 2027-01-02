@@ -4,6 +4,7 @@ import BirkarProblem6.Rules.WeierstrassFamilySlcAndLiteralA3
 import BirkarProblem6.Rules.WeierstrassKodairaStrata
 import BirkarProblem6.Rules.WeierstrassKodairaStratifiedBridge
 import BirkarProblem6.Rules.KodairaExactDiscValuation
+import BirkarProblem6.Rules.KodairaExactDiscAll
 import BirkarProblem6.Rules.WeierstrassMultStratification
 import BirkarProblem6.Rules.WeierstrassNodalSLC
 import BirkarProblem6.Rules.WeierstrassOpenSubfunctorA3
