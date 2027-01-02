@@ -72,11 +72,11 @@ theorem polyRad_dvd_self {K : Type*} [Field K] {p : Polynomial K} (hp : p ≠ 0)
     polyRad p ∣ p := by
   have hle : (UniqueFactorizationMonoid.normalizedFactors p).toFinset.val ≤
       UniqueFactorizationMonoid.normalizedFactors p :=
-    Multiset.toFinset_val_le _
+    Multiset.dedup_le _
   have hdvd : ((UniqueFactorizationMonoid.normalizedFactors p).toFinset.val).prod ∣
       (UniqueFactorizationMonoid.normalizedFactors p).prod :=
     Multiset.prod_dvd_prod_of_le hle
-  exact hdvd.trans (UniqueFactorizationMonoid.normalizedFactors_prod hp).dvd
+  exact hdvd.trans (UniqueFactorizationMonoid.prod_normalizedFactors hp).dvd
 
 theorem polyRad_natDegree_le {K : Type*} [Field K] {p : Polynomial K} (hp : p ≠ 0) :
     (polyRad p).natDegree ≤ p.natDegree :=
@@ -124,8 +124,8 @@ theorem polyRad_mul_dvd {K : Type*} [Field K]
         Finset.prod_dvd_prod_of_subset _ _ id hsub
     _ ∣ (∏ q ∈ (UniqueFactorizationMonoid.normalizedFactors a).toFinset, q) *
           (∏ q ∈ (UniqueFactorizationMonoid.normalizedFactors b).toFinset, q) := by
-        rw [Finset.prod_union_inter]
-        exact dvd_mul_left _ _
+        rw [← Finset.prod_union_inter]
+        exact dvd_mul_right _ _
     _ = polyRad a * polyRad b := rfl
 
 theorem polyRad_X_pow_natDegree_le {K : Type*} [Field K] {n : ℕ} (hn : 1 ≤ n) :
@@ -172,7 +172,7 @@ theorem self_dvd_polyRad_mul_gcd_derivative {K : Type*} [Field K] {p : Polynomia
     have hqk_dvd : q ^ k ∣ p := by
       have := Multiset.prod_dvd_prod_of_le hrep
       rw [Multiset.prod_replicate] at this
-      exact this.trans (UniqueFactorizationMonoid.normalizedFactors_prod hp).dvd
+      exact this.trans (UniqueFactorizationMonoid.prod_normalizedFactors hp).dvd
     obtain ⟨r, hr⟩ := hqk_dvd
     have hqk1_der : q ^ (k - 1) ∣ Polynomial.derivative p := by
       rw [hr]; exact pow_pred_dvd_derivative q r k
@@ -221,10 +221,22 @@ private theorem mason_stothers_one {K : Type*} [Field K] [CharZero K]
     have heq : a * Polynomial.derivative b = Polynomial.derivative a * b := sub_eq_zero.mp hW0
     have ha_dvd : a ∣ Polynomial.derivative a :=
       hab.dvd_of_dvd_mul_right ⟨Polynomial.derivative b, heq.symm⟩
+    have hdeg0 : ∀ p : Polynomial K, Polynomial.derivative p = 0 → p.natDegree = 0 := by
+      intro p hp
+      by_contra hn
+      have hp0 : p ≠ 0 := fun hz => hn (by simp [hz])
+      have hlc : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hp0
+      have hc := congrArg (fun q : Polynomial K => q.coeff (p.natDegree - 1)) hp
+      rw [Polynomial.coeff_derivative, Nat.sub_add_cancel (Nat.pos_of_ne_zero hn),
+        Polynomial.coeff_zero, ← Polynomial.leadingCoeff] at hc
+      have hcast : ((p.natDegree - 1 : ℕ) : K) + 1 = (p.natDegree : K) := by
+        exact_mod_cast Nat.sub_add_cancel (Nat.pos_of_ne_zero hn)
+      rw [hcast] at hc
+      exact mul_ne_zero hlc (Nat.cast_ne_zero.mpr hn) hc
     have hda : Polynomial.derivative a = 0 := by
       by_contra hne
       have hle := Polynomial.natDegree_le_of_dvd ha_dvd hne
-      have hlt := Polynomial.natDegree_derivative_lt (by
+      have hlt := Polynomial.natDegree_derivative_lt (p := a) (by
         intro h0; exact hne (by rw [Polynomial.eq_C_of_natDegree_eq_zero h0]; simp))
       omega
     have hdb : Polynomial.derivative b = 0 := by
@@ -233,9 +245,9 @@ private theorem mason_stothers_one {K : Type*} [Field K] [CharZero K]
     have hdc : Polynomial.derivative c = 0 := by
       have hc_eq : c = -(a + b) := by linear_combination hsum
       rw [hc_eq, Polynomial.derivative_neg, Polynomial.derivative_add, hda, hdb, add_zero, neg_zero]
-    have hna : a.natDegree = 0 := (Polynomial.derivative_eq_zero_iff_natDegree_eq_zero.mp hda)
-    have hnb : b.natDegree = 0 := (Polynomial.derivative_eq_zero_iff_natDegree_eq_zero.mp hdb)
-    have hnc : c.natDegree = 0 := (Polynomial.derivative_eq_zero_iff_natDegree_eq_zero.mp hdc)
+    have hna : a.natDegree = 0 := hdeg0 a hda
+    have hnb : b.natDegree = 0 := hdeg0 b hdb
+    have hnc : c.natDegree = 0 := hdeg0 c hdc
     rcases hnonconst with h | h | h <;> omega
   let ga := EuclideanDomain.gcd a (Polynomial.derivative a)
   let gb := EuclideanDomain.gcd b (Polynomial.derivative b)
@@ -258,11 +270,14 @@ private theorem mason_stothers_one {K : Type*} [Field K] [CharZero K]
     exact dvd_neg.mpr (dvd_sub
       (dvd_mul_of_dvd_right (EuclideanDomain.gcd_dvd_right _ _) _)
       (dvd_mul_of_dvd_right (EuclideanDomain.gcd_dvd_left _ _) _))
+  have hcop_dvd : ∀ {x y x' y' : Polynomial K}, IsCoprime x y → x' ∣ x → y' ∣ y →
+      IsCoprime x' y' := fun ⟨u, v, huv⟩ ⟨a1, ha1⟩ ⟨b1, hb1⟩ =>
+    ⟨u * a1, v * b1, by rw [ha1, hb1] at huv; linear_combination huv⟩
   have hcop_ab : IsCoprime ga gb :=
-    hab.of_dvd (EuclideanDomain.gcd_dvd_left _ _) (EuclideanDomain.gcd_dvd_left _ _)
+    hcop_dvd hab (EuclideanDomain.gcd_dvd_left _ _) (EuclideanDomain.gcd_dvd_left _ _)
   have hcop_abc : IsCoprime (ga * gb) gc :=
-    (hac.of_dvd (EuclideanDomain.gcd_dvd_left _ _) (EuclideanDomain.gcd_dvd_left _ _)).mul_left
-      (hbc.of_dvd (EuclideanDomain.gcd_dvd_left _ _) (EuclideanDomain.gcd_dvd_left _ _))
+    (hcop_dvd hac (EuclideanDomain.gcd_dvd_left _ _) (EuclideanDomain.gcd_dvd_left _ _)).mul_left
+      (hcop_dvd hbc (EuclideanDomain.gcd_dvd_left _ _) (EuclideanDomain.gcd_dvd_left _ _))
   have hg_dvd_W : ga * gb * gc ∣ W :=
     hcop_abc.mul_dvd (hcop_ab.mul_dvd hga_W hgb_W) hgc_W
   have hdeg_g_le_W : ga.natDegree + gb.natDegree + gc.natDegree ≤ W.natDegree := by
@@ -280,7 +295,7 @@ private theorem mason_stothers_one {K : Type*} [Field K] [CharZero K]
           exact hda (by rw [Polynomial.eq_C_of_natDegree_eq_zero (Nat.eq_zero_of_le_zero h0)]; simp)
         omega
       · rw [Polynomial.natDegree_mul ha hdb]
-        have hlt := Polynomial.natDegree_derivative_lt (by
+        have hlt := Polynomial.natDegree_derivative_lt (p := b) (by
           intro h0; exact hdb (by rw [Polynomial.eq_C_of_natDegree_eq_zero h0]; simp))
         omega
     have hle2 : (Polynomial.derivative a * b).natDegree + 1 ≤ a.natDegree + b.natDegree := by
@@ -293,11 +308,11 @@ private theorem mason_stothers_one {K : Type*} [Field K] [CharZero K]
           exact hdb (by rw [Polynomial.eq_C_of_natDegree_eq_zero (Nat.eq_zero_of_le_zero h0)]; simp)
         omega
       · rw [Polynomial.natDegree_mul hda hb]
-        have hlt := Polynomial.natDegree_derivative_lt (by
+        have hlt := Polynomial.natDegree_derivative_lt (p := a) (by
           intro h0; exact hda (by rw [Polynomial.eq_C_of_natDegree_eq_zero h0]; simp))
         omega
     have hmax := Polynomial.natDegree_sub_le (a * Polynomial.derivative b) (Polynomial.derivative a * b)
-    omega
+    rcases le_max_iff.mp hmax with h | h <;> omega
   have ha_deg : a.natDegree ≤ (polyRad a).natDegree + ga.natDegree := by
     have hle := Polynomial.natDegree_le_of_dvd (self_dvd_polyRad_mul_gcd_derivative ha)
       (mul_ne_zero (polyRad_ne_zero a) hga_ne)
@@ -385,11 +400,14 @@ theorem revM_mul {K : Type*} [CommRing K] {m n : ℕ} {p q : Polynomial K}
   rw [revM_coeff, Polynomial.coeff_mul]
   by_cases hi : i ≤ m + n
   · rw [if_pos hi, Polynomial.coeff_mul]
-    rw [Finset.sum_congr rfl fun x _ => by
-      simp only [revM_coeff]]
+    have hR0 : (∑ x ∈ Finset.antidiagonal i, (revM m p).coeff x.1 * (revM n q).coeff x.2) =
+        ∑ x ∈ Finset.antidiagonal i,
+          (if x.1 ≤ m then p.coeff (m - x.1) else 0) * (if x.2 ≤ n then q.coeff (n - x.2) else 0) :=
+      Finset.sum_congr rfl fun x _ => by rw [revM_coeff, revM_coeff]
+    rw [hR0]
     -- Keep only terms `(a, b)` with `a ≤ m` and `b ≤ n`
-    have hL : (∑ x ∈ Finset.antidiagonal (m + n - i), p.coeff x.1 * q.coeff x.2) =
-        ∑ x ∈ (Finset.antidiagonal (m + n - i)).filter (fun x => x.1 ≤ m ∧ x.2 ≤ n),
+    have hL : (∑ x ∈ (Finset.antidiagonal (m + n - i) : Finset (ℕ × ℕ)), p.coeff x.1 * q.coeff x.2) =
+        ∑ x ∈ (Finset.antidiagonal (m + n - i) : Finset (ℕ × ℕ)).filter (fun x => x.1 ≤ m ∧ x.2 ≤ n),
           p.coeff x.1 * q.coeff x.2 := by
       refine (Finset.sum_filter_of_ne ?_).symm
       intro x _ hne
@@ -422,7 +440,7 @@ theorem revM_mul {K : Type*} [CommRing K] {m n : ℕ} {p q : Polynomial K}
     · intro x hx
       simp only [Finset.mem_filter] at hx
       rw [Nat.sub_sub_self hx.2.1, Nat.sub_sub_self hx.2.2]
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     symm
     refine Finset.sum_eq_zero fun x hx => ?_
     have hsum : x.1 + x.2 = i := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
@@ -441,6 +459,7 @@ theorem revM_pow {K : Type*} [CommRing K] {m : ℕ} {p : Polynomial K} (hp : p.n
           _ ≤ k * m := Nat.mul_le_mul_left k hp) hp,
       revM_pow hp k]
 
+set_option maxHeartbeats 400000 in
 theorem isCoprime_revM {K : Type*} [Field K] {M : ℕ} {A B : Polynomial K}
     (hA_deg : A.natDegree = M) (hB_deg : B.natDegree = M)
     (hcop : IsCoprime A B) :
@@ -463,18 +482,20 @@ theorem isCoprime_revM {K : Type*} [Field K] {M : ℕ} {A B : Polynomial K}
       rw [Polynomial.X_dvd_iff, revM_coeff, if_pos (Nat.zero_le M), Nat.sub_zero,
         ← hA_deg, ← Polynomial.leadingCoeff]
       exact Polynomial.leadingCoeff_ne_zero.mpr hA0
-  rcases hA_ndvd_or with rfl | hA_ndvd
-  · have hM0 : M = 0 := by simpa using hA_deg.symm
-    subst hM0
-    have hBu : IsUnit B := isCoprime_zero_left.mp hcop
-    have hBr : revM 0 B = B := by
+  rcases hA_ndvd_or with hA0 | hA_ndvd
+  · have hM0 : M = 0 := by simpa [hA0] using hA_deg.symm
+    have hBu : IsUnit B := isCoprime_zero_left.mp (hA0 ▸ hcop)
+    have hB0 : B.natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hBu
+    have hAr : revM M A = 0 := by rw [hA0, revM_zero]
+    have hBr : revM M B = B := by
+      rw [hM0]
       ext i
       rw [revM_coeff]
       by_cases hi : i = 0
       · subst hi; simp
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega : ¬ i ≤ 0)]
         exact (Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)).symm
-    rw [hBr]
+    rw [hAr, hBr]
     exact isCoprime_zero_left.mpr hBu
   have hg_ndvd : ¬ Polynomial.X ∣ g := fun hd => hA_ndvd (hd.trans (EuclideanDomain.gcd_dvd_left _ _))
   have hg_cop : IsCoprime g (Polynomial.X ^ (K' + M)) :=
@@ -549,7 +570,7 @@ private theorem disc_not_X_pow_bound_basic {K : Type*} [Field K] [CharZero K]
   let C : Polynomial K := -(A + B)
   have hsum : A + B + C = 0 := by dsimp [C]; ring
   have hDC : 4 * f₀ ^ 3 + 27 * g₀ ^ 2 = -(h * C) := by
-    rw [hA, hB]; dsimp [C]; ring
+    dsimp [C]; rw [mul_neg, mul_add, ← hA, ← hB]; ring
   have hC_ne : C ≠ 0 := fun hz => hD (by rw [hDC, hz, mul_zero, neg_zero])
   have hcop : IsCoprime A B := by
     have hgu : h * (EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) * A +
@@ -559,7 +580,11 @@ private theorem disc_not_X_pow_bound_basic {K : Type*} [Field K] [CharZero K]
               EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) * B)
           = (4 * f₀ ^ 3) * EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) +
             (27 * g₀ ^ 2) * EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) := by
-              rw [hA, hB]; ring
+              calc h * (EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) * A +
+                      EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) * B)
+                  = (h * A) * EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) +
+                    (h * B) * EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) := by ring
+                _ = _ := by rw [← hA, ← hB]
         _ = h := hbez.symm
         _ = h * 1 := (mul_one h).symm
     exact ⟨EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2),
@@ -650,7 +675,7 @@ private theorem disc_not_X_pow_25_dvd_of_10_15 {K : Type*} [Field K] [CharZero K
   let C : Polynomial K := -(A + B)
   have hsum : A + B + C = 0 := by dsimp [C]; ring
   have hDC : 4 * f₀ ^ 3 + 27 * g₀ ^ 2 = -(h * C) := by
-    rw [hA, hB]; dsimp [C]; ring
+    dsimp [C]; rw [mul_neg, mul_add, ← hA, ← hB]; ring
   have hC_ne : C ≠ 0 := fun hz => hD (by rw [hDC, hz, mul_zero, neg_zero])
   have hdeg4 : (4 * f₀ ^ 3 : Polynomial K).natDegree = 30 := by
     rw [show (4 * f₀ ^ 3 : Polynomial K) = Polynomial.C (4 : K) * f₀ ^ 3 by
@@ -680,7 +705,11 @@ private theorem disc_not_X_pow_25_dvd_of_10_15 {K : Type*} [Field K] [CharZero K
               EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) * B)
           = (4 * f₀ ^ 3) * EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) +
             (27 * g₀ ^ 2) * EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) := by
-              rw [hA, hB]; ring
+              calc h * (EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) * A +
+                      EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) * B)
+                  = (h * A) * EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2) +
+                    (h * B) * EuclideanDomain.gcdB (4 * f₀ ^ 3) (27 * g₀ ^ 2) := by ring
+                _ = _ := by rw [← hA, ← hB]
         _ = h := hbez.symm
         _ = h * 1 := (mul_one h).symm
     exact ⟨EuclideanDomain.gcdA (4 * f₀ ^ 3) (27 * g₀ ^ 2),
@@ -760,11 +789,11 @@ private theorem disc_not_X_pow_25_dvd_of_10_15 {K : Type*} [Field K] [CharZero K
         revM_mul le_rfl (le_of_eq hA_deg)
       have h2 : revM 30 (4 * f₀ ^ 3) = Polynomial.C (4 : K) * (revM 10 f₀) ^ 3 := by
         rw [show (30 : ℕ) = 3 * 10 by norm_num, ← revM_pow (le_of_eq hf_deg) 3]
-        ext i; simp [revM_coeff]
+        ext i; rw [revM_coeff, Polynomial.coeff_C_mul, revM_coeff]
         split_ifs
         · rw [show (4 * f₀ ^ 3 : Polynomial K) = Polynomial.C (4 : K) * f₀ ^ 3 by
               rw [← map_ofNat Polynomial.C 4], Polynomial.coeff_C_mul]
-        · rfl
+        · ring
       rw [← h1, show h.natDegree + M = 30 by omega, ← hA, h2]
     refine ⟨(4 : K)⁻¹ • revM h.natDegree h, ?_⟩
     have h4inv : (4 : K) ≠ 0 := by norm_num
@@ -778,11 +807,11 @@ private theorem disc_not_X_pow_25_dvd_of_10_15 {K : Type*} [Field K] [CharZero K
         revM_mul le_rfl (le_of_eq hB_deg)
       have h2 : revM 30 (27 * g₀ ^ 2) = Polynomial.C (27 : K) * (revM 15 g₀) ^ 2 := by
         rw [show (30 : ℕ) = 2 * 15 by norm_num, ← revM_pow (le_of_eq hg_deg) 2]
-        ext i; simp [revM_coeff]
+        ext i; rw [revM_coeff, Polynomial.coeff_C_mul, revM_coeff]
         split_ifs
         · rw [show (27 * g₀ ^ 2 : Polynomial K) = Polynomial.C (27 : K) * g₀ ^ 2 by
               rw [← map_ofNat Polynomial.C 27], Polynomial.coeff_C_mul]
-        · rfl
+        · ring
       rw [← h1, show h.natDegree + M = 30 by omega, ← hB, h2]
     refine ⟨(27 : K)⁻¹ • revM h.natDegree h, ?_⟩
     have h27inv : (27 : K) ≠ 0 := by norm_num
@@ -831,7 +860,7 @@ theorem disc_not_X_pow_31_dvd {K : Type*} [Field K] [CharZero K]
     ¬ Polynomial.X ^ 31 ∣ (4 * f ^ 3 + 27 * g ^ 2) := by
   by_cases hf0 : f = 0
   · subst hf0
-    have hg0 : g ≠ 0 := fun hz => hΔ (by simp [hz])
+    have hg0 : g ≠ 0 := fun hz => hΔ (by simp [weierstrassDiscriminant, hz])
     have hg_ndvd : ¬ Polynomial.X ^ 6 ∣ g := fun hd => hmin ⟨dvd_zero _, hd⟩
     obtain ⟨v, g₀, hg₀_ne, hg₀X, hg_eq, _⟩ := X_pow_factor_of_ne_zero hg0
     have hv : v ≤ 5 := by
@@ -886,7 +915,8 @@ theorem disc_not_X_pow_31_dvd {K : Type*} [Field K] [CharZero K]
     have hfac : 4 * f ^ 3 + 27 * g ^ 2 =
         (4 * f₀ ^ 3 + 27 * Polynomial.X ^ (2 * v - 3 * u) * g₀ ^ 2) * Polynomial.X ^ (3 * u) := by
       rw [hf_eq, hg_eq, mul_pow, mul_pow, ← pow_mul, ← pow_mul]
-      have hpow : Polynomial.X ^ (2 * v) = Polynomial.X ^ (2 * v - 3 * u) * Polynomial.X ^ (3 * u) := by
+      have hpow : (Polynomial.X : Polynomial K) ^ (2 * v) =
+          Polynomial.X ^ (2 * v - 3 * u) * Polynomial.X ^ (3 * u) := by
         rw [← pow_add, Nat.sub_add_cancel (by omega)]
       rw [hpow]; ring
     have hX : Polynomial.X ∣ (4 * f₀ ^ 3 + 27 * Polynomial.X ^ (2 * v - 3 * u) * g₀ ^ 2) := by
@@ -931,7 +961,8 @@ theorem disc_not_X_pow_31_dvd {K : Type*} [Field K] [CharZero K]
   have hD_ne : 4 * f₀ ^ 3 + 27 * g₀ ^ 2 ≠ 0 := by
     intro hz
     apply hΔ
-    rw [hf_eq, hg_eq, mul_pow, mul_pow, ← pow_mul, ← pow_mul, heq]
+    rw [hf_eq, hg_eq, mul_pow, mul_pow, ← pow_mul, ← pow_mul]
+    rw [show u * 3 = 2 * v by omega, show v * 2 = 2 * v by omega]
     calc 4 * (Polynomial.X ^ (2 * v) * f₀ ^ 3) + 27 * (Polynomial.X ^ (2 * v) * g₀ ^ 2)
         = Polynomial.X ^ (2 * v) * (4 * f₀ ^ 3 + 27 * g₀ ^ 2) := by ring
       _ = 0 := by rw [hz, mul_zero]
@@ -1026,8 +1057,17 @@ theorem toKt_coeff (p : MvPolynomial (Fin 2) ℚ) (j : ℕ) :
     intro m
     have hm : MvPolynomial.monomial m (p.coeff m) =
         MvPolynomial.C (p.coeff m) * MvPolynomial.X 0 ^ m 0 * MvPolynomial.X 1 ^ m 1 := by
-      rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
-        MvPolynomial.monomial_mul_monomial, MvPolynomial.C_mul_monomial, mul_one, mul_one]
+      rw [show (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 0 =
+            MvPolynomial.monomial (Finsupp.single (0 : Fin 2) (m 0)) 1 by
+              rw [show (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 0 =
+                MvPolynomial.C 1 * MvPolynomial.X 0 ^ m 0 by simp,
+                MvPolynomial.C_mul_X_pow_eq_monomial],
+          show (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 1 =
+            MvPolynomial.monomial (Finsupp.single (1 : Fin 2) (m 1)) 1 by
+              rw [show (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 1 =
+                MvPolynomial.C 1 * MvPolynomial.X 1 ^ m 1 by simp,
+                MvPolynomial.C_mul_X_pow_eq_monomial],
+          MvPolynomial.monomial_mul_monomial, MvPolynomial.C_mul_monomial, mul_one, mul_one]
       exact congrArg (fun s => MvPolynomial.monomial s (p.coeff m)) (by ext k; fin_cases k <;> simp)
     rw [hm, map_mul, map_mul, map_pow, map_pow]
     simp only [toKt, MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X', RingHom.comp_apply,
@@ -1063,8 +1103,10 @@ theorem toKt_natDegree_le_totalDegree (p : MvPolynomial (Fin 2) ℚ) :
   by_contra hne
   obtain ⟨m, hm, rfl⟩ := (toKt_coeff_ne_zero_iff p j).mp hne
   have hle : m 0 + m 1 ≤ p.totalDegree := by
-    have := Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum fun _ e => e) hm
-    simpa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] using this
+    have h1 := Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum fun _ e => e) hm
+    have h2 : (m.sum fun _ e => e) = m 0 + m 1 := by
+      rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two]
+    exact h2 ▸ h1
   omega
 
 /-- **Univariate consequence in `ℚ[s, t]`**: every `(4, 6)`-minimal bounded pair has a nonzero
@@ -1133,7 +1175,7 @@ theorem exists_disc_coeff_t_le_30 {f g : MvPolynomial (Fin 2) ℚ}
         refine Finset.sum_eq_zero fun j hj => ?_
         have hjk : j < k := by rw [Finset.mem_range] at hj; omega
         split_ifs with h31
-        · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega), mul_zero]
+        · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_right (by omega), mul_zero]
         · simp
     · rw [if_neg hk]
       exact hall k (by omega)
@@ -1169,8 +1211,10 @@ theorem weightedOrd_disc_le_30d_add_6c {f g : MvPolynomial (Fin 2) ℚ} {c d : �
   have hle_wt := weightedOrd_le_of_coeff_ne_zero ![c, d] (MvPolynomial.mem_support_iff.mp hm)
   have hdeg36 := disc_totalDegree_le_36 hf hg
   have hsum : m 0 + m 1 ≤ 36 := by
-    have := Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum fun _ e => e) hm
-    simpa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] using this.trans hdeg36
+    have h1 := (Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum fun _ e => e) hm).trans hdeg36
+    have h2 : (m.sum fun _ e => e) = m 0 + m 1 := by
+      rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two]
+    exact h2 ▸ h1
   have hwt : Finsupp.weight ![c, d] m = m 0 * c + m 1 * d := by
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp), Fin.sum_univ_two]
     simp [smul_eq_mul]
@@ -1191,8 +1235,17 @@ theorem evalS0_coeff (p : MvPolynomial (Fin 2) ℚ) (j : ℕ) :
   refine Finset.sum_congr rfl fun m _ => ?_
   have hm : MvPolynomial.monomial m (p.coeff m) =
       MvPolynomial.C (p.coeff m) * MvPolynomial.X 0 ^ m 0 * MvPolynomial.X 1 ^ m 1 := by
-    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
-      MvPolynomial.monomial_mul_monomial, MvPolynomial.C_mul_monomial, mul_one, mul_one]
+    rw [show (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 0 =
+          MvPolynomial.monomial (Finsupp.single (0 : Fin 2) (m 0)) 1 by
+            rw [show (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 0 =
+              MvPolynomial.C 1 * MvPolynomial.X 0 ^ m 0 by simp,
+              MvPolynomial.C_mul_X_pow_eq_monomial],
+        show (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 1 =
+          MvPolynomial.monomial (Finsupp.single (1 : Fin 2) (m 1)) 1 by
+            rw [show (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℚ) ^ m 1 =
+              MvPolynomial.C 1 * MvPolynomial.X 1 ^ m 1 by simp,
+              MvPolynomial.C_mul_X_pow_eq_monomial],
+        MvPolynomial.monomial_mul_monomial, MvPolynomial.C_mul_monomial, mul_one, mul_one]
     exact congrArg (fun s => MvPolynomial.monomial s (p.coeff m)) (by ext k; fin_cases k <;> simp)
   rw [hm, map_mul, map_mul, map_pow, map_pow]
   simp only [evalS0, MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X',
@@ -1301,6 +1354,14 @@ private theorem fin_mul_bound_of_c_le_d
   have hMn : M ≤ n := by rw [hM]; exact (min_le_right _ _).trans (min_le_right _ _)
   have hMxa : M ≤ x + a := by rw [hM]; exact (min_le_right _ _).trans (min_le_left _ _)
   have hM2b : M ≤ 2 * b := by rw [hM]; exact (min_le_left _ _).trans (min_le_left _ _)
+  have hM3a : M ≤ 3 * a := by rw [hM]; exact (min_le_left _ _).trans (min_le_right _ _)
+  have h4A : 4 * (c + d) ≤ 4 * A + x := by
+    have hA_eq : A = a + b + c + d - M := rfl
+    have hAle : M ≤ a + b + c + d := by
+      by_contra hlt; push Not at hlt
+      have : A = 0 := Nat.sub_eq_zero_of_le (le_of_lt hlt)
+      omega
+    omega
   have hν_global : ν ≤ 30 * d + 6 * c := by
     have := weightedOrd_disc_le_30d_add_6c hcd hf_deg hg_deg hΔ hmin
     rw [hΔν] at this; exact ENat.natCast_le_natCast.mp this
@@ -1395,11 +1456,14 @@ private theorem fin_mul_bound_of_c_le_d
       have hp12 : p1 + p2 = 2 * v := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
       by_cases h1 : 3 * p2 ≤ 2 * v
       · rw [hfzero p2 h1, mul_zero]
-      · rw [Finset.sum_eq_zero fun ⟨q1, q2⟩ hq => ?_, zero_mul]
-        have hq12 : q1 + q2 = p1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
-        by_cases hq1 : 3 * q1 ≤ 2 * v
-        · rw [hfzero q1 hq1, zero_mul]
-        · rw [hfzero q2 (by omega), mul_zero]
+      · have hsq : ((evalS0 f) * (evalS0 f)).coeff p1 = 0 := by
+          rw [Polynomial.coeff_mul]
+          refine Finset.sum_eq_zero fun ⟨q1, q2⟩ hq => ?_
+          have hq12 : q1 + q2 = p1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
+          by_cases hq1 : 3 * q1 ≤ 2 * v
+          · rw [hfzero q1 hq1, zero_mul]
+          · rw [hfzero q2 (by omega), mul_zero]
+        rw [hsq, zero_mul]
     have h27ne : (27 * (evalS0 g) ^ 2).coeff (2 * v) ≠ 0 := by
       rw [show (27 * (evalS0 g) ^ 2 : Polynomial ℚ) = Polynomial.C (27 : ℚ) * (evalS0 g) ^ 2 by
             rw [← map_ofNat Polynomial.C 27], Polynomial.coeff_C_mul, pow_two, Polynomial.coeff_mul]
@@ -1428,7 +1492,8 @@ private theorem fin_mul_bound_of_c_le_d
     have h27z : (27 * (evalS0 g) ^ 2).coeff (3 * u) = 0 := by
       rw [show (27 * (evalS0 g) ^ 2 : Polynomial ℚ) = Polynomial.C (27 : ℚ) * (evalS0 g) ^ 2 by
             rw [← map_ofNat Polynomial.C 27], Polynomial.coeff_C_mul, pow_two, Polynomial.coeff_mul]
-      suffices (∑ x ∈ Finset.antidiagonal (3 * u), (evalS0 g).coeff x.1 * (evalS0 g).coeff x.2) = 0 by
+      suffices (∑ x ∈ (Finset.antidiagonal (3 * u) : Finset (ℕ × ℕ)),
+          (evalS0 g).coeff x.1 * (evalS0 g).coeff x.2) = 0 by
         rw [this, mul_zero]
       refine Finset.sum_eq_zero fun ⟨a1, a2⟩ ha => ?_
       have ha12 : a1 + a2 = 3 * u := Finset.HasAntidiagonal.mem_antidiagonal.mp ha
@@ -1454,11 +1519,14 @@ private theorem fin_mul_bound_of_c_le_d
         · rw [humin p2 hp2, mul_zero]
         · have hp1 : p1 < 2 * u := by
             by_contra h; exact hne (by ext <;> omega)
-          rw [Polynomial.coeff_mul, Finset.sum_eq_zero fun ⟨q1, q2⟩ hq => ?_, zero_mul]
-          have hq12 : q1 + q2 = p1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
-          by_cases h1 : q1 < u
-          · rw [humin q1 h1, zero_mul]
-          · rw [humin q2 (by omega), mul_zero]
+          have hsq : ((evalS0 f) * (evalS0 f)).coeff p1 = 0 := by
+            rw [Polynomial.coeff_mul]
+            refine Finset.sum_eq_zero fun ⟨q1, q2⟩ hq => ?_
+            have hq12 : q1 + q2 = p1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hq
+            by_cases h1 : q1 < u
+            · rw [humin q1 h1, zero_mul]
+            · rw [humin q2 (by omega), mul_zero]
+          rw [hsq, zero_mul]
       · intro hnot; exact (hnot (Finset.HasAntidiagonal.mem_antidiagonal.mpr (by omega))).elim
     rw [h27z, add_zero]; exact h4ne
   have hcase_s0 : (∃ u ≤ 3, (evalS0 f).coeff u ≠ 0) ∨ (∃ v ≤ 4, (evalS0 g).coeff v ≠ 0) →
@@ -1471,11 +1539,12 @@ private theorem fin_mul_bound_of_c_le_d
     · push Not at hg3
       by_cases hf2 : ∃ u ≤ 2, (evalS0 f).coeff u ≠ 0
       · obtain ⟨u, hu, hfu⟩ := hf2
-        let u0 := Nat.find ⟨u, hfu⟩
-        have hu0_spec := Nat.find_spec ⟨u, hfu⟩
-        have hu0_le : u0 ≤ 2 := (Nat.find_min' ⟨u, hfu⟩ hfu).trans hu
+        have hex_f : ∃ k : ℕ, (evalS0 f).coeff k ≠ 0 := ⟨u, hfu⟩
+        let u0 := Nat.find hex_f
+        have hu0_spec : (evalS0 f).coeff u0 ≠ 0 := Nat.find_spec hex_f
+        have hu0_le : u0 ≤ 2 := (Nat.find_min' hex_f hfu).trans hu
         have humin : ∀ u' < u0, (evalS0 f).coeff u' = 0 := fun u' hu' => by
-          by_contra h; exact Nat.find_min ⟨u, hfu⟩ hu' h
+          by_contra h; exact Nat.find_min hex_f hu' h
         have hν6 : ν ≤ 6 * d :=
           (hs0_f u0 hu0_spec humin (fun v' hv' => hg3 v' (by omega))).trans (by nlinarith)
         rw [evalS0_coeff] at hu0_spec
@@ -1492,10 +1561,10 @@ private theorem fin_mul_bound_of_c_le_d
             rcases hor with ⟨u, hu, hfu⟩ | ⟨v, hv, hgv⟩
             · by_cases h3 : u = 3
               · rwa [← h3]
-              · exact absurd hfu (hf2 u (by omega))
+              · exact absurd hfu (by rw [hf2 u (by omega)]; exact not_not.mpr rfl)
             · by_cases h4 : v = 4
-              · exact absurd (h4 ▸ hgv) hg4
-              · exact absurd hgv (hg3 v (by omega))
+              · exact absurd (h4 ▸ hgv) (by rw [hg4]; exact not_not.mpr rfl)
+              · exact absurd hgv (by rw [hg3 v (by omega)]; exact not_not.mpr rfl)
           have hν9 : ν ≤ 9 * d :=
             (hs0_f 3 hf3 (fun u' hu' => hf2 u' (by omega)) (fun v' hv' => by
               by_cases h4 : v' = 4
@@ -1508,7 +1577,7 @@ private theorem fin_mul_bound_of_c_le_d
   · obtain ⟨m, hm, hsum⟩ := exists_monomial_le_of_ord0_le 3 hf3
     have hxm := hle_x m hm
     by_cases hj2 : m 1 ≤ 2
-    · omega
+    · nlinarith
     · have hj3 : m 1 = 3 := by omega
       have hi0 : m 0 = 0 := by omega
       have hmeq : m = Finsupp.single 1 3 := by ext k; fin_cases k <;> simp [hi0, hj3]
@@ -1516,7 +1585,7 @@ private theorem fin_mul_bound_of_c_le_d
   · obtain ⟨m, hm, hsum⟩ := exists_monomial_le_of_ord0_le 5 hg5
     have hnm := hle_n m hm
     by_cases hj3 : m 1 ≤ 3
-    · omega
+    · nlinarith
     by_cases hj0 : m 0 = 0 ∧ m 1 = 4
     · have hmeq : m = Finsupp.single 1 4 := by ext k; fin_cases k <;> simp [hj0.1, hj0.2]
       exact hcase_s0 (Or.inr ⟨4, le_rfl, by rw [evalS0_coeff, ← hmeq]; exact hm⟩)
@@ -1541,22 +1610,23 @@ private theorem fin_mul_bound_of_c_le_d
         -- Check `f` has no `(1, ≤ 2)` or `(2, 0)` and `g` has no `(2, ≤ 3)`, else `ω` wins directly!
         by_cases hf12 : ∃ j ≤ 2, f.coeff (Finsupp.single 0 1 + Finsupp.single 1 j) ≠ 0
         · obtain ⟨j, hj, hfj⟩ := hf12
-          have := hle_x _ hfj; simp at this; omega
+          have := hle_x _ hfj; simp at this; nlinarith
         by_cases hf20 : f.coeff (Finsupp.single 0 2) ≠ 0
-        · have := hle_x _ hf20; simp at this; omega
+        · have := hle_x _ hf20; simp at this; nlinarith
         by_cases hg23 : ∃ j ≤ 3, g.coeff (Finsupp.single 0 2 + Finsupp.single 1 j) ≠ 0
         · obtain ⟨j, hj, hgj⟩ := hg23
-          have := hle_n _ hgj; simp at this; omega
+          have := hle_n _ hgj; simp at this; nlinarith
         push Not at hf12 hf20 hg23
         -- Let `u := min { j ≤ 4 | g.coeff (1, j) ≠ 0 }`; then `Δ.coeff (2, 2*u) = 27 * (g.coeff (1, u))² ≠ 0`!
         have hm_eq : m = Finsupp.single 0 1 + Finsupp.single 1 4 := by
           ext k; fin_cases k <;> simp [hi1, hj4]
         have hg14 : (sliceS g 1).coeff 4 ≠ 0 := by rw [sliceS_coeff, ← hm_eq]; exact hm
-        let u := Nat.find ⟨4, hg14⟩
-        have hu_ne : (sliceS g 1).coeff u ≠ 0 := Nat.find_spec ⟨4, hg14⟩
-        have hu_le : u ≤ 4 := Nat.find_min' ⟨4, hg14⟩ hg14
+        have hex_g : ∃ k : ℕ, (sliceS g 1).coeff k ≠ 0 := ⟨4, hg14⟩
+        let u := Nat.find hex_g
+        have hu_ne : (sliceS g 1).coeff u ≠ 0 := Nat.find_spec hex_g
+        have hu_le : u ≤ 4 := Nat.find_min' hex_g hg14
         have hu_min : ∀ j < u, (sliceS g 1).coeff j = 0 := fun j hj => by
-          by_contra h; exact Nat.find_min ⟨4, hg14⟩ hj h
+          by_contra h; exact Nat.find_min hex_g hj h
         have hΔ2u : (weierstrassDiscriminant f g).coeff
             (Finsupp.single 0 2 + Finsupp.single 1 (2 * u)) ≠ 0 := by
           rw [weierstrassDiscriminant, MvPolynomial.coeff_add]
@@ -1643,8 +1713,14 @@ private theorem swapST_totalDegree (p : MvPolynomial (Fin 2) ℚ) :
     have := MvPolynomial.totalDegree_rename_le (Equiv.swap (0 : Fin 2) 1) q
     exact this
   refine le_antisymm (hle p) ?_
-  have := hle (swapST p)
-  simpa [swapST, ← MvPolynomial.renameEquiv_trans] using this
+  have hinv : swapST (swapST p) = p := by
+    induction p using MvPolynomial.induction_on with
+    | C r => simp [swapST]
+    | add a b iha ihb => simp [map_add, iha, ihb]
+    | mul_X a i iha =>
+      simp only [map_mul, iha, swapST, MvPolynomial.renameEquiv_apply, MvPolynomial.rename_X,
+        Equiv.swap_apply_self]
+  exact hinv ▸ hle (swapST p)
 
 private theorem weightedOrd_swapST (c d : ℕ) (p : MvPolynomial (Fin 2) ℚ) :
     weightedOrd ![d, c] (swapST p) = weightedOrd ![c, d] p := by
@@ -1658,7 +1734,11 @@ private theorem weightedOrd_swapST (c d : ℕ) (p : MvPolynomial (Fin 2) ℚ) :
     rw [Finsupp.weight_apply, Finsupp.weight_apply,
       Finsupp.sum_fintype _ _ (fun _ => by simp), Finsupp.sum_fintype _ _ (fun _ => by simp),
       Fin.sum_univ_two, Fin.sum_univ_two]
-    simp [Finsupp.mapDomain_apply (Equiv.swap 0 1).injective, smul_eq_mul, add_comm]
+    have h0 : Finsupp.mapDomain (Equiv.swap (0 : Fin 2) 1) m 0 = m 1 := by
+      simpa using Finsupp.mapDomain_apply (Equiv.swap (0 : Fin 2) 1).injective m 1
+    have h1 : Finsupp.mapDomain (Equiv.swap (0 : Fin 2) 1) m 1 = m 0 := by
+      simpa using Finsupp.mapDomain_apply (Equiv.swap (0 : Fin 2) 1).injective m 0
+    simp [h0, h1, smul_eq_mul, add_comm]
   apply le_antisymm
   · refine (le_weightedOrd_iff ![c, d]).mpr fun m hm => ?_
     have hmem : Finsupp.mapDomain (Equiv.swap 0 1) m ∈ (swapST p).support :=
@@ -1667,8 +1747,9 @@ private theorem weightedOrd_swapST (c d : ℕ) (p : MvPolynomial (Fin 2) ℚ) :
     exact weightedOrd_le_of_coeff_ne_zero ![d, c] (MvPolynomial.mem_support_iff.mp hmem)
   · refine (le_weightedOrd_iff ![d, c]).mpr fun m hm => ?_
     let m' := Finsupp.mapDomain (Equiv.swap 0 1) m
-    have hinv : Finsupp.mapDomain (Equiv.swap 0 1) m' = m := by
-      simp [m', Finsupp.mapDomain_mapDomain, Equiv.swap_self]
+    have hinv : Finsupp.mapDomain (Equiv.swap (0 : Fin 2) 1) m' = m := by
+      rw [show m' = Finsupp.mapDomain (Equiv.swap (0 : Fin 2) 1) m from rfl,
+        ← Finsupp.mapDomain_comp, Equiv.swap_comp_self, Finsupp.mapDomain_id]
     have hmem : m' ∈ p.support :=
       MvPolynomial.mem_support_iff.mpr (by
         have := hcoeff m'
@@ -1702,22 +1783,25 @@ theorem delta3_L6_unconditional (f g : MvPolynomial (Fin 2) ℚ) (a b c d : ℕ)
     have hne_top : weightedOrd ![c, d] (weierstrassDiscriminant f g) ≠ ⊤ :=
       fun ht => hΔ ((weightedOrd_eq_top_iff ![c, d] _).mp ht)
     obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hne_top
-    rw [show ν = k by rw [← hk, ENat.toNat_natCast], ← hk]
+    rw [show ν = k by dsimp [ν]; rw [← hk]; simp, ← hk]
   suffices hlt : ν < 60 * wLogDisc a b c d
       (min (min (2 * b) (3 * a))
         (min ((weightedOrd ![c, d] f).toNat + a) (weightedOrd ![c, d] g).toNat)) by
     have hνq : (0 : ℚ) < (ν : ℚ) := by exact_mod_cast hνpos
     rw [lt_div_iff₀ hνq]
-    have hltq : (ν : ℚ) < 60 * (wLogDisc a b c d _ : ℚ) := by exact_mod_cast hlt
+    have hltq : (ν : ℚ) < 60 * (wLogDisc a b c d
+        (min (min (2 * b) (3 * a))
+          (min ((weightedOrd ![c, d] f).toNat + a) (weightedOrd ![c, d] g).toNat)) : ℚ) := by
+      exact_mod_cast hlt
     linarith
   by_cases hf0 : f = 0
   · subst hf0
-    have hg0 : g ≠ 0 := fun hz => hΔ (by simp [hz])
+    have hg0 : g ≠ 0 := fun hz => hΔ (by simp [weierstrassDiscriminant, hz])
     set n := (weightedOrd ![c, d] g).toNat
     have hgn : weightedOrd ![c, d] g = (n : ℕ∞) := by
       have hnt : weightedOrd ![c, d] g ≠ ⊤ := fun ht => hg0 ((weightedOrd_eq_top_iff ![c, d] _).mp ht)
       obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hnt
-      rw [show n = k by rw [← hk, ENat.toNat_natCast], ← hk]
+      rw [show n = k by dsimp [n]; rw [← hk]; simp, ← hk]
     have hg5 : weightedOrd ![1, 1] g ≤ ((5 : ℕ) : ℕ∞) := by
       rcases hmin with hf3 | hg5
       · rw [weightedOrd_zero] at hf3; simp at hf3
@@ -1747,7 +1831,7 @@ theorem delta3_L6_unconditional (f g : MvPolynomial (Fin 2) ℚ) (a b c d : ℕ)
     have hfx : weightedOrd ![c, d] f = (x : ℕ∞) := by
       have hnt : weightedOrd ![c, d] f ≠ ⊤ := fun ht => hf0 ((weightedOrd_eq_top_iff ![c, d] _).mp ht)
       obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hnt
-      rw [show x = k by rw [← hk, ENat.toNat_natCast], ← hk]
+      rw [show x = k by dsimp [x]; rw [← hk]; simp, ← hk]
     have hf3 : weightedOrd ![1, 1] f ≤ ((3 : ℕ) : ℕ∞) := by
       rcases hmin with hf3 | hg5
       · exact hf3
@@ -1784,11 +1868,11 @@ theorem delta3_L6_unconditional (f g : MvPolynomial (Fin 2) ℚ) (a b c d : ℕ)
   have hfx : weightedOrd ![c, d] f = (x : ℕ∞) := by
     have hnt : weightedOrd ![c, d] f ≠ ⊤ := fun ht => hf0 ((weightedOrd_eq_top_iff ![c, d] _).mp ht)
     obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hnt
-    rw [show x = k by rw [← hk, ENat.toNat_natCast], ← hk]
+    rw [show x = k by dsimp [x]; rw [← hk]; simp, ← hk]
   have hgn : weightedOrd ![c, d] g = (n : ℕ∞) := by
     have hnt : weightedOrd ![c, d] g ≠ ⊤ := fun ht => hg0 ((weightedOrd_eq_top_iff ![c, d] _).mp ht)
     obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hnt
-    rw [show n = k by rw [← hk, ENat.toNat_natCast], ← hk]
+    rw [show n = k by dsimp [n]; rw [← hk]; simp, ← hk]
   rcases le_total c d with hcd | hdc
   · exact fin_mul_bound_of_c_le_d hc hd hcd hf_deg hg_deg hΔ hmin hfx hgn hΔν rfl hcanon hνpos
   · have hΔ_swap : weierstrassDiscriminant (swapST f) (swapST g) =
