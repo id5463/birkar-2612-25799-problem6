@@ -1,9 +1,10 @@
+> **⚠️ 快照提示**：本文件正文含历史计数（见上方 `469 / 3283`），**仓库实时文件结构与门禁数字一律以 [`../FILE_MAP.md`](../FILE_MAP.md)（`python3 scripts/repo_audit.py --write` 生成）、`Audit.lean` 及 GitHub Actions CI 为准**。
+
 # Tier-4 自然语言证明档案（Tier-4 natural-language proof dossier）
 
 > **本目录不是 Lean，不参与 gate。** 这里全部是 `.md` 自然语言与数学分析文本（中文叙述 + English math）。
 > `gate.sh` 只扫描 `BirkarProblem6/**/*.lean` 与根 `BirkarProblem6.lean`，**不读 `.md`**，
-> 所以本目录的增删**不改变任何 gate 数字**（当前 `main`：**469** Lean files / **3283** audited declarations，
-> 其中 114 axiom-free、3169 standard）。本目录也不含一行 Lean 代码，因此不引入 `sorry` / `admit` / `axiom`。
+> 所以本目录的增删**不改变任何 gate 数字**（历史写作快照：`469` Lean files / `3283` audited declarations）。本目录也不含一行 Lean 代码，因此不引入 `sorry` / `admit` / `axiom`。
 >
 > **本目录不提出新数学，也不修改任何账本结论。** 它是 `docs/FutureWork.md` **Tier 4** 一节里 7 个「已封存」条目的
 > 一次独立、可逐行核对的自然语言分析：精确陈述、条件定理、逐步证明草稿、数值核对、障碍与诚实边界。
@@ -25,6 +26,7 @@
 | `10-pic-retraction-nl.md` | 两个**自足定稿**的自然语言证明：`Pic` 收缩 `r∘weierstrassPicHom = id`；`R¹π_*𝒪_X = 𝒪_B(−3)` 与两列 Leray。含 **Aglib 已有机器清单**、**char 2 下每根纤维几何奇异**（新算）、以及把 `01` §4.1 的「`MW ⊇ E₀(ℂ)` 无限」更正（该族是常族的二次挠 ⟹ `MW = E₀[2]` 有限全挠，正确结论是 `Pic(X) ≠ ℤ²` 多出挠类、**秩仍 2**） |
 | `11-external-inputs-G-A.md` | 外部输入 **G = ATG Corollary 5.9**（`main.tex:1297`，`\label{modular:cor:hilbert}`）与 **A = SimAdelic Theorem 1.3**（`main.tex:215`，`\label{thm:A3}`）的**逐字原文**定位（`openai/math`，commit `a2bbc6fd79`）+ 本仓编码对照（`PriceInput` / `UniformFamilyHeightBound` / `WeakSimAdelicInput`） |
 | `12-delpezzo-hodge-table.md` | **del Pezzo Weierstrass Hodge 表**：十个光滑 del Pezzo 底上的闭式 $h^{1,1}=r+2$、$h^{2,1}=272-29r$、$e=-60d$，逐基手算；**三重交叉核对**（$\dim\operatorname{Aut}(B)$ 有三条独立路线；$e=-60d$ 由判别式分层与模空间计数两条独立路逐底吻合），`06` 的 ℙ² 行 $(272,2,-540)$ 在第 1 行被逐字重现 |
+| `13-delta3-final-value.md` | **`δ₃(ℙ²) = 1/60` 定稿（自然语言档案）**：L1–L5 已在 `BirkarProblem6/StringTheory/Cy3Delta3Value.lean` 中形式化（L6 抵消支一致界未形式化；以源码 docstring 为准） |
 
 `01`–`07` 是 7 项的单篇报告，各自含：① 精确陈述（中英双语）、② 仓库里已有 / 所缺（逐条点名声明名与 PR 号）、
 ③ 证明骨架（编号步骤，逐步标注依据与缺口）、④ 障碍与反例检索、⑤ 可入 `paper30b/sec7.tex` 的段落（3–10 行）、

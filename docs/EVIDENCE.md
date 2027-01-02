@@ -1,3 +1,5 @@
+> **⚠️ 历史文档提醒**：本文为手工维护的历史快照，其中文件数、声明数、PR 号与状态汇总可能已过期或与最新 `main` 不符。**仓库实时事实源仅为 [`docs/FILE_MAP.md`](FILE_MAP.md)（由 `python3 scripts/repo_audit.py --write` 生成）、`BirkarProblem6/**/*.lean` 源码、`Audit.lean` 及 GitHub Actions CI。**
+
 # EVIDENCE.md — 为什么是正确的（正确性账本）
 
 > **快照（最近修订，PR #124）。** `main` = `e12bd0e8e26e1c9871294f16a8e49f1f27a9d754`（PR #122 入库 dossier `08`–`12`，PR #123 加 `docs/PROPOSITIONS.md`）。

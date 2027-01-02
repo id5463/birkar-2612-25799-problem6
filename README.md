@@ -1,8 +1,15 @@
 # Birkar `arXiv:2612.25799` Problem (6) 总纲：弦论 × 算术张量几何
 
+> **⚠️ 事实源提醒（请先读这里）**
+> 本 `README.md` 下方正文以及 `docs/` 中的手写 Markdown 文档包含**已过期的快照数字**（如基线 PR #76、文件数、声明数与部分进度描述）。
+> 请以以下**代码事实源**为准：
+> - **文件结构、模块统计、`Props/` 覆盖、`Vendor/OAI` 实际可达性、禁用词扫描**：[`docs/FILE_MAP.md`](docs/FILE_MAP.md)（运行 `python3 scripts/repo_audit.py --write` 自动生成、`--check` 校验）
+> - **实际已形式化的命题与边界**：`BirkarProblem6/**/*.lean` 源码与 [`Audit.lean`](Audit.lean)
+> - **构建与公理审计结果**：GitHub Actions `Lean Action CI` 最新运行输出
+
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-> **本文件是本仓库总纲。**
+> **下方为历史总纲文本（保留作参考，未随每次 PR 自动更新）。**
 > **论文稿（37 页 XeLaTeX，同步自 `birkar-problem6-paper` 本地提交 `d1df5dd`）**：[`paper30/main.pdf`](paper30/main.pdf) · [`paper30/main.tex`](paper30/main.tex) · [`paper30/refs.tex`](paper30/refs.tex) · 编译说明见 [`paper30/README.md`](paper30/README.md)。
 > 早期 `AGENTS.md` 与旧 `docs/*.md` 历史文本永久保留在 git 提交 `841f34bc8325bbb6c15335eea826182e66f8b03a` / `9ed1ff743b0310a3ab70dae5d643d2fe77b3567b`；阶段性复核记录见 [`docs/FTheoryEllipticRuleAndLctAudit.md`](docs/FTheoryEllipticRuleAndLctAudit.md)。
 > 原创代码采用 **Apache-2.0 (`Apache-2.0`)**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）；引入与移植的第三方代码保留各自 **Apache-2.0** 版权与许可（见 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)）。

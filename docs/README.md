@@ -1,18 +1,37 @@
 # `docs/` 索引（index）
 
-> 本目录全部是 `.md` / `.json` / `.txt` —— **不含一行 Lean，不参与 `gate.sh`**（门禁只扫描 `BirkarProblem6/**/*.lean` 与根 `BirkarProblem6.lean`）。
-> 增删本目录的任何文件**不改变**门禁数字（`main` = `a0e437c4`：**478** Lean files / **3412** audited declarations，其中 **119** axiom-free、**3293** standard；CI run `53022355049`）。**2027-01 vendor trim（#129）后**：**453** tracked `.lean` = gate 扫描 **452** + `Audit.lean`（不扫），`OK: Audited 3376 declarations (119 axiom-free, 3257 standard)`。
+> **⚠️ 唯一事实源（Single Source of Truth）**
+> 本目录中的手写 Markdown 文档（`HANDOFF.md`、`LEVEL3-AGENDA.md`、`PROPOSITIONS.md`、`NOVELTY.md`、`EVIDENCE.md`、`FutureWork.md`）跨多轮提交手工维护，**包含已过期的文件数、声明数、PR 号和状态快照**。
+> 请**不要**以手写文档里的数字或状态作为当前事实依据：
+> - **文件结构、模块导入图、`Props/` 覆盖、`Vendor/OAI` 实际可达性、禁用词扫描**：以自动生成的 [`FILE_MAP.md`](FILE_MAP.md)（由 `python3 scripts/repo_audit.py --write` 生成，可用 `--check` 校验）为准。
+> - **定理陈述与证明状态**：以 `BirkarProblem6/**/*.lean` 源码与 [`../Audit.lean`](../Audit.lean) 为准。
+> - **构建与公理审计结果**：以 GitHub Actions `Lean Action CI` 最新运行输出为准。
 
-| 文件 | 内容 |
-|---|---|
-| `NOVELTY.md` | **为什么是新的**：主结果表（N1–N14）逐条给精确陈述 + Lean 锚点 + 先验技术 + 缺席证据 + 可证伪检查 + 诚实保留；另含「不是新的」（先验、移植/引用代码、重述 vs 新证、外部输入 G/A） |
-| `EVIDENCE.md` | **为什么是正确的**：门禁协议（`gate.sh` 三步 + 计数一致性）、逐条结果的 Lean 声明与审计行、10 项独立交叉核对、未验证/不算验证清单、已知更正、裁判 N 分钟核对配方 |
-| `FutureWork.md` | 优先级 backlog（Tier 1 → Tier 4）与**逐项状态**、PR 号、模块名、门禁快照历史。**账本本体** |
-| `FTheoryEllipticRuleAndLctAudit.md` | 判别式几何的 lct 审计：十类 Kodaira 阈值、$1/(72m+60)$、$1/3444$ 与 §12 的枚举记录、$g_{3444}$ 的系数来源 |
-| `NaturalLanguageProofs_CB_Leray_MathQ1Q3.md` | 自然语言证明：$C(B)$ 的 Néron–Lang 边界、`R¹π_*` / Leray 两列、Math Q1–Q3 |
-| `g3444_certified.json` | $g_{3444}\in\mathbb Z[s,t,u]_{18}$ 的系数表（2,237 B，116 条键 `"P,Q"`；含 `"7,0": 32`、`"18,0": 32`） |
-| `tier4-proofs/` | **Tier-4 自然语言证明档案**（**非 Lean、不参与门禁**）：`README.md` 索引 + `00-conditional-proofs.md`（7 项封存项的条件证明汇编、附录 A 的 14 条去重假设、附录 C 的口径更正）+ `01`–`07` 逐项单篇报告。诚实边界见其 `README.md` §5；**该目录的增删不改变门禁数字** |
-| `archive/LogPairsAglibDraft.lean.txt` | 归档的 WIP 草稿（`.txt`，不参与门禁） |
+## 当前有效索引
 
-* 证据等级标签（`tier4-proofs/` 与 `NOVELTY.md` / `EVIDENCE.md` 共用）：`[R]` 仓库已证（必给 `文件:声明名`）· `[D]` 本稿推导 · `[H]` 假设 / 未形式化的经典定理 · `[G]` 缺口；结论强度刻度 **C3 → C0** 见 `tier4-proofs/README.md` §3。
-* 论文仓 `id5463/birkar-problem6-paper` 的 `tier4-proofs/` 是本目录 `tier4-proofs/`（以及 `NOVELTY.md`、`EVIDENCE.md`）的镜像。
+| 文件 | 角色 | 可靠性 |
+| --- | --- | --- |
+| [`FILE_MAP.md`](FILE_MAP.md) | 由 [`../scripts/repo_audit.py`](../scripts/repo_audit.py) 自动生成的全仓文件图、目录统计、`Props/` 覆盖、`Vendor/OAI` 可达性与卫生检查 | **自动生成 / 实时可靠** |
+| [`g3444_certified.json`](g3444_certified.json) | $g_{3444} \in \mathbb{Z}[s,t,u]_{18}$ 的系数数据 | 数据文件 |
+
+## 历史手写文档（保留原路径以兼容 Lean docstring 引用；阅读时请对照源码）
+
+| 文件 | 说明 |
+| --- | --- |
+| [`HANDOFF.md`](HANDOFF.md) | 历史交接文档（快照停在 PR #129 附近） |
+| [`LEVEL3-AGENDA.md`](LEVEL3-AGENDA.md) | 历史月度路线图（部分条目已被后续 PR 实现） |
+| [`PROPOSITIONS.md`](PROPOSITIONS.md) | 历史 P 编号命题账本（手工计数，可能滞后于 `main`） |
+| [`NOVELTY.md`](NOVELTY.md) | 历史 N 编号新颖性记录（含先验与检索记录） |
+| [`EVIDENCE.md`](EVIDENCE.md) | 历史审计与核对笔记 |
+| [`FutureWork.md`](FutureWork.md) | 历史任务 backlog（从 PR #78 起累计，191 KB） |
+| [`FTheoryEllipticRuleAndLctAudit.md`](FTheoryEllipticRuleAndLctAudit.md) | 判别式几何与 lct / `g_3444` 历史审计笔记（多处 Lean docstring 引用） |
+| [`NaturalLanguageProofs_CB_Leray_MathQ1Q3.md`](NaturalLanguageProofs_CB_Leray_MathQ1Q3.md) | 自然语言证明笔记（多处 Lean docstring 引用） |
+| [`tier4-proofs/`](tier4-proofs/README.md) | Tier-4 自然语言条件证明档案（`00`–`13` + `README.md`，非 Lean、不参与 `gate.sh`） |
+| [`archive/LogPairsAglibDraft.lean.txt`](archive/LogPairsAglibDraft.lean.txt) | 归档 WIP 草稿（`.txt`，不参与 `gate.sh`） |
+
+## 本地结构审计命令
+
+```bash
+python3 scripts/repo_audit.py --write   # 重新生成 docs/FILE_MAP.md
+python3 scripts/repo_audit.py --check   # 校验文件图新鲜度与结构不变量
+```

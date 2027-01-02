@@ -9,6 +9,7 @@ import BirkarProblem6.StringTheory.Weierstrass7Brane
 import BirkarProblem6.StringTheory.WeierstrassAffPoleBound
 import BirkarProblem6.StringTheory.WeierstrassBridge
 import BirkarProblem6.StringTheory.WeierstrassCoefficientDivisor
+import BirkarProblem6.StringTheory.WeierstrassFamilyBaseFlat
 import BirkarProblem6.StringTheory.WeierstrassFermatAllDim
 import BirkarProblem6.StringTheory.WeierstrassFibreGluedIrred
 import BirkarProblem6.StringTheory.WeierstrassFibreIrreducible
