@@ -3705,6 +3705,17 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Rules.KodairaStrata.p1Origin_mem_depthProjLocus_witness
 #print axioms BirkarProblem6.Rules.KodairaStrata.uslc_lt_minOpens46
 
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.depthProjLocus_subset_multProjLocus_shortDelta
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.depth_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.not_depth_12_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_II_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_III_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_IV_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_IVstar_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_IIIstar_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.isType_IIstar_short_iff
+#print axioms BirkarProblem6.Rules.KodairaStratifiedBridge.short_IIstar_attains_one_sixtieth
+
 -- StringTheory.Cy3LctFNeZeroCancellation: the f ≠ 0 cancellation case (M_B ≠ 0) — the
 -- initial-form decomposition of Δ = 4 f³ + 27 g², the non-cancellation / cancellation criteria,
 -- the second-order lower bound, the ratio transfer theorem, the explicit families D1/D2 and the
