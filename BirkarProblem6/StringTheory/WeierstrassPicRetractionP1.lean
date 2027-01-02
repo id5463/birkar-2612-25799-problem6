@@ -170,9 +170,8 @@ theorem p1ToP2_appLE_coordinateTransitionOn (k : Type) [Field k]
   rw [coordinateOverlapRatio, coordinateOverlapRatio, HomogeneousLocalization.Away.map_mk]
   exact sectionRestrict_awayToSection_congr (ULift.{0} (Fin 2)) hgs
     (by
-      change (MvPolynomial.gradedKillCompl k p1ToP2Idx_injective
-        (MvPolynomial.X (p1ToP2Idx i₁))) ^ 2 = MvPolynomial.X i₁ ^ 2
-      rw [gradedKillCompl_p1ToP2_X_castSucc]) _ _ _ _ hV _
+      rw [map_pow]
+      exact congrArg (· ^ 2) (gradedKillCompl_p1ToP2_X_castSucc k i₁)) _ _ _ _ hV _
 
 /-- **Exact linear-slice pullback**: `ι_ℓ^* 𝒪_{ℙ²}(m) = 𝒪_{ℙ¹}(m)` in `PicardGroup (nativeP1 k)`. -/
 theorem p1ToP2_pullback_twistClassHom (k : Type) [Field k] (m : ℤ) :
