@@ -74,10 +74,8 @@ theorem gradedKillCompl_p1ToP2_X_castSucc (k : Type) [Field k] (i : ULift.{0} (F
 theorem gradedKillCompl_p1ToP2_X_last (k : Type) [Field k] :
     MvPolynomial.gradedKillCompl k p1ToP2Idx_injective (MvPolynomial.X (2 : Fin 3)) = 0 := by
   rw [MvPolynomial.gradedKillCompl_apply]
-  have hnot : (2 : Fin 3) ∉ Set.range p1ToP2Idx := by
-    rintro ⟨⟨i⟩, hi⟩
-    fin_cases i <;> simp [p1ToP2Idx] at hi
-  simp [MvPolynomial.killCompl, MvPolynomial.aeval_X, hnot]
+  simp [MvPolynomial.killCompl, p1ToP2Idx]
+  exact ⟨by decide, by decide⟩
 
 /-- Preimage of the three standard coordinate charts of `ℙ²_k` under `ι_ℓ`. -/
 theorem p1ToP2_preimage_coordinateOpen (k : Type) [Field k] (j : Fin 3) :
@@ -155,7 +153,10 @@ theorem p1ToP2_appLE_coordinateTransitionOn (k : Type) [Field k]
   refine h₁.trans (h₂.symm.trans ?_)
   change sectionRestrict (Line.nativeP1 k) hV
       ((Proj.awayToSection (MvPolynomial.homogeneousSubmodule (Fin 3) k) s ≫
-        (p1ToP2 k).appLE _ _ le_rfl).hom
+        (p1ToP2 k).appLE
+          (Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin 3) k) s)
+          (Proj.basicOpen (MvPolynomial.homogeneousSubmodule (ULift.{0} (Fin 2)) k) (g s))
+          le_rfl).hom
           (coordinateOverlapRatio k (Fin 3) (p1ToP2Idx i₁) (p1ToP2Idx i₂) (p1ToP2Idx i₁))) = _
   rw [h₃]
   change sectionRestrict (Line.nativeP1 k) hV
@@ -206,8 +207,8 @@ theorem p1ToP2_pullback_twistClassHom (k : Type) [Field k] (m : ℤ) :
       symm
       change sectionRestrict (Line.nativeP1 k) _
           (((p1ToP2 k).appLE _ _ le_rfl).hom
-            (coordinateTransitionOn k (Fin 3) (p1ToP2Idx i) (p1ToP2Idx j)
-              inf_le_left inf_le_right : Γ(ProjectiveSpace k (Fin 3), _))) = _
+            ((coordinateTransitionOn k (Fin 3) (p1ToP2Idx i) (p1ToP2Idx j)
+              inf_le_left inf_le_right).val)) = _
       have he : coordinateOpen k (ULift.{0} (Fin 2)) i ⊓ coordinateOpen k (ULift.{0} (Fin 2)) j ≤
           p1ToP2 k ⁻¹ᵁ (coordinateOpen k (Fin 3) (p1ToP2Idx i) ⊓
             coordinateOpen k (Fin 3) (p1ToP2Idx j)) :=
