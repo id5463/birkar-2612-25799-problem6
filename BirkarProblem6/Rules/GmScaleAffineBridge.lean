@@ -116,7 +116,7 @@ theorem gmScaleRingHom_monomial {R : Type u} [CommRing R] (u : Rˣ)
                 MvPolynomial.C 1 * MvPolynomial.X 1 ^ (m 1) by simp,
                 MvPolynomial.C_mul_X_pow_eq_monomial],
           MvPolynomial.monomial_mul_monomial, mul_one]
-      congr 1; apply Finsupp.ext; intro i
+      congr 2; apply Finsupp.ext; intro i
       fin_cases i <;> simp
     rw [hm]
     simp only [gmScaleVec, mul_pow, ← pow_mul, ← map_pow, pow_add, map_mul]
