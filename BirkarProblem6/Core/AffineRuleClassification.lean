@@ -221,7 +221,11 @@ theorem isWeightedHomog46_of_equivariant {d : ℕ} {P : MvPolynomial (Fin 2) ℤ
         MvPolynomial.map (Int.castRingHom ℚ) q := by
       intro q
       induction q using MvPolynomial.induction_on with
-      | C a => simp [MvPolynomial.map_C, eq_intCast, map_intCast]
+      | C a =>
+        change MvPolynomial.eval₂Hom (Int.castRingHom Q2) ![MvPolynomial.X 0, MvPolynomial.X 1]
+          (MvPolynomial.C a) = MvPolynomial.map (Int.castRingHom ℚ) (MvPolynomial.C a)
+        rw [MvPolynomial.eval₂Hom_C, MvPolynomial.map_C]
+        exact (map_intCast (MvPolynomial.C : ℚ →+* Q2) a).symm
       | add p r ihp ihr => simp [map_add, ihp, ihr]
       | mul_X p i ihp => fin_cases i <;> simp [map_mul, ihp]
     rw [hmap P, MvPolynomial.coeff_map]
