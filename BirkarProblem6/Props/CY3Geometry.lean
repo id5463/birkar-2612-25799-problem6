@@ -17,6 +17,7 @@ import BirkarProblem6.StringTheory.WeierstrassHigherDim
 import BirkarProblem6.StringTheory.WeierstrassHigherDimTangent
 import BirkarProblem6.StringTheory.WeierstrassLerayPicSketch
 import BirkarProblem6.StringTheory.WeierstrassLineBundles
+import BirkarProblem6.StringTheory.WeierstrassPicRetractionP1
 import BirkarProblem6.StringTheory.WeierstrassModuliAndHigherDim
 import BirkarProblem6.StringTheory.JetRankDefect
 import BirkarProblem6.StringTheory.WeierstrassProjective
