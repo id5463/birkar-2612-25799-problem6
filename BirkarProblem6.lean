@@ -80,6 +80,7 @@ import BirkarProblem6.Core.AffineRuleFamily
 import BirkarProblem6.Core.AffineRuleRigidity
 import BirkarProblem6.Core.AffineRuleClassification
 import BirkarProblem6.Core.VariableChangeAndJetSeparation
+import BirkarProblem6.Core.WronskianAndPrincipalPartsSeparation
 import BirkarProblem6.Vendor.ExteriorPowerGrading
 import BirkarProblem6.Vendor.LogPairs
 import BirkarProblem6.Vendor.AffineLogThresholds
