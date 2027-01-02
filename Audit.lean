@@ -854,6 +854,22 @@ Every headline theorem across all modules must depend solely on standard Lean ax
 #print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule_injective
 #print axioms BirkarProblem6.Core.AffineRuleFamily.affinePolyRule_eq_iff
 
+-- Core.AffineRuleRigidity  (B-type rigidity: no nonzero affine rule vanishes on smooth fibres / Δ unit)
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.smoothUnivRing
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.weierstrassDiscriminant_vars_ne_zero
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.algebraMap_smoothUnivRing_injective
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.weierstrassDiscriminant_smoothUniv_isUnit
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.weierstrassDiscriminant_frac_ne_zero
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.poly_eq_zero_of_vanishes_on_smooth_field
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.poly_eq_zero_of_vanishes_on_unit_discriminant
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.rule_vanishes_on_unit_discriminant_eq_zero
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.rule_visible_on_smooth_locus
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.rule_visible_on_smooth_field
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.poly_eq_zero_of_vanishes_off_discriminant
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.affinePolyRule_vanishing_off_discriminant_eq_zero
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.nonzero_poly_visible_off_discriminant
+#print axioms BirkarProblem6.Core.AffineRuleRigidity.rule_visible_off_discriminant
+
 -- Rules.WeierstrassDiscriminantRuleScheme  (scheme-level universal discriminant rule)
 #print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme
 #print axioms BirkarProblem6.Rules.weierstrassDiscriminantRuleScheme_toNatTrans
