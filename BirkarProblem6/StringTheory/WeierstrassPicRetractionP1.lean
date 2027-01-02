@@ -75,7 +75,6 @@ theorem gradedKillCompl_p1ToP2_X_last (k : Type) [Field k] :
     MvPolynomial.gradedKillCompl k p1ToP2Idx_injective (MvPolynomial.X (2 : Fin 3)) = 0 := by
   rw [MvPolynomial.gradedKillCompl_apply]
   simp [MvPolynomial.killCompl, p1ToP2Idx]
-  exact ⟨by decide, by decide⟩
 
 /-- Preimage of the three standard coordinate charts of `ℙ²_k` under `ι_ℓ`. -/
 theorem p1ToP2_preimage_coordinateOpen (k : Type) [Field k] (j : Fin 3) :
@@ -153,7 +152,7 @@ theorem p1ToP2_appLE_coordinateTransitionOn (k : Type) [Field k]
   refine h₁.trans (h₂.symm.trans ?_)
   change sectionRestrict (Line.nativeP1 k) hV
       ((Proj.awayToSection (MvPolynomial.homogeneousSubmodule (Fin 3) k) s ≫
-        (p1ToP2 k).appLE
+        Scheme.Hom.appLE (Proj.map g hg)
           (Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin 3) k) s)
           (Proj.basicOpen (MvPolynomial.homogeneousSubmodule (ULift.{0} (Fin 2)) k) (g s))
           le_rfl).hom
