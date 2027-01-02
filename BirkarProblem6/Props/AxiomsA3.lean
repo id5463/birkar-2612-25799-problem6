@@ -10,6 +10,7 @@ import BirkarProblem6.Core.AffineRuleRigidity
 import BirkarProblem6.Core.AffineRuleClassification
 import BirkarProblem6.Core.VariableChangeAndJetSeparation
 import BirkarProblem6.Core.WronskianAndPrincipalPartsSeparation
+import BirkarProblem6.Rules.GmScaleAffineBridge
 import BirkarProblem6.Rules.CartierDivisorRuleInstance
 import BirkarProblem6.Rules.CartierDivisorSum
 import BirkarProblem6.Rules.CartierZeroDivisorSum
